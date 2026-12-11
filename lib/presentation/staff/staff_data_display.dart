@@ -1,0 +1,702 @@
+import 'package:flutter/material.dart';
+
+import '../theme/colors.dart';
+import '../theme/staff_type.dart';
+import 'staff_metrics.dart';
+import 'staff_scaffold.dart';
+
+// ---------------------------------------------------------------------------
+// KPI strip (component 5)
+// ---------------------------------------------------------------------------
+
+enum StaffKpiTone { up, down, neutral }
+
+class StaffKpi {
+  const StaffKpi({
+    required this.label,
+    required this.value,
+    this.detail,
+    this.detailTone = StaffKpiTone.neutral,
+  });
+
+  final String label;
+  final String value;
+  final String? detail;
+  final StaffKpiTone detailTone;
+}
+
+/// 2 or 4 equal cells, 1px #E0D8CF gutters and border, radius 10.
+class StaffKpiStrip extends StatelessWidget {
+  const StaffKpiStrip({super.key, required this.items});
+
+  final List<StaffKpi> items;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.staffCard,
+        border: Border.all(color: AppColors.staffGrid),
+        borderRadius: BorderRadius.circular(StaffMetrics.radiusCard),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Row(
+        children: [
+          for (var i = 0; i < items.length; i++) ...[
+            if (i > 0)
+              Container(width: 1, color: AppColors.staffGrid),
+            Expanded(child: _KpiCell(item: items[i])),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _KpiCell extends StatelessWidget {
+  const _KpiCell({required this.item});
+
+  final StaffKpi item;
+
+  @override
+  Widget build(BuildContext context) {
+    final detailColor = switch (item.detailTone) {
+      StaffKpiTone.up => AppColors.staffOkText,
+      StaffKpiTone.down => AppColors.staffBadText,
+      StaffKpiTone.neutral => AppColors.staffQuietText,
+    };
+    return Container(
+      color: AppColors.staffCard,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            item.label,
+            style: StaffText.kpiLabel,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          const SizedBox(height: 3),
+          Text(item.value, style: StaffText.kpiValue),
+          if (item.detail != null) ...[
+            const SizedBox(height: 3),
+            Text(
+              item.detail!,
+              style: StaffText.kpiDetail.copyWith(color: detailColor),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Table (components 6-7)
+// ---------------------------------------------------------------------------
+
+class StaffTableColumn {
+  const StaffTableColumn({required this.header, this.flex = 1});
+
+  final String header;
+  final int flex;
+}
+
+/// Bordered table: header fill #F7F4F0, 11.5 label text; rows 13 body,
+/// min-height 46, hairline separators, optional selected row.
+class StaffTable extends StatelessWidget {
+  const StaffTable({
+    super.key,
+    required this.columns,
+    required this.rows,
+    this.selectedIndex,
+    this.onRowTap,
+  });
+
+  final List<StaffTableColumn> columns;
+
+  /// Each row is a list of cell widgets, one per column.
+  final List<List<Widget>> rows;
+  final int? selectedIndex;
+  final void Function(int index)? onRowTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.staffCard,
+        border: Border.all(color: AppColors.staffBorder),
+        borderRadius: BorderRadius.circular(StaffMetrics.radiusTable),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+            decoration: const BoxDecoration(
+              color: AppColors.staffQuiet,
+              border: Border(
+                bottom: BorderSide(color: AppColors.staffBorder),
+              ),
+            ),
+            child: Row(
+              children: [
+                for (var i = 0; i < columns.length; i++) ...[
+                  if (i > 0) const SizedBox(width: 6),
+                  Expanded(
+                    flex: columns[i].flex,
+                    child: Text(
+                      columns[i].header,
+                      style: StaffText.tableHeader,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          for (var r = 0; r < rows.length; r++)
+            _TableRow(
+              cells: rows[r],
+              columns: columns,
+              isLast: r == rows.length - 1,
+              selected: r == selectedIndex,
+              onTap: onRowTap == null ? null : () => onRowTap!(r),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TableRow extends StatelessWidget {
+  const _TableRow({
+    required this.cells,
+    required this.columns,
+    required this.isLast,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final List<Widget> cells;
+  final List<StaffTableColumn> columns;
+  final bool isLast;
+  final bool selected;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: selected ? AppColors.staffSelectedFill : AppColors.staffCard,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 46),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+          decoration: BoxDecoration(
+            border: BorderDirectional(
+              bottom: isLast
+                  ? BorderSide.none
+                  : const BorderSide(color: AppColors.staffHairline),
+              start: selected
+                  ? const BorderSide(color: AppColors.primary, width: 3)
+                  : BorderSide.none,
+            ),
+          ),
+          child: Row(
+            children: [
+              for (var i = 0; i < columns.length; i++) ...[
+                if (i > 0) const SizedBox(width: 6),
+                Expanded(
+                  flex: columns[i].flex,
+                  child: i < cells.length ? cells[i] : const SizedBox(),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Cell helpers (component 7)
+// ---------------------------------------------------------------------------
+
+/// Code cell: 13/700, LTR, right-aligned in its cell (WD-1038, Q-318…).
+Widget staffCellCode(String code) =>
+    StaffLtrText(code, style: StaffText.tableCode);
+
+/// Name cell: 13.5 one line ellipsis, optional 11 quiet secondary line.
+Widget staffCellName(String name, {String? secondary}) => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          name,
+          style: StaffText.tableName,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        if (secondary != null)
+          Text(
+            secondary,
+            style: StaffText.tableSecondary,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+      ],
+    );
+
+/// Amount cell: 13.5/700, LTR, left-aligned.
+Widget staffCellAmount(String amount) =>
+    StaffLtrText(amount, style: StaffText.tableAmount, align: TextAlign.left);
+
+/// Plain body cell.
+Widget staffCellText(String text, {int maxLines = 1}) => Text(
+      text,
+      style: StaffText.tableBody,
+      maxLines: maxLines,
+      overflow: maxLines == 1 ? TextOverflow.ellipsis : null,
+    );
+
+// ---------------------------------------------------------------------------
+// Card + key/value rows (component 8)
+// ---------------------------------------------------------------------------
+
+/// White card, 1px #DDD5CA border, radius 10, padding 16. Optional 15/700
+/// title with 8 gap below.
+class StaffCard extends StatelessWidget {
+  const StaffCard({
+    super.key,
+    required this.child,
+    this.title,
+    this.padding = const EdgeInsets.all(16),
+  });
+
+  final Widget child;
+  final String? title;
+  final EdgeInsetsGeometry padding;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: padding,
+      decoration: BoxDecoration(
+        color: AppColors.staffCard,
+        border: Border.all(color: AppColors.staffBorder),
+        borderRadius: BorderRadius.circular(StaffMetrics.radiusCard),
+      ),
+      child: title == null
+          ? child
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(title!, style: StaffText.cardTitle),
+                const SizedBox(height: 8),
+                child,
+              ],
+            ),
+    );
+  }
+}
+
+/// Key/value row inside a card: 13 text, 11 vertical padding, hairline
+/// bottom except on the last row; label at start, value at end.
+class StaffKeyValue extends StatelessWidget {
+  const StaffKeyValue({
+    super.key,
+    required this.label,
+    required this.value,
+    this.isLast = false,
+    this.bold = false,
+    this.badge,
+  });
+
+  final String label;
+  final String value;
+  final bool isLast;
+  final bool bold;
+
+  /// Optional small tag rendered under the value (e.g. source badge).
+  final String? badge;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 11),
+      decoration: BoxDecoration(
+        border: Border(
+          bottom: isLast
+              ? BorderSide.none
+              : const BorderSide(color: AppColors.staffHairline),
+        ),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Flexible(
+            child: Text(
+              label,
+              style: StaffText.cardKey,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          const SizedBox(width: 14),
+          Flexible(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  value,
+                  style:
+                      bold ? StaffText.cardValueBold : StaffText.cardValue,
+                  textAlign: TextAlign.end,
+                ),
+                if (badge != null) ...[
+                  const SizedBox(height: 3),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 8, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFEDE6DA),
+                      borderRadius: BorderRadius.circular(10),
+                      border:
+                          Border.all(color: const Color(0xFFD8CDBB)),
+                    ),
+                    child: Text(badge!, style: StaffText.sheetKey),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Convenience: a card pre-filled with key/value rows.
+class StaffKeyValueCard extends StatelessWidget {
+  const StaffKeyValueCard({
+    super.key,
+    required this.rows,
+    this.title,
+    this.footer,
+  });
+
+  final List<StaffKeyValue> rows;
+  final String? title;
+
+  /// Optional widget rendered under the rows (e.g. chip groups).
+  final Widget? footer;
+
+  @override
+  Widget build(BuildContext context) {
+    return StaffCard(
+      title: title,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ...rows,
+          if (footer != null) ...[
+            const SizedBox(height: 8),
+            footer!,
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Note line (component 9): amber strip, green confirmation variant.
+// ---------------------------------------------------------------------------
+
+enum StaffNoteKind { amber, green }
+
+class StaffNote extends StatelessWidget {
+  const StaffNote({super.key, required this.text, this.kind = StaffNoteKind.amber});
+
+  final String text;
+  final StaffNoteKind kind;
+
+  @override
+  Widget build(BuildContext context) {
+    final isGreen = kind == StaffNoteKind.green;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
+      decoration: BoxDecoration(
+        color: isGreen ? AppColors.staffOkFill : AppColors.staffAmberFill,
+        border: Border.all(
+          color: isGreen ? AppColors.staffOkBorder : AppColors.staffAmberBorder,
+        ),
+        borderRadius: BorderRadius.circular(9),
+      ),
+      child: Text(
+        text,
+        style: isGreen ? StaffText.noteGreen : StaffText.note,
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Count row (component 13)
+// ---------------------------------------------------------------------------
+
+/// 12.5 label-colour text; numbers inside are built bold #2A1D14 by the
+/// caller through [span].
+class StaffCountRow extends StatelessWidget {
+  const StaffCountRow({super.key, required this.span});
+
+  final InlineSpan span;
+
+  @override
+  Widget build(BuildContext context) =>
+      Text.rich(span, style: StaffText.count, maxLines: 2);
+}
+
+/// Builds a count-row span: plain runs in [StaffText.count], bold runs in
+/// [StaffText.countBold]. Pass (text, bold) pairs.
+InlineSpan staffCountSpan(List<(String, bool)> parts) {
+  final children = <TextSpan>[];
+  for (final (text, bold) in parts) {
+    children.add(TextSpan(
+      text: text,
+      style: bold ? StaffText.countBold : StaffText.count,
+    ));
+  }
+  return TextSpan(children: children);
+}
+
+// ---------------------------------------------------------------------------
+// Section header (component 14)
+// ---------------------------------------------------------------------------
+
+class StaffSectionHeader extends StatelessWidget {
+  const StaffSectionHeader({
+    super.key,
+    required this.title,
+    this.qualifier,
+    this.action,
+    this.onAction,
+  });
+
+  final String title;
+  final String? qualifier;
+  final String? action;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Flexible(
+          child: Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(text: title, style: StaffText.sectionTitle),
+                if (qualifier != null)
+                  TextSpan(
+                    text: ' · $qualifier',
+                    style: StaffText.sectionQualifier,
+                  ),
+              ],
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+        if (action != null) ...[
+          const SizedBox(width: 8),
+          GestureDetector(
+            onTap: onAction,
+            child: Text(action!, style: StaffText.sectionAction),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Tabs (component 15): inside a card, status filters.
+// ---------------------------------------------------------------------------
+
+class StaffTabs extends StatelessWidget {
+  const StaffTabs({
+    super.key,
+    required this.tabs,
+    required this.selectedIndex,
+    required this.onSelect,
+  });
+
+  final List<String> tabs;
+  final int selectedIndex;
+  final ValueChanged<int> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: AppColors.staffBorder)),
+      ),
+      child: Row(
+        children: [
+          for (var i = 0; i < tabs.length; i++)
+            Expanded(
+              child: _StaffTab(
+                label: tabs[i],
+                active: i == selectedIndex,
+                onTap: () => onSelect(i),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StaffTab extends StatelessWidget {
+  const _StaffTab({
+    required this.label,
+    required this.active,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool active;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 13),
+        decoration: BoxDecoration(
+          color: active ? AppColors.staffTabActiveFill : Colors.transparent,
+          border: Border(
+            bottom: BorderSide(
+              color: active ? AppColors.primary : Colors.transparent,
+              width: 2,
+            ),
+          ),
+        ),
+        alignment: Alignment.center,
+        child: Text(
+          label,
+          style: active ? StaffText.tabActive : StaffText.tab,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Timeline (component 17)
+// ---------------------------------------------------------------------------
+
+class StaffTimelineStep {
+  const StaffTimelineStep({required this.text, this.time, this.done = true});
+
+  final String text;
+  final String? time;
+  final bool done;
+}
+
+/// 1px #DDD5CA rail 16 from the start edge; 7px dot with 3px white ring,
+/// walnut done / #C9BEB1 pending; step text 13, time 11.5 quiet.
+class StaffTimeline extends StatelessWidget {
+  const StaffTimeline({super.key, required this.steps});
+
+  final List<StaffTimelineStep> steps;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        // 1px rail centred at 16 from the start edge.
+        PositionedDirectional(
+          start: 15.5,
+          top: 7,
+          bottom: 7,
+          child: Container(width: 1, color: AppColors.staffBorder),
+        ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var i = 0; i < steps.length; i++)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                      width: 32,
+                      child: Center(child: _TimelineDot(done: steps[i].done)),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(steps[i].text, style: StaffText.timelineText),
+                          if (steps[i].time != null)
+                            Text(
+                              steps[i].time!,
+                              style: StaffText.timelineTime,
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _TimelineDot extends StatelessWidget {
+  const _TimelineDot({required this.done});
+
+  final bool done;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 13,
+      height: 13,
+      decoration: const BoxDecoration(
+        shape: BoxShape.circle,
+        color: AppColors.staffCard,
+      ),
+      child: Center(
+        child: Container(
+          width: 7,
+          height: 7,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: done ? AppColors.primary : AppColors.staffPendingDot,
+          ),
+        ),
+      ),
+    );
+  }
+}

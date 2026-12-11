@@ -1,0 +1,112 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../../../data/auth_repository.dart';
+import '../staff_realtime.dart';
+
+/// Resources data layer — the catalog: manufacturers, material_colors
+/// (each colour is a sellable «خامة» with code CL-xxx), board prices.
+/// Direct table writes under manage_catalog; no approval, no draft.
+
+final resourcesCatalogProvider =
+    FutureProvider<Map<String, dynamic>>((ref) async {
+  ref.watch(authStateProvider);
+  ref.watch(staffDbTickProvider);
+  final client = Supabase.instance.client;
+  final results = await Future.wait([
+    client.from('manufacturers').select('id, name, kind, price_tier, catalog_year, logo_path'),
+    client.from('material_colors').select('''
+      id, manufacturer_id, code, name_ar, hex, thickness_mm,
+      sheet_size, finish, board_price, price_unit, added_at
+    '''),
+    client.from('material_costs').select('id, color_id, purchase_price, unit, valid_from'),
+    client.from('quote_items').select('color_id').not('color_id', 'is', null).limit(2000),
+  ]);
+
+  final mfrs = [for (final m in results[0] as List) Map<String, dynamic>.from(m as Map)];
+  final colors = [for (final c in results[1] as List) Map<String, dynamic>.from(c as Map)];
+  final costs = [for (final c in results[2] as List) Map<String, dynamic>.from(c as Map)];
+  final usage = <String, int>{};
+  for (final q in results[3] as List) {
+    final cid = (q as Map)['color_id'] as String?;
+    if (cid != null) usage[cid] = (usage[cid] ?? 0) + 1;
+  }
+
+  final costByColor = <String, Map<String, dynamic>>{};
+  for (final c in costs) {
+    costByColor[c['color_id'] as String] = c;
+  }
+  final mfrName = {for (final m in mfrs) m['id']: m['name']};
+  final mfrKind = {for (final m in mfrs) m['id']: m['kind']};
+
+  final materials = [
+    for (final c in colors)
+      {
+        ...c,
+        'manufacturer_name': mfrName[c['manufacturer_id']],
+        'manufacturer_kind': mfrKind[c['manufacturer_id']],
+        'orders': usage[c['id']] ?? 0,
+        'cost': costByColor[c['id']],
+        'has_price': c['board_price'] != null && c['price_unit'] != null,
+      }
+  ];
+  // sort by usage desc
+  materials.sort((a, b) =>
+      ((b['orders'] as int?) ?? 0).compareTo((a['orders'] as int?) ?? 0));
+
+  return {'manufacturers': mfrs, 'materials': materials};
+});
+
+/// R-02: one material (color) with manufacturer + cost.
+final resourcesMaterialProvider =
+    FutureProvider.family<Map<String, dynamic>, String>((ref, id) async {
+  ref.watch(authStateProvider);
+  ref.watch(staffDbTickProvider);
+  final client = Supabase.instance.client;
+  final color = await client
+      .from('material_colors')
+      .select('''
+        id, manufacturer_id, code, name_ar, hex, thickness_mm,
+        sheet_size, finish, texture, tech_specs, board_price,
+        price_unit, added_at
+      ''')
+      .eq('id', id)
+      .single().timeout(const Duration(seconds: 20));
+  final mfr = await client
+      .from('manufacturers')
+      .select('id, name, kind, price_tier, catalog_year')
+      .eq('id', color['manufacturer_id'])
+      .maybeSingle();
+  final cost = await client
+      .from('material_costs')
+      .select('id, purchase_price, unit, valid_from')
+      .eq('color_id', id)
+      .order('valid_from', ascending: false)
+      .limit(1)
+      .maybeSingle().timeout(const Duration(seconds: 20));
+  return {
+    'color': color,
+    'manufacturer': mfr,
+    'cost': cost,
+  };
+});
+
+/// R-07: one manufacturer + its colors.
+final resourcesManufacturerProvider =
+    FutureProvider.family<Map<String, dynamic>, String>((ref, id) async {
+  ref.watch(authStateProvider);
+  ref.watch(staffDbTickProvider);
+  final client = Supabase.instance.client;
+  final mfr = await client
+      .from('manufacturers')
+      .select('id, name, kind, price_tier, catalog_year, logo_path')
+      .eq('id', id)
+      .single().timeout(const Duration(seconds: 20));
+  final colors = await client
+      .from('material_colors')
+      .select('id, code, name_ar, board_price, price_unit, thickness_mm')
+      .eq('manufacturer_id', id)
+      .order('code').timeout(const Duration(seconds: 20));
+  return {'manufacturer': mfr, 'colors': colors};
+});
+

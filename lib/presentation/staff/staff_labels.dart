@@ -1,0 +1,123 @@
+import '../../../core/formatters.dart';
+
+import 'staff_feedback.dart';
+
+/// Shared Arabic label maps — single source for enum → Arabic text
+/// and enum → chip tone across all four staff roles.
+///
+/// Naming: `<domain><Field>Ar` — e.g. [requestStatusAr], [staffRoleAr].
+
+/// request_status enum → Arabic.
+String requestStatusAr(String? s) => switch (s) {
+      'draft' => 'مسودة',
+      'submitted' => 'متقدم',
+      'in_review' => 'قيد المراجعة',
+      'awaiting_customer' => 'مستني العميل',
+      'quoted' => 'معروض',
+      'negotiating' => 'تفاوض',
+      'verification_requested' => 'طلب توثيق',
+      'awaiting_contract' => 'مستني العقد',
+      'contracted' => 'متعاقد',
+      'in_production' => 'في التصنيع',
+      'ready_for_delivery' => 'جاهز للتسليم',
+      'delivered' => 'تم التسليم',
+      'closed' => 'مغلق',
+      'cancelled' => 'ملغي',
+      _ => s ?? '—',
+    };
+
+/// Legacy alias kept for manager screens that used the short map.
+String statusLabelAr(String? s) => requestStatusAr(s);
+
+/// staff_roles.role → Arabic.
+String staffRoleAr(String? r) => switch (r) {
+      'owner' => 'مالك',
+      'management' => 'إدارة',
+      'expert' => 'خبير',
+      'customer_service' => 'خدمة عملاء',
+      'carpenter' => 'نجار',
+      'workshop_worker' => 'عامل ورشة',
+      'resources' => 'موارد',
+      _ => r ?? '—',
+    };
+
+/// manufacturers.kind → Arabic.
+String manufacturerKindAr(String? k) => switch (k) {
+      'mdf' => 'MDF',
+      'countertop' => 'كونتر',
+      'veneer' => 'قشرة',
+      'acrylic' => 'أكريليك',
+      'marble' => 'رخام',
+      'other' => 'أخرى',
+      _ => k ?? '—',
+    };
+
+/// bookings.kind → Arabic.
+String bookingKindAr(String? k) => switch (k) {
+      'workshop_visit' => 'معاينة',
+      'measurement' => 'قياس',
+      'delivery' => 'تسليم',
+      'installation' => 'تركيب',
+      'visit' => 'زيارة',
+      _ => k ?? '—',
+    };
+
+/// bookings.status → Arabic.
+String bookingStatusAr(String? s) => switch (s) {
+      'requested' => 'محتاج تأكيد',
+      'confirmed' => 'مؤكد',
+      'done' => 'تم',
+      'cancelled' => 'ملغي',
+      _ => '—',
+    };
+
+/// order_payments.state → Arabic.
+String paymentStateAr(String? s) => switch (s) {
+      'due' => 'مستحق',
+      'under_review' => 'مراجعة',
+      'paid' => 'محصّل',
+      'rejected' => 'مرفوض',
+      'cancelled' => 'ملغي',
+      _ => '—',
+    };
+
+/// order_payments.method → Arabic.
+String paymentMethodAr(String? s) => switch (s) {
+      'vodafone_cash' => 'فودافون كاش',
+      'instapay' => 'إنستاباي',
+      'cash_at_workshop' => 'كاش الشركة',
+      _ => '—',
+    };
+
+/// order_payments.state → chip tone.
+StaffChipTone paymentTone(String? s) => switch (s) {
+      'paid' => StaffChipTone.green,
+      'under_review' => StaffChipTone.amber,
+      'due' => StaffChipTone.blue,
+      'rejected' => StaffChipTone.red,
+      _ => StaffChipTone.neutral,
+    };
+
+/// request_status → chip tone.
+StaffChipTone requestStatusTone(String? s) => switch (s) {
+      'delivered' || 'closed' => StaffChipTone.green,
+      'cancelled' || 'rejected' => StaffChipTone.red,
+      'in_production' || 'contracted' || 'ready_for_delivery' =>
+        StaffChipTone.blue,
+      'quoted' || 'negotiating' || 'awaiting_contract' => StaffChipTone.amber,
+      _ => StaffChipTone.neutral,
+    };
+
+/// Money with «ج.م» suffix — single helper replacing per-file _money copies.
+String staffMoneyAr(num? v) => '${formatEgpAr((v ?? 0).toDouble())} ج.م';
+
+/// Warranty months → Arabic label (٦ شهور / سنة / سنتين / ...).
+String warrantyMonthsAr(int? m) => switch (m) {
+      6 => '٦ شهور',
+      12 => 'سنة',
+      24 => 'سنتين',
+      36 => '٣ سنوات',
+      48 => '٤ سنوات',
+      60 => '٥ سنوات',
+      _ => m == null ? '—' : '$m شهر',
+    };

@@ -1,0 +1,405 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../../../core/formatters.dart';
+import '../../theme/staff_type.dart';
+import '../staff_async.dart';
+import '../staff_controls.dart';
+import '../staff_data_display.dart';
+import '../staff_feedback.dart';
+import '../staff_labels.dart';
+import '../staff_scaffold.dart';
+import 'manager_order_screens.dart';
+import 'manager_repository.dart';
+import '../employee/employee_repository.dart';
+
+/// M-09 لوحة المدير — KPI strip + open orders, aggregates only.
+class ManagerDashboardScreen extends ConsumerWidget {
+  const ManagerDashboardScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final dash = ref.watch(managerDashboardProvider);
+    final d0 = dash.valueOrNull ?? const {};
+    final revenue = (d0['monthRevenue'] as num?)?.toDouble() ?? 0;
+    final collected = (d0['monthCollected'] as num?)?.toDouble() ?? 0;
+    final openCount = d0['openCount'] as int? ?? 0;
+    final recent = d0['recent'] as List? ?? const [];
+    return StaffAsyncScaffold<Map<String, dynamic>>(
+      value: dash,
+      title: 'لوحة المدير',
+      subtitle: _todayLabel(),
+      loadingRows: 6,
+      onRetry: () => ref.invalidate(managerDashboardProvider),
+      children: (d) => [
+        StaffKpiStrip(items: [
+              StaffKpi(
+                label: 'إيراد الشهر',
+                value: formatEgpAr(revenue),
+                detail: 'من عروض السعر الحالية',
+              ),
+              StaffKpi(
+                label: 'المحصّل',
+                value: formatEgpAr(collected),
+                detail: revenue > 0
+                    ? formatPercentAr(collected / revenue * 100)
+                    : '—',
+                detailTone: StaffKpiTone.up,
+              ),
+              StaffKpi(
+                label: 'الطلبات المفتوحة',
+                value: formatNumberAr(openCount),
+              ),
+              StaffKpi(
+                label: 'المتبقي',
+                value: formatEgpAr(revenue - collected),
+                detail: 'إيراد − محصّل',
+              ),
+            ]),
+            const SizedBox(height: 16),
+            const StaffSectionHeader(title: 'الطلبات المفتوحة'),
+            if (recent.isEmpty)
+              const StaffEmptyState(title: 'مفيش طلبات')
+            else
+              StaffTable(
+                columns: const [
+                  StaffTableColumn(header: 'الطلب', flex: 2),
+                  StaffTableColumn(header: 'العميل', flex: 3),
+                  StaffTableColumn(header: 'الحالة', flex: 2),
+                  StaffTableColumn(header: 'الإجمالي', flex: 2),
+                ],
+                rows: [
+                  for (final r in recent.take(6))
+                    [
+                      staffCellCode(r['order_number']?.toString() ?? ''),
+                      staffCellName(
+                          r['customer_name']?.toString() ?? '—'),
+                      staffCellText(statusLabelAr(r['status'])),
+                      staffCellAmount(formatEgpAr(0)),
+                    ],
+                ],
+              ),
+      ],
+    );
+  }
+
+  static String _todayLabel() {
+    final now = DateTime.now();
+    const days = [
+      'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس',
+      'الجمعة', 'السبت', 'الأحد'
+    ];
+    return '${days[now.weekday - 1]} ${now.day}/${now.month}';
+  }
+
+  static void _noop() {}
+}
+
+
+// ---------------------------------------------------------------------------
+// M-10 صندوق المهام
+// ---------------------------------------------------------------------------
+
+class ManagerTasksScreen extends ConsumerStatefulWidget {
+  const ManagerTasksScreen({super.key});
+
+  @override
+  ConsumerState<ManagerTasksScreen> createState() =>
+      _ManagerTasksScreenState();
+}
+
+class _ManagerTasksScreenState extends ConsumerState<ManagerTasksScreen> {
+  String _search = '';
+  String _kind = 'الكل';
+
+  static const _kinds = ['الكل', 'دفعات', 'عقود', 'شكاوى', 'رسائل', 'تسعير', 'تسليم'];
+
+  @override
+  Widget build(BuildContext context) {
+    final tasks = ref.watch(managerTasksProvider);
+    return StaffAsyncScaffold<List<Map<String, dynamic>>>(
+      value: tasks,
+      title: 'صندوق المهام',
+      subtitle: 'الكل مفتوح',
+      loadingRows: 6,
+      onRetry: () => ref.invalidate(managerTasksProvider),
+      children: (all) {
+        var list = all;
+        if (_kind != 'الكل') {
+          list = list
+              .where((t) =>
+                  (t['title']?.toString() ?? '')
+                      .contains(_kind) ||
+                  (t['kind']?.toString() ?? '') == _kind)
+              .toList();
+        }
+        if (_search.isNotEmpty) {
+          list = list
+              .where((t) =>
+                  (t['title']?.toString() ?? '')
+                      .contains(_search) ||
+                  (t['order_number']?.toString() ?? '')
+                      .contains(_search))
+              .toList();
+        }
+        final late = list.where((t) {
+          final due = DateTime.tryParse(t['due_at']?.toString() ?? '');
+          return due != null &&
+              due.isBefore(DateTime.now()) &&
+              t['status'] == 'open';
+        }).length;
+          return [
+            StaffFilterBar(
+              hint: 'ابحث في المهام',
+              onChanged: (v) => setState(() => _search = v),
+            ),
+            const SizedBox(height: 8),
+            StaffFilterChips(
+              options: _kinds,
+              selectedIndex: _kinds.indexOf(_kind),
+              onSelect: (i) => setState(() => _kind = _kinds[i]),
+            ),
+            StaffCountRow(span: staffCountSpan([
+              ('${list.length} مهمة', true),
+              ('$late متأخرة', late > 0),
+            ])),
+            if (list.isEmpty)
+              const StaffEmptyState(title: 'مفيش مهام')
+            else
+              for (final t in list)
+                _TaskTile(task: t, onClose: () async {
+                  await Supabase.instance.client.rpc('staff_close_task',
+                      params: {'p_task_id': t['id']});
+                  ref.invalidate(managerTasksProvider);
+                }),
+          ];
+      },
+    );
+  }
+
+  static void _noop() {}
+}
+
+class _TaskTile extends StatelessWidget {
+  const _TaskTile({required this.task, required this.onClose});
+  final Map<String, dynamic> task;
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    final due = DateTime.tryParse(task['due_at']?.toString() ?? '');
+    final late = due != null &&
+        due.isBefore(DateTime.now()) &&
+        task['status'] == 'open';
+    return StaffCard(
+      child: ListTile(
+        contentPadding: EdgeInsets.zero,
+        title: Text(task['title']?.toString() ?? '',
+            style: StaffText.tableName),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (task['order_number'] != null)
+              StaffLtrText(task['order_number'].toString(),
+                  style: StaffText.tableCode),
+            Text(
+              task['priority'] == 'high' ? 'عالية' : 'عادية',
+              style: StaffText.cardKey,
+            ),
+          ],
+        ),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            StaffStatusChip(
+              label: late ? 'متأخرة' : _slaLabel(due),
+              tone: late ? StaffChipTone.red : StaffChipTone.amber,
+            ),
+            IconButton(
+              icon: const Icon(Icons.check_circle_outline, size: 20),
+              onPressed: onClose,
+              tooltip: 'اقفل المهمة',
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  static String _slaLabel(DateTime? due) {
+    if (due == null) return '—';
+    final diff = due.difference(DateTime.now());
+    if (diff.isNegative) return 'متأخرة';
+    if (diff.inHours < 24) return 'بعد ${diff.inHours} س';
+    return 'بعد ${diff.inDays} ي';
+  }
+}
+
+// ---------------------------------------------------------------------------
+// M-11 تفاصيل المهمة
+// ---------------------------------------------------------------------------
+
+class ManagerTaskDetailScreen extends ConsumerWidget {
+  const ManagerTaskDetailScreen({super.key, required this.taskId});
+  final String taskId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tasks = ref.watch(managerTasksProvider);
+    final list = tasks.valueOrNull ?? const <Map<String, dynamic>>[];
+    final t = list.firstWhere((x) => x['id'] == taskId,
+        orElse: () => const {});
+    return StaffAsyncScaffold<List<Map<String, dynamic>>>(
+      value: tasks,
+      title: 'تفاصيل المهمة',
+      subtitle: t['order_number']?.toString() ?? '',
+      loadingRows: 3,
+      children: (_) {
+        if (t.isEmpty) {
+          return const [StaffEmptyState(title: 'المهمة مش موجودة')];
+        }
+        return [
+            StaffCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  StaffLtrText(t['order_number']?.toString() ?? '—',
+                      style: StaffText.tableCode),
+                  const SizedBox(height: 8),
+                  Text(t['title']?.toString() ?? '',
+                      style: StaffText.cardTitle),
+                  const SizedBox(height: 4),
+                  Text(
+                    'الأولوية: ${t['priority'] == 'high' ? 'عالية' : 'عادية'}',
+                    style: StaffText.cardKey,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            StaffButtonRow(children: [
+              Expanded(
+                child: StaffButton(
+                  label: 'اقفل المهمة',
+                  kind: StaffButtonKind.secondary,
+                  onPressed: () async {
+                    await Supabase.instance.client.rpc('staff_close_task',
+                        params: {'p_task_id': taskId});
+                    ref.invalidate(managerTasksProvider);
+                    if (context.mounted) Navigator.of(context).maybePop();
+                  },
+                ),
+              ),
+            ]),
+        ];
+      },
+    );
+  }
+
+  static void _noop() {}
+}
+
+// ---------------------------------------------------------------------------
+// M-12 الطلبات
+// ---------------------------------------------------------------------------
+
+class ManagerOrdersScreen extends ConsumerStatefulWidget {
+  const ManagerOrdersScreen({super.key});
+
+  @override
+  ConsumerState<ManagerOrdersScreen> createState() =>
+      _ManagerOrdersScreenState();
+}
+
+class _ManagerOrdersScreenState extends ConsumerState<ManagerOrdersScreen> {
+  int _chip = 0;
+  String _search = '';
+  static const _chips = ['الكل', 'متأخر', 'النهاردة', 'عروض سعر'];
+
+  @override
+  Widget build(BuildContext context) {
+    final orders = ref.watch(managerOrdersProvider);
+    final all = orders.valueOrNull ?? const <EmployeeOrder>[];
+    var list = all;
+    if (_search.isNotEmpty) {
+      list = list
+          .where((o) =>
+              o.orderNumber.contains(_search) ||
+              o.customerName.contains(_search))
+          .toList();
+    }
+    if (_chip == 1) list = list.where((o) => o.isLate).toList();
+    if (_chip == 2) {
+      final today = DateTime.now();
+      list = list
+          .where((o) =>
+              o.createdAt.year == today.year &&
+              o.createdAt.month == today.month &&
+              o.createdAt.day == today.day)
+          .toList();
+    }
+    if (_chip == 3) {
+      list = list.where((o) => o.status == 'quoted').toList();
+    }
+    final open = all
+        .where((o) =>
+            !const {'delivered', 'cancelled', 'rejected'}.contains(o.status))
+        .length;
+    final quoted = all.where((o) => o.status == 'quoted').length;
+    return StaffAsyncScaffold<List<EmployeeOrder>>(
+      value: orders,
+      title: 'الطلبات',
+      subtitle: 'كل الطلبات',
+      loadingRows: 6,
+      onRetry: () => ref.invalidate(managerOrdersProvider),
+      children: (_) => [
+            StaffFilterBar(
+              hint: 'ابحث برقم الطلب أو اسم العميل',
+              onChanged: (v) => setState(() => _search = v),
+            ),
+            const SizedBox(height: 8),
+            StaffFilterChips(
+              options: [
+                for (var i = 0; i < _chips.length; i++)
+                  i == 1
+                      ? 'متأخر ${all.where((o) => o.isLate).length}'
+                      : _chips[i],
+              ],
+              selectedIndex: _chip,
+              onSelect: (i) => setState(() => _chip = i),
+            ),
+            StaffCountRow(span: staffCountSpan([
+              ('$open مفتوح', true),
+              ('$quoted معروض', false),
+            ])),
+            StaffTable(
+              columns: const [
+                StaffTableColumn(header: 'الطلب', flex: 2),
+                StaffTableColumn(header: 'العميل', flex: 3),
+                StaffTableColumn(header: 'الحالة', flex: 2),
+                StaffTableColumn(header: 'الإجمالي', flex: 2),
+              ],
+              rows: [
+                for (final o in list)
+                  [
+                    staffCellCode(o.orderNumber),
+                    staffCellName(o.customerName,
+                        secondary: o.categoryName),
+                    staffCellText(statusLabelAr(o.status)),
+                    staffCellAmount(formatEgpAr(o.total)),
+                  ],
+              ],
+              onRowTap: (i) => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) =>
+                      ManagerOrderDetailScreen(orderId: list[i].id),
+                ),
+              ),
+            ),
+      ],
+    );
+  }
+
+  static void _noop() {}
+}

@@ -1,0 +1,377 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../../../core/formatters.dart';
+import '../../theme/staff_type.dart';
+import '../staff_async.dart';
+import '../staff_controls.dart';
+import '../staff_data_display.dart';
+import '../staff_feedback.dart';
+import '../staff_labels.dart';
+import '../staff_scaffold.dart';
+import 'resources_edit_screens.dart';
+import 'resources_materials_screens.dart';
+import 'resources_repository.dart';
+
+import '../staff_toast.dart';
+// ---------------------------------------------------------------------------
+// R-06/07/08 المصنّعين
+// ---------------------------------------------------------------------------
+
+class ResourcesManufacturersScreen extends ConsumerWidget {
+  const ResourcesManufacturersScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final cat = ref.watch(resourcesCatalogProvider);
+    return StaffAsyncScaffold<Map<String, dynamic>>(
+      value: cat,
+      title: 'المصنّعين',
+      loadingRows: 5,
+      subtitleOf: (d) => '${(d['manufacturers'] as List).length} مصنّع',
+      children: (d) {
+        final mfrs = d['manufacturers'] as List;
+        final materials = d['materials'] as List;
+        final colorCount = <String, int>{};
+        for (final m in materials) {
+          final mid = (m as Map)['manufacturer_id'] as String;
+          colorCount[mid] = (colorCount[mid] ?? 0) + 1;
+        }
+        return [
+          Row(
+              children: [
+                Expanded(
+                  child: StaffButton(
+                    label: 'أضف مصنّع',
+                    kind: StaffButtonKind.secondary,
+                    expand: false,
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                          builder: (_) => const ResourcesAddManufacturerScreen()),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            StaffCountRow(span: staffCountSpan([
+              ('${mfrs.length} مصنّعين', true),
+              ('${materials.length} خامة', false),
+            ])),
+            for (final m in mfrs)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: StaffCard(
+                  child: ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text((m as Map)['name']?.toString() ?? '',
+                        style: StaffText.tableName),
+                    subtitle: Text(
+                      '${manufacturerKindAr(m['kind']?.toString())} · فئة ${m['price_tier'] ?? '—'} · كتالوج ${m['catalog_year'] ?? '—'} · ${colorCount[m['id']] ?? 0} ألوان',
+                      style: StaffText.cardKey,
+                    ),
+                    trailing: const Icon(Icons.chevron_left),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => ResourcesManufacturerScreen(
+                            manufacturerId: m['id'].toString()),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            const SizedBox(height: 8),
+            const StaffNote(
+              text:
+                  'المصنّع اللي عنده خامات مش بيتحذف · لازم تشيل خاماته الأول.',
+            ),
+        ];
+      },
+    );
+  }
+
+  static void _noop() {}
+}
+
+/// R-07 مصنّع · التفاصيل
+class ResourcesManufacturerScreen extends ConsumerWidget {
+  const ResourcesManufacturerScreen({super.key, required this.manufacturerId});
+  final String manufacturerId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final d = ref.watch(resourcesManufacturerProvider(manufacturerId));
+    return StaffAsyncScaffold<Map<String, dynamic>>(
+      value: d,
+      title: 'المصنّع',
+      loadingRows: 3,
+      titleOf: (m) => (m['manufacturer'] as Map)['name']?.toString() ?? '',
+      subtitleOf: (m) => '${(m['colors'] as List).length} خامة',
+      onClose: staffClose(context),
+      children: (m) {
+        final mfr = m['manufacturer'] as Map;
+        final colors = m['colors'] as List;
+        return [
+          StaffKeyValueCard(
+              title: 'المصنّع',
+              rows: [
+                StaffKeyValue(label: 'الاسم', value: mfr['name']?.toString() ?? '—'),
+                StaffKeyValue(
+                    label: 'النوع', value: manufacturerKindAr(mfr['kind']?.toString())),
+                StaffKeyValue(
+                    label: 'الفئة', value: '${mfr['price_tier'] ?? '—'} من ٣'),
+                StaffKeyValue(
+                    label: 'سنة الكتالوج',
+                    value: mfr['catalog_year']?.toString() ?? '—'),
+              ],
+            ),
+            const SizedBox(height: 12),
+            StaffSectionHeader(title: 'خاماته · ${colors.length}'),
+            for (final c in colors)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: StaffCard(
+                  child: ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Row(
+                      children: [
+                        StaffLtrText((c as Map)['code']?.toString() ?? '',
+                            style: StaffText.tableCode),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(c['name_ar']?.toString() ?? '',
+                              style: StaffText.tableName),
+                        ),
+                      ],
+                    ),
+                    subtitle: Text(
+                      c['board_price'] != null
+                          ? '${formatEgpAr((c['board_price'] as num).toDouble())} / ${c['price_unit'] ?? 'لوح'}'
+                          : 'سعر اللوح ناقص',
+                      style: StaffText.cardKey,
+                    ),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => ResourcesMaterialScreen(
+                            colorId: c['id'].toString()),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            const SizedBox(height: 12),
+            const StaffNote(
+              text:
+                  'تعديل المصنّع بيأثر على كل خاماته في تطبيق العميل على طول.',
+            ),
+            const SizedBox(height: 16),
+            StaffButtonRow(children: [
+              Expanded(
+                child: StaffButton(
+                  label: 'أضف خامة',
+                  kind: StaffButtonKind.secondary,
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => ResourcesAddMaterialScreen(),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: StaffButton(
+                  label: 'حذف المصنّع',
+                  kind: StaffButtonKind.destructive,
+                  onPressed: colors.isEmpty ? () => _delete(context, ref) : null,
+                ),
+              ),
+            ]),
+        ];
+      },
+    );
+  }
+
+  Future<void> _delete(BuildContext context, WidgetRef ref) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('حذف المصنّع'),
+        content: const Text('المصنّع مفيهوش خامات — تأكيد الحذف؟'),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('إلغاء')),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('احذف')),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    try {
+      await Supabase.instance.client
+          .from('manufacturers')
+          .delete()
+          .eq('id', manufacturerId).timeout(const Duration(seconds: 20));
+      ref.invalidate(resourcesCatalogProvider);
+      if (context.mounted) Navigator.of(context).pop();
+    } catch (e) {
+      if (context.mounted) {
+        staffToast(context, 'فشل: ${staffErrorMessage(e)}', kind: StaffToastKind.error);
+      }
+    }
+  }
+
+  static void _noop() {}
+}
+
+/// R-08 إضافة مصنّع
+class ResourcesAddManufacturerScreen extends ConsumerStatefulWidget {
+  const ResourcesAddManufacturerScreen({super.key});
+
+  @override
+  ConsumerState<ResourcesAddManufacturerScreen> createState() =>
+      _ResourcesAddManufacturerScreenState();
+}
+
+class _ResourcesAddManufacturerScreenState
+    extends ConsumerState<ResourcesAddManufacturerScreen> {
+  final _name = TextEditingController();
+  String _kind = 'mdf';
+  int _tier = 1;
+  int _year = DateTime.now().year;
+  bool _busy = false;
+
+  static const _kinds = [
+    ('mdf', 'MDF'),
+    ('countertop', 'كونتر'),
+    ('veneer', 'قشرة'),
+    ('acrylic', 'أكريليك'),
+    ('marble', 'رخام'),
+    ('other', 'أخرى'),
+  ];
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    if (_name.text.trim().isEmpty) return;
+    setState(() => _busy = true);
+    try {
+      await Supabase.instance.client.from('manufacturers').insert({
+        'name': _name.text.trim(),
+        'kind': _kind,
+        'price_tier': _tier,
+        'catalog_year': _year,
+        'status': 'approved',
+      });
+      ref.invalidate(resourcesCatalogProvider);
+      if (mounted) Navigator.of(context).pop();
+    } catch (e) {
+      if (mounted) {
+        staffToast(context, 'فشل: ${staffErrorMessage(e)}', kind: StaffToastKind.error);
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cat = ref.watch(resourcesCatalogProvider);
+    return StaffAsyncScaffold<Map<String, dynamic>>(
+      value: cat,
+      title: 'إضافة مصنّع',
+      subtitle: 'كتالوج',
+      loadingRows: 3,
+      onClose: staffClose(context),
+      children: (d) {
+        final mfrs = d['manufacturers'] as List;
+        return [
+          StaffCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('بيانات المصنّع', style: StaffText.cardTitle),
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: _name,
+                    decoration: const InputDecoration(hintText: 'الاسم'),
+                  ),
+                  const SizedBox(height: 8),
+                  Text('النوع', style: StaffText.cardKey),
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      for (final k in _kinds)
+                        StaffChip(
+                          label: k.$2,
+                          selected: _kind == k.$1,
+                          onTap: () => setState(() => _kind = k.$1),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Text('الفئة', style: StaffText.cardKey),
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      for (var t = 1; t <= 3; t++)
+                        StaffChip(
+                          label: '$t',
+                          selected: _tier == t,
+                          onTap: () => setState(() => _tier = t),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            StaffCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('قبل ما تضيف · شوف لو موجود', style: StaffText.cardTitle),
+                  const SizedBox(height: 8),
+                  for (final m in mfrs.take(5))
+                    Text(
+                      '${(m as Map)['name']} · ${manufacturerKindAr(m['kind']?.toString())}',
+                      style: StaffText.cardBody,
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 8),
+            const StaffNote(
+              text:
+                  'المصنّع نفسه مش بيظهر للعميل · اللي بيظهر خاماته وألوانه.',
+            ),
+            const SizedBox(height: 16),
+            StaffButtonRow(children: [
+              Expanded(
+                child: StaffButton(
+                  label: 'احفظ المصنّع',
+                  onPressed: _busy || _name.text.trim().isEmpty ? null : _save,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: StaffButton(
+                  label: 'إلغاء',
+                  kind: StaffButtonKind.secondary,
+                  onPressed: () => Navigator.of(context).maybePop(),
+                ),
+              ),
+            ]),
+        ];
+      },
+    );
+  }
+
+  static void _noop() {}
+}
+
