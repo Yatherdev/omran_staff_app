@@ -1,0 +1,226 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../../../data/auth_repository.dart';
+
+// ---------------------------------------------------------------------------
+// Providers
+// ---------------------------------------------------------------------------
+
+/// M-34: orders in production (in_production / ready_for_delivery) with
+/// current stage and contract delivery date.
+final managerProductionProvider =
+    FutureProvider<List<Map<String, dynamic>>>((ref) async {
+  ref.watch(authStateProvider);
+  final client = Supabase.instance.client;
+  final reqs = await client
+      .from('requests')
+      .select('id, order_number, status, customer_id, created_at')
+      .inFilter('status', ['in_production', 'ready_for_delivery'])
+      .eq('draft', false)
+      .order('created_at');
+  if ((reqs as List).isEmpty) return const [];
+  final ids = [for (final r in reqs) (r as Map)['id'] as String];
+  final results = await Future.wait([
+    client.from('profiles').select('id, full_name').inFilter('id', [
+      for (final r in reqs)
+        if ((r as Map)['customer_id'] != null)
+          (r as Map)['customer_id'] as String
+    ]),
+    client.from('categories').select('id, name_ar'),
+    client.from('requests').select('id, category_id').inFilter('id', ids),
+    client.from('order_stages')
+        .select('request_id, stage_key, expected_on, created_at')
+        .inFilter('request_id', ids)
+        .order('created_at', ascending: false),
+    client.from('production_stage_defs').select('key, name_ar'),
+    client.from('order_contracts')
+        .select('request_id, delivery_date')
+        .inFilter('request_id', ids),
+  ]);
+  final nameOf = {
+    for (final p in results[0] as List) (p as Map)['id']: p['full_name']
+  };
+  final custOf = {
+    for (final r in reqs)
+      (r as Map)['id']: nameOf[(r as Map)['customer_id']]
+  };
+  final catOfReq = {
+    for (final r in results[2] as List) (r as Map)['id']: r['category_id']
+  };
+  final cats = await client
+      .from('categories')
+      .select('id, name_ar')
+      .inFilter('id', [
+        for (final c in catOfReq.values)
+          if (c != null) c as String
+      ]);
+  final catName = {for (final c in cats as List) (c as Map)['id']: c['name_ar']};
+  final stageNames = {
+    for (final d in results[4] as List) (d as Map)['key']: d['name_ar']
+  };
+  // latest stage row per request
+  final latestStage = <String, Map>{};
+  for (final s in results[3] as List) {
+    final m = s as Map;
+    latestStage.putIfAbsent(m['request_id'] as String, () => m);
+  }
+  final delOf = {
+    for (final c in results[5] as List) (c as Map)['request_id']: c['delivery_date']
+  };
+  return [
+    for (final r in reqs)
+      {
+        ...(r as Map),
+        'customer_name': custOf[r['id']],
+        'category_name': catName[catOfReq[r['id']]],
+        'stage_key': latestStage[r['id']]?['stage_key'],
+        'stage_name': stageNames[latestStage[r['id']]?['stage_key']],
+        'delivery_date': delOf[r['id']],
+      }
+  ];
+});
+
+/// M-37/M-38: bookings with customer names.
+final managerBookingsProvider =
+    FutureProvider<List<Map<String, dynamic>>>((ref) async {
+  ref.watch(authStateProvider);
+  final client = Supabase.instance.client;
+  final rows = await client
+      .from('bookings')
+      .select('id, request_id, customer_id, kind, scheduled_at, status, note, created_at')
+      .order('scheduled_at', ascending: false)
+      .limit(200).timeout(const Duration(seconds: 20));
+  final bookings = [for (final r in rows as List) Map<String, dynamic>.from(r as Map)];
+  final custIds = [for (final b in bookings) b['customer_id'] as String];
+  final profiles = custIds.isEmpty
+      ? <dynamic>[]
+      : await client
+          .from('profiles')
+          .select('id, full_name, phone')
+          .inFilter('id', custIds).timeout(const Duration(seconds: 20));
+  final nameOf = {for (final p in profiles as List) (p as Map)['id']: p};
+  final reqIds = [
+    for (final b in bookings)
+      if (b['request_id'] != null) b['request_id'] as String
+  ];
+  final reqs = reqIds.isEmpty
+      ? <dynamic>[]
+      : await client
+          .from('requests')
+          .select('id, order_number')
+          .inFilter('id', reqIds).timeout(const Duration(seconds: 20));
+  final numOf = {for (final r in reqs as List) (r as Map)['id']: r['order_number']};
+  return [
+    for (final b in bookings)
+      {
+        ...b,
+        'customer_name': (nameOf[b['customer_id']] as Map?)?['full_name'],
+        'phone': (nameOf[b['customer_id']] as Map?)?['phone'],
+        'order_number': numOf[b['request_id']],
+      }
+  ];
+});
+
+/// M-41: all conversations with last message + request link.
+final managerConversationsProvider =
+    FutureProvider<List<Map<String, dynamic>>>((ref) async {
+  ref.watch(authStateProvider);
+  final client = Supabase.instance.client;
+  final convs = await client
+      .from('conversations')
+      .select('id, request_id, customer_id, status, updated_at')
+      .order('updated_at', ascending: false)
+      .limit(100).timeout(const Duration(seconds: 20));
+  final list = [for (final c in convs as List) Map<String, dynamic>.from(c as Map)];
+  final reqIds = [
+    for (final c in list)
+      if (c['request_id'] != null) c['request_id'] as String
+  ];
+  final custIds = [for (final c in list) c['customer_id'] as String];
+  final results = await Future.wait([
+    reqIds.isEmpty
+        ? Future.value(<dynamic>[])
+        : client.from('requests').select('id, order_number').inFilter('id', reqIds),
+    custIds.isEmpty
+        ? Future.value(<dynamic>[])
+        : client.from('profiles').select('id, full_name').inFilter('id', custIds),
+  ]);
+  final numOf = {for (final r in results[0] as List) (r as Map)['id']: r['order_number']};
+  final nameOf = {for (final p in results[1] as List) (p as Map)['id']: p['full_name']};
+  return [
+    for (final c in list)
+      {
+        ...c,
+        'order_number': numOf[c['request_id']],
+        'customer_name': nameOf[c['customer_id']],
+      }
+  ];
+});
+
+/// M-44..M-47: deliveries with request/customer/payment joins.
+final managerDeliveriesProvider =
+    FutureProvider<List<Map<String, dynamic>>>((ref) async {
+  ref.watch(authStateProvider);
+  final client = Supabase.instance.client;
+  final rows = await client
+      .from('deliveries')
+      .select('''
+        id, request_id, customer_id, delivered_at, rating, review,
+        warranty_months, warranty_start, warranty_end,
+        outstanding_amount_egp, review_requested_at, review_notes,
+        decision, decided_at
+      ''')
+      .order('delivered_at', ascending: false)
+      .limit(100).timeout(const Duration(seconds: 20));
+  final dels = [for (final r in rows as List) Map<String, dynamic>.from(r as Map)];
+  final reqIds = [for (final d in dels) d['request_id'] as String];
+  final custIds = [for (final d in dels) d['customer_id'] as String];
+  final results = await Future.wait([
+    reqIds.isEmpty
+        ? Future.value(<dynamic>[])
+        : client.from('requests').select('id, order_number').inFilter('id', reqIds),
+    custIds.isEmpty
+        ? Future.value(<dynamic>[])
+        : client.from('profiles').select('id, full_name').inFilter('id', custIds),
+    reqIds.isEmpty
+        ? Future.value(<dynamic>[])
+        : client.from('order_payments')
+            .select('request_id, amount_egp, state')
+            .inFilter('request_id', reqIds),
+  ]);
+  final numOf = {for (final r in results[0] as List) (r as Map)['id']: r['order_number']};
+  final nameOf = {for (final p in results[1] as List) (p as Map)['id']: p['full_name']};
+  final paidOf = <String, double>{};
+  for (final p in results[2] as List) {
+    final m = p as Map;
+    if (m['state'] == 'paid') {
+      paidOf[m['request_id'] as String] =
+          (paidOf[m['request_id']] ?? 0) +
+          ((m['amount_egp'] as num?)?.toDouble() ?? 0);
+    }
+  }
+  return [
+    for (final d in dels)
+      {
+        ...d,
+        'order_number': numOf[d['request_id']],
+        'customer_name': nameOf[d['customer_id']],
+        'paid': paidOf[d['request_id']] ?? 0,
+      }
+  ];
+});
+
+/// M-48: active warranties = deliveries with warranty_end in future.
+final managerWarrantiesProvider =
+    FutureProvider<List<Map<String, dynamic>>>((ref) async {
+  final all = await ref.watch(managerDeliveriesProvider.future);
+  final now = DateTime.now();
+  return [
+    for (final d in all)
+      if (d['warranty_end'] != null &&
+          DateTime.tryParse(d['warranty_end'].toString())?.isAfter(now) ==
+              true)
+        d
+  ];
+});

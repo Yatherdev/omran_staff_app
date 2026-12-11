@@ -1,0 +1,519 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../core/boot_log.dart';
+import '../../data/auth_repository.dart';
+import '../theme/staff_type.dart';
+import 'auth/staff_account_screen.dart';
+import 'auth/staff_login_screen.dart';
+import 'auth/staff_session.dart';
+import 'auth/staff_system_screens.dart';
+import 'employee/employee_comm_screens.dart';
+import 'employee/employee_order_screens.dart';
+import 'employee/employee_orders_screen.dart';
+import 'employee/employee_tabs_screens.dart';
+import 'manager/manager_bookings_screens.dart';
+import 'manager/manager_comms_screens.dart';
+import 'manager/manager_delivery_screens.dart';
+import 'manager/manager_hub_screens.dart';
+import 'manager/manager_admin_screens.dart';
+import 'manager/manager_customers_screen.dart';
+import 'manager/manager_money_screens.dart';
+import 'manager/manager_payments_screens.dart';
+import 'manager/manager_staff_account_screens.dart';
+import 'manager/manager_team_screens.dart';
+import 'manager/manager_production_screen.dart';
+import 'manager/manager_screens.dart';
+import 'production/production_misc_screens.dart';
+import 'production/production_orders_screens.dart';
+import 'resources/resources_customer_view_screen.dart';
+import 'resources/resources_manufacturers_screens.dart';
+import 'resources/resources_materials_screens.dart';
+import 'staff_controls.dart';
+import 'staff_data_display.dart';
+import 'staff_gallery.dart';
+import 'staff_scaffold.dart';
+import 'staff_shell.dart';
+
+/// Phase-1 role home: the shell with the role's nav exists; each tab
+/// body is filled by its phase (2 employee, 3 manager, 4 production,
+/// 5 resources).
+class StaffRoleHome extends ConsumerStatefulWidget {
+  const StaffRoleHome({super.key, required this.session});
+  final StaffSession session;
+
+  static const _labels = {
+    'employee': ['الطلبات', 'المتابعة', 'الفلوس', 'اليوم', 'المزيد'],
+    'manager': ['اليوم', 'الطلبات', 'الفلوس', 'المتابعة', 'المزيد'],
+    'production': ['الإنتاج', 'المهام', 'المزيد'],
+    'resources': ['الكتالوج', 'المصنّعين', 'المزيد'],
+  };
+  static const _icons = {
+    'employee': [
+      Icons.assignment_outlined,
+      Icons.event_note_outlined,
+      Icons.payments_outlined,
+      Icons.today_outlined,
+      Icons.more_horiz,
+    ],
+    'manager': [
+      Icons.assignment_outlined,
+      Icons.event_note_outlined,
+      Icons.payments_outlined,
+      Icons.today_outlined,
+      Icons.more_horiz,
+    ],
+    'production': [
+      Icons.precision_manufacturing_outlined,
+      Icons.checklist_outlined,
+      Icons.more_horiz,
+    ],
+    'resources': [
+      Icons.inventory_2_outlined,
+      Icons.factory_outlined,
+      Icons.more_horiz,
+    ],
+  };
+
+  @override
+  ConsumerState<StaffRoleHome> createState() => _StaffRoleHomeState();
+}
+
+class _StaffRoleHomeState extends ConsumerState<StaffRoleHome> {
+  int _index = 0;
+
+  Widget _tabBody(StaffSession session, int index) {
+    switch (session.area) {
+      case 'employee':
+        return switch (index) {
+          0 => const EmployeeOrdersScreen(),
+          1 => const EmployeeNewOrdersScreen(),
+          2 => const EmployeeMoneyScreen(), // «الفلوس»
+          3 => const EmployeeNotificationsScreen(), // «اليوم»
+          _ => const _EmployeeMoreHub(), // «المزيد»
+        };
+      case 'manager':
+        return switch (index) {
+          0 => const ManagerDashboardScreen(), // «اليوم» M-09
+          1 => const ManagerOrdersScreen(), // «الطلبات» M-12
+          2 => const ManagerPaymentsScreen(), // «الفلوس» M-27
+          3 => const _ManagerFollowUpHub(), // «المتابعة»
+          _ => const _ManagerMoreHub(), // «المزيد»
+        };
+      case 'production':
+        return switch (index) {
+          0 => const ProductionOrdersScreen(), // «الإنتاج» P-01
+          1 => const ProductionNotificationsScreen(), // «المهام» → P-11
+          _ => const _ProductionMoreHub(), // «المزيد»
+        };
+      case 'resources':
+        return switch (index) {
+          0 => const ResourcesMaterialsScreen(), // «الكتالوج» R-01
+          1 => const ResourcesManufacturersScreen(), // «المصنّعين» R-06
+          _ => const _ResourcesMoreHub(), // «المزيد»
+        };
+      default:
+        return StaffAreaPlaceholder(
+          area: session.area,
+          tab: StaffRoleHome._labels[session.area]![
+              index.clamp(0, StaffRoleHome._labels[session.area]!.length - 1)],
+        );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final labels =
+        StaffRoleHome._labels[widget.session.area] ??
+        StaffRoleHome._labels['employee']!;
+    final icons =
+        StaffRoleHome._icons[widget.session.area] ??
+        StaffRoleHome._icons['employee']!;
+    return StaffShell(
+      destinations: [
+        for (var i = 0; i < labels.length; i++)
+          StaffDestination(label: labels[i], icon: icons[i]),
+      ],
+      currentIndex: _index,
+      onDestinationSelected: (i) => setState(() => _index = i),
+      child: _tabBody(widget.session, _index),
+    );
+  }
+}
+
+class _SessionGateLoading extends StatelessWidget {
+  const _SessionGateLoading();
+
+  @override
+  Widget build(BuildContext context) {
+    return StaffScaffold(
+      appBar: StaffAppBar(title: '…', onClose: () {}),
+      body: const StaffBody(
+        children: [Center(child: CircularProgressIndicator())],
+      ),
+    );
+  }
+}
+
+/// Shown when the staff gate fails or returns no session on /home —
+/// never a blank screen.
+class _SessionGateError extends ConsumerWidget {
+  const _SessionGateError();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return StaffScaffold(
+      appBar: StaffAppBar(title: 'الحساب', onClose: () {}),
+      body: StaffBody(
+        children: [
+          StaffNote(
+            text: 'مش قادرين نتحقق من حساب الموظف. اتأكد من الاتصال وحاول تاني.',
+          ),
+          const SizedBox(height: 16),
+          StaffButton(
+            label: 'حاول تاني',
+            onPressed: () => ref.invalidate(staffSessionProvider),
+          ),
+          const SizedBox(height: 10),
+          Center(
+            child: StaffButton(
+              label: 'تسجيل الدخول',
+              kind: StaffButtonKind.tertiary,
+              onPressed: () => context.go('/auth/login'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class StaffAreaPlaceholder extends StatelessWidget {
+  const StaffAreaPlaceholder({super.key, required this.area, required this.tab});
+  final String area;
+  final String tab;
+
+  @override
+  Widget build(BuildContext context) {
+    final phase = switch (area) {
+      'employee' => '2',
+      'manager' => '3',
+      'production' => '4',
+      _ => '5',
+    };
+    return StaffScaffold(
+      appBar: StaffAppBar(title: tab, onClose: () {}),
+      body: StaffBody(
+        children: [ Center(
+          child: Text(
+            'منطقة $area — $tab\nالشاشات بتتبني في Phase $phase',
+            textAlign: TextAlign.center,
+            style: StaffText.stateBody,
+          ),
+        )],
+      ),
+    );
+  }
+}
+
+/// Reads the staff gate without letting a transient failure bounce the
+/// user: true = active staff, false = definitively not staff, null =
+/// unknown (network/RPC error — leave navigation alone).
+Future<bool?> _trySession(Ref ref) async {
+  try {
+    return await ref
+        .read(staffSessionProvider.future)
+        .timeout(const Duration(seconds: 15))
+        .then((s) => s != null);
+  } catch (_) {
+    return null;
+  }
+}
+
+/// GoRouter for the staff app: auth gate on my_app_kind + staff_members.
+final staffRouterProvider = Provider<GoRouter>((ref) {
+  final authRepo = ref.watch(authRepositoryProvider);
+  var loggedIn = authRepo.isSignedIn;
+  final notifier = ValueNotifier(0);
+  final sub = authRepo.authStates.listen((_) {
+    loggedIn = authRepo.isSignedIn;
+    notifier.value++;
+  });
+  ref.onDispose(() {
+    sub.cancel();
+    notifier.dispose();
+  });
+
+  return GoRouter(
+    initialLocation: '/',
+    refreshListenable: notifier,
+    redirect: (context, state) async {
+      final loc = state.matchedLocation;
+      debugPrint('ROUTER redirect: $loc loggedIn=$loggedIn');
+      bootLog('router: redirect $loc loggedIn=$loggedIn');
+      final onAuth = loc.startsWith('/auth/');
+      final publicScreens =
+          loc == '/maintenance' ||
+          loc == '/force-update' ||
+          loc == '/gallery';
+
+      if (!loggedIn && !onAuth && !publicScreens) return '/auth/login';
+      if (loggedIn && onAuth) {
+        final session = await _trySession(ref);
+        if (session == true) return '/home';
+        return null; // not staff: stay on login (M-04 state)
+      }
+      // Every protected route requires an active staff session —
+      // not just /home, so /account etc. can't be reached signed-out
+      // or as a customer.
+      if (loggedIn && !onAuth && !publicScreens) {
+        final session = await _trySession(ref);
+        if (session == false) return '/auth/login';
+      }
+      return null;
+    },
+    routes: [
+      GoRoute(path: '/', redirect: (_, __) => '/home'),
+      GoRoute(
+        path: '/home',
+        builder: (_, __) {
+          final sessionAsync = ref.watch(staffSessionProvider);
+          return sessionAsync.when(
+            data: (session) =>
+                session == null ? const _SessionGateError() : StaffRoleHome(session: session),
+            loading: () => const _SessionGateLoading(),
+            error: (_, __) => const _SessionGateError(),
+          );
+        },
+      ),
+      GoRoute(
+        path: '/auth/login',
+        builder: (_, __) => const StaffLoginScreen(),
+      ),
+      GoRoute(
+        path: '/maintenance',
+        builder: (_, __) => const StaffMaintenanceScreen(),
+      ),
+      GoRoute(
+        path: '/force-update',
+        builder: (_, __) => const StaffForceUpdateScreen(),
+      ),
+      GoRoute(
+        path: '/account',
+        builder: (_, __) => const StaffAccountScreen(),
+      ),
+      GoRoute(
+        path: '/gallery',
+        builder: (_, __) => const StaffGalleryScreen(),
+      ),
+    ],
+  );
+});
+
+/// Employee «المزيد» — conversations, complaints, account.
+class _EmployeeMoreHub extends StatelessWidget {
+  const _EmployeeMoreHub();
+
+  @override
+  Widget build(BuildContext context) {
+    return StaffHubScreen(
+      title: 'المزيد',
+      subtitle: 'المحادثات والشكاوى والحساب',
+      items: [
+        StaffHubItem(
+          label: 'المحادثات',
+          subtitle: 'محادثات طلباتك مع العملاء',
+          screen: const EmployeeConversationsScreen(),
+        ),
+        StaffHubItem(
+          label: 'الشكاوى',
+          subtitle: 'شكاوى العملاء',
+          screen: const EmployeeComplaintsScreen(),
+        ),
+        StaffHubItem(
+          label: 'الملف والحساب',
+          subtitle: 'بياناتك وتسجيل الخروج',
+          screen: const StaffAccountScreen(),
+        ),
+      ],
+    );
+  }
+}
+
+/// «المتابعة» hub — production, bookings, conversations, complaints,
+/// deliveries, warranties, refunds, margins (M-31..M-48).
+class _ManagerFollowUpHub extends StatelessWidget {
+  const _ManagerFollowUpHub();
+
+  @override
+  Widget build(BuildContext context) {
+    return StaffHubScreen(
+      title: 'المتابعة',
+      subtitle: 'الإنتاج والحجوزات والمتابعة',
+      items: [
+        StaffHubItem(
+          label: 'الإنتاج',
+          subtitle: 'أوامر التصنيع المفتوحة',
+          screen: const ManagerProductionScreen(),
+        ),
+        StaffHubItem(
+          label: 'الحجوزات',
+          subtitle: 'المعاينات والقياسات والتسليم',
+          screen: const ManagerBookingsScreen(),
+        ),
+        StaffHubItem(
+          label: 'تقويم الورشة',
+          subtitle: 'مواعيد الشهر على التقويم',
+          screen: const ManagerBookingsScreen(calendar: true),
+        ),
+        StaffHubItem(
+          label: 'المحادثات',
+          subtitle: 'محادثات الطلبات مع العملاء',
+          screen: const ManagerConversationsScreen(),
+        ),
+        StaffHubItem(
+          label: 'الشكاوى',
+          subtitle: 'شكاوى العملاء',
+          screen: const ManagerComplaintsScreen(),
+        ),
+        StaffHubItem(
+          label: 'طلبات فيها باقي',
+          subtitle: 'تسليمات مستنية مراجعتك',
+          screen: const ManagerUnpaidDeliveriesScreen(),
+        ),
+        StaffHubItem(
+          label: 'تم التسليم',
+          subtitle: 'سجل التسليمات',
+          screen: const ManagerDeliveredScreen(),
+        ),
+        StaffHubItem(
+          label: 'الضمانات',
+          subtitle: 'الضمانات السارية',
+          screen: const ManagerWarrantiesScreen(),
+        ),
+        StaffHubItem(
+          label: 'الاستردادات',
+          subtitle: 'استردادات المدفوعات',
+          screen: const ManagerRefundsScreen(),
+        ),
+        StaffHubItem(
+          label: 'الهوامش',
+          subtitle: 'هامش كل طلب',
+          screen: const ManagerMarginsScreen(),
+        ),
+      ],
+    );
+  }
+}
+
+/// «المزيد» hub — customers, team, permissions, settings, reports,
+/// audit (M-49..M-61).
+class _ManagerMoreHub extends StatelessWidget {
+  const _ManagerMoreHub();
+
+  @override
+  Widget build(BuildContext context) {
+    return StaffHubScreen(
+      title: 'المزيد',
+      subtitle: 'العملاء والفريق والإعدادات والتقارير',
+      items: [
+        StaffHubItem(
+          label: 'العملاء',
+          subtitle: 'كل عملاء التطبيق',
+          screen: const ManagerCustomersScreen(),
+        ),
+        StaffHubItem(
+          label: 'إدارة الفريق',
+          subtitle: 'الموظفين والأدوار',
+          screen: const ManagerTeamScreen(),
+        ),
+        StaffHubItem(
+          label: 'موظف جديد',
+          subtitle: 'إنشاء حساب موظف (المالك)',
+          screen: const ManagerCreateStaffScreen(),
+        ),
+        StaffHubItem(
+          label: 'مصفوفة الصلاحيات',
+          subtitle: 'صلاحيات كل دور',
+          screen: const ManagerPermissionsScreen(),
+        ),
+        StaffHubItem(
+          label: 'الإعدادات',
+          subtitle: 'إعدادات الشركة والشروط والتواصل',
+          screen: const ManagerSettingsScreen(),
+        ),
+        StaffHubItem(
+          label: 'التقارير',
+          subtitle: 'الإيراد والتحصيل والهوامش',
+          screen: const ManagerReportsScreen(),
+        ),
+        StaffHubItem(
+          label: 'سجل الإجراءات',
+          subtitle: 'audit log',
+          screen: const ManagerAuditScreen(),
+        ),
+        StaffHubItem(
+          label: 'الملف والحساب',
+          subtitle: 'بياناتك وتسجيل الخروج',
+          screen: const StaffAccountScreen(),
+        ),
+      ],
+    );
+  }
+}
+
+/// Production «المزيد» — offline queue + notifications entry.
+class _ProductionMoreHub extends StatelessWidget {
+  const _ProductionMoreHub();
+
+  @override
+  Widget build(BuildContext context) {
+    return StaffHubScreen(
+      title: 'المزيد',
+      subtitle: 'الإشعارات والطابور',
+      items: [
+        StaffHubItem(
+          label: 'الإشعارات',
+          subtitle: 'إشعارات الأوامر',
+          screen: const ProductionNotificationsScreen(),
+        ),
+        StaffHubItem(
+          label: 'بدون اتصال',
+          subtitle: 'طابور المراحل والصور',
+          screen: const ProductionOfflineScreen(),
+        ),
+        StaffHubItem(
+          label: 'الملف والحساب',
+          subtitle: 'بياناتك وتسجيل الخروج',
+          screen: const StaffAccountScreen(),
+        ),
+      ],
+    );
+  }
+}
+
+/// Resources «المزيد» — customer view preview.
+class _ResourcesMoreHub extends StatelessWidget {
+  const _ResourcesMoreHub();
+
+  @override
+  Widget build(BuildContext context) {
+    return StaffHubScreen(
+      title: 'المزيد',
+      subtitle: 'معاينة العميل',
+      items: [
+        StaffHubItem(
+          label: 'اللي العميل شايفه',
+          subtitle: 'الخامات الظاهرة للعميل',
+          screen: const ResourcesCustomerViewScreen(),
+        ),
+        StaffHubItem(
+          label: 'الملف والحساب',
+          subtitle: 'بياناتك وتسجيل الخروج',
+          screen: const StaffAccountScreen(),
+        ),
+      ],
+    );
+  }
+}

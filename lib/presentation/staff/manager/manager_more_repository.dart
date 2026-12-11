@@ -1,0 +1,128 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../../../data/auth_repository.dart';
+
+/// M-49: customers = profiles that are not staff.
+final managerCustomersProvider =
+    FutureProvider<List<Map<String, dynamic>>>((ref) async {
+  ref.watch(authStateProvider);
+  final client = Supabase.instance.client;
+  final profiles = await client
+      .from('profiles')
+      .select('id, full_name, phone, area, created_at')
+      .order('created_at', ascending: false)
+      .limit(200).timeout(const Duration(seconds: 20));
+  final list = [for (final p in profiles as List) Map<String, dynamic>.from(p as Map)];
+  final staffRows = await client.from('staff_members').select('profile_id').timeout(const Duration(seconds: 20));
+  final staffIds = {
+    for (final s in staffRows as List) (s as Map)['profile_id']
+  };
+  final custIds = [for (final p in list) p['id'] as String];
+  final reqs = custIds.isEmpty
+      ? <dynamic>[]
+      : await client
+          .from('requests')
+          .select('customer_id')
+          .inFilter('customer_id', custIds)
+          .eq('draft', false).timeout(const Duration(seconds: 20));
+  final countOf = <String, int>{};
+  for (final r in reqs as List) {
+    final cid = (r as Map)['customer_id'] as String;
+    countOf[cid] = (countOf[cid] ?? 0) + 1;
+  }
+  return [
+    for (final p in list)
+      if (!staffIds.contains(p['id']))
+        {...p, 'orders': countOf[p['id']] ?? 0}
+  ];
+});
+
+/// M-51: staff members with roles.
+final managerStaffProvider =
+    FutureProvider<List<Map<String, dynamic>>>((ref) async {
+  ref.watch(authStateProvider);
+  final client = Supabase.instance.client;
+  final rows = await client
+      .from('staff_members')
+      .select('profile_id, is_active, employee_code, created_at')
+      .order('created_at').timeout(const Duration(seconds: 20));
+  final members = [for (final r in rows as List) Map<String, dynamic>.from(r as Map)];
+  final profIds = [for (final m in members) m['profile_id'] as String];
+  final results = await Future.wait([
+    profIds.isEmpty
+        ? Future.value(<dynamic>[])
+        : client
+            .from('profiles')
+            .select('id, full_name, email, phone')
+            .inFilter('id', profIds),
+    client.from('staff_roles').select('staff_id, role'),
+  ]);
+  final profilesOf = <String, Map<String, dynamic>>{
+    for (final p in results[0] as List)
+      (p as Map)['id'] as String: Map<String, dynamic>.from(p as Map),
+  };
+  final nameOf = {for (final e in profilesOf.entries) e.key: e.value['full_name']};
+  final rolesOf = <String, List<String>>{};
+  for (final r in results[1] as List) {
+    final m = r as Map;
+    rolesOf.putIfAbsent(m['staff_id'] as String, () => []).add(m['role'] as String);
+  }
+  return [
+    for (final m in members)
+      {
+        ...m,
+        'name': nameOf[m['profile_id']],
+        'email': profilesOf[m['profile_id']]?['email'],
+        'phone': profilesOf[m['profile_id']]?['phone'],
+        'roles': rolesOf[m['profile_id']] ?? const [],
+      }
+  ];
+});
+
+/// M-55/56: app_config key-values.
+final appConfigProvider =
+    FutureProvider<Map<String, dynamic>>((ref) async {
+  ref.watch(authStateProvider);
+  final rows = await Supabase.instance.client
+      .from('app_config')
+      .select('key, value').timeout(const Duration(seconds: 20));
+  return {for (final r in rows as List) (r as Map)['key']: (r as Map)['value']};
+});
+
+/// M-61: audit log (owner only per RLS).
+final auditLogProvider =
+    FutureProvider<List<Map<String, dynamic>>>((ref) async {
+  ref.watch(authStateProvider);
+  try {
+    final rows = await Supabase.instance.client
+        .from('audit_logs')
+        .select('id, actor_id, action, table_name, created_at')
+        .order('created_at', ascending: false)
+        .limit(100).timeout(const Duration(seconds: 20));
+    final actors = [
+      for (final r in rows as List)
+        if ((r as Map)['actor_id'] != null) (r as Map)['actor_id'] as String
+    ];
+    final profiles = actors.isEmpty
+        ? <dynamic>[]
+        : await Supabase.instance.client
+            .from('profiles')
+            .select('id, full_name')
+            .inFilter('id', actors).timeout(const Duration(seconds: 20));
+    final nameOf = {
+      for (final p in profiles as List) (p as Map)['id']: p['full_name']
+    };
+    return [
+      for (final r in rows as List)
+        {
+          ...Map<String, dynamic>.from(r as Map),
+          'actor_name': nameOf[(r as Map)['actor_id']],
+        }
+    ];
+  } catch (_) {
+    return const []; // non-owner sees empty
+  }
+});
+
+// ---------------------------------------------------------------------------
