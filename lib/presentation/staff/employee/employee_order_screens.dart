@@ -1,0 +1,289 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/formatters.dart';
+import '../../theme/colors.dart';
+import '../../theme/staff_type.dart';
+import '../staff_async.dart';
+import '../staff_controls.dart';
+import '../staff_data_display.dart';
+import '../staff_feedback.dart';
+import '../staff_journey_v2.dart';
+import '../staff_overlays.dart';
+import '../staff_scaffold.dart';
+import 'employee_flow_screens.dart';
+import 'employee_orders_screen.dart' show EmployeeOrderCard;
+import 'employee_review_screens.dart';
+import 'employee_stages_screens.dart';
+import 'employee_repository.dart';
+
+/// E-03: الطلبات الجديدة — untouched assigned orders, oldest first.
+class EmployeeNewOrdersScreen extends ConsumerWidget {
+  const EmployeeNewOrdersScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final async = ref.watch(employeeOrdersProvider);
+    return StaffAsyncScaffold<List<EmployeeOrder>>(
+      value: async,
+      title: 'الطلبات الجديدة',
+      loadingRows: 4,
+      onRetry: () => ref.invalidate(employeeOrdersProvider),
+      subtitleOf: (orders) =>
+          '${orders.where((o) => o.untouched).length} مستنية',
+      children: (orders) {
+        final fresh = orders.where((o) => o.untouched).toList()
+          ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
+        return [
+          StaffCountRow(span: staffCountSpan([
+              ('${fresh.length} طلبات جديدة عليك', true),
+              (' · الأقدم الأول', false),
+            ])),
+            if (fresh.isEmpty)
+              const StaffEmptyState(title: 'مفيش طلبات جديدة')
+            else
+              for (final o in fresh)
+                EmployeeOrderCard(
+                  order: o,
+                  actionLabel: 'افتح الطلب',
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                    builder: (_) => EmployeeIntakeScreen(orderId: o.id),
+                  )),
+                ),
+            const StaffNote(
+              text:
+                  'الطلب بيتنقل للمنتهى أول ما تبدأ فيه · ويفضل مقروء عندك.',
+            ),
+        ];
+      },
+    );
+  }
+
+  static void _noop() {}
+}
+
+/// E-04: طلب جديد — read-only intake before the review flow.
+class EmployeeIntakeScreen extends ConsumerWidget {
+  const EmployeeIntakeScreen({super.key, required this.orderId});
+  final String orderId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final async = ref.watch(employeeOrderDetailProvider(orderId));
+    return StaffAsyncScaffold<EmployeeOrderDetail>(
+      value: async,
+      title: 'طلب جديد',
+      loadingRows: 4,
+      onClose: staffClose(context),
+      subtitleOf: (d) =>
+          'وصل ${d.order.createdAt.hour}:${d.order.createdAt.minute} · من تطبيق العميل',
+      children: (d) {
+        final o = d.order;
+        return [
+          StaffKeyValueCard(
+              title: 'العميل',
+              rows: [
+                StaffKeyValue(label: 'العميل', value: o.customerName),
+                StaffKeyValue(label: 'الموبايل', value: d.phone),
+                StaffKeyValue(label: 'المدينة', value: o.areaText),
+                StaffKeyValue(
+                  label: 'وصل',
+                  value:
+                      'اليوم ${o.createdAt.hour}:${o.createdAt.minute.toString().padLeft(2, '0')}',
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            StaffKeyValueCard(
+              title: 'الطلب والصور',
+              rows: [
+                StaffKeyValue(label: 'النوع', value: o.categoryName),
+                StaffKeyValue(
+                  label: 'المقاس',
+                  value: [
+                    if (d.widthCm != null) '${d.widthCm} م',
+                    if (d.depthCm != null) '${d.depthCm} م',
+                    if (d.heightCm != null) 'عمق ${d.heightCm} سم',
+                  ].join(' × '),
+                ),
+                if (d.notes.isNotEmpty)
+                  StaffKeyValue(label: 'ملاحظات العميل', value: d.notes),
+              ],
+            ),
+            StaffJourneyV2Card(
+              level: d.level,
+              placeReady: d.placeReady,
+              budgetBand: d.budgetBand,
+              needs: d.needs,
+              priorities: d.priorities,
+            ),
+            if (d.fieldGroups.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              StaffFieldGroupsCard(groups: d.fieldGroups),
+            ],
+            const SizedBox(height: 8),
+            StaffPhotoGrid(
+              itemCount: d.photoCount,
+              crossAxisCount: 3,
+              onItemTap: (_) {},
+            ),
+            const SizedBox(height: 24),
+            StaffButton(
+              label: 'ابدأ المعاينة',
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+                builder: (_) => EmployeePreviewScreen(orderId: orderId),
+              )),
+            ),
+            const SizedBox(height: 8),
+          ];
+      },
+    );
+  }
+
+  static void _noop() {}
+}
+
+/// E-13: الطلب — order hub, read-only summary.
+class EmployeeOrderHubScreen extends ConsumerWidget {
+  const EmployeeOrderHubScreen({super.key, required this.orderId});
+  final String orderId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final async = ref.watch(employeeOrderDetailProvider(orderId));
+    return StaffAsyncScaffold<EmployeeOrderDetail>(
+      value: async,
+      title: 'الطلب',
+      loadingRows: 4,
+      onClose: staffClose(context),
+      subtitleOf: (d) => d.order.orderNumber,
+      children: (d) {
+        final o = d.order;
+        return [
+          StaffKeyValueCard(
+              title: 'العميل',
+              rows: [
+                StaffKeyValue(label: 'العميل', value: o.customerName),
+                StaffKeyValue(label: 'الموبايل', value: d.phone),
+                StaffKeyValue(label: 'العنوان', value: o.areaText),
+              ],
+            ),
+            const SizedBox(height: 16),
+            StaffKeyValueCard(
+              title: 'البيانات',
+              rows: [
+                StaffKeyValue(
+                    label: 'الطلب',
+                    value: '${o.orderNumber} · ${o.categoryName}'),
+                StaffKeyValue(
+                  label: 'المقاس',
+                  value: [
+                    if (d.widthCm != null) '${d.widthCm} م',
+                    if (d.depthCm != null) '${d.depthCm} م',
+                    if (d.heightCm != null) 'عمق ${d.heightCm} سم',
+                  ].join(' × '),
+                ),
+                StaffKeyValue(
+                    label: 'السعر', value: '${formatEgpAr(o.total)} ج.م'),
+                if (o.stageLabel.isNotEmpty)
+                  StaffKeyValue(label: 'المرحلة', value: o.stageLabel),
+                StaffKeyValue(
+                  label: 'مدفوع',
+                  value:
+                      '${formatEgpAr(o.paid)} · باقي ${formatEgpAr(o.remaining)}',
+                ),
+                StaffKeyValue(
+                  label: 'العقد',
+                  value: d.contractSigned ? 'موقّع · ${d.contractDate}' : 'لسه',
+                ),
+                if (d.warrantyMonths != null)
+                  StaffKeyValue(
+                      label: 'الضمان', value: '${d.warrantyMonths} شهر'),
+              ],
+            ),
+            StaffJourneyV2Card(
+              level: d.level,
+              placeReady: d.placeReady,
+              budgetBand: d.budgetBand,
+              needs: d.needs,
+              priorities: d.priorities,
+            ),
+            if (d.fieldGroups.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              StaffFieldGroupsCard(groups: d.fieldGroups),
+            ],
+            const SizedBox(height: 8),
+            StaffPhotoGrid(
+              itemCount: d.photoCount,
+              crossAxisCount: 3,
+              onItemTap: (_) {},
+            ),
+            if (d.notes.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: StaffNote(text: 'ملاحظات · ${d.notes}'),
+              ),
+            const SizedBox(height: 16),
+            StaffButtonRow(children: [
+              Expanded(
+                child: StaffButton(
+                  label: 'العقد',
+                  kind: StaffButtonKind.secondary,
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) =>
+                          EmployeeContractScreen(orderId: orderId),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: StaffButton(
+                  label: 'المدفوعات',
+                  kind: StaffButtonKind.secondary,
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) =>
+                          EmployeePaymentsScreen(orderId: orderId),
+                    ),
+                  ),
+                ),
+              ),
+            ]),
+            const SizedBox(height: 8),
+            StaffButtonRow(children: [
+              Expanded(
+                child: StaffButton(
+                  label: 'مراحل التصنيع',
+                  kind: StaffButtonKind.secondary,
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) =>
+                          EmployeeStagesScreen(orderId: orderId),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: StaffButton(
+                  label: 'التسليم',
+                  kind: StaffButtonKind.secondary,
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) =>
+                          EmployeeDeliveryScreen(orderId: orderId),
+                    ),
+                  ),
+                ),
+              ),
+            ]),
+            const SizedBox(height: 8),
+          ];
+      },
+    );
+  }
+
+  static void _noop() {}
+}

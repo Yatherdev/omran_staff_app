@@ -1,0 +1,342 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../../../core/formatters.dart';
+import '../../../data/auth_repository.dart';
+import '../../theme/colors.dart';
+import '../../theme/staff_type.dart';
+import '../staff_async.dart';
+import '../staff_controls.dart';
+import '../staff_data_display.dart';
+import '../staff_feedback.dart';
+import '../staff_overlays.dart';
+import '../staff_labels.dart';
+import '../staff_scaffold.dart';
+import 'employee_repository.dart';
+
+import '../staff_toast.dart';
+// ---------------------------------------------------------------------------
+// Shared flow provider: contract + payments + delivery for one order.
+class EmployeeContractScreen extends ConsumerWidget {
+  const EmployeeContractScreen({super.key, required this.orderId});
+  final String orderId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final flow = ref.watch(orderFlowProvider(orderId));
+    final detail = ref.watch(employeeOrderDetailProvider(orderId)).valueOrNull;
+    final o = detail?.order;
+    return StaffAsyncScaffold<OrderFlow>(
+      value: flow,
+      title: 'العقد',
+      loadingRows: 4,
+      onClose: staffClose(context),
+      subtitleOf: (f) =>
+          f.contract?['contract_number']?.toString() ?? o?.orderNumber ?? '',
+      children: (f) {
+        final c = f.contract;
+        final signed = c?['signed_at'] != null;
+        return [
+          if (c == null)
+              StaffCard(
+                child: Column(
+                  children: [
+                    const Text('لسه مفيش عقد — اعمله من عرض السعر المقبول',
+                        style: TextStyle(fontFamily: 'IBMPlexSansArabic')),
+                    const SizedBox(height: 12),
+                    StaffButton(
+                      label: 'اعمل العقد',
+                      onPressed: () async {
+                        try {
+                          await Supabase.instance.client
+                              .rpc('issue_order_contract',
+                                  params: {'p_request_id': orderId})
+                              .timeout(const Duration(seconds: 20));
+                          ref.invalidate(orderFlowProvider(orderId));
+                          if (context.mounted) {
+                            staffToastOk(context, 'العقد اتعمل');
+                          }
+                        } catch (e) {
+                          if (context.mounted) staffToastError(context, e);
+                        }
+                      },
+                    ),
+                  ],
+                ),
+              )
+            else ...[
+              StaffKeyValueCard(
+                title: 'العقد',
+                rows: [
+                  StaffKeyValue(
+                      label: 'العقد',
+                      value:
+                          '${c['contract_number']} · ${o?.orderNumber ?? ''}'),
+                  StaffKeyValue(
+                      label: 'الحالة',
+                      value: signed ? 'موقّع' : 'بانتظار توقيع العميل'),
+                  StaffKeyValue(
+                      label: 'القيمة', value: staffMoneyAr(o?.total)),
+                  StaffKeyValue(
+                    label: 'المقدمة',
+                    value:
+                        '${staffMoneyAr(o == null ? 0 : o.total * f.depositPercent / 100)} · ٪${f.depositPercent} من الإعدادات',
+                  ),
+                  StaffKeyValue(
+                    label: 'الباقي',
+                    value:
+                        '${staffMoneyAr(o == null ? 0 : o.total * (100 - f.depositPercent) / 100)} · عند التسليم',
+                  ),
+                  StaffKeyValue(label: 'الضمان', value: warrantyMonthsAr(detail?.warrantyMonths)),
+                ],
+              ),
+              const SizedBox(height: 16),
+              const StaffKeyValueCard(
+                title: 'نص الضمان في العقد',
+                rows: [
+                  StaffKeyValue(
+                    label: '',
+                    value:
+                        'الضمان يغطي عيوب الصناعة والخامات لمدة الضمان المذكورة أعلاه، ولا يغطي سوء الاستخدام أو التلف الناتج عن الاستعمال الخاطئ أو أي تعديلات بتتعمل على المنتج من خارج شركتنا.',
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              if (signed)
+                StaffKeyValueCard(
+                  title: '',
+                  rows: [
+                    StaffKeyValue(
+                        label: 'وقّع',
+                        value: c['signed_at']?.toString() ?? ''),
+                    StaffKeyValue(
+                        label: 'التسليم المتوقع',
+                        value: c['delivery_date']?.toString() ?? ''),
+                  ],
+                )
+              else
+                StaffButton(
+                  label: 'ابعت تذكير للعميل',
+                  kind: StaffButtonKind.secondary,
+                  onPressed: () async {
+                    final client = Supabase.instance.client;
+                    try {
+                      final conv = await client
+                          .rpc('ensure_request_conversation',
+                              params: {'p_request_id': orderId})
+                          .timeout(const Duration(seconds: 20));
+                      await client
+                          .rpc('send_chat_message', params: {
+                            'p_conversation_id': conv,
+                            'p_body':
+                                'تذكير: العقد مستني توقيعك — افتح التطبيق وكمّل الخطوات عشان نبدأ التنفيذ.',
+                          })
+                          .timeout(const Duration(seconds: 20));
+                      if (context.mounted) {
+                        staffToastOk(context, 'اتبعت تذكير للعميل');
+                      }
+                    } catch (e) {
+                      if (context.mounted) staffToastError(context, e);
+                    }
+                  },
+                ),
+            ],
+        ];
+      },
+    );
+  }
+
+  static void _noop() {}
+}
+
+// ---------------------------------------------------------------------------
+// E-16 / E-17 المدفوعات + مراجعة الإثبات
+// ---------------------------------------------------------------------------
+
+class EmployeePaymentsScreen extends ConsumerWidget {
+  const EmployeePaymentsScreen({super.key, required this.orderId});
+  final String orderId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final flow = ref.watch(orderFlowProvider(orderId));
+    final detail = ref.watch(employeeOrderDetailProvider(orderId)).valueOrNull;
+    final o = detail?.order;
+    return StaffAsyncScaffold<OrderFlow>(
+      value: flow,
+      title: 'المدفوعات',
+      loadingRows: 4,
+      onClose: staffClose(context),
+      subtitleOf: (f) =>
+          o == null ? '' : '${o.orderNumber} · ${o.customerName}',
+      children: (f) {
+        final paid = f.payments
+            .where((p) => p['state'] == 'paid')
+            .fold<double>(0, (s, p) => s + ((p['amount_egp'] as num?)?.toDouble() ?? 0));
+        final proofByPayment = {
+          for (final pr in f.proofs) pr['payment_id']: pr,
+        };
+        return [
+          for (final p in f.payments)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: StaffCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              '${p['kind'] == 'deposit' ? 'مقدمة' : 'الباقي'} · ${p['kind'] == 'deposit' ? '٪${f.depositPercent}' : ''} ${staffMoneyAr(p['amount_egp'] as num?)}',
+                              style: StaffText.cardTitle,
+                            ),
+                          ),
+                          StaffStatusChip(
+                            label: switch (p['state']) {
+                              'paid' => 'مدفوع',
+                              'under_review' => 'تحت المراجعة',
+                              'rejected' => 'مرفوض',
+                              _ => 'مستحق',
+                            },
+                            tone: p['state'] == 'paid'
+                                ? StaffChipTone.green
+                                : p['state'] == 'under_review'
+                                    ? StaffChipTone.amber
+                                    : StaffChipTone.neutral,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        '${p['method'] ?? ''} · ${p['paid_at'] ?? p['created_at'] ?? ''}',
+                        style: StaffText.cardKey,
+                      ),
+                      if (proofByPayment[p['id']] != null &&
+                          p['state'] == 'under_review')
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: StaffButton(
+                            label: 'راجع الإثبات',
+                            kind: StaffButtonKind.secondary,
+                            expand: false,
+                            onPressed: () =>
+                                Navigator.of(context).push(MaterialPageRoute(
+                              builder: (_) => EmployeeProofReviewScreen(
+                                orderId: orderId,
+                                proof: proofByPayment[p['id']]!,
+                              ),
+                            )),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            StaffKeyValueCard(
+              title: 'الحساب',
+              rows: [
+                StaffKeyValue(
+                    label: 'إجمالي الطلب', value: staffMoneyAr(o?.total)),
+                StaffKeyValue(label: 'مدفوع', value: staffMoneyAr(paid)),
+                StaffKeyValue(
+                    label: 'الباقي',
+                    value: staffMoneyAr((o?.total ?? 0) - paid)),
+                StaffKeyValue(
+                    label: 'نسبة المقدمة',
+                    value: '٪${f.depositPercent} · من الإعدادات'),
+              ],
+            ),
+        ];
+      },
+    );
+  }
+
+  static void _noop() {}
+}
+
+class EmployeeProofReviewScreen extends ConsumerStatefulWidget {
+  const EmployeeProofReviewScreen({
+    super.key,
+    required this.orderId,
+    required this.proof,
+  });
+  final String orderId;
+  final Map<String, dynamic> proof;
+
+  @override
+  ConsumerState<EmployeeProofReviewScreen> createState() =>
+      _EmployeeProofReviewScreenState();
+}
+
+class _EmployeeProofReviewScreenState
+    extends ConsumerState<EmployeeProofReviewScreen> {
+  bool _busy = false;
+
+  Future<void> _review(bool approve) async {
+    setState(() => _busy = true);
+    try {
+      await Supabase.instance.client.rpc('staff_review_payment_proof',
+          params: {
+            'p_proof_id': widget.proof['id'],
+            'p_approve': approve,
+            'p_reason': approve ? null : 'مرفوض من المراجعة',
+          });
+      ref.invalidate(orderFlowProvider(widget.orderId));
+      if (mounted) Navigator.of(context).maybePop();
+    } catch (e) {
+      if (mounted) {
+        staffToast(context, 'حصل خطأ: ${staffErrorMessage(e)}', kind: StaffToastKind.error);
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = widget.proof;
+    return StaffScaffold(
+      appBar: StaffAppBar(
+        title: 'مراجعة إثبات الدفع',
+        subtitle: p['reference']?.toString() ?? '',
+        onClose: () => Navigator.of(context).maybePop(),
+      ),
+      body: StaffBody(children: [
+        StaffKeyValueCard(
+          title: 'إثبات التحويل',
+          rows: [
+            StaffKeyValue(label: 'المرجع', value: p['reference']?.toString() ?? '—'),
+            StaffKeyValue(label: 'الحالة', value: p['state']?.toString() ?? ''),
+          ],
+        ),
+        const SizedBox(height: 16),
+        const StaffCard(
+          title: 'الصورة',
+          child: StaffPhotoGrid(
+            itemCount: 1,
+            crossAxisCount: 3,
+            onItemTap: null,
+          ),
+        ),
+        const SizedBox(height: 24),
+        StaffButton(
+          label: 'اعتمد الدفعة',
+          onPressed: _busy ? null : () => _review(true),
+        ),
+        const SizedBox(height: 8),
+        StaffButton(
+          label: 'ارفض · لازم سبب الرفض',
+          kind: StaffButtonKind.secondary,
+          onPressed: _busy ? null : () => _review(false),
+        ),
+      ]),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// E-18 مراحل التصنيع (read-only)
+// ---------------------------------------------------------------------------
+
