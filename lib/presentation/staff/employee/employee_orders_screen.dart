@@ -13,8 +13,8 @@ import 'employee_order_screens.dart';
 import 'employee_repository.dart';
 
 /// E-01 / E-02 / E-27..E-30: الطلبات — one screen, chip filters and
-/// the four global states. «المنتهى» is the same list restricted to
-/// orders already touched (staff_first_action_at != null).
+/// the four global states. «خلصت» = الحالات المنتهية (delivered /
+/// closed / cancelled) — أي طلب خلص بيخرج من قايمة الشغل النشطة.
 class EmployeeOrdersScreen extends ConsumerStatefulWidget {
   const EmployeeOrdersScreen({super.key});
 
@@ -29,18 +29,35 @@ class _EmployeeOrdersScreenState extends ConsumerState<EmployeeOrdersScreen> {
 
   static const _chips = [
     'الكل', 'جديد', 'عرض سعر', 'متفق عليه', 'في التصنيع', 'جاهز للتسليم',
-    'متأخر', 'متسلم', 'المنتهى',
+    'متأخر', 'متسلم', 'خلصت',
   ];
 
+  /// الحالات اللي الطلب فيها خلص خلاص — من request_status.
+  static const _terminal = {'delivered', 'closed', 'cancelled'};
+
+  /// «خلصت» = الحالات المنتهية، وأي شريحة تانية بتشتغل جوه النشط بس.
   List<EmployeeOrder> _filter(List<EmployeeOrder> all) {
-    final touched = _showDone;
-    var list = all.where((o) =>
-        touched ? o.staffFirstActionAt != null : o.staffFirstActionAt == null).toList();
-    if (_chip == 7) list = list.where((o) => o.status == 'delivered').toList();
-    if (_chip == 6) list = list.where((o) => o.isLate).toList();
-    if (_chip == 1) list = list.where((o) => o.status == 'new').toList();
-    if (_chip == 2) list = list.where((o) => o.status == 'quoted').toList();
-    if (_chip == 5) list = list.where((o) => o.status == 'ready').toList();
+    var list = _showDone
+        ? all.where((o) => _terminal.contains(o.status)).toList()
+        : all.where((o) => !_terminal.contains(o.status)).toList();
+    if (_chip == 1) {
+      list = list.where((o) => o.status == 'submitted').toList();
+    } else if (_chip == 2) {
+      list = list.where((o) => o.status == 'quoted').toList();
+    } else if (_chip == 3) {
+      list = list
+          .where((o) =>
+              o.status == 'awaiting_contract' || o.status == 'contracted')
+          .toList();
+    } else if (_chip == 4) {
+      list = list.where((o) => o.status == 'in_production').toList();
+    } else if (_chip == 5) {
+      list = list.where((o) => o.status == 'ready_for_delivery').toList();
+    } else if (_chip == 6) {
+      list = list.where((o) => o.isLate).toList();
+    } else if (_chip == 7) {
+      list = list.where((o) => o.status == 'delivered').toList();
+    }
     return list;
   }
 
@@ -54,13 +71,17 @@ class _EmployeeOrdersScreenState extends ConsumerState<EmployeeOrdersScreen> {
       errorMessage: 'حصل خطأ في تحميل الطلبات',
       onRetry: () => ref.invalidate(employeeOrdersProvider),
       subtitleOf: (orders) {
-        final open = orders.where((o) => o.staffFirstActionAt == null).length;
-        final late = orders.where((o) => o.isLate).length;
+        final active =
+            orders.where((o) => !_terminal.contains(o.status)).length;
+        final done = orders.where((o) => _terminal.contains(o.status)).length;
+        final late = orders
+            .where((o) => o.isLate && !_terminal.contains(o.status))
+            .length;
         return _showDone
-            ? 'المنتهى'
+            ? '$done خلصت'
             : late > 0
-                ? '$open مفتوحة · $late متأخرين'
-                : '$open مفتوحة';
+                ? '$active نشطة · $late متأخرين'
+                : '$active نشطة';
       },
       children: (orders) {
         final list = _filter(orders);

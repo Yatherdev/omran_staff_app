@@ -10,10 +10,11 @@ import '../staff_data_display.dart';
 import '../staff_feedback.dart';
 import '../staff_journey_v2.dart';
 import '../staff_overlays.dart';
-import '../staff_request_photos.dart';
+import '../staff_photo_gallery.dart';
 import '../staff_scaffold.dart';
 import 'employee_flow_screens.dart';
 import 'employee_orders_screen.dart' show EmployeeOrderCard;
+import 'employee_quote_editor_screens.dart';
 import 'employee_review_screens.dart';
 import 'employee_stages_screens.dart';
 import 'employee_repository.dart';
@@ -100,11 +101,11 @@ class EmployeeIntakeScreen extends ConsumerWidget {
               rows: [
                 StaffKeyValue(label: 'النوع', value: o.categoryName),
                 StaffKeyValue(
-                  label: 'المقاس',
+                  label: 'المقاس (سم)',
                   value: [
-                    if (d.widthCm != null) '${d.widthCm} م',
-                    if (d.depthCm != null) '${d.depthCm} م',
-                    if (d.heightCm != null) 'عمق ${d.heightCm} سم',
+                    if (d.widthCm != null) 'الطول ${_numAr(d.widthCm!)}',
+                    if (d.depthCm != null) 'العرض ${_numAr(d.depthCm!)}',
+                    if (d.heightCm != null) 'الارتفاع ${_numAr(d.heightCm!)}',
                   ].join(' × '),
                 ),
                 if (d.notes.isNotEmpty)
@@ -123,7 +124,12 @@ class EmployeeIntakeScreen extends ConsumerWidget {
               StaffFieldGroupsCard(groups: d.fieldGroups),
             ],
             const SizedBox(height: 8),
-            StaffRequestPhotos(photos: d.photos, crossAxisCount: 3),
+            StaffRemotePhotoGrid(
+              paths: [for (final p in d.photos) p.path],
+              captions: [for (final p in d.photos) p.caption],
+              crossAxisCount: 3,
+              emptyLabel: 'مفيش صور من العميل على الطلب ده',
+            ),
             const SizedBox(height: 24),
             StaffButton(
               label: 'ابدأ المعاينة',
@@ -173,11 +179,11 @@ class EmployeeOrderHubScreen extends ConsumerWidget {
                     label: 'الطلب',
                     value: '${o.orderNumber} · ${o.categoryName}'),
                 StaffKeyValue(
-                  label: 'المقاس',
+                  label: 'المقاس (سم)',
                   value: [
-                    if (d.widthCm != null) '${d.widthCm} م',
-                    if (d.depthCm != null) '${d.depthCm} م',
-                    if (d.heightCm != null) 'عمق ${d.heightCm} سم',
+                    if (d.widthCm != null) 'الطول ${_numAr(d.widthCm!)}',
+                    if (d.depthCm != null) 'العرض ${_numAr(d.depthCm!)}',
+                    if (d.heightCm != null) 'الارتفاع ${_numAr(d.heightCm!)}',
                   ].join(' × '),
                 ),
                 StaffKeyValue(
@@ -209,14 +215,45 @@ class EmployeeOrderHubScreen extends ConsumerWidget {
               const SizedBox(height: 8),
               StaffFieldGroupsCard(groups: d.fieldGroups),
             ],
+            if (d.materials.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              StaffKeyValueCard(
+                title: 'الخامات اللي العميل اختارها',
+                rows: [
+                  for (final m in d.materials)
+                    StaffKeyValue(
+                      label: m.label,
+                      value: [
+                        if (m.note?.isNotEmpty ?? false) m.note!,
+                        if (m.sampleRequested) 'عايز عينة',
+                      ].join(' · '),
+                    ),
+                ],
+              ),
+            ],
             const SizedBox(height: 8),
-            StaffRequestPhotos(photos: d.photos, crossAxisCount: 3),
+            StaffRemotePhotoGrid(
+              paths: [for (final p in d.photos) p.path],
+              captions: [for (final p in d.photos) p.caption],
+              crossAxisCount: 3,
+              emptyLabel: 'مفيش صور من العميل على الطلب ده',
+            ),
             if (d.notes.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 8),
                 child: StaffNote(text: 'ملاحظات · ${d.notes}'),
               ),
             const SizedBox(height: 16),
+            StaffButton(
+              label: 'عرض سعر',
+              icon: Icons.request_quote_outlined,
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => EmployeeQuoteEditorScreen(orderId: orderId),
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
             StaffButtonRow(children: [
               Expanded(
                 child: StaffButton(
@@ -280,3 +317,6 @@ class EmployeeOrderHubScreen extends ConsumerWidget {
 
   static void _noop() {}
 }
+
+String _numAr(double v) =>
+    v == v.roundToDouble() ? v.toInt().toString() : v.toString();

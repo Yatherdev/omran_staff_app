@@ -215,6 +215,16 @@ class ManagerRefundsScreen extends ConsumerWidget {
         final total = list.fold<double>(
             0, (s, r) => s + ((r['amount_egp'] as num?)?.toDouble() ?? 0));
         return [
+            StaffButton(
+              label: 'سجّل استرداد',
+              icon: Icons.undo,
+              onPressed: () => showModalBottomSheet<void>(
+                context: context,
+                isScrollControlled: true,
+                builder: (_) => const _RefundSheet(),
+              ),
+            ),
+            const SizedBox(height: 12),
             StaffKpiStrip(items: [
               StaffKpi(label: 'إجمالي الاستردادات', value: formatEgpAr(total)),
             ]),
@@ -406,6 +416,173 @@ class _MarginTable extends ConsumerWidget {
           ],
         )];
       },
+    );
+  }
+}
+
+/// تسجيل استرداد: رقم الطلب → دفعة مدفوعة → مبلغ وسبب.
+class _RefundSheet extends ConsumerStatefulWidget {
+  const _RefundSheet();
+
+  @override
+  ConsumerState<_RefundSheet> createState() => _RefundSheetState();
+}
+
+class _RefundSheetState extends ConsumerState<_RefundSheet> {
+  final _orderNo = TextEditingController();
+  final _amount = TextEditingController();
+  final _reason = TextEditingController();
+  List<Map<String, dynamic>> _payments = const [];
+  String? _paymentId;
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _orderNo.dispose();
+    _amount.dispose();
+    _reason.dispose();
+    super.dispose();
+  }
+
+  Future<void> _search() async {
+    final q = _orderNo.text.trim();
+    if (q.isEmpty) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+      _payments = const [];
+      _paymentId = null;
+    });
+    try {
+      final client = Supabase.instance.client;
+      final req = await client
+          .from('requests')
+          .select('id, order_number')
+          .eq('order_number', q)
+          .maybeSingle()
+          .timeout(const Duration(seconds: 20));
+      if (req == null) {
+        setState(() => _error = 'مفيش طلب بالرقم ده');
+        return;
+      }
+      final rows = await client
+          .from('order_payments')
+          .select('id, kind, amount_egp, state')
+          .eq('request_id', req['id'])
+          .eq('state', 'paid')
+          .timeout(const Duration(seconds: 20));
+      setState(() {
+        _payments = [
+          for (final r in rows as List) Map<String, dynamic>.from(r as Map),
+        ];
+        if (_payments.isEmpty) _error = 'مفيش دفعة مدفوعة على الطلب ده';
+      });
+    } catch (e) {
+      setState(() => _error = staffErrorMessage(e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _save() async {
+    final amount = double.tryParse(_amount.text.trim());
+    final reason = _reason.text.trim();
+    if (_paymentId == null) {
+      setState(() => _error = 'اختار الدفعة');
+      return;
+    }
+    if (amount == null || amount <= 0) {
+      setState(() => _error = 'اكتب مبلغ صحيح');
+      return;
+    }
+    if (reason.isEmpty) {
+      setState(() => _error = 'اكتب سبب الاسترداد');
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final client = Supabase.instance.client;
+      await client.from('order_refunds').insert({
+        'payment_id': _paymentId,
+        'amount_egp': amount,
+        'reason': reason,
+        'created_by': client.auth.currentUser!.id,
+      }).timeout(const Duration(seconds: 20));
+      ref.invalidate(managerRefundsProvider);
+      if (mounted) {
+        staffToast(context, 'اتسجل الاسترداد', kind: StaffToastKind.ok);
+        Navigator.of(context).maybePop();
+      }
+    } catch (e) {
+      setState(() => _error = staffErrorMessage(e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(
+        left: 16,
+        right: 16,
+        top: 16,
+        bottom: MediaQuery.of(context).viewInsets.bottom + 16,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('تسجيل استرداد', style: StaffText.sectionTitle),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _orderNo,
+            decoration: const InputDecoration(hintText: 'رقم الطلب'),
+          ),
+          const SizedBox(height: 8),
+          StaffButton(
+            label: 'دوّر على الدفعات',
+            kind: StaffButtonKind.secondary,
+            onPressed: _busy ? null : _search,
+          ),
+          if (_payments.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            for (final p in _payments)
+              RadioListTile<String>(
+                value: p['id'] as String,
+                groupValue: _paymentId,
+                onChanged: (v) => setState(() => _paymentId = v),
+                title: Text(
+                    '${p['kind'] == 'deposit' ? 'مقدمة' : 'باقي'} · ${p['amount_egp']} ج.م'),
+              ),
+          ],
+          const SizedBox(height: 8),
+          TextField(
+            controller: _amount,
+            keyboardType: TextInputType.number,
+            decoration: const InputDecoration(hintText: 'المبلغ'),
+          ),
+          const SizedBox(height: 8),
+          TextField(
+            controller: _reason,
+            maxLines: 2,
+            decoration: const InputDecoration(hintText: 'سبب الاسترداد'),
+          ),
+          if (_error != null) ...[
+            const SizedBox(height: 8),
+            Text(_error!, style: StaffText.cardKey),
+          ],
+          const SizedBox(height: 12),
+          StaffButton(
+            label: 'سجّل',
+            onPressed: _busy ? null : _save,
+          ),
+        ],
+      ),
     );
   }
 }

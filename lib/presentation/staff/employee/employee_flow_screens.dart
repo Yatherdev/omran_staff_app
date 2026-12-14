@@ -13,6 +13,7 @@ import '../staff_feedback.dart';
 import '../staff_overlays.dart';
 import '../staff_labels.dart';
 import '../staff_scaffold.dart';
+import '../staff_photo_gallery.dart';
 import 'employee_repository.dart';
 
 import '../staff_toast.dart';
@@ -273,16 +274,29 @@ class EmployeeProofReviewScreen extends ConsumerStatefulWidget {
 class _EmployeeProofReviewScreenState
     extends ConsumerState<EmployeeProofReviewScreen> {
   bool _busy = false;
+  final _reason = TextEditingController();
+
+  @override
+  void dispose() {
+    _reason.dispose();
+    super.dispose();
+  }
 
   Future<void> _review(bool approve) async {
+    final reason = _reason.text.trim();
+    if (!approve && reason.isEmpty) {
+      staffToast(context, 'اكتب سبب الرفض الأول — العميل هيقراه',
+          kind: StaffToastKind.error);
+      return;
+    }
     setState(() => _busy = true);
     try {
       await Supabase.instance.client.rpc('staff_review_payment_proof',
           params: {
             'p_proof_id': widget.proof['id'],
             'p_approve': approve,
-            'p_reason': approve ? null : 'مرفوض من المراجعة',
-          });
+            'p_reason': approve ? null : reason,
+          }).timeout(const Duration(seconds: 20));
       ref.invalidate(orderFlowProvider(widget.orderId));
       if (mounted) Navigator.of(context).maybePop();
     } catch (e) {
@@ -312,15 +326,25 @@ class _EmployeeProofReviewScreenState
           ],
         ),
         const SizedBox(height: 16),
-        const StaffCard(
-          title: 'الصورة',
-          child: StaffPhotoGrid(
-            itemCount: 1,
-            crossAxisCount: 3,
-            onItemTap: null,
+        StaffRemotePhotoGrid(
+          bucket: 'payment-proofs',
+          paths: [
+            if ((p['storage_path'] as String?)?.isNotEmpty ?? false)
+              p['storage_path'] as String,
+          ],
+          captions: const ['إثبات التحويل · اضغط على الصورة للتكبير'],
+          crossAxisCount: 2,
+          emptyLabel: 'مفيش صورة مرفوعة على الدفعة دي',
+        ),
+        const SizedBox(height: 16),
+        TextField(
+          controller: _reason,
+          maxLines: 2,
+          decoration: const InputDecoration(
+            hintText: 'سبب الرفض (مطلوب لو هترفض) — العميل بيشوفه',
           ),
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: 16),
         StaffButton(
           label: 'اعتمد الدفعة',
           onPressed: _busy ? null : () => _review(true),
