@@ -15,6 +15,7 @@ import '../staff_feedback.dart';
 import '../staff_overlays.dart';
 import '../staff_labels.dart';
 import '../staff_scaffold.dart';
+import '../staff_toast.dart';
 import 'employee_repository.dart';
 
 class _QuoteLine {
@@ -119,6 +120,7 @@ class _EmployeeQuoteEditorScreenState
             .update({'warranty_months': _warrantyMonths})
             .eq('id', widget.orderId);
       }
+      ref.invalidate(employeeQuoteProvider(widget.orderId));
       if (mounted) {
         Navigator.of(context).pushReplacement(MaterialPageRoute(
           builder: (_) => EmployeeQuotePreviewScreen(orderId: widget.orderId),
@@ -427,19 +429,116 @@ class EmployeeQuotePreviewScreen extends ConsumerWidget {
             ),
             const SizedBox(height: 8),
             const StaffNote(text: 'عرض سعر مسودة'),
+            if (draft.items.any((i) => (i['id'] as String?) != null)) ...[
+              const SizedBox(height: 16),
+              const StaffSectionHeader(title: 'فحص البنود'),
+              const SizedBox(height: 8),
+              for (final i in draft.items)
+                if ((i['id'] as String?) != null)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: StaffCard(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(i['title'] as String? ?? '',
+                              style: StaffText.cardTitle),
+                          const SizedBox(height: 4),
+                          Text(
+                            'الإتاحة: ${_availabilityAr(i['availability_status'] as String?)}'
+                            ' · الجدوى: ${_feasibilityAr(i['feasibility_status'] as String?)}',
+                            style: StaffText.cardKey,
+                          ),
+                          const SizedBox(height: 8),
+                          StaffButtonRow(children: [
+                            Expanded(
+                              child: StaffButton(
+                                label: 'متاح',
+                                kind: StaffButtonKind.secondary,
+                                onPressed: () => _setCheck(
+                                  context,
+                                  ref,
+                                  i['id'] as String,
+                                  'availability',
+                                  'available_in_stock',
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: StaffButton(
+                                label: 'مش متاح',
+                                kind: StaffButtonKind.tertiary,
+                                onPressed: () => _setCheck(
+                                  context,
+                                  ref,
+                                  i['id'] as String,
+                                  'availability',
+                                  'unavailable',
+                                ),
+                              ),
+                            ),
+                          ]),
+                          const SizedBox(height: 8),
+                          StaffButtonRow(children: [
+                            Expanded(
+                              child: StaffButton(
+                                label: 'ممكن تنفيذه',
+                                kind: StaffButtonKind.secondary,
+                                onPressed: () => _setCheck(
+                                  context,
+                                  ref,
+                                  i['id'] as String,
+                                  'feasibility',
+                                  'feasible',
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: StaffButton(
+                                label: 'مش ممكن',
+                                kind: StaffButtonKind.tertiary,
+                                onPressed: () => _setCheck(
+                                  context,
+                                  ref,
+                                  i['id'] as String,
+                                  'feasibility',
+                                  'not_feasible_current_capabilities',
+                                ),
+                              ),
+                            ),
+                          ]),
+                        ],
+                      ),
+                    ),
+                  ),
+            ],
             const SizedBox(height: 24),
             StaffButton(
               label: 'ابعت للعميل',
               onPressed: draft.versionId == null
                   ? null
                   : () async {
-                      await Supabase.instance.client.rpc('staff_send_quote',
-                          params: {'p_version_id': draft.versionId});
-                      if (context.mounted) {
-                        Navigator.of(context).pushReplacement(
-                            MaterialPageRoute(
-                                builder: (_) => EmployeeQuoteSentScreen(
-                                    orderId: orderId)));
+                      try {
+                        await Supabase.instance.client
+                            .rpc('staff_send_quote',
+                                params: {'p_version_id': draft.versionId})
+                            .timeout(const Duration(seconds: 20));
+                        ref.invalidate(employeeQuoteProvider(orderId));
+                        ref.invalidate(employeeOrderDetailProvider(orderId));
+                        ref.invalidate(employeeOrdersProvider);
+                        if (context.mounted) {
+                          Navigator.of(context).pushReplacement(
+                              MaterialPageRoute(
+                                  builder: (_) => EmployeeQuoteSentScreen(
+                                      orderId: orderId)));
+                        }
+                      } catch (e) {
+                        if (context.mounted) {
+                          staffToast(context, staffErrorMessage(e),
+                              kind: StaffToastKind.error);
+                        }
                       }
                     },
             ),
@@ -460,6 +559,27 @@ class EmployeeQuotePreviewScreen extends ConsumerWidget {
     );
   }
 
+
+  Future<void> _setCheck(
+    BuildContext context,
+    WidgetRef ref,
+    String itemId,
+    String kind,
+    String status,
+  ) async {
+    try {
+      await Supabase.instance.client.rpc('staff_set_item_check', params: {
+        'p_quote_item_id': itemId,
+        'p_kind': kind,
+        'p_status': status,
+      }).timeout(const Duration(seconds: 20));
+      ref.invalidate(employeeQuoteProvider(orderId));
+    } catch (e) {
+      if (context.mounted) {
+        staffToast(context, staffErrorMessage(e), kind: StaffToastKind.error);
+      }
+    }
+  }
 
   static void _noop() {}
 }
@@ -507,3 +627,24 @@ class EmployeeQuoteSentScreen extends ConsumerWidget {
     );
   }
 }
+
+String _availabilityAr(String? v) => switch (v) {
+      'available_in_catalog' => 'موجود في الكتالوج',
+      'available_in_stock' => 'متاح في المخزن',
+      'available_from_supplier' => 'متاح من المورد',
+      'pending_verification' => 'محتاج تأكيد',
+      'unavailable' => 'مش متاح',
+      'discontinued' => 'اتوقف',
+      'alternative_suggested' => 'فيه بديل',
+      _ => 'لسه مااتفحصش',
+    };
+
+String _feasibilityAr(String? v) => switch (v) {
+      'feasible' => 'ممكن تنفيذه',
+      'feasible_with_conditions' => 'ممكن بشرط',
+      'requires_technical_review' => 'محتاج مراجعة فنية',
+      'requires_design_modification' => 'محتاج تعديل تصميم',
+      'not_feasible_current_capabilities' => 'مش ممكن حاليًا',
+      'pending_approval' => 'محتاج موافقة',
+      _ => 'لسه مااتفحصش',
+    };

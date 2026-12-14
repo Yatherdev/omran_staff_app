@@ -14,7 +14,8 @@ import '../staff_data_display.dart';
 import '../staff_feedback.dart';
 import '../staff_journey_v2.dart';
 import '../staff_overlays.dart';
-import '../staff_request_photos.dart';
+import '../staff_photo_gallery.dart';
+import 'employee_photo_notes_screen.dart';
 import '../staff_scaffold.dart';
 import 'employee_quote_editor_screens.dart';
 import 'employee_repository.dart';
@@ -45,21 +46,37 @@ class EmployeePreviewScreen extends ConsumerWidget {
             rows: const [],
           ),
           const SizedBox(height: 8),
-          StaffRequestPhotos(photos: d.photos, crossAxisCount: 4),
+          StaffRemotePhotoGrid(
+            paths: [for (final p in d.photos) p.path],
+            captions: [for (final p in d.photos) p.caption],
+            crossAxisCount: 4,
+            emptyLabel: 'مفيش صور من العميل على الطلب ده',
+          ),
+          const SizedBox(height: 8),
+          StaffButton(
+            label: 'علّق على صور العميل',
+            kind: StaffButtonKind.secondary,
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) =>
+                    EmployeePhotoNotesScreen(orderId: orderId),
+              ),
+            ),
+          ),
           if (d.photoCount > 0) ...[
             const SizedBox(height: 4),
             const StaffNote(text: 'اضغط على أي صورة تكبّرها'),
           ],
           const SizedBox(height: 16),
           StaffKeyValueCard(
-            title: 'المقاس والخامات',
+            title: 'المقاس (سم)',
             rows: [
               StaffKeyValue(
-                  label: 'الطول', value: '${d.widthCm ?? '—'} م'),
+                  label: 'الطول', value: '${d.widthCm ?? '—'}'),
               StaffKeyValue(
-                  label: 'العرض', value: '${d.depthCm ?? '—'} م'),
+                  label: 'العرض', value: '${d.depthCm ?? '—'}'),
               StaffKeyValue(
-                  label: 'العمق', value: '${d.heightCm ?? '—'} سم'),
+                  label: 'الارتفاع', value: '${d.heightCm ?? '—'}'),
               StaffKeyValue(label: 'النوع', value: o!.categoryName),
               StaffKeyValue(label: 'المدينة', value: o.areaText),
             ],
@@ -176,10 +193,11 @@ class _EmployeeReviewScreenState extends ConsumerState<EmployeeReviewScreen> {
             rows: [
               StaffKeyValue(label: 'النوع', value: o!.categoryName),
               StaffKeyValue(
-                  label: 'المقاس',
+                  label: 'المقاس (سم)',
                   value: [
-                    if (d.widthCm != null) '${d.widthCm} م',
-                    if (d.depthCm != null) '${d.depthCm} م',
+                    if (d.widthCm != null) 'الطول ${_numAr(d.widthCm!)}',
+                    if (d.depthCm != null) 'العرض ${_numAr(d.depthCm!)}',
+                    if (d.heightCm != null) 'الارتفاع ${_numAr(d.heightCm!)}',
                   ].join(' × ')),
               StaffKeyValue(label: 'الخامات', value: o.categoryName),
               StaffKeyValue(label: 'وصل', value: 'من تطبيق العميل'),
@@ -383,3 +401,6 @@ class EmployeeReviewSentScreen extends ConsumerWidget {
 // E-09 / E-10 كتابة السعر — staff_save_quote + warranty chips
 // ---------------------------------------------------------------------------
 
+
+String _numAr(double v) =>
+    v == v.roundToDouble() ? v.toInt().toString() : v.toString();

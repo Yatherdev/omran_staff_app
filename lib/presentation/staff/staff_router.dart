@@ -322,6 +322,11 @@ class _EmployeeMoreHub extends StatelessWidget {
       subtitle: 'المحادثات والشكاوى والحساب',
       items: [
         StaffHubItem(
+          label: 'المهام',
+          subtitle: 'طلبات ودفعات ورسائل محتاجة إجراء',
+          screen: const EmployeeTasksScreen(),
+        ),
+        StaffHubItem(
           label: 'المحادثات',
           subtitle: 'محادثات طلباتك مع العملاء',
           screen: const EmployeeConversationsScreen(),

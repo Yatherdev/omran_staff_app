@@ -6,7 +6,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../data/auth_repository.dart';
 import '../staff_journey_v2.dart';
 import '../staff_realtime.dart';
-import '../staff_request_photos.dart';
 
 /// Employee data layer — every query the E-screens need, nothing else.
 /// Reads show ALL submitted orders (no per-expert split — every expert
@@ -213,6 +212,60 @@ final employeeOrdersProvider = FutureProvider<List<EmployeeOrder>>((ref) async {
   return out;
 });
 
+/// صورة من طلب العميل جاية من request_photos.
+class OrderPhoto {
+  const OrderPhoto({
+    required this.id,
+    required this.path,
+    required this.kind,
+    this.note,
+    this.annotations = const [],
+  });
+
+  final String id;
+  final String path;
+  final String kind;
+  final String? note;
+  final List<Map<String, dynamic>> annotations;
+
+  String get caption {
+    final kindAr = switch (kind) {
+      'place' => 'صورة المكان',
+      'reference' => 'صورة مرجعية',
+      'expert_request' => 'صورة من الفريق',
+      _ => 'صورة',
+    };
+    final n = note?.trim() ?? '';
+    return n.isEmpty ? kindAr : '$kindAr · $n';
+  }
+}
+
+/// خامة/لون اختاره العميل.
+class OrderMaterial {
+  const OrderMaterial({
+    required this.code,
+    required this.nameAr,
+    required this.manufacturerAr,
+    this.note,
+    this.sampleRequested = false,
+  });
+
+  final String code;
+  final String nameAr;
+  final String manufacturerAr;
+  final String? note;
+  final bool sampleRequested;
+
+  String get label {
+    final parts = [
+      if (code.isNotEmpty) code,
+      if (nameAr.isNotEmpty) nameAr,
+      if (manufacturerAr.isNotEmpty) manufacturerAr,
+    ];
+    return parts.join(' · ');
+  }
+}
+
 /// E-04/E-13 detail: one order with customer, category, photos,
 /// contract, payments and stages.
 class EmployeeOrderDetail {
@@ -223,7 +276,6 @@ class EmployeeOrderDetail {
     required this.depthCm,
     required this.heightCm,
     required this.notes,
-    required this.photoCount,
     required this.contractSigned,
     required this.contractDate,
     required this.warrantyMonths,
@@ -234,6 +286,7 @@ class EmployeeOrderDetail {
     this.priorities = const [],
     this.fieldGroups = const [],
     this.photos = const [],
+    this.materials = const [],
     required this.stageSteps,
   });
 
@@ -243,7 +296,6 @@ class EmployeeOrderDetail {
   final double? depthCm;
   final double? heightCm;
   final String notes;
-  final int photoCount;
   final bool contractSigned;
   final String contractDate;
   final int? warrantyMonths;
@@ -253,7 +305,9 @@ class EmployeeOrderDetail {
   final List<String> needs;
   final List<String> priorities;
   final List<RequestFieldGroup> fieldGroups;
-  final List<RequestPhotoItem> photos;
+  final List<OrderPhoto> photos;
+  final List<OrderMaterial> materials;
+  int get photoCount => photos.length;
   final List<(String, String)> stageSteps; // (label, state)
 }
 
@@ -309,13 +363,26 @@ final employeeOrderDetailProvider =
     );
   }
 
-  final photos = await client
+  final photoRows = await client
       .from('request_photos')
-      .select('id, storage_path, kind, slot_key, note, sort')
+      .select('id, storage_path, kind, note, sort, created_at, annotations')
       .eq('request_id', id)
       .order('sort')
       .order('created_at')
       .timeout(const Duration(seconds: 20));
+  final photos = [
+    for (final r in photoRows as List)
+      OrderPhoto(
+        id: (r as Map)['id'] as String,
+        path: r['storage_path'] as String? ?? '',
+        kind: r['kind'] as String? ?? 'reference',
+        note: r['note'] as String?,
+        annotations: [
+          for (final a in ((r['annotations'] as List?) ?? const []))
+            Map<String, dynamic>.from(a as Map),
+        ],
+      ),
+  ].where((p) => p.path.isNotEmpty).toList();
 
   final contract = await client
       .from('order_contracts')
@@ -348,6 +415,26 @@ final employeeOrderDetailProvider =
   final fieldGroups = buildRequestFieldGroups(
     fieldValues as List, rooms as List);
 
+  final materialRows = await client
+      .from('request_material_choices')
+      .select('id, note, sample_requested, '
+          'material_colors(code, name_ar, manufacturers(name_ar))')
+      .eq('request_id', id)
+      .timeout(const Duration(seconds: 20));
+  final materials = [
+    for (final r in materialRows as List)
+      OrderMaterial(
+        code: ((r as Map)['material_colors'] as Map?)?['code'] as String? ?? '',
+        nameAr:
+            (r['material_colors'] as Map?)?['name_ar'] as String? ?? '',
+        manufacturerAr: ((r['material_colors'] as Map?)?['manufacturers']
+                as Map?)?['name_ar'] as String? ??
+            '',
+        note: r['note'] as String?,
+        sampleRequested: r['sample_requested'] as bool? ?? false,
+      ),
+  ];
+
   List<String> strList(dynamic v) => [
         if (v is List)
           for (final e in v)
@@ -362,18 +449,7 @@ final employeeOrderDetailProvider =
     depthCm: (req['depth_cm'] as num?)?.toDouble(),
     heightCm: (req['height_cm'] as num?)?.toDouble(),
     notes: req['notes'] as String? ?? '',
-    photoCount: (photos as List).length,
-    photos: [
-      for (final p in photos as List)
-        if ((p as Map)['storage_path'] != null)
-          RequestPhotoItem(
-            id: p['id'].toString(),
-            storagePath: p['storage_path'].toString(),
-            kind: p['kind']?.toString() ?? 'reference',
-            slotKey: p['slot_key']?.toString(),
-            note: p['note']?.toString(),
-          ),
-    ],
+    photos: photos,
     contractSigned: contract?['signed_at'] != null,
     contractDate: contract?['delivery_date']?.toString() ?? '',
     warrantyMonths: req['warranty_months'] as int?,
@@ -383,6 +459,7 @@ final employeeOrderDetailProvider =
     needs: strList(req['needs']),
     priorities: strList(req['priorities']),
     fieldGroups: fieldGroups,
+    materials: materials,
     stageSteps: [
       for (final d in defs as List)
         (
@@ -487,7 +564,8 @@ final employeeQuoteProvider =
   if (versionId != null) {
     final rows = await client
         .from('quote_items')
-        .select('kind, title, qty, unit, unit_price, line_total')
+        .select('id, kind, title, qty, unit, unit_price, line_total, '
+            'availability_status, feasibility_status')
         .eq('version_id', versionId)
         .order('sort').timeout(const Duration(seconds: 20));
     items = [for (final r in rows as List) Map<String, dynamic>.from(r as Map)];
@@ -598,7 +676,7 @@ final requestConversationProvider =
   final client = Supabase.instance.client;
   var conv = await client
       .from('conversations')
-      .select('id, status')
+      .select('id, status, rating, rated_at')
       .eq('request_id', orderId)
       .eq('type', 'request')
       .maybeSingle().timeout(const Duration(seconds: 20));
@@ -663,7 +741,7 @@ final employeeComplaintsProvider =
   final client = Supabase.instance.client;
   final rows = await client
       .from('complaints')
-      .select('id, kind, order_number, description, status, created_at')
+      .select('id, kind, order_number, description, status, created_at, staff_note')
       .order('created_at', ascending: false)
       .limit(50).timeout(const Duration(seconds: 20));
   return [for (final r in rows as List) Map<String, dynamic>.from(r as Map)];
@@ -684,4 +762,17 @@ final employeeNotificationsProvider =
       .order('created_at', ascending: false)
       .limit(50).timeout(const Duration(seconds: 20));
   return [for (final r in rows as List) Map<String, dynamic>.from(r as Map)];
+});
+
+/// E-25: صندوق مهام الموظف — كل المهام المفتوحة من staff_list_tasks.
+final employeeTasksProvider =
+    FutureProvider<List<Map<String, dynamic>>>((ref) async {
+  ref.watch(authStateProvider);
+  ref.watch(staffDbTickProvider);
+  final rows = await Supabase.instance.client
+      .rpc('staff_list_tasks', params: {'p_status': 'open'})
+      .timeout(const Duration(seconds: 20));
+  return [
+    for (final r in rows as List) Map<String, dynamic>.from(r as Map),
+  ];
 });
