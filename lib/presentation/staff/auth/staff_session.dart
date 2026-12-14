@@ -1,8 +1,6 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../../core/boot_log.dart';
 import '../../../data/auth_repository.dart';
 
 /// Staff session gate (spec: ACCESS, ROLES, IDENTITY).
@@ -25,6 +23,7 @@ class StaffSession {
     required this.employeeCode,
     required this.roles,
     required this.area,
+    this.phone = '',
   });
 
   final String userId;
@@ -32,6 +31,7 @@ class StaffSession {
   final String email;
   final String employeeCode;
   final List<String> roles;
+  final String phone;
 
   /// One of: manager, employee, production, resources.
   final String area;
@@ -89,15 +89,11 @@ final staffSessionProvider = FutureProvider<StaffSession?>((ref) async {
         .timeout(const Duration(seconds: 15));
     kind = res is String ? res : (res?.toString() ?? '');
   } catch (e) {
-    debugPrint('SESSION: my_app_kind failed: $e');
     return null;
   }
-  debugPrint('SESSION: kind=$kind');
-  bootLog('session: kind=$kind');
   if (kind != 'staff') return null;
 
   // Gate 2: an ACTIVE staff_members row must exist.
-  bootLog('session: member query start');
   final member = await client
       .from('staff_members')
       .select('profile_id, employee_code')
@@ -105,39 +101,29 @@ final staffSessionProvider = FutureProvider<StaffSession?>((ref) async {
       .eq('is_active', true)
       .maybeSingle()
       .timeout(const Duration(seconds: 15));
-  bootLog('session: member query done');
   if (member == null) {
-    bootLog('session: no active staff_members row');
     return null;
   }
-  bootLog('session: member ok');
 
-  bootLog('session: roles query start');
   final roleRows = await client
       .from('staff_roles')
       .select('role')
       .eq('staff_id', userId)
       .timeout(const Duration(seconds: 15));
-  bootLog('session: roles query done');
   final roles = [
     for (final r in roleRows as List)
       if (r is Map && r['role'] is String) r['role'] as String,
   ];
   if (roles.isEmpty) {
-    bootLog('session: no roles');
     return null;
   }
-  bootLog('session: roles=$roles');
 
-  bootLog('session: profile query start');
   final profile = await client
       .from('profiles')
       .select('full_name, email, phone')
       .eq('id', userId)
       .maybeSingle()
       .timeout(const Duration(seconds: 15));
-  bootLog('session: profile query done');
-  bootLog('session: resolved area=${_areaFor(roles)}');
 
   return StaffSession(
     userId: userId,
@@ -148,5 +134,6 @@ final staffSessionProvider = FutureProvider<StaffSession?>((ref) async {
     employeeCode: (member['employee_code'] as String?) ?? '',
     roles: roles,
     area: _areaFor(roles),
+    phone: (profile?['phone'] as String?) ?? '',
   );
 });

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../core/boot_log.dart';
 import '../theme/colors.dart';
 import '../theme/staff_type.dart';
 import 'staff_metrics.dart';
@@ -42,10 +41,7 @@ class StaffShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Listener(
-      onPointerDown: (e) =>
-          bootLog('ptr down ${e.position} kind=${e.kind}'),
-      child: LayoutBuilder(
+    return LayoutBuilder(
       builder: (context, constraints) {
         final bp = StaffBreakpoints.ofWidth(constraints.maxWidth);
         if (bp == StaffBreakpoint.compact) {
@@ -77,7 +73,6 @@ class StaffShell extends StatelessWidget {
           ),
         );
       },
-      ),
     );
   }
 }
@@ -113,10 +108,7 @@ class StaffBottomNav extends StatelessWidget {
               child: _NavItem(
                 destination: destinations[i],
                 active: i == currentIndex,
-                onTap: () {
-                  bootLog('nav tap $i ${destinations[i].label}');
-                  onTap(i);
-                },
+                onTap: () => onTap(i),
               ),
             ),
         ],
@@ -195,10 +187,7 @@ class StaffRail extends StatelessWidget {
               destination: destinations[i],
               active: i == currentIndex,
               extended: extended,
-              onTap: () {
-                bootLog('rail tap $i ${destinations[i].label}');
-                onTap(i);
-              },
+              onTap: () => onTap(i),
             ),
         ],
       ),

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/boot_log.dart';
 import '../../data/auth_repository.dart';
 import '../theme/staff_type.dart';
 import 'auth/staff_account_screen.dart';
@@ -13,6 +12,7 @@ import 'employee/employee_comm_screens.dart';
 import 'employee/employee_order_screens.dart';
 import 'employee/employee_orders_screen.dart';
 import 'employee/employee_tabs_screens.dart';
+import 'employee/employee_verification_screen.dart';
 import 'manager/manager_bookings_screens.dart';
 import 'manager/manager_comms_screens.dart';
 import 'manager/manager_delivery_screens.dart';
@@ -58,11 +58,11 @@ class StaffRoleHome extends ConsumerStatefulWidget {
       Icons.more_horiz,
     ],
     'manager': [
-      Icons.assignment_outlined,
-      Icons.event_note_outlined,
-      Icons.payments_outlined,
-      Icons.today_outlined,
-      Icons.more_horiz,
+      Icons.today_outlined,            // اليوم
+      Icons.assignment_outlined,       // الطلبات
+      Icons.payments_outlined,         // الفلوس
+      Icons.event_note_outlined,       // المتابعة
+      Icons.more_horiz,                // المزيد
     ],
     'production': [
       Icons.precision_manufacturing_outlined,
@@ -114,10 +114,19 @@ class _StaffRoleHomeState extends ConsumerState<StaffRoleHome> {
           _ => const _ResourcesMoreHub(), // «المزيد»
         };
       default:
-        return StaffAreaPlaceholder(
-          area: session.area,
-          tab: StaffRoleHome._labels[session.area]![
-              index.clamp(0, StaffRoleHome._labels[session.area]!.length - 1)],
+        return StaffScaffold(
+          appBar: StaffAppBar(title: 'الحساب', onClose: () {}),
+          body: StaffBody(children: [
+            const StaffNote(
+              text: 'مش قادرين نعرف صلاحيتك في التطبيق. '
+                  'سجّل خروج وادخل تاني، ولو المشكلة فضلت كلّم المسؤول.',
+            ),
+            const SizedBox(height: 12),
+            StaffButton(
+              label: 'تسجيل الخروج',
+              onPressed: () => context.go('/auth/login'),
+            ),
+          ]),
         );
     }
   }
@@ -189,34 +198,6 @@ class _SessionGateError extends ConsumerWidget {
   }
 }
 
-class StaffAreaPlaceholder extends StatelessWidget {
-  const StaffAreaPlaceholder({super.key, required this.area, required this.tab});
-  final String area;
-  final String tab;
-
-  @override
-  Widget build(BuildContext context) {
-    final phase = switch (area) {
-      'employee' => '2',
-      'manager' => '3',
-      'production' => '4',
-      _ => '5',
-    };
-    return StaffScaffold(
-      appBar: StaffAppBar(title: tab, onClose: () {}),
-      body: StaffBody(
-        children: [ Center(
-          child: Text(
-            'منطقة $area — $tab\nالشاشات بتتبني في Phase $phase',
-            textAlign: TextAlign.center,
-            style: StaffText.stateBody,
-          ),
-        )],
-      ),
-    );
-  }
-}
-
 /// Reads the staff gate without letting a transient failure bounce the
 /// user: true = active staff, false = definitively not staff, null =
 /// unknown (network/RPC error — leave navigation alone).
@@ -250,8 +231,6 @@ final staffRouterProvider = Provider<GoRouter>((ref) {
     refreshListenable: notifier,
     redirect: (context, state) async {
       final loc = state.matchedLocation;
-      debugPrint('ROUTER redirect: $loc loggedIn=$loggedIn');
-      bootLog('router: redirect $loc loggedIn=$loggedIn');
       final onAuth = loc.startsWith('/auth/');
       final publicScreens =
           loc == '/maintenance' ||
@@ -325,6 +304,16 @@ class _EmployeeMoreHub extends StatelessWidget {
           label: 'المهام',
           subtitle: 'طلبات ودفعات ورسائل محتاجة إجراء',
           screen: const EmployeeTasksScreen(),
+        ),
+        StaffHubItem(
+          label: 'طلبات التحقق',
+          subtitle: 'عروض سعر مستنية مراجعة',
+          screen: const EmployeeVerificationScreen(),
+        ),
+        StaffHubItem(
+          label: 'الحجوزات',
+          subtitle: 'المعاينات والقياسات المستنية تأكيد',
+          screen: const ManagerBookingsScreen(),
         ),
         StaffHubItem(
           label: 'المحادثات',

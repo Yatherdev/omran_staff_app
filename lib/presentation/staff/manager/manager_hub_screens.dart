@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/boot_log.dart';
 import '../../theme/staff_type.dart';
 import '../staff_data_display.dart';
 import '../staff_scaffold.dart';
@@ -39,16 +38,10 @@ class StaffHubScreen extends StatelessWidget {
                   onTap: item.onTap ??
                       (item.screen == null
                           ? null
-                          : () {
-                              bootLog('hub: tap ${item.label}');
-                              Navigator.of(context).push(
-                                MaterialPageRoute(builder: (_) {
-                                  bootLog(
-                                      'hub: build ${item.screen.runtimeType}');
-                                  return item.screen!;
-                                }),
-                              );
-                            }),
+                          : () => Navigator.of(context).push(
+                                MaterialPageRoute(
+                                    builder: (_) => item.screen!),
+                              )),
                 ),
               ),
             ),

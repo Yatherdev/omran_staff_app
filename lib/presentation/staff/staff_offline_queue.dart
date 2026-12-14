@@ -67,7 +67,7 @@ class StaffOfflineQueue {
             params: Map<String, dynamic>.from(job['params'] as Map));
         ok++;
       } catch (e) {
-        debugPrint('offline queue job failed: $e');
+        if (kDebugMode) debugPrint('offline queue job failed: $e');
         failed++;
         remaining.add(job);
       }

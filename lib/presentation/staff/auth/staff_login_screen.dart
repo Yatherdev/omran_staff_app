@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../../core/boot_log.dart';
 import '../../../data/auth_repository.dart';
 import '../../theme/colors.dart';
 import '../../theme/staff_type.dart';
@@ -47,14 +46,10 @@ class _StaffLoginScreenState extends ConsumerState<StaffLoginScreen> {
       _error = null;
     });
     try {
-      debugPrint('LOGIN: signIn start');
-      bootLog('login: signIn start');
       await ref
           .read(authRepositoryProvider)
           .signInWithEmail(_email.text.trim(), _password.text)
           .timeout(const Duration(seconds: 20));
-      debugPrint('LOGIN: signIn ok — checking staff gate');
-      bootLog('login: signIn ok');
       // Gate check: the provider auto-rebuilds on the auth change, but
       // an invalidate mid-flight can orphan the .future — retry once,
       // then let the router//home gate decide instead of hanging.
@@ -69,8 +64,6 @@ class _StaffLoginScreenState extends ConsumerState<StaffLoginScreen> {
             .read(staffSessionProvider.future)
             .timeout(const Duration(seconds: 20));
       }
-      debugPrint('LOGIN: gate result=${session != null}');
-      bootLog('login: gate result=${session != null}');
       if (!mounted) return;
       if (session == null) {
         setState(() => _customerRejected = true);
@@ -80,18 +73,12 @@ class _StaffLoginScreenState extends ConsumerState<StaffLoginScreen> {
         context.go('/home');
       }
     } on TimeoutException {
-      debugPrint('LOGIN: timeout');
-      bootLog('login: timeout');
       if (mounted) {
         setState(() => _error = 'السيرفر مش بيرد — اتأكد من النت وحاول تاني');
       }
     } on AuthException catch (e) {
-      debugPrint('LOGIN: auth error ${e.message}');
-      bootLog('login: auth error ${e.message}');
       setState(() => _error = e.message);
     } catch (e) {
-      debugPrint('LOGIN: unexpected $e');
-      bootLog('login: unexpected $e');
       setState(() => _error = 'حصل خطأ، جرّب تاني');
     } finally {
       if (mounted) setState(() => _busy = false);

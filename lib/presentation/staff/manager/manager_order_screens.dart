@@ -47,8 +47,7 @@ class ManagerOrderDetailScreen extends ConsumerWidget {
                 children: [
                   StaffKeyValue(
                       label: 'التصنيف',
-                      value:
-                          '${m['category_name'] ?? '—'} · ${o['facility_id'] != null ? 'منشأة' : 'منزل'}'),
+                      value: '${m['category_name'] ?? '—'}'),
                   StaffKeyValue(
                       label: 'المقاسات',
                       value: _sizeText(o)),

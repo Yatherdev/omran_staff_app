@@ -109,7 +109,7 @@ class StaffForceUpdateScreen extends StatelessWidget {
               onPressed: () async {
                 final ok = await launchUrl(
                   Uri.parse(
-                      'market://details?id=com.example.omran_staff'),
+                      'market://details?id=com.omranco.staff'),
                   mode: LaunchMode.externalApplication,
                 ).catchError((_) => false);
                 if (!ok && context.mounted) {

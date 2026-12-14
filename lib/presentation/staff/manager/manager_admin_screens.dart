@@ -11,8 +11,10 @@ import '../staff_data_display.dart';
 import '../staff_feedback.dart';
 import '../staff_labels.dart';
 import '../staff_scaffold.dart';
+import '../auth/staff_session.dart';
 import 'manager_more_repository.dart';
 import 'manager_repository.dart';
+import 'manager_settings_edit_screen.dart';
 
 // M-55/56 الإعدادات
 // ---------------------------------------------------------------------------
@@ -20,57 +22,103 @@ import 'manager_repository.dart';
 class ManagerSettingsScreen extends ConsumerWidget {
   const ManagerSettingsScreen({super.key});
 
+  static String _value(Map<String, dynamic> config, String key) {
+    final v = config[key];
+    if (v == null) return '—';
+    final text = v.toString();
+    return text.isEmpty || text.startsWith('TODO-OWNER') ? '—' : text;
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final config = ref.watch(appConfigProvider);
-    final c0 = config.valueOrNull ?? const {};
+    final session = ref.watch(staffSessionProvider).valueOrNull;
+    final isOwner = session?.hasRole('owner') ?? false;
+
     return StaffAsyncScaffold<Map<String, dynamic>>(
       value: config,
       title: 'الإعدادات',
+      subtitle: 'بيانات الشركة اللي العميل بيشوفها',
       loadingRows: 4,
       onRetry: () => ref.invalidate(appConfigProvider),
       children: (c) => [
-          StaffKeyValueCard(
-            title: 'الشركة والشروط',
-            rows: [
-              StaffKeyValue(
-                  label: 'مدة العرض',
-                  value: '${c['quote_valid_days'] ?? '—'} يوم'),
-              StaffKeyValue(
-                  label: 'نسبة العربون',
-                  value: '٪${c['payment_deposit_percent'] ?? '—'}'),
-              StaffKeyValue(
-                  label: 'غرامة التأخير',
-                  value:
-                      '٪${c['late_penalty_percent_per_week'] ?? '—'} أسبوعيًا'),
-              StaffKeyValue(
-                  label: 'مدة التنفيذ',
-                  value: '${c['contract_lead_days'] ?? '—'} يوم'),
-            ],
-          ),
+        StaffKeyValueCard(
+          title: 'الدفع والورشة',
+          rows: [
+            StaffKeyValue(
+                label: 'فودافون كاش',
+                value: _value(c, 'payment_vodafone_number')),
+            StaffKeyValue(
+                label: 'إنستاباي',
+                value: _value(c, 'payment_instapay_address')),
+            StaffKeyValue(
+                label: 'عنوان الورشة',
+                value: _value(c, 'payment_workshop_address_ar')),
+            StaffKeyValue(
+                label: 'مواعيد الورشة',
+                value: _value(c, 'payment_workshop_hours_ar'),
+                isLast: true),
+          ],
+        ),
+        const SizedBox(height: 12),
+        StaffKeyValueCard(
+          title: 'الشروط',
+          rows: [
+            StaffKeyValue(
+                label: 'مدة العرض',
+                value: '${c['quote_valid_days'] ?? '—'} يوم'),
+            StaffKeyValue(
+                label: 'نسبة العربون',
+                value: '٪${c['payment_deposit_percent'] ?? '—'}'),
+            StaffKeyValue(
+                label: 'غرامة التأخير',
+                value:
+                    '٪${c['late_penalty_percent_per_week'] ?? '—'} أسبوعيًا'),
+            StaffKeyValue(
+                label: 'مدة التنفيذ',
+                value: '${c['contract_lead_days'] ?? '—'} يوم',
+                isLast: true),
+          ],
+        ),
+        const SizedBox(height: 12),
+        StaffKeyValueCard(
+          title: 'التواصل',
+          rows: [
+            StaffKeyValue(
+                label: 'اسم الشركة',
+                value: _value(c, 'workshop_name_ar')),
+            StaffKeyValue(
+                label: 'هاتف الشركة',
+                value: _value(c, 'workshop_phone')),
+            StaffKeyValue(
+                label: 'الورشة (٢)',
+                value: _value(c, 'workshop_phone_2')),
+            StaffKeyValue(
+                label: 'واتساب',
+                value: _value(c, 'payment_support_whatsapp'),
+                isLast: true),
+          ],
+        ),
+        const SizedBox(height: 12),
+        const StaffNote(
+          text: 'القيم دي بتظهر للعميل في شاشات الدفع و«كاش في الورشة» '
+              'وفي «حسابي» عند الموظف.',
+        ),
+        if (isOwner) ...[
           const SizedBox(height: 12),
-          StaffKeyValueCard(
-            title: 'التواصل',
-            rows: [
-              StaffKeyValue(
-                  label: 'هاتف الشركة', value: '${c['company_phone'] ?? '—'}'),
-              StaffKeyValue(
-                  label: 'واتساب', value: '${c['whatsapp'] ?? '—'}'),
-              StaffKeyValue(
-                  label: 'البريد', value: '${c['email'] ?? '—'}'),
-            ],
+          StaffButton(
+            label: 'تعديل بيانات الشركة',
+            icon: Icons.edit_outlined,
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const ManagerSettingsEditScreen(),
+              ),
+            ),
           ),
-          const SizedBox(height: 12),
-          const StaffNote(
-            kind: StaffNoteKind.green,
-            text:
-                'قيم التواصل بتظهر في عرض السعر والعقد. لو ناقصة، المستند مش بيتبعت.',
-          ),
+        ],
       ],
     );
   }
-
-  static void _noop() {}
 }
 
 // ---------------------------------------------------------------------------

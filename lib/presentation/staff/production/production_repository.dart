@@ -162,7 +162,7 @@ final productionOrderProvider =
         .select('id, stage_key, happened_on, note_ar, created_by, created_at')
         .eq('request_id', id)
         .order('created_at'),
-    client.from('order_stage_photos').select('stage_id, storage_path'),
+    client.from('order_stage_photos').select('id, stage_id, storage_path'),
     client.from('production_stage_defs').select('key, name_ar, position').order('position'),
     client.from('order_contracts')
         .select('contract_number, delivery_date, total_egp, deposit_egp, balance_egp, signed_at')
@@ -188,9 +188,15 @@ final productionOrderProvider =
     for (final d in defs) (d as Map)['key']: d['name_ar']
   };
   final photoCountByStage = <String, int>{};
+  final stagePhotos = <String, List<Map<String, dynamic>>>{};
   for (final p in photos) {
-    final sid = (p as Map)['stage_id'] as String;
+    final m = p as Map;
+    final sid = m['stage_id'] as String;
     photoCountByStage[sid] = (photoCountByStage[sid] ?? 0) + 1;
+    stagePhotos.putIfAbsent(sid, () => []).add({
+      'id': m['id'],
+      'storage_path': m['storage_path'],
+    });
   }
   final stageByKey = {for (final s in stages) (s as Map)['stage_key']: s};
   final paid = (results[7] as List)
@@ -213,6 +219,7 @@ final productionOrderProvider =
     'stage_names': stageNames,
     'stage_by_key': stageByKey,
     'photo_count_by_stage': photoCountByStage,
+    'stage_photos': stagePhotos,
     'contract': results[6],
     'payments': results[7],
     'paid': paid,
@@ -236,3 +243,11 @@ final productionNotificationsProvider =
       .limit(50).timeout(const Duration(seconds: 20));
   return [for (final r in rows as List) Map<String, dynamic>.from(r as Map)];
 });
+
+/// حذف صورة مرحلة. الخادم بيتحقق إن اللي بيحذف موظف، وبيشيل الملف من التخزين.
+Future<void> deleteStagePhoto(String photoId) async {
+  await Supabase.instance.client.rpc<dynamic>(
+    'delete_order_stage_photo',
+    params: {'p_photo_id': photoId},
+  ).timeout(const Duration(seconds: 20));
+}
