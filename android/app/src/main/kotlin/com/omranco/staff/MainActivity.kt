@@ -1,4 +1,4 @@
-package com.example.omran_staff
+package com.omranco.staff
 
 import io.flutter.embedding.android.FlutterActivity
 

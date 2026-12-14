@@ -172,7 +172,6 @@ class _CardDemo extends StatelessWidget {
       title: 'العميل',
       rows: const [
         StaffKeyValue(label: 'العميل', value: 'أمل حسن'),
-        StaffKeyValue(label: 'الموبايل', value: '٠١٠ ١٢٣٤ ٥٦٧٨'),
         StaffKeyValue(label: 'المدينة', value: 'المعادي · القاهرة', isLast: true),
       ],
     );

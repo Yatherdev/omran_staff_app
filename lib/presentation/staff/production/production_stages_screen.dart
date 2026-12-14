@@ -6,7 +6,9 @@ import '../staff_async.dart';
 import '../staff_controls.dart';
 import '../staff_data_display.dart';
 import '../staff_feedback.dart';
+import '../staff_photo_gallery.dart';
 import '../staff_scaffold.dart';
+import '../staff_toast.dart';
 import 'production_actions_screens.dart';
 import 'production_repository.dart';
 
@@ -32,6 +34,8 @@ class ProductionStagesScreen extends ConsumerWidget {
         final defs = m['stage_defs'] as List? ?? const [];
         final stageByKey = m['stage_by_key'] as Map? ?? const {};
         final photoCount = m['photo_count_by_stage'] as Map? ?? const {};
+        final stagePhotos =
+            m['stage_photos'] as Map? ?? const {};
         final names = m['stage_names'] as Map? ?? const {};
         // next stage = first def without a recorded stage
         String? nextKey;
@@ -58,7 +62,26 @@ class ProductionStagesScreen extends ConsumerWidget {
                       final photos = photoCount[sid] ?? 0;
                       return Padding(
                         padding: const EdgeInsets.symmetric(vertical: 6),
-                        child: Row(
+                        child: InkWell(
+                          onTap: photos == 0
+                              ? null
+                              : () => showModalBottomSheet<void>(
+                                    context: context,
+                                    isScrollControlled: true,
+                                    builder: (_) => _StagePhotosSheet(
+                                      orderId: orderId,
+                                      stageName:
+                                          names[key]?.toString() ?? key,
+                                      photos: [
+                                        for (final p
+                                            in (stagePhotos[sid]
+                                                    as List? ??
+                                                const []))
+                                          Map<String, dynamic>.from(p as Map),
+                                      ],
+                                    ),
+                                  ),
+                          child: Row(
                           children: [
                             Icon(
                               done
@@ -93,6 +116,7 @@ class ProductionStagesScreen extends ConsumerWidget {
                               ),
                             ),
                           ],
+                          ),
                         ),
                       );
                     }),
@@ -159,3 +183,137 @@ class ProductionStagesScreen extends ConsumerWidget {
   static void _noop() {}
 }
 
+
+/// Bottom sheet لعرض صور مرحلة مع حذف كل صورة على حدة.
+class _StagePhotosSheet extends ConsumerWidget {
+  const _StagePhotosSheet({
+    required this.orderId,
+    required this.stageName,
+    required this.photos,
+  });
+
+  final String orderId;
+  final String stageName;
+  final List<Map<String, dynamic>> photos;
+
+  Future<void> _delete(
+      BuildContext context, WidgetRef ref, Map<String, dynamic> photo) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('حذف الصورة'),
+        content: const Text('مش هتقدر ترجعها تاني — متأكد؟'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('لأ'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('امسحها'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+    try {
+      await deleteStagePhoto(photo['id'] as String);
+      if (context.mounted) {
+        staffToast(context, 'اتمسحت الصورة', kind: StaffToastKind.ok);
+        Navigator.pop(context);
+        ref.invalidate(productionOrderProvider(orderId));
+      }
+    } catch (_) {
+      if (context.mounted) {
+        staffToast(context, 'مش قادر أمسح الصورة — جرب تاني',
+            kind: StaffToastKind.error);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('صور $stageName', style: StaffText.cardTitle),
+            const SizedBox(height: 12),
+            Flexible(
+              child: ListView.separated(
+                shrinkWrap: true,
+                itemCount: photos.length,
+                separatorBuilder: (_, __) => const SizedBox(height: 12),
+                itemBuilder: (context, i) {
+                  final p = photos[i];
+                  final path = p['storage_path'] as String? ?? '';
+                  return ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: Stack(
+                      children: [
+                        SizedBox(
+                          height: 180,
+                          width: double.infinity,
+                          child: path.isEmpty
+                              ? const ColoredBox(
+                                  color: Color(0xFFF5EFE7))
+                              : _StagePhotoImage(
+                                  bucket: 'order-stage-photos',
+                                  path: path,
+                                ),
+                        ),
+                        PositionedDirectional(
+                          top: 8,
+                          end: 8,
+                          child: IconButton.filled(
+                            style: IconButton.styleFrom(
+                              backgroundColor:
+                                  Colors.black.withValues(alpha: 0.55),
+                            ),
+                            icon: const Icon(Icons.delete_outline,
+                                color: Colors.white, size: 20),
+                            onPressed: () => _delete(context, ref, p),
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// صورة واحدة بالـ signed URL بتاعها.
+class _StagePhotoImage extends ConsumerWidget {
+  const _StagePhotoImage({required this.bucket, required this.path});
+
+  final String bucket;
+  final String path;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final url = ref.watch(
+        staffSignedUrlProvider(staffPhotoKey(bucket, path)));
+    return url.when(
+      data: (u) => Image.network(
+        u,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => const ColoredBox(
+            color: Color(0xFFF5EFE7), child: Icon(Icons.broken_image)),
+      ),
+      loading: () => const ColoredBox(
+          color: Color(0xFFF5EFE7),
+          child: Center(child: CircularProgressIndicator())),
+      error: (_, __) => const ColoredBox(
+          color: Color(0xFFF5EFE7), child: Icon(Icons.broken_image)),
+    );
+  }
+}

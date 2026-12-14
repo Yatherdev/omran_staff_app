@@ -12,6 +12,7 @@ import '../staff_journey_v2.dart';
 import '../staff_overlays.dart';
 import '../staff_photo_gallery.dart';
 import '../staff_scaffold.dart';
+import '../staff_toast.dart';
 import 'employee_flow_screens.dart';
 import 'employee_orders_screen.dart' show EmployeeOrderCard;
 import 'employee_quote_editor_screens.dart';
@@ -137,6 +138,14 @@ class EmployeeIntakeScreen extends ConsumerWidget {
                 builder: (_) => EmployeePreviewScreen(orderId: orderId),
               )),
             ),
+            if (!_noRejectStatuses.contains(d.order.status)) ...[
+              const SizedBox(height: 8),
+              StaffButton(
+                label: 'رجّع للمراجعة بسبب',
+                kind: StaffButtonKind.secondary,
+                onPressed: () => _rejectRequest(context, ref, orderId),
+              ),
+            ],
             const SizedBox(height: 8),
           ];
       },
@@ -253,6 +262,14 @@ class EmployeeOrderHubScreen extends ConsumerWidget {
                 ),
               ),
             ),
+            if (!_noRejectStatuses.contains(o.status)) ...[
+              const SizedBox(height: 8),
+              StaffButton(
+                label: 'رجّع للمراجعة بسبب',
+                kind: StaffButtonKind.secondary,
+                onPressed: () => _rejectRequest(context, ref, orderId),
+              ),
+            ],
             const SizedBox(height: 8),
             StaffButtonRow(children: [
               Expanded(
@@ -320,3 +337,61 @@ class EmployeeOrderHubScreen extends ConsumerWidget {
 
 String _numAr(double v) =>
     v == v.roundToDouble() ? v.toInt().toString() : v.toString();
+
+/// حالات ميترجعش منها الطلب — متعاقد عليه أو بعدها أو منتهي.
+const _noRejectStatuses = {
+  'contracted',
+  'in_production',
+  'ready_for_delivery',
+  'delivered',
+  'closed',
+  'cancelled',
+  'rejected',
+};
+
+/// «رجّع للمراجعة بسبب»: دايلوج بيسأل السبب (٥ حروف على الأقل) وبينادي
+/// reject_request — الطلب بيرجع للعميل مش بيتلغى.
+Future<void> _rejectRequest(
+  BuildContext context,
+  WidgetRef ref,
+  String orderId,
+) async {
+  final c = TextEditingController();
+  final reason = await showDialog<String>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: const Text('سبب الرجوع'),
+      content: TextField(
+        controller: c,
+        maxLines: 3,
+        decoration: const InputDecoration(
+          hintText: 'اكتب للعميل إيه اللي محتاج تعديل',
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(ctx),
+          child: const Text('إلغاء'),
+        ),
+        ValueListenableBuilder<TextEditingValue>(
+          valueListenable: c,
+          builder: (_, v, __) => FilledButton(
+            onPressed: v.text.trim().length < 5
+                ? null
+                : () => Navigator.pop(ctx, v.text.trim()),
+            child: const Text('ابعت'),
+          ),
+        ),
+      ],
+    ),
+  );
+  if (reason == null || !context.mounted) return;
+  try {
+    await rejectEmployeeRequest(orderId, reason);
+    ref.invalidate(employeeOrdersProvider);
+    ref.invalidate(employeeOrderDetailProvider(orderId));
+    if (context.mounted) staffToastOk(context, 'الطلب رجع للعميل');
+  } catch (e) {
+    if (context.mounted) staffToastError(context, e);
+  }
+}

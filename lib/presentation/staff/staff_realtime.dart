@@ -14,8 +14,13 @@ final staffDbTickProvider = StreamProvider<int>((ref) async* {
   final ctrl = StreamController<int>();
   var n = 0;
 
+  Timer? debounce;
+
   void bump(PostgresChangePayload _) {
-    if (!ctrl.isClosed) ctrl.add(++n);
+    debounce?.cancel();
+    debounce = Timer(const Duration(milliseconds: 400), () {
+      if (!ctrl.isClosed) ctrl.add(++n);
+    });
   }
 
   const tables = [
@@ -28,7 +33,6 @@ final staffDbTickProvider = StreamProvider<int>((ref) async* {
     'order_refunds',
     'order_contracts',
     'order_stages',
-    'production_stage_defs',
     'order_reviews',
     'order_review_notes',
     'order_change_requests',
@@ -38,12 +42,7 @@ final staffDbTickProvider = StreamProvider<int>((ref) async* {
     'notifications',
     'complaints',
     'bookings',
-    'material_colors',
-    'manufacturers',
     'staff_members',
-    'workshop_working_hours',
-    'workshop_day_exceptions',
-    'app_config',
   ];
 
   var channel = client.channel('staff-db-tick');
@@ -57,6 +56,7 @@ final staffDbTickProvider = StreamProvider<int>((ref) async* {
   }
   channel.subscribe();
   ref.onDispose(() {
+    debounce?.cancel();
     ctrl.close();
     client.removeChannel(channel);
   });

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../data/auth_repository.dart';
 import '../../theme/colors.dart';
 import '../../theme/staff_type.dart';
+import '../manager/manager_more_repository.dart';
 import '../staff_scaffold.dart';
 import '../staff_controls.dart';
 import '../staff_data_display.dart';
@@ -17,6 +18,7 @@ class StaffAccountScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final session = ref.watch(staffSessionProvider).valueOrNull;
+    final config = ref.watch(appConfigProvider).valueOrNull ?? const {};
     final name = session?.fullName.isNotEmpty == true
         ? session!.fullName
         : 'موظف عمران';
@@ -68,13 +70,41 @@ class StaffAccountScreen extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: 16),
-            const StaffKeyValueCard(
+            StaffKeyValueCard(
               title: 'الحساب',
               rows: [
-                StaffKeyValue(label: 'الموبايل', value: '٠١٠ ١٢٣٤ ٥٦٧٨'),
-                StaffKeyValue(label: 'الفرع', value: 'الشركة · المعادي'),
-                StaffKeyValue(label: 'آخر دخول', value: 'النهاردة ٩:٤١'),
-                StaffKeyValue(label: 'التحقق بخطوتين', value: 'مفعّل'),
+                StaffKeyValue(
+                  label: 'الموبايل',
+                  value: (session?.phone ?? '').isEmpty
+                      ? '—'
+                      : session!.phone,
+                ),
+                StaffKeyValue(
+                  label: 'الكود الوظيفي',
+                  value: (session?.employeeCode ?? '').isEmpty
+                      ? '—'
+                      : session!.employeeCode,
+                ),
+                StaffKeyValue(
+                  label: 'الأدوار',
+                  value: session == null || session.roles.isEmpty
+                      ? '—'
+                      : session.roles.join(' · '),
+                  isLast: true,
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            StaffKeyValueCard(
+              title: 'أرقام الشركة',
+              rows: [
+                StaffKeyValue(label: 'الورشة', value: _cfg(config, 'workshop_phone')),
+                StaffKeyValue(
+                    label: 'الورشة (٢)', value: _cfg(config, 'workshop_phone_2')),
+                StaffKeyValue(
+                    label: 'واتساب الدعم',
+                    value: _cfg(config, 'payment_support_whatsapp'),
+                    isLast: true),
               ],
             ),
             const SizedBox(height: 16),
@@ -99,5 +129,10 @@ class StaffAccountScreen extends ConsumerWidget {
     );
   }
 
-  static void _noop() {}
+  static String _cfg(Map<String, dynamic> c, String key) {
+    final v = c[key];
+    if (v == null) return '—';
+    final s = v.toString();
+    return s.isEmpty || s.startsWith('TODO-OWNER') ? '—' : s;
+  }
 }

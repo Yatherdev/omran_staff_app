@@ -90,6 +90,26 @@ final appConfigProvider =
   return {for (final r in rows as List) (r as Map)['key']: (r as Map)['value']};
 });
 
+/// M-55: كتابة قيم app_config.
+///
+/// الـ RLS بتسمح بالكتابة لدور owner بس، فأي دور تاني هيرجع خطأ
+/// وده المتوقع، مش بنحاول نلف عليه.
+///
+/// العمود `value` نوعه jsonb، فبعتار النص كـ String بيخزّنه كـ JSON string،
+/// وهو نفس الشكل اللي `get_public_config()` و`appConfigProvider` بيقروه.
+/// upsert على المفتاح، فالتشغيل المتكرر آمن.
+Future<void> saveAppConfigValues(Map<String, String> values) async {
+  if (values.isEmpty) return;
+  final client = Supabase.instance.client;
+  final rows = [
+    for (final e in values.entries) {'key': e.key, 'value': e.value},
+  ];
+  await client
+      .from('app_config')
+      .upsert(rows, onConflict: 'key')
+      .timeout(const Duration(seconds: 20));
+}
+
 /// M-61: audit log (owner only per RLS).
 final auditLogProvider =
     FutureProvider<List<Map<String, dynamic>>>((ref) async {

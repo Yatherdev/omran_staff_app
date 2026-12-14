@@ -35,7 +35,7 @@ class StaffPhotoUpload {
       if (source == ImageSource.camera) {
         return pickAndUpload(bucket: bucket, folder: folder, source: ImageSource.gallery);
       }
-      debugPrint('staff photo pick failed: $e');
+      if (kDebugMode) debugPrint('staff photo pick failed: $e');
       return null;
     }
     if (picked == null) return null;

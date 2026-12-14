@@ -148,7 +148,7 @@ final managerOrdersProvider = FutureProvider<List<EmployeeOrder>>((ref) async {
   final rows = await client
       .from('requests')
       .select('''
-        id, order_number, status, category_id, facility_id,
+        id, order_number, status, category_id,
         size_mode, width_cm, depth_cm, height_cm, area_text,
         staff_first_action_at, created_at, submitted_at, customer_id
       ''')
@@ -256,7 +256,7 @@ final managerOrderProvider =
   final req = await client
       .from('requests')
       .select('''
-        id, order_number, status, customer_id, category_id, facility_id,
+        id, order_number, status, customer_id, category_id,
         size_mode, width_cm, depth_cm, height_cm, area_text, notes,
         budget_min, budget_max,
         level, place_ready, budget_band, needs, priorities,
