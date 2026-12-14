@@ -14,6 +14,7 @@ import '../staff_data_display.dart';
 import '../staff_feedback.dart';
 import '../staff_journey_v2.dart';
 import '../staff_overlays.dart';
+import '../staff_request_photos.dart';
 import '../staff_scaffold.dart';
 import 'employee_quote_editor_screens.dart';
 import 'employee_repository.dart';
@@ -44,13 +45,11 @@ class EmployeePreviewScreen extends ConsumerWidget {
             rows: const [],
           ),
           const SizedBox(height: 8),
-          StaffPhotoGrid(
-            itemCount: d.photoCount,
-            crossAxisCount: 4,
-            onItemTap: (_) {},
-          ),
-          const SizedBox(height: 4),
-          const StaffNote(text: 'اضغط على أي صورة تكبّرها'),
+          StaffRequestPhotos(photos: d.photos, crossAxisCount: 4),
+          if (d.photoCount > 0) ...[
+            const SizedBox(height: 4),
+            const StaffNote(text: 'اضغط على أي صورة تكبّرها'),
+          ],
           const SizedBox(height: 16),
           StaffKeyValueCard(
             title: 'المقاس والخامات',

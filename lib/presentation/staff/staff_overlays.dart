@@ -346,7 +346,9 @@ class StaffPhotoGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final total = itemCount + 1; // camera slot last
+    // camera slot only when an add handler exists — read-only grids
+    // (e.g. customer photos) must not show a trailing camera tile.
+    final total = itemCount + (onAddTap != null ? 1 : 0);
     final rows = <Widget>[];
     for (var i = 0; i < total; i += crossAxisCount) {
       final end = (i + crossAxisCount).clamp(0, total);

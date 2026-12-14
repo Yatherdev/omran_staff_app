@@ -1,0 +1,287 @@
+﻿Resolving dependencies...
+Downloading packages...
+  app_links 6.4.1 (7.2.2 available)
+  app_links_linux 1.0.3 (1.0.5 available)
+  app_links_platform_interface 2.0.2 (2.0.4 available)
+  app_links_web 1.0.4 (1.0.5 available)
+  cached_network_image 3.4.1 (4.1.1 available)
+  cached_network_image_platform_interface 4.1.1 (5.0.4 available)
+  cached_network_image_web 1.3.1 (2.0.5 available)
+  characters 1.4.0 (1.4.1 available)
+  clock 1.1.2 (1.1.3 available)
+  cross_file 0.3.5+2 (0.4.0 available)
+  cupertino_icons 1.0.9 (2.0.0 available)
+  file_selector_linux 0.9.4 (0.9.4+1 available)
+  file_selector_macos 0.9.5 (0.9.5+2 available)
+  file_selector_windows 0.9.3+5 (0.9.3+6 available)
+  flutter_cache_manager 3.5.0 (3.6.0 available)
+  flutter_lints 5.0.0 (6.0.0 available)
+  flutter_plugin_android_lifecycle 2.0.34 (2.0.35 available)
+  flutter_riverpod 2.6.1 (3.5.0 available)
+  go_router 14.8.1 (18.2.0 available)
+  image_picker 1.2.2 (1.2.4 available)
+  image_picker_android 0.8.13+17 (0.8.13+25 available)
+  image_picker_ios 0.8.13+3 (0.8.13+16 available)
+  image_picker_platform_interface 2.11.1 (2.11.2 available)
+  intl 0.20.2 (0.20.3 available)
+  lints 5.1.1 (6.1.0 available)
+  matcher 0.12.17 (0.12.20 available)
+  material_color_utilities 0.11.1 (0.13.1 available)
+  meta 1.16.0 (1.19.0 available)
+  octo_image 2.2.0 (2.3.0 available)
+  path_provider 2.1.5 (2.1.6 available)
+  path_provider_android 2.2.23 (2.3.1 available)
+  path_provider_foundation 2.5.1 (2.6.0 available)
+  path_provider_linux 2.2.1 (2.2.2 available)
+  path_provider_platform_interface 2.1.2 (2.1.3 available)
+  platform 3.1.6 (3.2.0 available)
+  riverpod 2.6.1 (3.5.0 available)
+  shared_preferences 2.5.5 (2.5.6 available)
+  shared_preferences_android 2.4.23 (2.5.5 available)
+  shared_preferences_foundation 2.5.6 (2.6.2 available)
+  sqflite 2.4.2 (2.4.6 available)
+  sqflite_android 2.4.2+2 (2.4.6 available)
+  sqflite_common 2.5.6 (2.5.17 available)
+  sqflite_darwin 2.4.2 (2.4.6 available)
+  sqflite_platform_interface 2.4.0 (2.4.4 available)
+  stack_trace 1.12.1 (1.12.2 available)
+  synchronized 3.4.0 (3.6.1+1 available)
+  test_api 0.7.6 (0.7.16 available)
+  url_launcher 6.3.2 (6.3.3 available)
+  url_launcher_android 6.3.29 (6.3.35 available)
+  url_launcher_ios 6.3.6 (6.4.2 available)
+  url_launcher_linux 3.2.2 (3.2.3 available)
+  url_launcher_macos 3.2.5 (3.2.6 available)
+  url_launcher_web 2.4.1 (2.4.3 available)
+  url_launcher_windows 3.1.5 (3.1.7 available)
+  vector_math 2.2.0 (2.4.4 available)
+  web 1.1.1 (1.1.2 available)
+Got dependencies!
+56 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+Analyzing lib...                                                
+
+warning - The Unicode code point 'U+2066' changes the appearance of text from how it's interpreted by the compiler - lib\core\formatters.dart:52:36 - text_direction_code_point_in_literal
+   info - Unnecessary braces in a string interpolation - lib\core\formatters.dart:52:37 - unnecessary_brace_in_string_interps
+warning - The Unicode code point 'U+2069' changes the appearance of text from how it's interpreted by the compiler - lib\core\formatters.dart:52:44 - text_direction_code_point_in_comment
+   info - 'anonKey' is deprecated and shouldn't be used. Use publishableKey instead. anonKey will be removed in a future major version - lib\main.dart:18:7 - deprecated_member_use
+warning - Unused import: '../../../data/auth_repository.dart' - lib\presentation\staff\employee\employee_comm_screens.dart:5:8 - unused_import
+warning - Unused import: 'employee_order_screens.dart' - lib\presentation\staff\employee\employee_comm_screens.dart:14:8 - unused_import
+   info - Unnecessary use of string interpolation - lib\presentation\staff\employee\employee_comm_screens.dart:135:39 - unnecessary_string_interpolations
+warning - The declaration '_noop' isn't referenced - lib\presentation\staff\employee\employee_comm_screens.dart:239:15 - unused_element
+warning - The declaration '_noop' isn't referenced - lib\presentation\staff\employee\employee_comm_screens.dart:302:15 - unused_element
+warning - The declaration '_noop' isn't referenced - lib\presentation\staff\employee\employee_comm_screens.dart:345:15 - unused_element
+warning - The declaration '_noop' isn't referenced - lib\presentation\staff\employee\employee_comm_screens.dart:401:15 - unused_element
+warning - Unused import: '../../../core/formatters.dart' - lib\presentation\staff\employee\employee_flow_screens.dart:5:8 - unused_import
+warning - Unused import: '../../../data/auth_repository.dart' - lib\presentation\staff\employee\employee_flow_screens.dart:6:8 - unused_import
+warning - Unused import: '../../theme/colors.dart' - lib\presentation\staff\employee\employee_flow_screens.dart:7:8 - unused_import
+warning - The declaration '_noop' isn't referenced - lib\presentation\staff\employee\employee_flow_screens.dart:121:15 - unused_element
+warning - The declaration '_noop' isn't referenced - lib\presentation\staff\employee\employee_flow_screens.dart:227:15 - unused_element
+warning - Unused import: '../../theme/colors.dart' - lib\presentation\staff\employee\employee_order_screens.dart:5:8 - unused_import
+warning - Unused import: '../../theme/staff_type.dart' - lib\presentation\staff\employee\employee_order_screens.dart:6:8 - unused_import
+warning - Unused import: '../staff_scaffold.dart' - lib\presentation\staff\employee\employee_order_screens.dart:12:8 - unused_import
+warning - The declaration '_noop' isn't referenced - lib\presentation\staff\employee\employee_order_screens.dart:59:15 - unused_element
+warning - The declaration '_noop' isn't referenced - lib\presentation\staff\employee\employee_order_screens.dart:129:15 - unused_element
+warning - The declaration '_noop' isn't referenced - lib\presentation\staff\employee\employee_order_screens.dart:207:15 - unused_element
+warning - Unused import: '../../theme/colors.dart' - lib\presentation\staff\employee\employee_orders_screen.dart:5:8 - unused_import
+warning - The declaration '_noop' isn't referenced - lib\presentation\staff\employee\employee_orders_screen.dart:94:15 - unused_element
+warning - Unused import: 'dart:convert' - lib\presentation\staff\employee\employee_quote_editor_screens.dart:1:8 - unused_import
+warning - Unused import: '../../../data/auth_repository.dart' - lib\presentation\staff\employee\employee_quote_editor_screens.dart:8:8 - unused_import
+warning - Unused import: '../../theme/colors.dart' - lib\presentation\staff\employee\employee_quote_editor_screens.dart:9:8 - unused_import
+warning - Unused import: '../staff_overlays.dart' - lib\presentation\staff\employee\employee_quote_editor_screens.dart:15:8 - unused_import
+warning - The declaration '_noop' isn't referenced - lib\presentation\staff\employee\employee_quote_editor_screens.dart:464:15 - unused_element
+warning - The value of the local variable 'q' isn't used - lib\presentation\staff\employee\employee_quote_editor_screens.dart:477:11 - unused_local_variable
+warning - Unnecessary cast - lib\presentation\staff\employee\employee_repository.dart:109:58 - unnecessary_cast
+warning - Unnecessary cast - lib\presentation\staff\employee\employee_repository.dart:135:33 - unnecessary_cast
+warning - Unnecessary cast - lib\presentation\staff\employee\employee_repository.dart:138:68 - unnecessary_cast
+warning - Unnecessary cast - lib\presentation\staff\employee\employee_repository.dart:149:27 - unnecessary_cast
+warning - Unnecessary cast - lib\presentation\staff\employee\employee_repository.dart:165:42 - unnecessary_cast
+warning - Unnecessary cast - lib\presentation\staff\employee\employee_repository.dart:167:40 - unnecessary_cast
+warning - Unnecessary cast - lib\presentation\staff\employee\employee_repository.dart:296:26 - unnecessary_cast
+warning - Unused import: 'dart:convert' - lib\presentation\staff\employee\employee_review_screens.dart:1:8 - unused_import
+warning - Unused import: '../../../core/formatters.dart' - lib\presentation\staff\employee\employee_review_screens.dart:7:8 - unused_import
+warning - Unused import: '../../../data/auth_repository.dart' - lib\presentation\staff\employee\employee_review_screens.dart:8:8 - unused_import
+warning - The declaration '_noop' isn't referenced - lib\presentation\staff\employee\employee_review_screens.dart:357:15 - unused_element
+warning - Unused import: '../../../core/formatters.dart' - lib\presentation\staff\employee\employee_stages_screens.dart:5:8 - unused_import
+warning - Unused import: '../../../data/auth_repository.dart' - lib\presentation\staff\employee\employee_stages_screens.dart:6:8 - unused_import
+warning - Unused import: '../../theme/colors.dart' - lib\presentation\staff\employee\employee_stages_screens.dart:7:8 - unused_import
+warning - Unused import: '../../theme/staff_type.dart' - lib\presentation\staff\employee\employee_stages_screens.dart:8:8 - unused_import
+warning - Unused import: '../staff_feedback.dart' - lib\presentation\staff\employee\employee_stages_screens.dart:12:8 - unused_import
+warning - Unused import: '../staff_scaffold.dart' - lib\presentation\staff\employee\employee_stages_screens.dart:15:8 - unused_import
+warning - The value of the local variable 'o' isn't used - lib\presentation\staff\employee\employee_stages_screens.dart:34:15 - unused_local_variable
+warning - The declaration '_noop' isn't referenced - lib\presentation\staff\employee\employee_stages_screens.dart:55:15 - unused_element
+warning - The value of the local variable 'd' isn't used - lib\presentation\staff\employee\employee_stages_screens.dart:167:25 - unused_local_variable
+warning - The declaration '_noop' isn't referenced - lib\presentation\staff\employee\employee_stages_screens.dart:189:15 - unused_element
+warning - Unused import: 'package:supabase_flutter/supabase_flutter.dart' - lib\presentation\staff\manager\manager_admin_screens.dart:3:8 - unused_import
+warning - Unused import: '../../../data/auth_repository.dart' - lib\presentation\staff\manager\manager_admin_screens.dart:6:8 - unused_import
+warning - Unused import: '../../theme/staff_type.dart' - lib\presentation\staff\manager\manager_admin_screens.dart:7:8 - unused_import
+warning - Unused import: '../staff_controls.dart' - lib\presentation\staff\manager\manager_admin_screens.dart:9:8 - unused_import
+warning - Unused import: '../staff_labels.dart' - lib\presentation\staff\manager\manager_admin_screens.dart:12:8 - unused_import
+warning - Unused import: '../staff_scaffold.dart' - lib\presentation\staff\manager\manager_admin_screens.dart:13:8 - unused_import
+warning - The value of the local variable 'c0' isn't used - lib\presentation\staff\manager\manager_admin_screens.dart:26:11 - unused_local_variable
+warning - The declaration '_noop' isn't referenced - lib\presentation\staff\manager\manager_admin_screens.dart:73:15 - unused_element
+warning - The value of the local variable 'list0' isn't used - lib\presentation\staff\manager\manager_admin_screens.dart:86:11 - unused_local_variable
+warning - The declaration '_noop' isn't referenced - lib\presentation\staff\manager\manager_admin_screens.dart:190:15 - unused_element
+warning - The value of the local variable 'list0' isn't used - lib\presentation\staff\manager\manager_admin_screens.dart:203:11 - unused_local_variable
+warning - The declaration '_noop' isn't referenced - lib\presentation\staff\manager\manager_admin_screens.dart:237:15 - unused_element
+warning - Unused import: '../../../data/auth_repository.dart' - lib\presentation\staff\manager\manager_bookings_screens.dart:5:8 - unused_import
+warning - Unused import: '../staff_scaffold.dart' - lib\presentation\staff\manager\manager_bookings_screens.dart:12:8 - unused_import
+warning - The declaration '_noop' isn't referenced - lib\presentation\staff\manager\manager_bookings_screens.dart:240:15 - unused_element
+warning - The declaration '_noop' isn't referenced - lib\presentation\staff\manager\manager_bookings_screens.dart:335:15 - unused_element
+warning - The declaration '_noop' isn't referenced - lib\presentation\staff\manager\manager_bookings_screens.dart:378:15 - unused_element
+warning - Unused import: '../staff_scaffold.dart' - lib\presentation\staff\manager\manager_comms_screens.dart:11:8 - unused_import
+warning - The declaration '_noop' isn't referenced - lib\presentation\staff\manager\manager_comms_screens.dart:67:15 - unused_element
+warning - The declaration '_noop' isn't referenced - lib\presentation\staff\manager\manager_comms_screens.dart:109:15 - unused_element
+warning - Unused import: '../../../data/auth_repository.dart' - lib\presentation\staff\manager\manager_contract_screens.dart:6:8 - unused_import
+warning - Unused import: '../staff_feedback.dart' - lib\presentation\staff\manager\manager_contract_screens.dart:11:8 - unused_import
+warning - Unused import: '../staff_scaffold.dart' - lib\presentation\staff\manager\manager_contract_screens.dart:12:8 - unused_import
+warning - The value of the local variable 'v0' isn't used - lib\presentation\staff\manager\manager_contract_screens.dart:26:11 - unused_local_variable
+warning - The value of the local variable 'review0' isn't used - lib\presentation\staff\manager\manager_contract_screens.dart:27:11 - unused_local_variable
+warning - The declaration '_noop' isn't referenced - lib\presentation\staff\manager\manager_contract_screens.dart:86:15 - unused_element
+warning - The declaration '_noop' isn't referenced - lib\presentation\staff\manager\manager_contract_screens.dart:210:15 - unused_element
+warning - Unused import: '../../theme/staff_type.dart' - lib\presentation\staff\manager\manager_customers_screen.dart:5:8 - unused_import
+warning - Unused import: '../staff_feedback.dart' - lib\presentation\staff\manager\manager_customers_screen.dart:9:8 - unused_import
+warning - Unused import: '../staff_scaffold.dart' - lib\presentation\staff\manager\manager_customers_screen.dart:10:8 - unused_import
+warning - The declaration '_noop' isn't referenced - lib\presentation\staff\manager\manager_customers_screen.dart:81:15 - unused_element
+warning - Unused import: '../staff_scaffold.dart' - lib\presentation\staff\manager\manager_delivery_screens.dart:11:8 - unused_import
+warning - The value of the local variable 'total0' isn't used - lib\presentation\staff\manager\manager_delivery_screens.dart:30:11 - unused_local_variable
+warning - The declaration '_noop' isn't referenced - lib\presentation\staff\manager\manager_delivery_screens.dart:90:15 - unused_element
+warning - The declaration '_noop' isn't referenced - lib\presentation\staff\manager\manager_delivery_screens.dart:222:15 - unused_element
+warning - The value of the local variable 'delivered0' isn't used - lib\presentation\staff\manager\manager_delivery_screens.dart:233:11 - unused_local_variable
+warning - The declaration '_noop' isn't referenced - lib\presentation\staff\manager\manager_delivery_screens.dart:271:15 - unused_element
+warning - The declaration '_noop' isn't referenced - lib\presentation\staff\manager\manager_delivery_screens.dart:323:15 - unused_element
+warning - Unnecessary cast - lib\presentation\staff\manager\manager_followup_repository.dart:102:35 - unnecessary_cast
+warning - Unnecessary cast - lib\presentation\staff\manager\manager_followup_repository.dart:113:34 - unnecessary_cast
+warning - Unnecessary cast - lib\presentation\staff\manager\manager_followup_repository.dart:118:27 - unnecessary_cast
+warning - Unnecessary cast - lib\presentation\staff\manager\manager_followup_repository.dart:119:19 - unnecessary_cast
+warning - Unnecessary cast - lib\presentation\staff\manager\manager_followup_repository.dart:149:34 - unnecessary_cast
+warning - Unnecessary cast - lib\presentation\staff\manager\manager_followup_repository.dart:150:35 - unnecessary_cast
+warning - Unnecessary cast - lib\presentation\staff\manager\manager_followup_repository.dart:192:34 - unnecessary_cast
+warning - Unnecessary cast - lib\presentation\staff\manager\manager_followup_repository.dart:193:35 - unnecessary_cast
+warning - Unnecessary cast - lib\presentation\staff\manager\manager_followup_repository.dart:195:19 - unnecessary_cast
+warning - Unused import: '../../../data/auth_repository.dart' - lib\presentation\staff\manager\manager_money_screens.dart:6:8 - unused_import
+warning - Unused import: '../../theme/staff_type.dart' - lib\presentation\staff\manager\manager_money_screens.dart:7:8 - unused_import
+warning - Unused import: '../staff_scaffold.dart' - lib\presentation\staff\manager\manager_money_screens.dart:13:8 - unused_import
+warning - The declaration '_noop' isn't referenced - lib\presentation\staff\manager\manager_money_screens.dart:113:15 - unused_element
+warning - The declaration '_noop' isn't referenced - lib\presentation\staff\manager\manager_money_screens.dart:195:15 - unused_element
+warning - The declaration '_noop' isn't referenced - lib\presentation\staff\manager\manager_money_screens.dart:250:15 - unused_element
+warning - The declaration '_noop' isn't referenced - lib\presentation\staff\manager\manager_money_screens.dart:304:15 - unused_element
+warning - The declaration '_noop' isn't referenced - lib\presentation\staff\manager\manager_money_screens.dart:338:15 - unused_element
+warning - Unnecessary cast - lib\presentation\staff\manager\manager_more_repository.dart:30:19 - unnecessary_cast
+warning - Unnecessary cast - lib\presentation\staff\manager\manager_more_repository.dart:58:35 - unnecessary_cast
+warning - Unnecessary cast - lib\presentation\staff\manager\manager_more_repository.dart:60:19 - unnecessary_cast
+warning - Unnecessary cast - lib\presentation\staff\manager\manager_more_repository.dart:81:61 - unnecessary_cast
+warning - Unnecessary cast - lib\presentation\staff\manager\manager_more_repository.dart:96:46 - unnecessary_cast
+warning - Unnecessary cast - lib\presentation\staff\manager\manager_more_repository.dart:105:23 - unnecessary_cast
+warning - Unnecessary cast - lib\presentation\staff\manager\manager_more_repository.dart:111:33 - unnecessary_cast
+warning - Unused import: '../../../data/auth_repository.dart' - lib\presentation\staff\manager\manager_order_actions_screens.dart:6:8 - unused_import
+warning - Unused import: '../staff_overlays.dart' - lib\presentation\staff\manager\manager_order_actions_screens.dart:12:8 - unused_import
+warning - The declaration '_noop' isn't referenced - lib\presentation\staff\manager\manager_order_actions_screens.dart:149:15 - unused_element
+   info - 'groupValue' is deprecated and shouldn't be used. Use a RadioGroup ancestor to manage group value instead. This feature was deprecated after v3.32.0-0.0.pre - lib\presentation\staff\manager\manager_order_actions_screens.dart:204:19 - deprecated_member_use
+   info - 'onChanged' is deprecated and shouldn't be used. Use RadioGroup to handle value change instead. This feature was deprecated after v3.32.0-0.0.pre - lib\presentation\staff\manager\manager_order_actions_screens.dart:205:19 - deprecated_member_use
+warning - The value of the local variable 'v0' isn't used - lib\presentation\staff\manager\manager_order_actions_screens.dart:306:11 - unused_local_variable
+warning - The value of the local variable 'o' isn't used - lib\presentation\staff\manager\manager_order_actions_screens.dart:314:15 - unused_local_variable
+warning - The declaration '_noop' isn't referenced - lib\presentation\staff\manager\manager_order_actions_screens.dart:345:15 - unused_element
+warning - Unused import: '../../../data/auth_repository.dart' - lib\presentation\staff\manager\manager_order_screens.dart:6:8 - unused_import
+warning - Unused import: '../staff_scaffold.dart' - lib\presentation\staff\manager\manager_order_screens.dart:13:8 - unused_import
+warning - The declaration '_noop' isn't referenced - lib\presentation\staff\manager\manager_order_screens.dart:124:15 - unused_element
+warning - The declaration '_noop' isn't referenced - lib\presentation\staff\manager\manager_order_screens.dart:177:15 - unused_element
+warning - The declaration '_noop' isn't referenced - lib\presentation\staff\manager\manager_order_screens.dart:207:15 - unused_element
+warning - Unused import: 'package:supabase_flutter/supabase_flutter.dart' - lib\presentation\staff\manager\manager_payments_screens.dart:3:8 - unused_import
+warning - Unused import: '../../../data/auth_repository.dart' - lib\presentation\staff\manager\manager_payments_screens.dart:6:8 - unused_import
+warning - Unused import: '../../theme/staff_type.dart' - lib\presentation\staff\manager\manager_payments_screens.dart:7:8 - unused_import
+warning - Unused import: '../staff_controls.dart' - lib\presentation\staff\manager\manager_payments_screens.dart:9:8 - unused_import
+warning - Unused import: '../staff_scaffold.dart' - lib\presentation\staff\manager\manager_payments_screens.dart:13:8 - unused_import
+warning - The declaration '_noop' isn't referenced - lib\presentation\staff\manager\manager_payments_screens.dart:99:15 - unused_element
+warning - The declaration '_noop' isn't referenced - lib\presentation\staff\manager\manager_payments_screens.dart:163:15 - unused_element
+warning - Unused import: '../../theme/staff_type.dart' - lib\presentation\staff\manager\manager_production_screen.dart:4:8 - unused_import
+warning - Unused import: '../staff_feedback.dart' - lib\presentation\staff\manager\manager_production_screen.dart:8:8 - unused_import
+warning - Unused import: '../staff_scaffold.dart' - lib\presentation\staff\manager\manager_production_screen.dart:9:8 - unused_import
+warning - The declaration '_noop' isn't referenced - lib\presentation\staff\manager\manager_production_screen.dart:88:15 - unused_element
+warning - Unused import: '../../../data/auth_repository.dart' - lib\presentation\staff\manager\manager_quote_screens.dart:6:8 - unused_import
+warning - Unused import: '../../theme/staff_type.dart' - lib\presentation\staff\manager\manager_quote_screens.dart:7:8 - unused_import
+warning - Unused import: '../staff_scaffold.dart' - lib\presentation\staff\manager\manager_quote_screens.dart:12:8 - unused_import
+warning - Unused import: 'manager_order_screens.dart' - lib\presentation\staff\manager\manager_quote_screens.dart:13:8 - unused_import
+warning - Unused import: '../staff_labels.dart' - lib\presentation\staff\manager\manager_quote_screens.dart:15:8 - unused_import
+warning - The declaration '_noop' isn't referenced - lib\presentation\staff\manager\manager_quote_screens.dart:102:15 - unused_element
+warning - The value of the local variable 'list0' isn't used - lib\presentation\staff\manager\manager_quote_screens.dart:123:11 - unused_local_variable
+warning - The declaration '_noop' isn't referenced - lib\presentation\staff\manager\manager_quote_screens.dart:152:15 - unused_element
+warning - The declaration '_weekday' isn't referenced - lib\presentation\staff\manager\manager_quote_screens.dart:155:8 - unused_element
+warning - The declaration '_noop' isn't referenced - lib\presentation\staff\manager\manager_quote_screens.dart:190:15 - unused_element
+warning - The declaration '_noop' isn't referenced - lib\presentation\staff\manager\manager_quote_screens.dart:365:15 - unused_element
+warning - The value of the local variable 'openReqIds' isn't used - lib\presentation\staff\manager\manager_repository.dart:63:9 - unused_local_variable
+warning - Unnecessary cast - lib\presentation\staff\manager\manager_repository.dart:88:47 - unnecessary_cast
+warning - Unnecessary cast - lib\presentation\staff\manager\manager_repository.dart:97:21 - unnecessary_cast
+warning - Unnecessary cast - lib\presentation\staff\manager\manager_repository.dart:108:36 - unnecessary_cast
+warning - Unnecessary cast - lib\presentation\staff\manager\manager_repository.dart:202:12 - unnecessary_cast
+warning - Unnecessary cast - lib\presentation\staff\manager\manager_repository.dart:361:47 - unnecessary_cast
+warning - Unnecessary cast - lib\presentation\staff\manager\manager_repository.dart:370:21 - unnecessary_cast
+warning - Unnecessary cast - lib\presentation\staff\manager\manager_repository.dart:381:14 - unnecessary_cast
+warning - Unnecessary cast - lib\presentation\staff\manager\manager_repository.dart:382:34 - unnecessary_cast
+warning - Unnecessary cast - lib\presentation\staff\manager\manager_repository.dart:569:17 - unnecessary_cast
+warning - Unnecessary cast - lib\presentation\staff\manager\manager_repository.dart:725:26 - unnecessary_cast
+warning - The declaration '_noop' isn't referenced - lib\presentation\staff\manager\manager_screens.dart:96:15 - unused_element
+warning - The declaration '_noop' isn't referenced - lib\presentation\staff\manager\manager_screens.dart:181:15 - unused_element
+warning - The declaration '_noop' isn't referenced - lib\presentation\staff\manager\manager_screens.dart:300:15 - unused_element
+warning - The declaration '_noop' isn't referenced - lib\presentation\staff\manager\manager_screens.dart:404:15 - unused_element
+warning - The declaration '_noop' isn't referenced - lib\presentation\staff\manager\manager_staff_account_screens.dart:278:15 - unused_element
+warning - Unused import: 'package:supabase_flutter/supabase_flutter.dart' - lib\presentation\staff\manager\manager_team_screens.dart:3:8 - unused_import
+warning - The declaration '_noop' isn't referenced - lib\presentation\staff\manager\manager_team_screens.dart:76:15 - unused_element
+warning - Unused import: '../staff_feedback.dart' - lib\presentation\staff\production\production_actions_screens.dart:9:8 - unused_import
+warning - The value of the local variable 'stageByKey' isn't used - lib\presentation\staff\production\production_actions_screens.dart:219:15 - unused_local_variable
+   info - 'groupValue' is deprecated and shouldn't be used. Use a RadioGroup ancestor to manage group value instead. This feature was deprecated after v3.32.0-0.0.pre - lib\presentation\staff\production\production_actions_screens.dart:248:23 - deprecated_member_use
+   info - 'onChanged' is deprecated and shouldn't be used. Use RadioGroup to handle value change instead. This feature was deprecated after v3.32.0-0.0.pre - lib\presentation\staff\production\production_actions_screens.dart:249:23 - deprecated_member_use
+warning - The declaration '_noop' isn't referenced - lib\presentation\staff\production\production_actions_screens.dart:328:15 - unused_element
+warning - Unnecessary cast - lib\presentation\staff\production\production_actions_screens.dart:373:16 - unnecessary_cast
+   info - 'groupValue' is deprecated and shouldn't be used. Use a RadioGroup ancestor to manage group value instead. This feature was deprecated after v3.32.0-0.0.pre - lib\presentation\staff\production\production_actions_screens.dart:394:23 - deprecated_member_use
+   info - 'onChanged' is deprecated and shouldn't be used. Use RadioGroup to handle value change instead. This feature was deprecated after v3.32.0-0.0.pre - lib\presentation\staff\production\production_actions_screens.dart:395:23 - deprecated_member_use
+warning - The declaration '_noop' isn't referenced - lib\presentation\staff\production\production_actions_screens.dart:465:15 - unused_element
+warning - Unused import: '../staff_feedback.dart' - lib\presentation\staff\production\production_delivery_screen.dart:10:8 - unused_import
+warning - Unused import: '../staff_scaffold.dart' - lib\presentation\staff\production\production_delivery_screen.dart:11:8 - unused_import
+warning - The declaration '_noop' isn't referenced - lib\presentation\staff\production\production_delivery_screen.dart:263:15 - unused_element
+warning - Unused import: 'package:supabase_flutter/supabase_flutter.dart' - lib\presentation\staff\production\production_misc_screens.dart:3:8 - unused_import
+warning - The declaration '_noop' isn't referenced - lib\presentation\staff\production\production_misc_screens.dart:77:15 - unused_element
+warning - Unused import: '../staff_scaffold.dart' - lib\presentation\staff\production\production_orders_screens.dart:9:8 - unused_import
+warning - The declaration '_noop' isn't referenced - lib\presentation\staff\production\production_orders_screens.dart:101:15 - unused_element
+warning - The declaration '_noop' isn't referenced - lib\presentation\staff\production\production_orders_screens.dart:201:15 - unused_element
+warning - Unused import: 'package:flutter/material.dart' - lib\presentation\staff\production\production_repository.dart:1:8 - unused_import
+warning - Unused import: '../../../core/formatters.dart' - lib\presentation\staff\production\production_repository.dart:5:8 - unused_import
+warning - Unused import: '../../theme/staff_type.dart' - lib\presentation\staff\production\production_repository.dart:7:8 - unused_import
+warning - Unused import: '../staff_controls.dart' - lib\presentation\staff\production\production_repository.dart:8:8 - unused_import
+warning - Unused import: '../staff_data_display.dart' - lib\presentation\staff\production\production_repository.dart:9:8 - unused_import
+warning - Unused import: '../staff_feedback.dart' - lib\presentation\staff\production\production_repository.dart:10:8 - unused_import
+warning - Unused import: '../staff_scaffold.dart' - lib\presentation\staff\production\production_repository.dart:11:8 - unused_import
+warning - Unnecessary cast - lib\presentation\staff\production\production_repository.dart:88:36 - unnecessary_cast
+warning - Unnecessary cast - lib\presentation\staff\production\production_repository.dart:99:34 - unnecessary_cast
+warning - Unused import: '../staff_feedback.dart' - lib\presentation\staff\production\production_stages_screen.dart:8:8 - unused_import
+warning - Unused import: '../staff_scaffold.dart' - lib\presentation\staff\production\production_stages_screen.dart:9:8 - unused_import
+warning - The operand can't be 'null', so the condition is always 'true' - lib\presentation\staff\production\production_stages_screen.dart:108:37 - unnecessary_null_comparison
+warning - The '!' will have no effect because the receiver can't be null - lib\presentation\staff\production\production_stages_screen.dart:116:71 - unnecessary_non_null_assertion
+warning - The declaration '_noop' isn't referenced - lib\presentation\staff\production\production_stages_screen.dart:159:15 - unused_element
+warning - Unused import: '../staff_controls.dart' - lib\presentation\staff\resources\resources_customer_view_screen.dart:8:8 - unused_import
+warning - Unused import: '../../../core/formatters.dart' - lib\presentation\staff\resources\resources_edit_screens.dart:5:8 - unused_import
+warning - Unused import: '../staff_feedback.dart' - lib\presentation\staff\resources\resources_edit_screens.dart:10:8 - unused_import
+warning - Unused import: '../staff_scaffold.dart' - lib\presentation\staff\resources\resources_edit_screens.dart:12:8 - unused_import
+   info - 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre - lib\presentation\staff\resources\resources_edit_screens.dart:139:21 - deprecated_member_use
+   info - 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre - lib\presentation\staff\resources\resources_edit_screens.dart:157:21 - deprecated_member_use
+warning - The declaration '_noop' isn't referenced - lib\presentation\staff\resources\resources_edit_screens.dart:208:15 - unused_element
+warning - The value of the local variable 'mfr' isn't used - lib\presentation\staff\resources\resources_edit_screens.dart:240:15 - unused_local_variable
+warning - The declaration '_noop' isn't referenced - lib\presentation\staff\resources\resources_edit_screens.dart:267:15 - unused_element
+warning - Unused import: '../staff_feedback.dart' - lib\presentation\staff\resources\resources_manufacturers_screens.dart:10:8 - unused_import
+warning - The declaration '_noop' isn't referenced - lib\presentation\staff\resources\resources_manufacturers_screens.dart:92:15 - unused_element
+warning - The declaration '_noop' isn't referenced - lib\presentation\staff\resources\resources_manufacturers_screens.dart:225:15 - unused_element
+   info - The private field _year could be 'final' - lib\presentation\staff\resources\resources_manufacturers_screens.dart:242:7 - prefer_final_fields
+warning - The declaration '_noop' isn't referenced - lib\presentation\staff\resources\resources_manufacturers_screens.dart:376:15 - unused_element
+warning - The value of the local variable 'mfrs' isn't used - lib\presentation\staff\resources\resources_materials_screens.dart:67:15 - unused_local_variable
+warning - The declaration '_noop' isn't referenced - lib\presentation\staff\resources\resources_materials_screens.dart:120:15 - unused_element
+   info - Constructors for public widgets should have a named 'key' parameter - lib\presentation\staff\resources\resources_materials_screens.dart:124:9 - use_key_in_widget_constructors
+warning - The declaration '_noop' isn't referenced - lib\presentation\staff\resources\resources_materials_screens.dart:322:15 - unused_element
+warning - Unused import: 'manager/manager_contract_screens.dart' - lib\presentation\staff\staff_router.dart:16:8 - unused_import
+
+flutter : 216 issues found. (ran in 3.5s)
+At line:1 char:35
++ cd "G:/Depi Project/omran_staff"; flutter analyze lib 2>&1 | Out-File ...
++                                   ~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (216 issues found. (ran in 3.5s):String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

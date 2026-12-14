@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../data/auth_repository.dart';
 import '../staff_journey_v2.dart';
 import '../staff_realtime.dart';
+import '../staff_request_photos.dart';
 
 /// Employee data layer — every query the E-screens need, nothing else.
 /// Reads show ALL submitted orders (no per-expert split — every expert
@@ -232,6 +233,7 @@ class EmployeeOrderDetail {
     this.needs = const [],
     this.priorities = const [],
     this.fieldGroups = const [],
+    this.photos = const [],
     required this.stageSteps,
   });
 
@@ -251,6 +253,7 @@ class EmployeeOrderDetail {
   final List<String> needs;
   final List<String> priorities;
   final List<RequestFieldGroup> fieldGroups;
+  final List<RequestPhotoItem> photos;
   final List<(String, String)> stageSteps; // (label, state)
 }
 
@@ -308,8 +311,11 @@ final employeeOrderDetailProvider =
 
   final photos = await client
       .from('request_photos')
-      .select('id')
-      .eq('request_id', id).timeout(const Duration(seconds: 20));
+      .select('id, storage_path, kind, slot_key, note, sort')
+      .eq('request_id', id)
+      .order('sort')
+      .order('created_at')
+      .timeout(const Duration(seconds: 20));
 
   final contract = await client
       .from('order_contracts')
@@ -357,6 +363,17 @@ final employeeOrderDetailProvider =
     heightCm: (req['height_cm'] as num?)?.toDouble(),
     notes: req['notes'] as String? ?? '',
     photoCount: (photos as List).length,
+    photos: [
+      for (final p in photos as List)
+        if ((p as Map)['storage_path'] != null)
+          RequestPhotoItem(
+            id: p['id'].toString(),
+            storagePath: p['storage_path'].toString(),
+            kind: p['kind']?.toString() ?? 'reference',
+            slotKey: p['slot_key']?.toString(),
+            note: p['note']?.toString(),
+          ),
+    ],
     contractSigned: contract?['signed_at'] != null,
     contractDate: contract?['delivery_date']?.toString() ?? '',
     warrantyMonths: req['warranty_months'] as int?,

@@ -10,6 +10,7 @@ import '../staff_data_display.dart';
 import '../staff_feedback.dart';
 import '../staff_journey_v2.dart';
 import '../staff_overlays.dart';
+import '../staff_request_photos.dart';
 import '../staff_scaffold.dart';
 import 'employee_flow_screens.dart';
 import 'employee_orders_screen.dart' show EmployeeOrderCard;
@@ -122,11 +123,7 @@ class EmployeeIntakeScreen extends ConsumerWidget {
               StaffFieldGroupsCard(groups: d.fieldGroups),
             ],
             const SizedBox(height: 8),
-            StaffPhotoGrid(
-              itemCount: d.photoCount,
-              crossAxisCount: 3,
-              onItemTap: (_) {},
-            ),
+            StaffRequestPhotos(photos: d.photos, crossAxisCount: 3),
             const SizedBox(height: 24),
             StaffButton(
               label: 'ابدأ المعاينة',
@@ -213,11 +210,7 @@ class EmployeeOrderHubScreen extends ConsumerWidget {
               StaffFieldGroupsCard(groups: d.fieldGroups),
             ],
             const SizedBox(height: 8),
-            StaffPhotoGrid(
-              itemCount: d.photoCount,
-              crossAxisCount: 3,
-              onItemTap: (_) {},
-            ),
+            StaffRequestPhotos(photos: d.photos, crossAxisCount: 3),
             if (d.notes.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 8),
