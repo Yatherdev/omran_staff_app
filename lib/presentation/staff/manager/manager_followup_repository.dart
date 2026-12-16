@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../data/auth_repository.dart';
+import '../staff_realtime.dart';
 
 // ---------------------------------------------------------------------------
 // Providers
@@ -126,6 +127,7 @@ final managerBookingsProvider =
 final managerConversationsProvider =
     FutureProvider<List<Map<String, dynamic>>>((ref) async {
   ref.watch(authStateProvider);
+  ref.watch(staffDbTickProvider);
   final client = Supabase.instance.client;
   final convs = await client
       .from('conversations')

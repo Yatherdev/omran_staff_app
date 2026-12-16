@@ -701,20 +701,28 @@ final requestConversationProvider =
       .eq('request_id', orderId)
       .eq('type', 'request')
       .maybeSingle().timeout(const Duration(seconds: 20));
-  conv ??= await client.rpc('ensure_request_conversation',
-      params: {'p_request_id': orderId}) as Map<String, dynamic>?;
-  if (conv == null || conv['id'] == null) return null;
+  if (conv == null) {
+    // الـRPC بيرجع uuid (نص)، مش صف — تحويله لـMap كان بيوقع الشات.
+    final created = await client.rpc('ensure_request_conversation',
+        params: {'p_request_id': orderId}).timeout(const Duration(seconds: 20));
+    if (created == null) return null;
+    conv = {'id': created.toString(), 'status': 'open'};
+  }
+  if (conv['id'] == null) return null;
   final id = conv['id'].toString();
   final msgs = await client
       .from('messages')
-      .select('id, sender_id, kind, body, internal, created_at')
+      .select('id, sender_id, kind, body, media_path, internal, created_at, '
+          'read_at')
       .eq('conversation_id', id)
       .order('created_at').timeout(const Duration(seconds: 20));
-  return {'id': id, 'messages': msgs};
+  return {'id': id, 'status': conv['status'], 'messages': msgs};
 });
 
-/// E-24: all request conversations (every submitted order — no
-/// per-expert split).
+/// E-24: محادثة واحدة لكل طلب (مش لكل شخص).
+///
+/// كل صف طلب: رقمه واسمه، العميل، الخبير المسؤول، آخر رسالة، وعدد رسايل
+/// العميل اللي لسه مقروءتش. الرسايل الداخلية مش محسوبة ولا بتظهر.
 final employeeConversationsProvider =
     FutureProvider<List<Map<String, dynamic>>>((ref) async {
   ref.watch(authStateProvider);
@@ -722,33 +730,95 @@ final employeeConversationsProvider =
   final client = Supabase.instance.client;
   final reqs = await client
       .from('requests')
-      .select('id, order_number')
-      .eq('draft', false).timeout(const Duration(seconds: 20));
-  final ids = [for (final r in reqs as List) (r as Map)['id'] as String];
-  if (ids.isEmpty) return const [];
+      .select('id, order_number, status, customer_id, assigned_expert_id, '
+          'created_at, categories(name_ar)')
+      .eq('draft', false)
+      .order('created_at', ascending: false)
+      .timeout(const Duration(seconds: 20));
+  final rows = [for (final r in reqs as List) Map<String, dynamic>.from(r as Map)];
+  if (rows.isEmpty) return const [];
+  final ids = [for (final r in rows) r['id'] as String];
+
   final convs = await client
       .from('conversations')
       .select('id, request_id, status, updated_at')
       .inFilter('request_id', ids)
       .eq('type', 'request')
-      .order('updated_at', ascending: false).timeout(const Duration(seconds: 20));
-  final out = <Map<String, dynamic>>[];
+      .order('updated_at', ascending: false)
+      .timeout(const Duration(seconds: 20));
+  final convByRequest = <String, Map<String, dynamic>>{};
   for (final c in convs as List) {
-    final m = c as Map;
+    final m = Map<String, dynamic>.from(c as Map);
+    convByRequest[m['request_id'] as String] = m;
+  }
+
+  // أسماء العملاء والخبراء في قراءة واحدة لكل نوع.
+  final peopleIds = <String>{
+    for (final r in rows)
+      if (r['customer_id'] != null) r['customer_id'] as String,
+    for (final r in rows)
+      if (r['assigned_expert_id'] != null) r['assigned_expert_id'] as String,
+  };
+  final names = <String, String>{};
+  if (peopleIds.isNotEmpty) {
+    final profiles = await client
+        .from('profiles')
+        .select('id, full_name')
+        .inFilter('id', peopleIds.toList())
+        .timeout(const Duration(seconds: 20));
+    for (final p in profiles as List) {
+      final m = p as Map;
+      final name = (m['full_name'] as String?)?.trim() ?? '';
+      if (name.isNotEmpty) names[m['id'] as String] = name;
+    }
+  }
+
+  final out = <Map<String, dynamic>>[];
+  for (final r in rows) {
+    final conv = convByRequest[r['id']];
+    if (conv == null) continue; // طلب لسه مفتحش محادثة
+    final conversationId = conv['id'] as String;
+    final customerId = r['customer_id'] as String?;
+
     final last = await client
         .from('messages')
-        .select('body, created_at, internal')
-        .eq('conversation_id', m['id'])
+        .select('body, created_at, kind, internal')
+        .eq('conversation_id', conversationId)
+        .eq('internal', false)
         .order('created_at', ascending: false)
         .limit(1)
-        .maybeSingle();
-    final req = (reqs as List).firstWhere(
-        (r) => (r as Map)['id'] == m['request_id'],
-        orElse: () => const {});
+        .maybeSingle()
+        .timeout(const Duration(seconds: 20));
+
+    var unread = 0;
+    if (customerId != null) {
+      final res = await client
+          .from('messages')
+          .select('id')
+          .eq('conversation_id', conversationId)
+          .eq('sender_id', customerId)
+          .isFilter('read_at', null)
+          .count(CountOption.exact)
+          .timeout(const Duration(seconds: 20));
+      unread = res.count;
+    }
+
     out.add({
-      ...Map<String, dynamic>.from(m),
-      'order_number': (req as Map?)?['order_number'],
-      'last': last,
+      'id': conversationId,
+      'request_id': r['id'],
+      'status': conv['status'],
+      'updated_at': conv['updated_at'],
+      'order_number': r['order_number'],
+      'order_title': (r['categories'] as Map?)?['name_ar'] ?? 'طلب',
+      'order_status': r['status'],
+      'customer_name': customerId == null ? null : names[customerId],
+      'expert_name': r['assigned_expert_id'] == null
+          ? null
+          : names[r['assigned_expert_id'] as String],
+      'last_body': last?['body'],
+      'last_kind': last?['kind'],
+      'last_at': last?['created_at'],
+      'unread': unread,
     });
   }
   return out;

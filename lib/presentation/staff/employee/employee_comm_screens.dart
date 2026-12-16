@@ -1,8 +1,12 @@
+import 'dart:io';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../../data/auth_repository.dart';
+import '../../../core/formatters.dart';
 import '../../theme/colors.dart';
 import '../../theme/staff_type.dart';
 import '../staff_async.dart';
@@ -28,13 +32,36 @@ class EmployeeChatScreen extends ConsumerStatefulWidget {
   ConsumerState<EmployeeChatScreen> createState() => _EmployeeChatScreenState();
 }
 
-class _EmployeeChatScreenState extends ConsumerState<EmployeeChatScreen> {
+class _EmployeeChatScreenState extends ConsumerState<EmployeeChatScreen>
+    with WidgetsBindingObserver {
   final _input = TextEditingController();
   bool _internal = false;
   bool _busy = false;
+  bool _markedRead = false;
+
+  /// مفتاح الرسالة الواحدة: بيتولد مرة وبيتعاد استخدامه لو الإرسال فشل،
+  /// فالضغط مرتين ما يعملش رسالتين.
+  String? _pendingMsgId;
+  String? _pendingFileMsgId;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  /// رجوع من الخلفية: بنقرا المحادثة من جديد (مفيش push في التطبيق).
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      ref.invalidate(requestConversationProvider(widget.orderId));
+      ref.invalidate(employeeConversationsProvider);
+    }
+  }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _input.dispose();
     super.dispose();
   }
@@ -60,22 +87,109 @@ class _EmployeeChatScreenState extends ConsumerState<EmployeeChatScreen> {
 
   Future<void> _send() async {
     final body = _input.text.trim();
-    if (body.isEmpty) return;
+    if (body.isEmpty || _busy) return;
     setState(() => _busy = true);
+    final clientMsgId =
+        _pendingMsgId ??= 'staff-${DateTime.now().microsecondsSinceEpoch}';
     try {
-      final conv = await ref.read(requestConversationProvider(widget.orderId).future);
+      final conv =
+          await ref.read(requestConversationProvider(widget.orderId).future);
       if (conv == null) return;
       await Supabase.instance.client.rpc('send_chat_message', params: {
         'p_conversation_id': conv['id'],
         'p_body': body,
         'p_internal': _internal,
-      });
+        'p_client_msg_id': clientMsgId,
+      }).timeout(const Duration(seconds: 20));
+      _pendingMsgId = null;
       _input.clear();
       ref.invalidate(requestConversationProvider(widget.orderId));
-    } catch (_) {
-      // surfaced by rebuild
+      ref.invalidate(employeeConversationsProvider);
+    } catch (e) {
+      // الفشل بيبان للموظف بدل ما يفضل ساكت، والمفتاح بيتعاد استخدامه.
+      if (mounted) {
+        staffToast(context, staffErrorMessage(e), kind: StaffToastKind.error);
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  /// إرسال صورة أو ملف في نفس محادثة الطلب: نفس bucket العميل
+  /// (chat-media) ونفس مسار التخزين <conversation_id>/<uuid>.<ext>.
+  Future<void> _sendFile(File file, {required String kind}) async {
+    setState(() => _busy = true);
+    final clientMsgId =
+        _pendingFileMsgId ??= 'staff-${DateTime.now().microsecondsSinceEpoch}';
+    try {
+      final conv =
+          await ref.read(requestConversationProvider(widget.orderId).future);
+      if (conv == null) return;
+      final conversationId = conv['id'].toString();
+      final ext = file.path.split('.').last;
+      final path = '$conversationId/$clientMsgId.$ext';
+      await Supabase.instance.client.storage
+          .from('chat-media')
+          .upload(path, file,
+              fileOptions: const FileOptions(upsert: false))
+          .timeout(const Duration(seconds: 40));
+      await Supabase.instance.client.rpc('send_chat_message', params: {
+        'p_conversation_id': conversationId,
+        'p_body': null,
+        'p_kind': kind,
+        'p_media_path': path,
+        'p_client_msg_id': clientMsgId,
+      }).timeout(const Duration(seconds: 20));
+      _pendingFileMsgId = null;
+      ref.invalidate(requestConversationProvider(widget.orderId));
+      ref.invalidate(employeeConversationsProvider);
+    } catch (e) {
+      if (mounted) {
+        staffToast(context, staffErrorMessage(e), kind: StaffToastKind.error);
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _pickImage() async {
+    try {
+      final x = await ImagePicker()
+          .pickImage(source: ImageSource.gallery, imageQuality: 85);
+      if (x == null) return;
+      await _sendFile(File(x.path), kind: 'image');
+    } catch (e) {
+      if (mounted) {
+        staffToast(context, staffErrorMessage(e), kind: StaffToastKind.error);
+      }
+    }
+  }
+
+  Future<void> _pickFile() async {
+    try {
+      final r = await FilePicker.pickFiles(withData: false);
+      final path = r?.files.single.path;
+      if (path == null) return;
+      await _sendFile(File(path), kind: 'file');
+    } catch (e) {
+      if (mounted) {
+        staffToast(context, staffErrorMessage(e), kind: StaffToastKind.error);
+      }
+    }
+  }
+
+  /// أول ما المحادثة تفتح: رسايل العميل بتتعلّم مقروءة، والعدّاد بيتصفّر.
+  Future<void> _markReadOnce(String conversationId) async {
+    if (_markedRead) return;
+    _markedRead = true;
+    try {
+      await Supabase.instance.client
+          .rpc('mark_conversation_read',
+              params: {'p_conversation_id': conversationId})
+          .timeout(const Duration(seconds: 20));
+      ref.invalidate(employeeConversationsProvider);
+    } catch (_) {
+      _markedRead = false;
     }
   }
 
@@ -138,7 +252,20 @@ class _EmployeeChatScreenState extends ConsumerState<EmployeeChatScreen> {
                             final msgs =
                                 c?['messages'] as List? ?? const [];
                             final m = msgs[msgs.length - 1 - i] as Map;
-                            final mine = m['internal'] == true;
+                            // مين اللي بعت — مش هل الرسالة داخلية.
+                            final mine = m['sender_id'] != null &&
+                                m['sender_id'] ==
+                                    Supabase.instance.client.auth.currentUser
+                                        ?.id;
+                            final isInternal = m['internal'] == true;
+                            final convId = c?['id'] as String?;
+                            if (!_markedRead &&
+                                msgs.isNotEmpty &&
+                                convId != null) {
+                              WidgetsBinding.instance.addPostFrameCallback((_) {
+                                _markReadOnce(convId);
+                              });
+                            }
                             return Align(
                               alignment: mine
                                   ? Alignment.centerLeft
@@ -158,7 +285,7 @@ class _EmployeeChatScreenState extends ConsumerState<EmployeeChatScreen> {
                                   crossAxisAlignment:
                                       CrossAxisAlignment.start,
                                   children: [
-                                    if (mine)
+                                    if (isInternal)
                                       const Text('داخلية · مش بتوصل للعميل',
                                           style: TextStyle(
                                               fontFamily:
@@ -166,10 +293,20 @@ class _EmployeeChatScreenState extends ConsumerState<EmployeeChatScreen> {
                                               fontSize: 10,
                                               color: AppColors
                                                   .staffAmberText)),
-                                    Text(m['body']?.toString() ?? '',
-                                        style: StaffText.cardBody),
+                                    if (m['media_path'] != null)
+                                      Text(
+                                        m['kind'] == 'image'
+                                            ? 'صورة مرفقة'
+                                            : 'ملف مرفق',
+                                        style: StaffText.cardKey,
+                                      ),
+                                    if ((m['body']?.toString() ?? '')
+                                        .trim()
+                                        .isNotEmpty)
+                                      Text(m['body'].toString(),
+                                          style: StaffText.cardBody),
                                     Text(
-                                      '${(m['created_at']?.toString() ?? '').substring(0, 5)}',
+                                      formatTimeAr(m['created_at']?.toString()),
                                       style: StaffText.timelineTime,
                                     ),
                                   ],
@@ -183,6 +320,20 @@ class _EmployeeChatScreenState extends ConsumerState<EmployeeChatScreen> {
                     const SizedBox(height: 16),
                     Row(
                       children: [
+                        StaffIconButton(
+                          icon: Icons.camera_alt_outlined,
+                          onTap: _busy ? () {} : _pickImage,
+                          color: AppColors.primary,
+                          fill: AppColors.staffAccentChipFill,
+                        ),
+                        const SizedBox(width: 8),
+                        StaffIconButton(
+                          icon: Icons.attach_file,
+                          onTap: _busy ? () {} : _pickFile,
+                          color: AppColors.primary,
+                          fill: AppColors.staffAccentChipFill,
+                        ),
+                        const SizedBox(width: 8),
                         Expanded(
                           child: TextField(
                             controller: _input,
@@ -222,11 +373,21 @@ class _EmployeeChatScreenState extends ConsumerState<EmployeeChatScreen> {
 // E-24 المحادثات
 // ---------------------------------------------------------------------------
 
-class EmployeeConversationsScreen extends ConsumerWidget {
+class EmployeeConversationsScreen extends ConsumerStatefulWidget {
   const EmployeeConversationsScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<EmployeeConversationsScreen> createState() =>
+      _EmployeeConversationsScreenState();
+}
+
+class _EmployeeConversationsScreenState
+    extends ConsumerState<EmployeeConversationsScreen> {
+  /// فلتر «محتاجة رد»: المحادثات اللي فيها رسايل عميل لسه مقروءتش.
+  bool _needsReplyOnly = false;
+
+  @override
+  Widget build(BuildContext context) {
     final convs = ref.watch(employeeConversationsProvider);
     return StaffAsyncScaffold<List<Map<String, dynamic>>>(
       value: convs,
@@ -234,46 +395,200 @@ class EmployeeConversationsScreen extends ConsumerWidget {
       subtitle: 'محادثات الطلبات',
       loadingRows: 5,
       onRetry: () => ref.invalidate(employeeConversationsProvider),
-      children: (list) => [
-          StaffCountRow(span: staffCountSpan([
-            ('${list.length} محادثات', true),
-          ])),
-          if (list.isEmpty)
-            const StaffEmptyState(title: 'مفيش محادثات')
+      onRefresh: () async {
+        ref.invalidate(employeeConversationsProvider);
+        await ref.read(employeeConversationsProvider.future);
+      },
+      children: (list) {
+        final needsReply = [
+          for (final c in list)
+            if (((c['unread'] as int?) ?? 0) > 0) c,
+        ];
+        final shown = _needsReplyOnly ? needsReply : list;
+        return [
+          // الفلاتر على اليمين، وترتيب القايمة على الشمال.
+          Row(
+            children: [
+              _ConversationFilter(
+                label: '${toArabicDigits('${list.length}')} محادثات',
+                selected: !_needsReplyOnly,
+                onTap: () => setState(() => _needsReplyOnly = false),
+              ),
+              const SizedBox(width: 8),
+              _ConversationFilter(
+                label: '${toArabicDigits('${needsReply.length}')} محتاجة رد',
+                selected: _needsReplyOnly,
+                onTap: () => setState(() => _needsReplyOnly = true),
+              ),
+              const Spacer(),
+              Text('مرتّبة بالأحدث', style: StaffText.timelineTime),
+            ],
+          ),
+          if (shown.isEmpty)
+            StaffEmptyState(
+              title: _needsReplyOnly
+                  ? 'مفيش محادثة محتاجة رد'
+                  : 'مفيش محادثات',
+            )
           else
-            for (final c in list)
-              StaffCard(
-                child: ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: StaffLtrText(
-                    c['order_number']?.toString() ?? '',
-                    style: StaffText.tableCode,
+            for (final c in shown) _OrderConversationCard(row: c),
+        ];
+      },
+    );
+  }
+}
+
+/// صف محادثة واحدة = طلب واحد: اسم الطلب، رقمه، العميل، الخبير، آخر رسالة،
+/// وعدد رسايل العميل اللي لسه مقروءتش.
+class _OrderConversationCard extends StatelessWidget {
+  const _OrderConversationCard({required this.row});
+
+  final Map<String, dynamic> row;
+
+  @override
+  Widget build(BuildContext context) {
+    final unread = (row['unread'] as int?) ?? 0;
+    final closed = row['status'] == 'closed';
+    final orderNo = row['order_number']?.toString() ?? '';
+    final customer = (row['customer_name'] as String?)?.trim();
+    final expert = (row['expert_name'] as String?)?.trim();
+    final last = (row['last_body'] as String?)?.trim() ?? '';
+    final lastKind = row['last_kind']?.toString();
+
+    final lastText = last.isNotEmpty
+        ? last
+        : lastKind == 'image'
+            ? 'صورة'
+            : lastKind == 'file'
+                ? 'ملف'
+                : 'لسه مفيش رسايل';
+
+    return StaffCard(
+      child: InkWell(
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => EmployeeChatScreen(
+              orderId: row['request_id'].toString(),
+            ),
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          row['order_title']?.toString() ?? 'طلب',
+                          style: StaffText.cardTitle,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      StaffStatusChip(
+                        label: closed ? 'مغلقة' : 'مفتوحة',
+                        tone: closed
+                            ? StaffChipTone.neutral
+                            : StaffChipTone.amber,
+                      ),
+                    ],
                   ),
-                  subtitle: Text(
-                    (c['last'] as Map?)?['body']?.toString() ?? '—',
-                    style: StaffText.cardKey,
+                ),
+                const SizedBox(width: 8),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      conversationTimeLabel(row['last_at']?.toString()),
+                      style: StaffText.timelineTime,
+                    ),
+                    if (unread > 0) ...[
+                      const SizedBox(height: 8),
+                      Container(
+                        width: 22,
+                        height: 22,
+                        alignment: Alignment.center,
+                        decoration: const BoxDecoration(
+                          color: AppColors.staffCta,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Text(
+                          toArabicDigits('$unread'),
+                          style: StaffText.statusChip.copyWith(
+                            color: AppColors.staffOnAccent,
+                            fontSize: 10,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                StaffLtrText(orderNo, style: StaffText.tableCode),
+                Text(' · العميل ', style: StaffText.cardKey),
+                Flexible(
+                  child: Text(
+                    customer ?? '—',
+                    style: StaffText.tableName,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  trailing: StaffStatusChip(
-                    label: c['status'] == 'open' ? 'مفتوحة' : c['status'].toString(),
-                    tone: c['status'] == 'open'
-                        ? StaffChipTone.amber
-                        : StaffChipTone.neutral,
-                  ),
-                  onTap: c['request_id'] == null
-                      ? null
-                      : () => Navigator.of(context).push(MaterialPageRoute(
-                            builder: (_) => EmployeeChatScreen(
-                                orderId: c['request_id'].toString()),
-                          )),
                 ),
-              ),
-      ],
+              ],
+            ),
+            const SizedBox(height: 4),
+            Text(
+              lastText,
+              style: StaffText.cardBody,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                const Icon(
+                  Icons.person_outline,
+                  size: 14,
+                  color: AppColors.staffQuietText,
+                ),
+                const SizedBox(width: 4),
+                Text(
+                  expert == null ? 'الخبير: لسه محدش اتعيّن' : 'الخبير: $expert',
+                  style: StaffText.timelineTime,
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
+}
 
-  static void _noop() {}
+/// وقت المحادثة: الساعة لو النهاردة، «أمس»، وإلا اليوم والشهر.
+String conversationTimeLabel(String? iso) {
+  final d = DateTime.tryParse(iso ?? '')?.toLocal();
+  if (d == null) return '';
+  final now = DateTime.now();
+  final today = DateTime(now.year, now.month, now.day);
+  final day = DateTime(d.year, d.month, d.day);
+  final diff = today.difference(day).inDays;
+  if (diff == 0) return formatTimeAr(iso);
+  if (diff == 1) return 'أمس';
+  const months = [
+    'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+    'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
+  ];
+  return toArabicDigits('${d.day} ${months[d.month - 1]}');
 }
 
 // ---------------------------------------------------------------------------
@@ -521,6 +836,10 @@ class _EmployeeNotificationsScreenState
       subtitle: 'إشعاراتي',
       loadingRows: 4,
       onRetry: () => ref.invalidate(employeeNotificationsProvider),
+      onRefresh: () async {
+        ref.invalidate(employeeNotificationsProvider);
+        await ref.read(employeeNotificationsProvider.future);
+      },
       children: (list) => [
           StaffCountRow(span: staffCountSpan([
             ('${list.where((n) => n['read_at'] == null).length} جديدة', true),
@@ -679,6 +998,51 @@ class EmployeeTasksScreen extends ConsumerWidget {
                 ),
               ),
       ],
+    );
+  }
+}
+
+/// فلتر المحادثات: المختار كريمي بحد رفيع، والتاني لمحة رملي هادية.
+class _ConversationFilter extends StatelessWidget {
+  const _ConversationFilter({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: selected ? AppColors.staffCard : AppColors.staffAmberFill,
+      borderRadius: BorderRadius.circular(StaffMetrics.radiusStatusChip),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(StaffMetrics.radiusStatusChip),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(StaffMetrics.radiusStatusChip),
+            border: Border.all(
+              color: selected
+                  ? AppColors.staffBorder
+                  : AppColors.staffAmberBorder,
+            ),
+          ),
+          child: Text(
+            label,
+            style: StaffText.filterChip.copyWith(
+              color: selected
+                  ? AppColors.heading
+                  : AppColors.staffAmberText,
+              fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
