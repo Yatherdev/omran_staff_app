@@ -790,8 +790,29 @@ class EmployeeNotificationsScreen extends ConsumerStatefulWidget {
 }
 
 class _EmployeeNotificationsScreenState
-    extends ConsumerState<EmployeeNotificationsScreen> {
+    extends ConsumerState<EmployeeNotificationsScreen>
+    with WidgetsBindingObserver {
   bool _marked = false;
+
+  /// رجوع من الخلفية: الإشعارات محلية، فبنقرا الجدول من جديد.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      ref.invalidate(employeeNotificationsProvider);
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
 
   Future<void> _markAll(List<Map<String, dynamic>> list) async {
     if (_marked) return;
