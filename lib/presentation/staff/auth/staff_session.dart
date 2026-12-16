@@ -71,15 +71,31 @@ String _areaFor(List<String> roles) {
   return 'employee';
 }
 
+/// نتيجة بوابة الموظف: إما session أو سبب واضح للرفض.
+class StaffGateResult {
+  const StaffGateResult.ok(this.session)
+      : message = '',
+        code = '';
+  const StaffGateResult.failed(this.message, {this.code = ''}) : session = null;
+
+  final StaffSession? session;
+  final String message; // سطر عربي قصير يظهر للمستخدم
+  final String code;    // كود قصير للتشخيص: not_staff / inactive / no_role / customer / error
+}
+
 /// Resolves the signed-in user's staff session, or null when the
 /// account is not active staff. Re-evaluates on every auth change.
-final staffSessionProvider = FutureProvider<StaffSession?>((ref) async {
+final staffGateProvider = FutureProvider<StaffGateResult>((ref) async {
   ref.watch(authStateProvider);
   final auth = ref.watch(authRepositoryProvider);
   final client = ref.watch(supabaseClientProvider);
-  if (!auth.isSignedIn) return null;
+  if (!auth.isSignedIn) {
+    return const StaffGateResult.failed('مش مسجّل دخول', code: 'signed_out');
+  }
   final userId = auth.currentUserId;
-  if (userId == null) return null;
+  if (userId == null) {
+    return const StaffGateResult.failed('مش مسجّل دخول', code: 'signed_out');
+  }
 
   // Gate 1: the app-kind RPC must say staff.
   String kind;
@@ -89,43 +105,86 @@ final staffSessionProvider = FutureProvider<StaffSession?>((ref) async {
         .timeout(const Duration(seconds: 15));
     kind = res is String ? res : (res?.toString() ?? '');
   } catch (e) {
-    return null;
+    return StaffGateResult.failed('مش قادرين نسأل السيرفر عن نوع الحساب',
+        code: 'error: $e');
   }
-  if (kind != 'staff') return null;
+  if (kind != 'staff') {
+    return kind == 'customer'
+        ? const StaffGateResult.failed('الحساب ده مسجّل كعميل، مش موظف',
+            code: 'customer')
+        : const StaffGateResult.failed('مفيش حساب موظف بالبيانات دي',
+            code: 'not_staff');
+  }
 
   // Gate 2: an ACTIVE staff_members row must exist.
-  final member = await client
-      .from('staff_members')
-      .select('profile_id, employee_code')
-      .eq('profile_id', userId)
-      .eq('is_active', true)
-      .maybeSingle()
-      .timeout(const Duration(seconds: 15));
+  Map<String, dynamic>? member;
+  try {
+    member = await client
+        .from('staff_members')
+        .select('profile_id, employee_code')
+        .eq('profile_id', userId)
+        .eq('is_active', true)
+        .maybeSingle()
+        .timeout(const Duration(seconds: 15));
+  } catch (e) {
+    return StaffGateResult.failed('مش قادرين نقرا بيانات الموظف',
+        code: 'error: $e');
+  }
   if (member == null) {
-    return null;
+    // نفرّق بين «مفيش صف» و«الصف موجود بس متوقف».
+    Map<String, dynamic>? anyRow;
+    try {
+      anyRow = await client
+          .from('staff_members')
+          .select('is_active')
+          .eq('profile_id', userId)
+          .maybeSingle()
+          .timeout(const Duration(seconds: 15));
+    } catch (_) {
+      anyRow = null;
+    }
+    return anyRow == null
+        ? const StaffGateResult.failed('مفيش صف موظف للحساب ده في staff_members',
+            code: 'no_member')
+        : const StaffGateResult.failed('حساب الموظف متوقف (is_active = false)',
+            code: 'inactive');
   }
 
-  final roleRows = await client
-      .from('staff_roles')
-      .select('role')
-      .eq('staff_id', userId)
-      .timeout(const Duration(seconds: 15));
-  final roles = [
-    for (final r in roleRows as List)
-      if (r is Map && r['role'] is String) r['role'] as String,
-  ];
+  // Gate 3: roles.
+  List<String> roles;
+  try {
+    final roleRows = await client
+        .from('staff_roles')
+        .select('role')
+        .eq('staff_id', userId)
+        .timeout(const Duration(seconds: 15));
+    roles = [
+      for (final r in roleRows as List)
+        if (r is Map && r['role'] is String) r['role'] as String,
+    ];
+  } catch (e) {
+    return StaffGateResult.failed('مش قادرين نقرا أدوار الموظف',
+        code: 'error: $e');
+  }
   if (roles.isEmpty) {
-    return null;
+    return const StaffGateResult.failed('الموظف موجود بس مالوش دور في staff_roles',
+        code: 'no_role');
   }
 
-  final profile = await client
-      .from('profiles')
-      .select('full_name, email, phone')
-      .eq('id', userId)
-      .maybeSingle()
-      .timeout(const Duration(seconds: 15));
+  // Gate 4: profile (لو فاضي بنكمّل عادي).
+  Map<String, dynamic>? profile;
+  try {
+    profile = await client
+        .from('profiles')
+        .select('full_name, email, phone')
+        .eq('id', userId)
+        .maybeSingle()
+        .timeout(const Duration(seconds: 15));
+  } catch (_) {
+    profile = null;
+  }
 
-  return StaffSession(
+  return StaffGateResult.ok(StaffSession(
     userId: userId,
     fullName: (profile?['full_name'] as String?) ?? '',
     email: (profile?['email'] as String?) ??
@@ -135,5 +194,11 @@ final staffSessionProvider = FutureProvider<StaffSession?>((ref) async {
     roles: roles,
     area: _areaFor(roles),
     phone: (profile?['phone'] as String?) ?? '',
-  );
+  ));
+});
+
+/// نفس النوع القديم بالظبط — كل الشاشات التانية ماتتلمسش.
+final staffSessionProvider = FutureProvider<StaffSession?>((ref) async {
+  final result = await ref.watch(staffGateProvider.future);
+  return result.session;
 });

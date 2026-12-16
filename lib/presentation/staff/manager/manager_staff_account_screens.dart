@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/formatters.dart';
 import '../../theme/staff_type.dart';
 import '../staff_async.dart';
 import '../staff_labels.dart';
@@ -338,6 +339,7 @@ class _ManagerStaffDetailScreenState
         // ---- View mode: read-only card + edit / activate buttons ----
         if (!_editing) {
           return [
+            _ResetRequestBlock(profileId: widget.profileId),
             StaffKeyValueCard(
               title: 'الموظف',
               rows: [
@@ -389,6 +391,7 @@ class _ManagerStaffDetailScreenState
 
         // ---- Edit mode: full form ----
         return [
+            _ResetRequestBlock(profileId: widget.profileId),
             StaffCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -498,6 +501,116 @@ class _ManagerStaffDetailScreenState
             ),
         ];
       },
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// طلب إعادة تعيين الرقم السري — بلوك بيظهر بس لما يكون فيه طلب مفتوح.
+// الرقم السري مش بيتقرا ولا بيتعرض: المدير بيعيّن واحد جديد وبيقفل الطلب.
+// ---------------------------------------------------------------------------
+
+class _ResetRequestBlock extends ConsumerWidget {
+  const _ResetRequestBlock({required this.profileId});
+  final String profileId;
+
+  Future<void> _assignNew(
+      BuildContext context, WidgetRef ref, String requestId) async {
+    final pass = TextEditingController();
+    var obscure = true;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setD) => AlertDialog(
+          title: const Text('عيّن رقم سري جديد'),
+          content: TextField(
+            controller: pass,
+            obscureText: obscure,
+            decoration: InputDecoration(
+              hintText: 'الرقم السري الجديد · ٨ أحرف على الأقل',
+              suffixIcon: IconButton(
+                icon: Icon(obscure
+                    ? Icons.visibility_off_outlined
+                    : Icons.visibility_outlined),
+                onPressed: () => setD(() => obscure = !obscure),
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('إلغاء'),
+            ),
+            FilledButton(
+              onPressed: () {
+                if (pass.text.length < 8) {
+                  staffToast(ctx, 'الرقم السري لازم ٨ حروف على الأقل',
+                      kind: StaffToastKind.error);
+                  return;
+                }
+                Navigator.pop(ctx, true);
+              },
+              child: const Text('حفظ'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (ok != true || !context.mounted) return;
+    try {
+      await Supabase.instance.client
+          .rpc<dynamic>('resolve_password_reset', params: {
+            'p_request_id': requestId,
+            'p_new_password': pass.text,
+          })
+          .timeout(const Duration(seconds: 20));
+      ref.invalidate(openResetRequestsProvider);
+      if (context.mounted) {
+        staffToast(context, 'اتعيّن رقم سري جديد، والطلب اتقفل',
+            kind: StaffToastKind.ok);
+      }
+    } catch (e) {
+      if (context.mounted) staffToastError(context, e);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final resets = ref.watch(openResetRequestsProvider);
+    final rows = resets.valueOrNull ?? const <Map<String, dynamic>>[];
+    Map<String, dynamic>? request;
+    for (final r in rows) {
+      if (r['profile_id']?.toString() == profileId) {
+        request = r;
+        break;
+      }
+    }
+    if (request == null) return const SizedBox.shrink();
+    final requestId = request['id'].toString();
+    final createdAt = request['created_at']?.toString();
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: StaffCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('إعادة تعيين الرقم السري', style: StaffText.cardTitle),
+            const SizedBox(height: 6),
+            Text(
+              'الموظف طلب إعادة تعيين الرقم السري'
+              '${createdAt != null ? ' · ${formatDateAr(createdAt)}' : ''}',
+              style: StaffText.cardBody,
+            ),
+            const SizedBox(height: 10),
+            StaffButton(
+              label: 'عيّن رقم سري جديد',
+              kind: StaffButtonKind.secondary,
+              onPressed: () => _assignNew(context, ref, requestId),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

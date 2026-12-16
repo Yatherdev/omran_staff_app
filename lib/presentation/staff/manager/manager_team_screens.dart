@@ -14,6 +14,28 @@ import 'manager_staff_account_screens.dart';
 // M-51 إدارة الفريق
 // ---------------------------------------------------------------------------
 
+/// خلية الاسم + شارة «محتاج إعادة تعيين» لو فيه طلب مفتوح.
+Widget _staffNameCell(String name, {required bool needsReset}) => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          name,
+          style: StaffText.tableName,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        if (needsReset)
+          const Padding(
+            padding: EdgeInsets.only(top: 2),
+            child: StaffStatusChip(
+              label: 'محتاج إعادة تعيين',
+              tone: StaffChipTone.amber,
+            ),
+          ),
+      ],
+    );
+
 class ManagerTeamScreen extends ConsumerWidget {
   const ManagerTeamScreen({super.key});
 
@@ -21,6 +43,9 @@ class ManagerTeamScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final staff = ref.watch(managerStaffProvider);
     final list0 = staff.valueOrNull ?? const <Map<String, dynamic>>[];
+    final resets = ref.watch(openResetRequestsProvider).valueOrNull ??
+        const <Map<String, dynamic>>[];
+    final resetIds = {for (final r in resets) r['profile_id']?.toString()};
     return StaffAsyncScaffold<List<Map<String, dynamic>>>(
       value: staff,
       title: 'إدارة الفريق',
@@ -42,7 +67,10 @@ class ManagerTeamScreen extends ConsumerWidget {
               rows: [
                 for (final m in list)
                   [
-                    staffCellName(m['name']?.toString() ?? '—'),
+                    _staffNameCell(
+                      m['name']?.toString() ?? '—',
+                      needsReset: resetIds.contains(m['profile_id']?.toString()),
+                    ),
                     staffCellText(
                         (m['roles'] as List).join(' · ')),
                     StaffStatusChip(

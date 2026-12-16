@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../data/auth_repository.dart';
+import '../auth/staff_session.dart';
+import '../staff_realtime.dart';
 
 /// M-49: customers = profiles that are not staff.
 final managerCustomersProvider =
@@ -146,3 +148,32 @@ final auditLogProvider =
 });
 
 // ---------------------------------------------------------------------------
+
+/// طلبات إعادة تعيين الأرقام السرية المفتوحة — للمدير (RLS بيفلتر).
+final openResetRequestsProvider =
+    FutureProvider<List<Map<String, dynamic>>>((ref) async {
+  ref.watch(staffDbTickProvider);
+  final rows = await Supabase.instance.client
+      .from('staff_password_reset_requests')
+      .select('id, profile_id, created_at, reason')
+      .eq('status', 'open')
+      .order('created_at')
+      .timeout(const Duration(seconds: 20));
+  return [for (final r in rows as List) Map<String, dynamic>.from(r as Map)];
+});
+
+/// طلب إعادة التعيين المفتوح بتاع الموظف الحالي (لو فيه).
+final myOpenResetRequestProvider =
+    FutureProvider<Map<String, dynamic>?>((ref) async {
+  final session = await ref.watch(staffSessionProvider.future);
+  if (session == null) return null;
+  ref.watch(staffDbTickProvider);
+  final row = await Supabase.instance.client
+      .from('staff_password_reset_requests')
+      .select('id, created_at, reason')
+      .eq('profile_id', session.userId)
+      .eq('status', 'open')
+      .maybeSingle()
+      .timeout(const Duration(seconds: 20));
+  return row == null ? null : Map<String, dynamic>.from(row);
+});

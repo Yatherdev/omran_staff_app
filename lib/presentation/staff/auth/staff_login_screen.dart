@@ -32,6 +32,65 @@ class _StaffLoginScreenState extends ConsumerState<StaffLoginScreen> {
   /// Set when sign-in succeeded but the gate says the account is a
   /// customer — renders the M-04 layout.
   bool _customerRejected = false;
+  String _gateMessage = '';
+  String _gateCode = '';
+  bool _showPassword = false;
+
+  /// ترجمة كود البوابة لرسالة مختصرة على التوست.
+  static String _gateToastMessage(String code) {
+    switch (code) {
+      case 'no_member':
+      case 'not_staff':
+        return 'الحساب ده مش موظف في عمران — كلّم المدير';
+      case 'inactive':
+        return 'حسابك متوقف — كلّم المدير يفعّله';
+      case 'no_role':
+        return 'حسابك مالوش صلاحية — كلّم المدير';
+      case 'customer':
+        return 'الحساب ده حساب عميل — ادخل من تطبيق العملاء';
+      default:
+        return 'مش قادرين ندخّلك — جرّب تاني';
+    }
+  }
+
+  static bool _isTimeout(Object e) =>
+      e is TimeoutException || e.toString().contains('TimeoutException');
+
+  static bool _isNetworkError(Object e) {
+    final s = e.toString();
+    return s.contains('SocketException') ||
+        s.contains('ClientException') ||
+        s.contains('Failed host lookup') ||
+        s.contains('Network is unreachable');
+  }
+
+  /// «نسيت الرقم السري؟» — RPC بتسجّل الطلب من غير جلسة وبترجّع
+  /// نفس الرد دايماً عشان محدش يعرف مين موظف ومين لأ.
+  Future<void> _requestReset() async {
+    final email = _email.text.trim();
+    if (email.isEmpty) {
+      staffToast(context, 'اكتب بريدك الوظيفي الأول',
+          kind: StaffToastKind.error);
+      return;
+    }
+    try {
+      await Supabase.instance.client
+          .rpc<dynamic>('request_password_reset', params: {'p_email': email})
+          .timeout(const Duration(seconds: 20));
+      if (mounted) {
+        staffToast(
+          context,
+          'وصل طلبك للمدير، وهو هيظبطلك رقم سري جديد',
+          kind: StaffToastKind.ok,
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        staffToast(context, 'مش قادرين نبعت الطلب، جرّب تاني',
+            kind: StaffToastKind.error);
+      }
+    }
+  }
 
   @override
   void dispose() {
@@ -66,7 +125,18 @@ class _StaffLoginScreenState extends ConsumerState<StaffLoginScreen> {
       }
       if (!mounted) return;
       if (session == null) {
-        setState(() => _customerRejected = true);
+        final gate = await ref.read(staffGateProvider.future);
+        if (!mounted) return;
+        setState(() {
+          _customerRejected = true;
+          _gateMessage = gate.message;
+          _gateCode = gate.code;
+        });
+        staffToast(
+          context,
+          _gateToastMessage(gate.code),
+          kind: StaffToastKind.error,
+        );
         await ref.read(authRepositoryProvider).signOut();
       } else {
         // Explicit navigation — don't rely on redirect timing.
@@ -74,12 +144,36 @@ class _StaffLoginScreenState extends ConsumerState<StaffLoginScreen> {
       }
     } on TimeoutException {
       if (mounted) {
-        setState(() => _error = 'السيرفر مش بيرد — اتأكد من النت وحاول تاني');
+        const msg = 'السيرفر مش بيرد — جرّب بعد شوية';
+        setState(() => _error = msg);
+        staffToast(context, msg, kind: StaffToastKind.error);
       }
     } on AuthException catch (e) {
-      setState(() => _error = e.message);
+      // AuthRetryableFetchException = مشكلة شبكة/سيرفر مش رد — مش بيانات غلط.
+      final network = _isNetworkError(e) ||
+          e.runtimeType.toString().contains('Retryable');
+      final raw = e.message.toLowerCase();
+      final msg = network
+          ? (_isTimeout(e)
+              ? 'السيرفر مش بيرد — جرّب بعد شوية'
+              : 'مفيش اتصال بالإنترنت — اتأكد من الشبكة وجرّب تاني')
+          : raw.contains('invalid login') || raw.contains('invalid_credentials')
+              ? 'البريد أو كلمة المرور غلط'
+              : raw.contains('email not confirmed')
+                  ? 'الإيميل مش متأكد — كلّم المدير'
+                  : 'حصل خطأ في الدخول — جرّب تاني';
+      if (mounted) {
+        setState(() => _error = msg);
+        staffToast(context, msg, kind: StaffToastKind.error);
+      }
     } catch (e) {
-      setState(() => _error = 'حصل خطأ، جرّب تاني');
+      final msg = _isNetworkError(e)
+          ? 'مفيش اتصال بالإنترنت — اتأكد من الشبكة وجرّب تاني'
+          : 'حصل خطأ غير متوقع — جرّب تاني';
+      if (mounted) {
+        setState(() => _error = msg);
+        staffToast(context, msg, kind: StaffToastKind.error);
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -114,7 +208,18 @@ class _StaffLoginScreenState extends ConsumerState<StaffLoginScreen> {
                   StaffAuthField(
                     label: 'كلمة المرور',
                     controller: _password,
-                    obscure: true,
+                    obscure: !_showPassword,
+                    suffix: IconButton(
+                      icon: Icon(
+                        _showPassword
+                            ? Icons.visibility_off_outlined
+                            : Icons.visibility_outlined,
+                        size: 20,
+                        color: AppColors.staffLabel,
+                      ),
+                      onPressed: () =>
+                          setState(() => _showPassword = !_showPassword),
+                    ),
                   ),
                   if (_error != null) ...[
                     const SizedBox(height: 10),
@@ -124,6 +229,14 @@ class _StaffLoginScreenState extends ConsumerState<StaffLoginScreen> {
                   StaffButton(
                     label: 'دخول',
                     onPressed: _busy ? null : _submit,
+                  ),
+                  const SizedBox(height: 4),
+                  Center(
+                    child: StaffButton(
+                      label: 'نسيت الرقم السري؟',
+                      kind: StaffButtonKind.tertiary,
+                      onPressed: _busy ? null : _requestReset,
+                    ),
                   ),
                 ],
               ),
@@ -143,20 +256,61 @@ class _StaffLoginScreenState extends ConsumerState<StaffLoginScreen> {
               const SizedBox(height: 8),
               StaffAuthCard(
                 children: [
-                  const StaffNote(
-                    text:
-                        'البريد ده مسجّل كحساب عميل — تطبيق الموظفين للموظفين بس، والعميل بيدخل من تطبيق العملاء.',
+                  StaffNote(
+                    text: _gateMessage.isEmpty
+                        ? 'مش قادرين ندخّلك'
+                        : _gateMessage,
                   ),
+                  if (_gateCode.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 6),
+                      child: Text(
+                        'كود: $_gateCode',
+                        style: const TextStyle(
+                          fontSize: 10,
+                          color: AppColors.staffLabel,
+                        ),
+                      ),
+                    ),
+                  if (_error != null) ...[
+                    const SizedBox(height: 10),
+                    StaffNote(text: _error!),
+                  ],
                   const SizedBox(height: 16),
                   StaffAuthField(
                     label: 'البريد الوظيفي',
                     controller: _email,
                     keyboardType: TextInputType.emailAddress,
                   ),
+                  const SizedBox(height: 12),
+                  StaffAuthField(
+                    label: 'كلمة المرور',
+                    controller: _password,
+                    obscure: !_showPassword,
+                    suffix: IconButton(
+                      icon: Icon(
+                        _showPassword
+                            ? Icons.visibility_off_outlined
+                            : Icons.visibility_outlined,
+                        size: 20,
+                        color: AppColors.staffLabel,
+                      ),
+                      onPressed: () =>
+                          setState(() => _showPassword = !_showPassword),
+                    ),
+                  ),
                   const SizedBox(height: 16),
                   StaffButton(
                     label: 'دخول',
                     onPressed: _busy ? null : _submit,
+                  ),
+                  const SizedBox(height: 4),
+                  Center(
+                    child: StaffButton(
+                      label: 'نسيت الرقم السري؟',
+                      kind: StaffButtonKind.tertiary,
+                      onPressed: _busy ? null : _requestReset,
+                    ),
                   ),
                   const SizedBox(height: 10),
                   Center(
@@ -169,6 +323,18 @@ class _StaffLoginScreenState extends ConsumerState<StaffLoginScreen> {
                         kind: StaffToastKind.info,
                       ),
                     ),
+                  ),
+                  const SizedBox(height: 10),
+                  StaffButton(
+                    label: 'جرّب حساب تاني',
+                    kind: StaffButtonKind.tertiary,
+                    onPressed: () => setState(() {
+                      _customerRejected = false;
+                      _gateMessage = '';
+                      _gateCode = '';
+                      _error = null;
+                      _password.clear();
+                    }),
                   ),
                 ],
               ),
@@ -220,11 +386,13 @@ class StaffAuthField extends StatelessWidget {
     required this.controller,
     this.keyboardType,
     this.obscure = false,
+    this.suffix,
   });
   final String label;
   final TextEditingController controller;
   final TextInputType? keyboardType;
   final bool obscure;
+  final Widget? suffix;
 
   @override
   Widget build(BuildContext context) {
@@ -241,6 +409,7 @@ class StaffAuthField extends StatelessWidget {
           decoration: InputDecoration(
             filled: true,
             fillColor: AppColors.staffQuiet,
+            suffixIcon: suffix,
             contentPadding:
                 const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
             border: OutlineInputBorder(
