@@ -305,7 +305,7 @@ in-app (sections hide or show a polite fallback).
 
 ## 12. Staff-app additions (migrations 17–22)
 
-Additive only; nothing above changed. Written for the staff app spec (`omran-staff-app-devin-prompt-v2`).
+Additive only; nothing above changed. Written for the staff app spec.
 
 | Migration | Adds | Screens it unblocks |
 |---|---|---|
