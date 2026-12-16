@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../theme/staff_type.dart';
+import '../../../core/theme/theme.dart';
 import '../staff_data_display.dart';
 import '../staff_scaffold.dart';
 
@@ -30,10 +30,10 @@ class StaffHubScreen extends StatelessWidget {
               child: StaffCard(
                 child: ListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: Text(item.label, style: StaffText.cardTitle),
+                  title: Text(item.label, style: StaffText.of(context).cardTitle),
                   subtitle: item.subtitle == null
                       ? null
-                      : Text(item.subtitle!, style: StaffText.cardKey),
+                      : Text(item.subtitle!, style: StaffText.of(context).cardKey),
                   trailing: const Icon(Icons.chevron_left),
                   onTap: item.onTap ??
                       (item.screen == null

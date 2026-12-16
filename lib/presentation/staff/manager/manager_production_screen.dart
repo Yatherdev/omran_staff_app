@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../theme/staff_type.dart';
+import '../../../core/theme/theme.dart';
 import '../staff_async.dart';
 import '../staff_controls.dart';
 import '../staff_data_display.dart';
@@ -61,7 +61,7 @@ class _ManagerProductionScreenState
               selectedIndex: _stages.indexOf(_stage),
               onSelect: (i) => setState(() => _stage = _stages[i]),
             ),
-            StaffCountRow(span: staffCountSpan([
+            StaffCountRow(span: staffCountSpan(context, [
               ('${list.length} أوامر', true),
             ])),
             StaffTable(
@@ -73,11 +73,11 @@ class _ManagerProductionScreenState
               rows: [
                 for (final o in list)
                   [
-                    staffCellCode(o['order_number']?.toString() ?? '—'),
-                    staffCellName(
+                    staffCellCode(context, o['order_number']?.toString() ?? '—'),
+                    staffCellName(context, 
                         '${o['category_name'] ?? ''} · ${o['customer_name'] ?? ''}',
                         secondary: 'تسليم ${o['delivery_date'] ?? '—'}'),
-                    staffCellText(o['stage_name']?.toString() ?? '—'),
+                    staffCellText(context, o['stage_name']?.toString() ?? '—'),
                   ],
               ],
             ),

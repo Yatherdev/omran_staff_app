@@ -4,8 +4,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/formatters.dart';
 import '../../../data/auth_repository.dart';
-import '../../theme/colors.dart';
-import '../../theme/staff_type.dart';
+import '../../../core/theme/theme.dart';
+import '../../../core/theme/theme.dart';
 import '../staff_async.dart';
 import '../staff_controls.dart';
 import '../staff_data_display.dart';

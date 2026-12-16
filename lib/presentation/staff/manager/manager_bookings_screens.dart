@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../data/auth_repository.dart';
-import '../../theme/staff_type.dart';
+import '../../../core/theme/theme.dart';
 import '../staff_async.dart';
 import '../staff_controls.dart';
 import '../staff_data_display.dart';
@@ -88,7 +88,7 @@ class _ManagerBookingsScreenState
               selectedIndex: _kinds.indexOf(_kind),
               onSelect: (i) => setState(() => _kind = _kinds[i]),
             ),
-            StaffCountRow(span: staffCountSpan([
+            StaffCountRow(span: staffCountSpan(context, [
               ('$pending محتاج تأكيد', pending > 0),
               ('$confirmed مؤكد', false),
             ])),
@@ -101,11 +101,11 @@ class _ManagerBookingsScreenState
               rows: [
                 for (final b in list)
                   [
-                    staffCellText(b['scheduled_at']?.toString() ?? '—'),
-                    staffCellName(
+                    staffCellText(context, b['scheduled_at']?.toString() ?? '—'),
+                    staffCellName(context, 
                         '${bookingKindAr(b['kind']?.toString())} · ${b['customer_name'] ?? ''}',
                         secondary: b['order_number']?.toString()),
-                    staffCellText(bookingStatusAr(b['status'])),
+                    staffCellText(context, bookingStatusAr(b['status'])),
                   ],
               ],
               onRowTap: (i) => Navigator.of(context).push(
@@ -164,7 +164,7 @@ class _ManagerBookingsScreenState
             children: [
               Text(
                 '$day',
-                style: StaffText.cardBody.copyWith(
+                style: StaffText.of(context).cardBody.copyWith(
                   color: selected
                       ? Colors.white
                       : isToday
@@ -201,7 +201,7 @@ class _ManagerBookingsScreenState
                 child: Text(
                   '${_monthsAr[_month.month - 1]} ${_month.year}',
                   textAlign: TextAlign.center,
-                  style: StaffText.cardTitle,
+                  style: StaffText.of(context).cardTitle,
                 ),
               ),
               IconButton(
@@ -212,7 +212,7 @@ class _ManagerBookingsScreenState
             ],
           ),
           Row(
-            children: [for (final w in _weekdays) Expanded(child: Center(child: Text(w, style: StaffText.cardKey)))],
+            children: [for (final w in _weekdays) Expanded(child: Center(child: Text(w, style: StaffText.of(context).cardKey)))],
           ),
           const SizedBox(height: 4),
           GridView.count(
@@ -230,7 +230,7 @@ class _ManagerBookingsScreenState
               padding: const EdgeInsets.only(top: 8),
               child: Text(
                 'يوم ${_selectedDay!.day} · ${_selectedDay!.month}/${_selectedDay!.year}',
-                style: StaffText.cardKey,
+                style: StaffText.of(context).cardKey,
               ),
             ),
         ],
@@ -359,9 +359,9 @@ class ManagerSlotSettingsScreen extends ConsumerWidget {
             rows: [
               for (final h in list)
                 [
-                  staffCellText(h['day_ar']?.toString() ?? ''),
-                  staffCellText('${h['slots'] ?? 0}'),
-                  staffCellText(h['open'] == true ? 'متاح' : 'مقفول'),
+                  staffCellText(context, h['day_ar']?.toString() ?? ''),
+                  staffCellText(context, '${h['slots'] ?? 0}'),
+                  staffCellText(context, h['open'] == true ? 'متاح' : 'مقفول'),
                 ],
             ],
           ),

@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../theme/colors.dart';
-import '../theme/staff_type.dart';
+import '../../core/theme/theme.dart';
+import '../../core/theme/theme.dart';
 import 'staff_metrics.dart';
 
 /// Screen scaffold: ground background, optional walnut app bar and bottom
@@ -73,14 +73,14 @@ class StaffAppBar extends StatelessWidget implements PreferredSizeWidget {
               children: [
                 Text(
                   title,
-                  style: StaffText.appBarTitle,
+                  style: StaffText.of(context).appBarTitle,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
                 if (subtitle != null)
                   Text(
                     subtitle!,
-                    style: StaffText.appBarSubtitle,
+                    style: StaffText.of(context).appBarSubtitle,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),

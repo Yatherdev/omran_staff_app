@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/formatters.dart';
-import '../../theme/colors.dart';
-import '../../theme/staff_type.dart';
+import '../../../core/theme/theme.dart';
+import '../../../core/theme/theme.dart';
 import '../staff_async.dart';
 import '../staff_controls.dart';
 import '../staff_data_display.dart';
@@ -38,7 +38,7 @@ class EmployeeNewOrdersScreen extends ConsumerWidget {
         final fresh = orders.where((o) => o.untouched).toList()
           ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
         return [
-          StaffCountRow(span: staffCountSpan([
+          StaffCountRow(span: staffCountSpan(context, [
               ('${fresh.length} طلبات جديدة عليك', true),
               (' · الأقدم الأول', false),
             ])),

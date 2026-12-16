@@ -33,9 +33,9 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/formatters.dart';
 import '../../../data/auth_repository.dart';
-import '../../theme/colors.dart';
-import '../../theme/spacing.dart';
-import '../../theme/staff_type.dart';
+import '../../../core/theme/theme.dart';
+import '../../../core/theme/theme.dart';
+import '../../../core/theme/theme.dart';
 import '../../widgets/app_image.dart';
 import '../staff_controls.dart';
 import '../staff_data_display.dart';
@@ -388,7 +388,7 @@ class _EmployeeUnitScreenState extends ConsumerState<EmployeeUnitScreen> {
               ),
             ),
           ),
-          const SizedBox(height: AppSpacing.x2),
+          const SizedBox(height: AppSpace.x2),
           if (unit.photoPaths.isEmpty)
             const StaffEmptyState(
               title: 'مفيش صور للوحدة دي',
@@ -408,7 +408,7 @@ class _EmployeeUnitScreenState extends ConsumerState<EmployeeUnitScreen> {
             title: 'المواصفات',
             qualifier: 'كما وصلت من العميل',
           ),
-          const SizedBox(height: AppSpacing.x2),
+          const SizedBox(height: AppSpace.x2),
           StaffCard(
             child: Column(
               children: [
@@ -433,15 +433,15 @@ class _EmployeeUnitScreenState extends ConsumerState<EmployeeUnitScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const StaffSectionHeader(title: 'الملاحظات'),
-          const SizedBox(height: AppSpacing.x2),
+          const SizedBox(height: AppSpace.x2),
           _NoteBox(
             label: 'ملاحظات العميل',
             rule: true,
             child: unit.customerNote.isEmpty
-                ? Text('مفيش ملاحظات', style: StaffText.cardKey)
-                : Text(unit.customerNote, style: StaffText.cardBody),
+                ? Text('مفيش ملاحظات', style: StaffText.of(context).cardKey)
+                : Text(unit.customerNote, style: StaffText.of(context).cardBody),
           ),
-          const SizedBox(height: AppSpacing.x3),
+          const SizedBox(height: AppSpace.x3),
           _NoteBox(
             label: 'ملاحظات الموظف',
             child: _ValueOrMissing(value: unit.staffNote),
@@ -454,7 +454,7 @@ class _EmployeeUnitScreenState extends ConsumerState<EmployeeUnitScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const StaffSectionHeader(title: 'المالية'),
-          const SizedBox(height: AppSpacing.x2),
+          const SizedBox(height: AppSpace.x2),
           StaffCard(
             child: _SpecRow(
               label: 'سعر الوحدة',
@@ -466,13 +466,13 @@ class _EmployeeUnitScreenState extends ConsumerState<EmployeeUnitScreen> {
               isLast: true,
             ),
           ),
-          const SizedBox(height: AppSpacing.x2),
+          const SizedBox(height: AppSpace.x2),
           // المكان الوحيد اللي «(ج.م)» تظهر فيه كوحدة، والمبلغ نفسه شايل «ج.م» مرة واحدة.
           Align(
             alignment: AlignmentDirectional.centerEnd,
             child: Text(
               'الأسعار بالجنيه المصري (ج.م)',
-              style: StaffText.s(
+              style: StaffText.of(context).s(
                 10.5,
                 FontWeight.w400,
                 AppColors.staffQuietText,
@@ -512,14 +512,14 @@ class _UnitHeader extends StatelessWidget {
                   fill: AppColors.staffCard,
                   onTap: () => Navigator.of(context).maybePop(),
                 ),
-                const SizedBox(width: AppSpacing.x2),
+                const SizedBox(width: AppSpace.x2),
                 Expanded(
                   child: Row(
                     children: [
                       Flexible(
                         child: Text(
                           unit?.name ?? '',
-                          style: StaffText.s(
+                          style: StaffText.of(context).s(
                             17,
                             FontWeight.w700,
                             AppColors.heading,
@@ -529,19 +529,19 @@ class _UnitHeader extends StatelessWidget {
                         ),
                       ),
                       if (unit != null) ...[
-                        const SizedBox(width: AppSpacing.x2),
+                        const SizedBox(width: AppSpace.x2),
                         _OrderStatusBadge(status: unit.status),
                       ],
                     ],
                   ),
                 ),
                 if (unit != null) ...[
-                  const SizedBox(width: AppSpacing.x2),
+                  const SizedBox(width: AppSpace.x2),
                   _PhotoCountChip(count: unit.photoPaths.length),
                 ],
               ],
             ),
-            const SizedBox(height: AppSpacing.x2),
+            const SizedBox(height: AppSpace.x2),
             if (unit == null)
               const SizedBox(height: 15)
             else
@@ -561,14 +561,14 @@ class _CustomerLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = StaffText.s(11.5, FontWeight.w400, AppColors.staffQuietText);
+    final style = StaffText.of(context).s(11.5, FontWeight.w400, AppColors.staffQuietText);
     final nameMissing = unit.customerName.isEmpty;
     final numberMissing = unit.orderNumber.isEmpty;
     return Wrap(
       alignment: WrapAlignment.start,
       crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: AppSpacing.x1,
-      runSpacing: AppSpacing.x1,
+      spacing: AppSpace.x1,
+      runSpacing: AppSpace.x1,
       children: [
         Text(
           nameMissing ? 'العميل: —' : 'العميل: ${unit.customerName}',
@@ -734,13 +734,13 @@ class _UnitPhotoTile extends ConsumerWidget {
                 ),
               ),
               PositionedDirectional(
-                top: AppSpacing.x2,
-                start: AppSpacing.x2,
+                top: AppSpace.x2,
+                start: AppSpace.x2,
                 child: _PhotoNumberBadge(number: index + 1),
               ),
               PositionedDirectional(
-                bottom: AppSpacing.x2,
-                start: AppSpacing.x2,
+                bottom: AppSpace.x2,
+                start: AppSpace.x2,
                 child: _ZoomPill(onTap: () => _openViewer(context)),
               ),
             ],
@@ -769,7 +769,7 @@ class _PhotoNumberBadge extends StatelessWidget {
       ),
       child: Text(
         formatNumberAr(number),
-        style: StaffText.s(12, FontWeight.w700, AppColors.heading),
+        style: StaffText.of(context).s(12, FontWeight.w700, AppColors.heading),
       ),
     );
   }
@@ -805,7 +805,7 @@ class _ZoomPill extends StatelessWidget {
             const SizedBox(width: 4),
             Text(
               'تكبير',
-              style: StaffText.s(10.5, FontWeight.w600, AppColors.heading),
+              style: StaffText.of(context).s(10.5, FontWeight.w600, AppColors.heading),
             ),
           ],
         ),
@@ -851,7 +851,7 @@ class _SpecRow extends StatelessWidget {
           Flexible(
             child: Text(
               label,
-              style: StaffText.cardKey,
+              style: StaffText.of(context).cardKey,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),
@@ -891,7 +891,7 @@ class _ValueOrMissing extends StatelessWidget {
     final missing = text.isEmpty;
     final valueText = Text(
       missing ? '—' : text,
-      style: bold ? StaffText.cardValueBold : StaffText.cardValue,
+      style: bold ? StaffText.of(context).cardValueBold : StaffText.of(context).cardValue,
       textAlign: TextAlign.end,
     );
     return Row(
@@ -926,7 +926,7 @@ class _NadaPill extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: StaffText.s(
+        style: StaffText.of(context).s(
           10.5,
           FontWeight.w600,
           AppColors.staffBadgeOrangeText,
@@ -966,13 +966,13 @@ class _NoteBox extends StatelessWidget {
             if (rule) Container(width: 3, color: AppColors.staffCta),
             Expanded(
               child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.x4),
+                padding: const EdgeInsets.all(AppSpace.x4),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       label,
-                      style: StaffText.s(
+                      style: StaffText.of(context).s(
                         11.5,
                         FontWeight.w400,
                         AppColors.staffQuietText,
@@ -1020,7 +1020,7 @@ class _OrderStatusBadge extends StatelessWidget {
           const SizedBox(width: 5),
           Text(
             _badgeLabel(status),
-            style: StaffText.statusChip.copyWith(color: tone.text),
+            style: StaffText.of(context).statusChip.copyWith(color: tone.text),
           ),
         ],
       ),
@@ -1109,7 +1109,7 @@ class _PhotoCountChip extends StatelessWidget {
         children: [
           Text(
             _photosChipAr(count),
-            style: StaffText.s(11.5, FontWeight.w600, AppColors.staffLabel),
+            style: StaffText.of(context).s(11.5, FontWeight.w600, AppColors.staffLabel),
           ),
           const SizedBox(width: 5),
           const Icon(

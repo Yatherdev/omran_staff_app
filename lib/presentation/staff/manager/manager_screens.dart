@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/formatters.dart';
-import '../../theme/staff_type.dart';
+import '../../../core/theme/theme.dart';
 import '../staff_async.dart';
 import '../staff_controls.dart';
 import '../staff_data_display.dart';
@@ -72,11 +72,11 @@ class ManagerDashboardScreen extends ConsumerWidget {
                 rows: [
                   for (final r in recent.take(6))
                     [
-                      staffCellCode(r['order_number']?.toString() ?? ''),
-                      staffCellName(
+                      staffCellCode(context, r['order_number']?.toString() ?? ''),
+                      staffCellName(context, 
                           r['customer_name']?.toString() ?? '—'),
-                      staffCellText(statusLabelAr(r['status'])),
-                      staffCellAmount(formatEgpAr(0)),
+                      staffCellText(context, statusLabelAr(r['status'])),
+                      staffCellAmount(context, formatEgpAr(0)),
                     ],
                 ],
               ),
@@ -160,7 +160,7 @@ class _ManagerTasksScreenState extends ConsumerState<ManagerTasksScreen> {
               selectedIndex: _kinds.indexOf(_kind),
               onSelect: (i) => setState(() => _kind = _kinds[i]),
             ),
-            StaffCountRow(span: staffCountSpan([
+            StaffCountRow(span: staffCountSpan(context, [
               ('${list.length} مهمة', true),
               ('$late متأخرة', late > 0),
             ])),
@@ -196,16 +196,16 @@ class _TaskTile extends StatelessWidget {
       child: ListTile(
         contentPadding: EdgeInsets.zero,
         title: Text(task['title']?.toString() ?? '',
-            style: StaffText.tableName),
+            style: StaffText.of(context).tableName),
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (task['order_number'] != null)
               StaffLtrText(task['order_number'].toString(),
-                  style: StaffText.tableCode),
+                  style: StaffText.of(context).tableCode),
             Text(
               task['priority'] == 'high' ? 'عالية' : 'عادية',
-              style: StaffText.cardKey,
+              style: StaffText.of(context).cardKey,
             ),
           ],
         ),
@@ -265,14 +265,14 @@ class ManagerTaskDetailScreen extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   StaffLtrText(t['order_number']?.toString() ?? '—',
-                      style: StaffText.tableCode),
+                      style: StaffText.of(context).tableCode),
                   const SizedBox(height: 8),
                   Text(t['title']?.toString() ?? '',
-                      style: StaffText.cardTitle),
+                      style: StaffText.of(context).cardTitle),
                   const SizedBox(height: 4),
                   Text(
                     'الأولوية: ${t['priority'] == 'high' ? 'عالية' : 'عادية'}',
-                    style: StaffText.cardKey,
+                    style: StaffText.of(context).cardKey,
                   ),
                 ],
               ),
@@ -369,7 +369,7 @@ class _ManagerOrdersScreenState extends ConsumerState<ManagerOrdersScreen> {
               selectedIndex: _chip,
               onSelect: (i) => setState(() => _chip = i),
             ),
-            StaffCountRow(span: staffCountSpan([
+            StaffCountRow(span: staffCountSpan(context, [
               ('$open مفتوح', true),
               ('$quoted معروض', false),
             ])),
@@ -383,11 +383,11 @@ class _ManagerOrdersScreenState extends ConsumerState<ManagerOrdersScreen> {
               rows: [
                 for (final o in list)
                   [
-                    staffCellCode(o.orderNumber),
-                    staffCellName(o.customerName,
+                    staffCellCode(context, o.orderNumber),
+                    staffCellName(context, o.customerName,
                         secondary: o.categoryName),
-                    staffCellText(statusLabelAr(o.status)),
-                    staffCellAmount(formatEgpAr(o.total)),
+                    staffCellText(context, statusLabelAr(o.status)),
+                    staffCellAmount(context, formatEgpAr(o.total)),
                   ],
               ],
               onRowTap: (i) => Navigator.of(context).push(

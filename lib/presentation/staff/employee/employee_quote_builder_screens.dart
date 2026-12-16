@@ -4,7 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/formatters.dart';
 import '../../../data/auth_repository.dart';
-import '../../theme/staff_type.dart';
+import '../../../core/theme/theme.dart';
 import '../staff_async.dart';
 import '../staff_controls.dart';
 import '../staff_data_display.dart';
@@ -405,17 +405,17 @@ class _RoomPicker extends ConsumerWidget {
                 [
                   StaffLtrText(
                     q.offerNumber.isEmpty ? 'مسودة' : q.offerNumber,
-                    style: StaffText.tableBody,
+                    style: StaffText.of(context).tableBody,
                     align: TextAlign.right,
                   ),
                   Text(
                     q.roomName.isEmpty ? '—' : q.roomName,
-                    style: StaffText.tableBody,
+                    style: StaffText.of(context).tableBody,
                   ),
-                  Text(q.statusAr, style: StaffText.tableBody),
+                  Text(q.statusAr, style: StaffText.of(context).tableBody),
                   StaffLtrText(
                     formatEgpAr(q.total),
-                    style: StaffText.tableAmount,
+                    style: StaffText.of(context).tableAmount,
                   ),
                 ],
             ],
@@ -840,7 +840,7 @@ class _QuoteEditorState extends ConsumerState<_QuoteEditor> {
       enabled: _editable,
       keyboardType: number ? TextInputType.number : TextInputType.text,
       onChanged: (_) => setState(() {}),
-      style: StaffText.cardBody,
+      style: StaffText.of(context).cardBody,
       decoration: InputDecoration(hintText: hint, labelText: label),
     );
   }
@@ -963,7 +963,7 @@ class _ItemCard extends StatelessWidget {
                   controller: item.title,
                   enabled: enabled,
                   onChanged: (_) => onChanged(),
-                  style: StaffText.cardTitle,
+                  style: StaffText.of(context).cardTitle,
                   decoration: const InputDecoration(hintText: 'اسم البند'),
                 ),
               ),
@@ -1003,7 +1003,7 @@ class _ItemCard extends StatelessWidget {
               if (!item.basisEdited) item.basis.text = item.composeBasis();
               onChanged();
             },
-            style: StaffText.cardBody,
+            style: StaffText.of(context).cardBody,
             decoration: const InputDecoration(
               hintText: 'طريقة التسعير (اكتبها بحريتك)',
             ),
@@ -1012,7 +1012,7 @@ class _ItemCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: _numField(
+                child: _numField(context,
                   item.qty,
                   'الكمية',
                   enabled,
@@ -1025,13 +1025,13 @@ class _ItemCard extends StatelessWidget {
                   controller: item.unit,
                   enabled: enabled,
                   onChanged: (_) => onChanged(),
-                  style: StaffText.cardBody,
+                  style: StaffText.of(context).cardBody,
                   decoration: const InputDecoration(hintText: 'الوحدة'),
                 ),
               ),
               const SizedBox(width: 6),
               Expanded(
-                child: _numField(
+                child: _numField(context,
                   item.price,
                   'سعر الوحدة',
                   enabled,
@@ -1042,7 +1042,7 @@ class _ItemCard extends StatelessWidget {
           ),
           if (item.method.text == 'بالمتر الطولي') ...[
             const SizedBox(height: 6),
-            _numField(item.storeys, 'عدد الأدوار', enabled, onChanged),
+            _numField(context, item.storeys, 'عدد الأدوار', enabled, onChanged),
           ],
           const SizedBox(height: 6),
           TextField(
@@ -1052,7 +1052,7 @@ class _ItemCard extends StatelessWidget {
               item.basisEdited = true;
               onChanged();
             },
-            style: StaffText.cardBody,
+            style: StaffText.of(context).cardBody,
             decoration: const InputDecoration(
               hintText: 'البيان اللي العميل هيقراه',
             ),
@@ -1060,11 +1060,11 @@ class _ItemCard extends StatelessWidget {
           const SizedBox(height: 8),
           Row(
             children: [
-              Text('إجمالي البند', style: StaffText.cardKey),
+              Text('إجمالي البند', style: StaffText.of(context).cardKey),
               const Spacer(),
               Text(
                 formatEgpAr(item.lineTotal),
-                style: StaffText.cardValueBold,
+                style: StaffText.of(context).cardValueBold,
               ),
             ],
           ),
@@ -1074,6 +1074,7 @@ class _ItemCard extends StatelessWidget {
   }
 
   Widget _numField(
+    BuildContext context,
     TextEditingController c,
     String hint,
     bool enabled,
@@ -1087,7 +1088,7 @@ class _ItemCard extends StatelessWidget {
         if (!item.basisEdited) item.basis.text = item.composeBasis();
         onChanged();
       },
-      style: StaffText.cardBody,
+      style: StaffText.of(context).cardBody,
       decoration: InputDecoration(hintText: hint),
     );
   }
@@ -1121,7 +1122,7 @@ class _MatCard extends StatelessWidget {
                   controller: mat.name,
                   enabled: enabled,
                   onChanged: (_) => onChanged(),
-                  style: StaffText.cardBody,
+                  style: StaffText.of(context).cardBody,
                   decoration: const InputDecoration(hintText: 'الخامة'),
                 ),
               ),
@@ -1139,7 +1140,7 @@ class _MatCard extends StatelessWidget {
                   controller: mat.code,
                   enabled: enabled,
                   onChanged: (_) => onChanged(),
-                  style: StaffText.cardBody,
+                  style: StaffText.of(context).cardBody,
                   decoration: const InputDecoration(hintText: 'الكود'),
                 ),
               ),
@@ -1149,7 +1150,7 @@ class _MatCard extends StatelessWidget {
                   controller: mat.kind,
                   enabled: enabled,
                   onChanged: (_) => onChanged(),
-                  style: StaffText.cardBody,
+                  style: StaffText.of(context).cardBody,
                   decoration: const InputDecoration(hintText: 'النوع'),
                 ),
               ),
@@ -1172,11 +1173,11 @@ Future<String?> _askText(
   final result = await showDialog<String>(
     context: context,
     builder: (ctx) => AlertDialog(
-      title: Text(title, style: StaffText.cardTitle),
+      title: Text(title, style: StaffText.of(context).cardTitle),
       content: TextField(
         controller: c,
         autofocus: true,
-        style: StaffText.cardBody,
+        style: StaffText.of(context).cardBody,
         decoration: InputDecoration(hintText: hint),
       ),
       actions: [

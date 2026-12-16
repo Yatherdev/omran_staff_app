@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/formatters.dart';
-import '../../theme/staff_type.dart';
+import '../../../core/theme/theme.dart';
 import '../staff_async.dart';
 import '../staff_controls.dart';
 import '../staff_data_display.dart';
@@ -128,12 +128,12 @@ class _ResourcesAddMaterialScreenState
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('الخامة', style: StaffText.cardTitle),
+                  Text('الخامة', style: StaffText.of(context).cardTitle),
                   const SizedBox(height: 8),
                   _field('الكود CL-___ · إجباري وفريد', _code),
                   _field('الاسم بالعربي', _name),
                   const SizedBox(height: 8),
-                  Text('المصنع', style: StaffText.cardKey),
+                  Text('المصنع', style: StaffText.of(context).cardKey),
                   const SizedBox(height: 4),
                   DropdownButtonFormField<String>(
                     value: _manufacturerId,
@@ -151,7 +151,7 @@ class _ResourcesAddMaterialScreenState
                   _field('السماكة والمقاس (١٨ مم · ١٢٢×٢٤٤)', _thickness),
                   _field('سعر اللوح', _price, keyboard: TextInputType.number),
                   const SizedBox(height: 8),
-                  Text('وحدة البيع', style: StaffText.cardKey),
+                  Text('وحدة البيع', style: StaffText.of(context).cardKey),
                   const SizedBox(height: 4),
                   DropdownButtonFormField<String>(
                     value: _unit,
@@ -245,7 +245,7 @@ class ResourcesColorsScreen extends ConsumerWidget {
                 (m as Map)['manufacturer_id'] == manufacturerId)
             .toList();
         return [
-          StaffCountRow(span: staffCountSpan([
+          StaffCountRow(span: staffCountSpan(context, [
             ('${colors.length} ألوان', true),
           ])),
           for (final c in colors)

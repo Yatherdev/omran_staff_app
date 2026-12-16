@@ -6,8 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart'
     show AuthException, FunctionException, FunctionsHttpException;
 
-import '../theme/colors.dart';
-import '../theme/staff_type.dart';
+import '../../core/theme/theme.dart';
+import '../../core/theme/theme.dart';
 
 // ---------------------------------------------------------------------------
 // Glass toast — the app's single feedback channel for action results.
@@ -192,7 +192,7 @@ class _StaffToastViewState extends State<_StaffToastView>
                         Expanded(
                           child: Text(
                             widget.message,
-                            style: StaffText.s(
+                            style: StaffText.of(context).s(
                               13,
                               FontWeight.w600,
                               AppColors.staffOnAccent,

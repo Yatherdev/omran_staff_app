@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../theme/staff_type.dart';
+import '../../../core/theme/theme.dart';
 import '../auth/staff_session.dart';
 import '../staff_controls.dart';
 import '../staff_data_display.dart';
@@ -160,7 +160,7 @@ class _ManagerSettingsEditScreenState
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('الدفع', style: StaffText.cardTitle),
+                  Text('الدفع', style: StaffText.of(context).cardTitle),
                   const SizedBox(height: 8),
                   TextField(
                     controller: _vodafone,
@@ -193,7 +193,7 @@ class _ManagerSettingsEditScreenState
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('الورشة', style: StaffText.cardTitle),
+                  Text('الورشة', style: StaffText.of(context).cardTitle),
                   const SizedBox(height: 8),
                   TextField(
                     controller: _address,

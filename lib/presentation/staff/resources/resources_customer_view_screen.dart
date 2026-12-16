@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/formatters.dart';
-import '../../theme/staff_type.dart';
+import '../../../core/theme/theme.dart';
 import '../staff_async.dart';
 import '../staff_labels.dart';
 import '../staff_controls.dart';
@@ -54,11 +54,11 @@ class ResourcesCustomerViewScreen extends ConsumerWidget {
                       Row(
                         children: [
                           StaffLtrText((m as Map)['code']?.toString() ?? '',
-                              style: StaffText.tableCode),
+                              style: StaffText.of(context).tableCode),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(m['name_ar']?.toString() ?? '',
-                                style: StaffText.tableName),
+                                style: StaffText.of(context).tableName),
                           ),
                           if (m['has_price'] != true)
                             const StaffStatusChip(
@@ -68,7 +68,7 @@ class ResourcesCustomerViewScreen extends ConsumerWidget {
                       const SizedBox(height: 4),
                       Text(
                         'المصنع ${m['manufacturer_name'] ?? ''} · ${m['thickness_mm'] ?? ''} مم · ${m['sheet_size'] ?? ''} · ${manufacturerKindAr(m['manufacturer_kind']?.toString())} · ${m['board_price'] != null ? '${formatEgpAr((m['board_price'] as num).toDouble())} / ${m['price_unit'] ?? 'لوح'}' : '—'}',
-                        style: StaffText.cardKey,
+                        style: StaffText.of(context).cardKey,
                         maxLines: 2,
                       ),
                     ],

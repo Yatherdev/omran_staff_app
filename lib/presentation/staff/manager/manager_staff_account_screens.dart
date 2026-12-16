@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/formatters.dart';
-import '../../theme/staff_type.dart';
+import '../../../core/theme/theme.dart';
 import '../staff_async.dart';
 import '../staff_labels.dart';
 import '../staff_controls.dart';
@@ -99,7 +99,7 @@ class _ManagerCreateStaffScreenState
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('بيانات الحساب', style: StaffText.cardTitle),
+              Text('بيانات الحساب', style: StaffText.of(context).cardTitle),
               const SizedBox(height: 8),
               TextField(
                 controller: _name,
@@ -139,7 +139,7 @@ class _ManagerCreateStaffScreenState
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('الدور', style: StaffText.cardTitle),
+              Text('الدور', style: StaffText.of(context).cardTitle),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
@@ -396,7 +396,7 @@ class _ManagerStaffDetailScreenState
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('بيانات الموظف', style: StaffText.cardTitle),
+                  Text('بيانات الموظف', style: StaffText.of(context).cardTitle),
                   const SizedBox(height: 8),
                   TextField(
                     controller: _name,
@@ -446,7 +446,7 @@ class _ManagerStaffDetailScreenState
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('الأدوار', style: StaffText.cardTitle),
+                  Text('الأدوار', style: StaffText.of(context).cardTitle),
                   const SizedBox(height: 8),
                   Wrap(
                     spacing: 8,
@@ -595,12 +595,12 @@ class _ResetRequestBlock extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('إعادة تعيين الرقم السري', style: StaffText.cardTitle),
+            Text('إعادة تعيين الرقم السري', style: StaffText.of(context).cardTitle),
             const SizedBox(height: 6),
             Text(
               'الموظف طلب إعادة تعيين الرقم السري'
               '${createdAt != null ? ' · ${formatDateAr(createdAt)}' : ''}',
-              style: StaffText.cardBody,
+              style: StaffText.of(context).cardBody,
             ),
             const SizedBox(height: 10),
             StaffButton(

@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/formatters.dart';
-import '../../theme/staff_type.dart';
+import '../../../core/theme/theme.dart';
 import '../staff_async.dart';
 import '../staff_controls.dart';
 import '../staff_data_display.dart';
@@ -54,7 +54,7 @@ class ResourcesManufacturersScreen extends ConsumerWidget {
                 ),
               ],
             ),
-            StaffCountRow(span: staffCountSpan([
+            StaffCountRow(span: staffCountSpan(context, [
               ('${mfrs.length} مصنّعين', true),
               ('${materials.length} خامة', false),
             ])),
@@ -65,10 +65,10 @@ class ResourcesManufacturersScreen extends ConsumerWidget {
                   child: ListTile(
                     contentPadding: EdgeInsets.zero,
                     title: Text((m as Map)['name']?.toString() ?? '',
-                        style: StaffText.tableName),
+                        style: StaffText.of(context).tableName),
                     subtitle: Text(
                       '${manufacturerKindAr(m['kind']?.toString())} · فئة ${m['price_tier'] ?? '—'} · كتالوج ${m['catalog_year'] ?? '—'} · ${colorCount[m['id']] ?? 0} ألوان',
-                      style: StaffText.cardKey,
+                      style: StaffText.of(context).cardKey,
                     ),
                     trailing: const Icon(Icons.chevron_left),
                     onTap: () => Navigator.of(context).push(
@@ -136,11 +136,11 @@ class ResourcesManufacturerScreen extends ConsumerWidget {
                     title: Row(
                       children: [
                         StaffLtrText((c as Map)['code']?.toString() ?? '',
-                            style: StaffText.tableCode),
+                            style: StaffText.of(context).tableCode),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(c['name_ar']?.toString() ?? '',
-                              style: StaffText.tableName),
+                              style: StaffText.of(context).tableName),
                         ),
                       ],
                     ),
@@ -148,7 +148,7 @@ class ResourcesManufacturerScreen extends ConsumerWidget {
                       c['board_price'] != null
                           ? '${formatEgpAr((c['board_price'] as num).toDouble())} / ${c['price_unit'] ?? 'لوح'}'
                           : 'سعر اللوح ناقص',
-                      style: StaffText.cardKey,
+                      style: StaffText.of(context).cardKey,
                     ),
                     onTap: () => Navigator.of(context).push(
                       MaterialPageRoute(
@@ -295,14 +295,14 @@ class _ResourcesAddManufacturerScreenState
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('بيانات المصنّع', style: StaffText.cardTitle),
+                  Text('بيانات المصنّع', style: StaffText.of(context).cardTitle),
                   const SizedBox(height: 8),
                   TextField(
                     controller: _name,
                     decoration: const InputDecoration(hintText: 'الاسم'),
                   ),
                   const SizedBox(height: 8),
-                  Text('النوع', style: StaffText.cardKey),
+                  Text('النوع', style: StaffText.of(context).cardKey),
                   Wrap(
                     spacing: 8,
                     children: [
@@ -315,7 +315,7 @@ class _ResourcesAddManufacturerScreenState
                     ],
                   ),
                   const SizedBox(height: 8),
-                  Text('الفئة', style: StaffText.cardKey),
+                  Text('الفئة', style: StaffText.of(context).cardKey),
                   Wrap(
                     spacing: 8,
                     children: [
@@ -335,12 +335,12 @@ class _ResourcesAddManufacturerScreenState
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('قبل ما تضيف · شوف لو موجود', style: StaffText.cardTitle),
+                  Text('قبل ما تضيف · شوف لو موجود', style: StaffText.of(context).cardTitle),
                   const SizedBox(height: 8),
                   for (final m in mfrs.take(5))
                     Text(
                       '${(m as Map)['name']} · ${manufacturerKindAr(m['kind']?.toString())}',
-                      style: StaffText.cardBody,
+                      style: StaffText.of(context).cardBody,
                     ),
                 ],
               ),

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../theme/colors.dart';
+import '../../../core/theme/theme.dart';
 import '../staff_scaffold.dart';
 import '../staff_controls.dart';
 import '../staff_data_display.dart';

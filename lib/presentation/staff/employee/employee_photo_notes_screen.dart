@@ -36,8 +36,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/formatters.dart';
 import '../../../data/auth_repository.dart';
-import '../../theme/colors.dart';
-import '../../theme/staff_type.dart';
+import '../../../core/theme/theme.dart';
+import '../../../core/theme/theme.dart';
 import '../../widgets/app_image.dart';
 import '../staff_controls.dart';
 import '../staff_data_display.dart';
@@ -313,7 +313,7 @@ class PinDot extends StatelessWidget {
       ),
       child: Text(
         formatCountAr(number),
-        style: StaffText.s(11, FontWeight.w700, AppColors.staffOnAccent),
+        style: StaffText.of(context).s(11, FontWeight.w700, AppColors.staffOnAccent),
       ),
     );
   }
@@ -471,7 +471,7 @@ class _EmployeePhotoNotesScreenState
             padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 14, 12),
             child: Row(
               children: [
-                Text('ملاحظات على الصورة', style: StaffText.cardTitle),
+                Text('ملاحظات على الصورة', style: StaffText.of(context).cardTitle),
                 const Spacer(),
                 _InternalNotesChip(count: photo.pins.length),
               ],
@@ -515,7 +515,7 @@ class _EmployeePhotoNotesScreenState
               Flexible(
                 child: Text(
                   'ابعت الملاحظات للعميل',
-                  style: StaffText.s(13, FontWeight.w700, color),
+                  style: StaffText.of(context).s(13, FontWeight.w700, color),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -556,7 +556,7 @@ class _EmployeePhotoNotesScreenState
                 Expanded(
                   child: Text(
                     'تم تحديد المكان على الصورة',
-                    style: StaffText.cardBody,
+                    style: StaffText.of(context).cardBody,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -569,7 +569,7 @@ class _EmployeePhotoNotesScreenState
             padding: const EdgeInsetsDirectional.fromSTEB(2, 0, 2, 4),
             child: Text(
               'الملاحظة',
-              style: StaffText.s(11, FontWeight.w600, AppColors.staffLabel),
+              style: StaffText.of(context).s(11, FontWeight.w600, AppColors.staffLabel),
             ),
           ),
           TextField(
@@ -577,7 +577,7 @@ class _EmployeePhotoNotesScreenState
             autofocus: true,
             maxLines: 3,
             textAlign: TextAlign.start,
-            style: StaffText.cardBody,
+            style: StaffText.of(context).cardBody,
             decoration: InputDecoration(
               hintText: 'مثال: الدهان محتاج طبقة تانية',
               filled: true,
@@ -767,7 +767,7 @@ class _PinsHeader extends StatelessWidget {
         Flexible(
           child: Text(
             unitName,
-            style: StaffText.s(17, FontWeight.w700, AppColors.heading),
+            style: StaffText.of(context).s(17, FontWeight.w700, AppColors.heading),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
@@ -821,7 +821,7 @@ class _StatusBadge extends StatelessWidget {
         children: [
           Text(
             label,
-            style: StaffText.s(11, FontWeight.w600, textColor),
+            style: StaffText.of(context).s(11, FontWeight.w600, textColor),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
@@ -859,7 +859,7 @@ class _PhotoCountChip extends StatelessWidget {
           const SizedBox(width: 4),
           Text(
             '${formatCountAr(count)} صور',
-            style: StaffText.s(11, FontWeight.w600, AppColors.staffLabel),
+            style: StaffText.of(context).s(11, FontWeight.w600, AppColors.staffLabel),
             maxLines: 1,
           ),
         ],
@@ -1027,7 +1027,7 @@ class _AddPinPill extends StatelessWidget {
             children: [
               Text(
                 placing ? 'اضغط على الصورة' : 'أضف دبوس',
-                style: StaffText.s(12, FontWeight.w700, AppColors.white),
+                style: StaffText.of(context).s(12, FontWeight.w700, AppColors.white),
                 maxLines: 1,
               ),
               if (!placing) ...[
@@ -1107,7 +1107,7 @@ class _InternalNotesChip extends StatelessWidget {
           const SizedBox(width: 4),
           Text(
             '${formatCountAr(count)} ملاحظة داخلية',
-            style: StaffText.s(11, FontWeight.w600, AppColors.staffLabel),
+            style: StaffText.of(context).s(11, FontWeight.w600, AppColors.staffLabel),
             maxLines: 1,
           ),
         ],
@@ -1153,7 +1153,7 @@ class _PinRow extends StatelessWidget {
             ),
             child: Text(
               formatCountAr(number),
-              style: StaffText.s(11, FontWeight.w700, AppColors.staffOnAccent),
+              style: StaffText.of(context).s(11, FontWeight.w700, AppColors.staffOnAccent),
             ),
           ),
           const SizedBox(width: 10),
@@ -1163,7 +1163,7 @@ class _PinRow extends StatelessWidget {
               children: [
                 Text(
                   pin.text.isEmpty ? '—' : pin.text,
-                  style: StaffText.s(12.5, FontWeight.w400,
+                  style: StaffText.of(context).s(12.5, FontWeight.w400,
                       AppColors.staffBodyStrong,
                       height: 1.6),
                 ),
@@ -1174,7 +1174,7 @@ class _PinRow extends StatelessWidget {
                       Flexible(
                         child: Text(
                           pin.authorName,
-                          style: StaffText.s(
+                          style: StaffText.of(context).s(
                               10.5, FontWeight.w400, AppColors.staffQuietText),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -1184,7 +1184,7 @@ class _PinRow extends StatelessWidget {
                       if (pin.authorName.isNotEmpty) const SizedBox(width: 6),
                       Text(
                         'اتبعتت',
-                        style: StaffText.s(
+                        style: StaffText.of(context).s(
                             10.5, FontWeight.w600, AppColors.staffOkText),
                       ),
                     ],
@@ -1193,7 +1193,7 @@ class _PinRow extends StatelessWidget {
                 if (reply.isNotEmpty)
                   Padding(
                     padding: const EdgeInsetsDirectional.only(top: 2),
-                    child: Text('رد العميل: $reply', style: StaffText.noteGreen),
+                    child: Text('رد العميل: $reply', style: StaffText.of(context).noteGreen),
                   ),
               ],
             ),
@@ -1201,7 +1201,7 @@ class _PinRow extends StatelessWidget {
           const SizedBox(width: 8),
           Text(
             _pinTimeText(pin.createdAt),
-            style: StaffText.s(11.5, FontWeight.w400, AppColors.staffQuietText),
+            style: StaffText.of(context).s(11.5, FontWeight.w400, AppColors.staffQuietText),
           ),
         ],
       ),

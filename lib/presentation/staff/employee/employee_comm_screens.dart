@@ -7,8 +7,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/formatters.dart';
-import '../../theme/colors.dart';
-import '../../theme/staff_type.dart';
+import '../../../core/theme/theme.dart';
+import '../../../core/theme/theme.dart';
 import '../staff_async.dart';
 import '../staff_controls.dart';
 import '../staff_data_display.dart';
@@ -298,16 +298,16 @@ class _EmployeeChatScreenState extends ConsumerState<EmployeeChatScreen>
                                         m['kind'] == 'image'
                                             ? 'صورة مرفقة'
                                             : 'ملف مرفق',
-                                        style: StaffText.cardKey,
+                                        style: StaffText.of(context).cardKey,
                                       ),
                                     if ((m['body']?.toString() ?? '')
                                         .trim()
                                         .isNotEmpty)
                                       Text(m['body'].toString(),
-                                          style: StaffText.cardBody),
+                                          style: StaffText.of(context).cardBody),
                                     Text(
                                       formatTimeAr(m['created_at']?.toString()),
-                                      style: StaffText.timelineTime,
+                                      style: StaffText.of(context).timelineTime,
                                     ),
                                   ],
                                 ),
@@ -337,7 +337,7 @@ class _EmployeeChatScreenState extends ConsumerState<EmployeeChatScreen>
                         Expanded(
                           child: TextField(
                             controller: _input,
-                            style: StaffText.cardBody,
+                            style: StaffText.of(context).cardBody,
                             decoration:
                                 const InputDecoration(hintText: 'اكتب رد…'),
                             onSubmitted: (_) => _send(),
@@ -421,7 +421,7 @@ class _EmployeeConversationsScreenState
                 onTap: () => setState(() => _needsReplyOnly = true),
               ),
               const Spacer(),
-              Text('مرتّبة بالأحدث', style: StaffText.timelineTime),
+              Text('مرتّبة بالأحدث', style: StaffText.of(context).timelineTime),
             ],
           ),
           if (shown.isEmpty)
@@ -484,7 +484,7 @@ class _OrderConversationCard extends StatelessWidget {
                       Flexible(
                         child: Text(
                           row['order_title']?.toString() ?? 'طلب',
-                          style: StaffText.cardTitle,
+                          style: StaffText.of(context).cardTitle,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -505,7 +505,7 @@ class _OrderConversationCard extends StatelessWidget {
                   children: [
                     Text(
                       conversationTimeLabel(row['last_at']?.toString()),
-                      style: StaffText.timelineTime,
+                      style: StaffText.of(context).timelineTime,
                     ),
                     if (unread > 0) ...[
                       const SizedBox(height: 8),
@@ -519,7 +519,7 @@ class _OrderConversationCard extends StatelessWidget {
                         ),
                         child: Text(
                           toArabicDigits('$unread'),
-                          style: StaffText.statusChip.copyWith(
+                          style: StaffText.of(context).statusChip.copyWith(
                             color: AppColors.staffOnAccent,
                             fontSize: 10,
                           ),
@@ -533,12 +533,12 @@ class _OrderConversationCard extends StatelessWidget {
             const SizedBox(height: 6),
             Row(
               children: [
-                StaffLtrText(orderNo, style: StaffText.tableCode),
-                Text(' · العميل ', style: StaffText.cardKey),
+                StaffLtrText(orderNo, style: StaffText.of(context).tableCode),
+                Text(' · العميل ', style: StaffText.of(context).cardKey),
                 Flexible(
                   child: Text(
                     customer ?? '—',
-                    style: StaffText.tableName,
+                    style: StaffText.of(context).tableName,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -548,7 +548,7 @@ class _OrderConversationCard extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               lastText,
-              style: StaffText.cardBody,
+              style: StaffText.of(context).cardBody,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),
@@ -563,7 +563,7 @@ class _OrderConversationCard extends StatelessWidget {
                 const SizedBox(width: 4),
                 Text(
                   expert == null ? 'الخبير: لسه محدش اتعيّن' : 'الخبير: $expert',
-                  style: StaffText.timelineTime,
+                  style: StaffText.of(context).timelineTime,
                 ),
               ],
             ),
@@ -608,7 +608,7 @@ class EmployeeComplaintsScreen extends ConsumerWidget {
       loadingRows: 4,
       onRetry: () => ref.invalidate(employeeComplaintsProvider),
       children: (list) => [
-          StaffCountRow(span: staffCountSpan([
+          StaffCountRow(span: staffCountSpan(context, [
             ('${list.length} شكاوى', true),
           ])),
           if (list.isEmpty)
@@ -622,11 +622,11 @@ class EmployeeComplaintsScreen extends ConsumerWidget {
                     Row(
                       children: [
                         StaffLtrText(c['order_number']?.toString() ?? '—',
-                            style: StaffText.tableCode),
+                            style: StaffText.of(context).tableCode),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(c['kind']?.toString() ?? '',
-                              style: StaffText.tableName,
+                              style: StaffText.of(context).tableName,
                               overflow: TextOverflow.ellipsis),
                         ),
                         StaffStatusChip(
@@ -641,12 +641,12 @@ class EmployeeComplaintsScreen extends ConsumerWidget {
                     ),
                     const SizedBox(height: 6),
                     Text(c['description']?.toString() ?? '',
-                        style: StaffText.cardBody,
+                        style: StaffText.of(context).cardBody,
                         maxLines: 3,
                         overflow: TextOverflow.ellipsis),
                     if ((c['staff_note'] as String?)?.isNotEmpty ?? false) ...[
                       const SizedBox(height: 6),
-                      Text('ردّك: ${c['staff_note']}', style: StaffText.cardKey),
+                      Text('ردّك: ${c['staff_note']}', style: StaffText.of(context).cardKey),
                     ],
                     if (c['status'] != 'closed') ...[
                       const SizedBox(height: 10),
@@ -862,7 +862,7 @@ class _EmployeeNotificationsScreenState
         await ref.read(employeeNotificationsProvider.future);
       },
       children: (list) => [
-          StaffCountRow(span: staffCountSpan([
+          StaffCountRow(span: staffCountSpan(context, [
             ('${list.where((n) => n['read_at'] == null).length} جديدة', true),
             (' · ${list.length} إجمالي', false),
           ])),
@@ -883,7 +883,7 @@ class _EmployeeNotificationsScreenState
                               ((n['payload'] as Map?)?['title_ar']
                                           as String?) ??
                                   'تحديث على طلب',
-                              style: StaffText.cardTitle,
+                              style: StaffText.of(context).cardTitle,
                             ),
                           ),
                           if (n['read_at'] == null)
@@ -897,7 +897,7 @@ class _EmployeeNotificationsScreenState
                         const SizedBox(height: 4),
                         Text(
                           (n['payload'] as Map)['body_ar'] as String,
-                          style: StaffText.cardBody,
+                          style: StaffText.of(context).cardBody,
                         ),
                       ],
                     ],
@@ -954,7 +954,7 @@ class EmployeeTasksScreen extends ConsumerWidget {
       loadingRows: 4,
       onRetry: () => ref.invalidate(employeeTasksProvider),
       children: (list) => [
-          StaffCountRow(span: staffCountSpan([
+          StaffCountRow(span: staffCountSpan(context, [
             ('${list.length} مهمة مفتوحة', true),
           ])),
           if (list.isEmpty)
@@ -972,7 +972,7 @@ class EmployeeTasksScreen extends ConsumerWidget {
                           Expanded(
                             child: Text(
                               t['title']?.toString() ?? 'مهمة',
-                              style: StaffText.cardTitle,
+                              style: StaffText.of(context).cardTitle,
                             ),
                           ),
                           StaffStatusChip(
@@ -986,7 +986,7 @@ class EmployeeTasksScreen extends ConsumerWidget {
                       if (t['due_at'] != null) ...[
                         const SizedBox(height: 4),
                         Text('مستحقة: ${t['due_at']}',
-                            style: StaffText.timelineTime),
+                            style: StaffText.of(context).timelineTime),
                       ],
                       const SizedBox(height: 8),
                       StaffButtonRow(children: [
@@ -1055,7 +1055,7 @@ class _ConversationFilter extends StatelessWidget {
           ),
           child: Text(
             label,
-            style: StaffText.filterChip.copyWith(
+            style: StaffText.of(context).filterChip.copyWith(
               color: selected
                   ? AppColors.heading
                   : AppColors.staffAmberText,

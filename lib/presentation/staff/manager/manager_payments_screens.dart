@@ -4,7 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/formatters.dart';
 import '../../../data/auth_repository.dart';
-import '../../theme/staff_type.dart';
+import '../../../core/theme/theme.dart';
 import '../staff_async.dart';
 import '../staff_controls.dart';
 import '../staff_data_display.dart';
@@ -81,12 +81,12 @@ class ManagerPaymentsScreen extends ConsumerWidget {
               rows: [
                 for (final p in list.take(30))
                   [
-                    staffCellCode(p['order_number']?.toString() ?? '—'),
-                    staffCellText(paymentMethodAr(p['method']?.toString())),
+                    staffCellCode(context, p['order_number']?.toString() ?? '—'),
+                    staffCellText(context, paymentMethodAr(p['method']?.toString())),
                     StaffStatusChip(
                         label: paymentStateAr(p['state']?.toString()),
                         tone: paymentTone(p['state']?.toString())),
-                    staffCellAmount(formatEgpAr(
+                    staffCellAmount(context, formatEgpAr(
                         (p['amount_egp'] as num?)?.toDouble())),
                   ],
               ],
@@ -136,9 +136,9 @@ class ManagerPaymentsByMethodScreen extends ConsumerWidget {
               rows: [
                 for (final e in byMethod.entries)
                   [
-                    staffCellText(e.key),
-                    staffCellAmount(formatEgpAr(e.value)),
-                    staffCellText(total > 0
+                    staffCellText(context, e.key),
+                    staffCellAmount(context, formatEgpAr(e.value)),
+                    staffCellText(context, total > 0
                         ? formatPercentAr(e.value / total * 100)
                         : '—'),
                   ],

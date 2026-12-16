@@ -4,7 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/formatters.dart';
 import '../../../data/auth_repository.dart';
-import '../../theme/staff_type.dart';
+import '../../../core/theme/theme.dart';
 import '../staff_async.dart';
 import '../staff_controls.dart';
 import '../staff_data_display.dart';
@@ -256,7 +256,7 @@ class ManagerAuditScreen extends ConsumerWidget {
       loadingRows: 6,
       onRetry: () => ref.invalidate(auditLogProvider),
       children: (list) => [
-          StaffCountRow(span: staffCountSpan([
+          StaffCountRow(span: staffCountSpan(context, [
             ('${list.length} إجراء', true),
           ])),
           if (list.isEmpty)
@@ -271,10 +271,10 @@ class ManagerAuditScreen extends ConsumerWidget {
               rows: [
                 for (final l in list)
                   [
-                    staffCellText(l['created_at']?.toString() ?? '—'),
-                    staffCellText(
+                    staffCellText(context, l['created_at']?.toString() ?? '—'),
+                    staffCellText(context, 
                         '${l['actor_name'] ?? 'النظام'} · ${l['action'] ?? ''}'),
-                    staffCellText(l['table_name']?.toString() ?? '—'),
+                    staffCellText(context, l['table_name']?.toString() ?? '—'),
                   ],
               ],
             ),

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../theme/colors.dart';
-import '../theme/staff_type.dart';
+import '../../core/theme/theme.dart';
+import '../../core/theme/theme.dart';
 import 'staff_metrics.dart';
 import 'staff_scaffold.dart';
 
@@ -150,7 +150,7 @@ class _StaffSheetContent extends StatelessWidget {
             ),
           Row(
             children: [
-              Expanded(child: Text(title, style: StaffText.sheetTitle)),
+              Expanded(child: Text(title, style: StaffText.of(context).sheetTitle)),
               if (onClose != null)
                 GestureDetector(
                   onTap: onClose,
@@ -232,9 +232,9 @@ class _KV extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(item.key, style: StaffText.sheetKey),
+        Text(item.key, style: StaffText.of(context).sheetKey),
         const SizedBox(height: 2),
-        Text(item.value, style: StaffText.sheetValue),
+        Text(item.value, style: StaffText.of(context).sheetValue),
       ],
     );
   }

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../theme/staff_type.dart';
+import '../../../core/theme/theme.dart';
 import '../staff_async.dart';
 import '../staff_controls.dart';
 import '../staff_data_display.dart';
@@ -103,14 +103,14 @@ class ProductionStagesScreen extends ConsumerWidget {
                                     CrossAxisAlignment.start,
                                 children: [
                                   Text(names[key]?.toString() ?? key,
-                                      style: StaffText.cardTitle),
+                                      style: StaffText.of(context).cardTitle),
                                   Text(
                                     done
                                         ? '${st['happened_on']} · $photos صور'
                                         : isNext
                                             ? 'المرحلة الجاية'
                                             : 'مستنية',
-                                    style: StaffText.cardKey,
+                                    style: StaffText.of(context).cardKey,
                                   ),
                                 ],
                               ),
@@ -240,7 +240,7 @@ class _StagePhotosSheet extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('صور $stageName', style: StaffText.cardTitle),
+            Text('صور $stageName', style: StaffText.of(context).cardTitle),
             const SizedBox(height: 12),
             Flexible(
               child: ListView.separated(

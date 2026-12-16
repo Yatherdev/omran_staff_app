@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../theme/colors.dart';
-import '../theme/staff_type.dart';
+import '../../core/theme/theme.dart';
+import '../../core/theme/theme.dart';
 import '../widgets/app_image.dart';
 import 'staff_data_display.dart';
 import 'staff_metrics.dart';
@@ -218,7 +218,7 @@ class _StaffPhotoViewerScreenState
                   const Spacer(),
                   Text(
                     '${_index + 1} / ${widget.paths.length}',
-                    style: StaffText.count.copyWith(color: Colors.white),
+                    style: StaffText.of(context).count.copyWith(color: Colors.white),
                   ),
                 ],
               ),
@@ -238,7 +238,7 @@ class _StaffPhotoViewerScreenState
                   child: Text(
                     caption,
                     textAlign: TextAlign.center,
-                    style: StaffText.cardKey.copyWith(color: Colors.white),
+                    style: StaffText.of(context).cardKey.copyWith(color: Colors.white),
                   ),
                 ),
               ),

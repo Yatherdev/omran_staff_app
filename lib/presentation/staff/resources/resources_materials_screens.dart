@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/formatters.dart';
-import '../../theme/staff_type.dart';
+import '../../../core/theme/theme.dart';
 import '../staff_async.dart';
 import '../staff_controls.dart';
 import '../staff_data_display.dart';
@@ -104,7 +104,7 @@ class _ResourcesMaterialsScreenState
               hint: 'ابحث بالكود أو الاسم أو المصنّع',
               onChanged: (v) => setState(() => _search = v),
             ),
-            StaffCountRow(span: staffCountSpan([
+            StaffCountRow(span: staffCountSpan(context, [
               ('${list.length} خامة', true),
               ('الأكثر طلبًا', false),
             ])),
@@ -138,11 +138,11 @@ class ResourcesMaterialTile extends StatelessWidget {
           title: Row(
             children: [
               StaffLtrText(material['code']?.toString() ?? '',
-                  style: StaffText.tableCode),
+                  style: StaffText.of(context).tableCode),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(material['name_ar']?.toString() ?? '',
-                    style: StaffText.tableName,
+                    style: StaffText.of(context).tableName,
                     overflow: TextOverflow.ellipsis),
               ),
             ],
@@ -152,13 +152,13 @@ class ResourcesMaterialTile extends StatelessWidget {
             children: [
               Text(
                 '${material['manufacturer_name'] ?? ''} · ${manufacturerKindAr(material['manufacturer_kind']?.toString())} · ${material['thickness_mm'] ?? ''} مم · ${material['sheet_size'] ?? ''}',
-                style: StaffText.cardKey,
+                style: StaffText.of(context).cardKey,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
               Text(
                 '${material['orders'] ?? 0} أوامر · ${hasPrice ? '${formatEgpAr((price as num?)?.toDouble())} / ${unit ?? 'لوح'}' : 'سعر اللوح ناقص'}',
-                style: StaffText.cardKey,
+                style: StaffText.of(context).cardKey,
               ),
             ],
           ),
@@ -210,18 +210,18 @@ class ResourcesMaterialScreen extends ConsumerWidget {
                   Row(
                     children: [
                       StaffLtrText(c['code']?.toString() ?? '',
-                          style: StaffText.tableCode),
+                          style: StaffText.of(context).tableCode),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(c['name_ar']?.toString() ?? '',
-                            style: StaffText.cardTitle),
+                            style: StaffText.of(context).cardTitle),
                       ),
                     ],
                   ),
                   const SizedBox(height: 4),
                   Text(
                     '${c['board_price'] != null ? formatEgpAr((c['board_price'] as num).toDouble()) : '—'} / ${c['price_unit'] ?? '—'}',
-                    style: StaffText.cardBody,
+                    style: StaffText.of(context).cardBody,
                   ),
                 ],
               ),

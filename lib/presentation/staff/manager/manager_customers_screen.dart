@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/formatters.dart';
-import '../../theme/staff_type.dart';
+import '../../../core/theme/theme.dart';
 import '../staff_async.dart';
 import '../staff_controls.dart';
 import '../staff_data_display.dart';
@@ -52,7 +52,7 @@ class _ManagerCustomersScreenState
               hint: 'ابحث باسم العميل أو الموبايل',
               onChanged: (v) => setState(() => _search = v),
             ),
-            StaffCountRow(span: staffCountSpan([
+            StaffCountRow(span: staffCountSpan(context, [
               ('$active نشط', true),
               ('متوسط ${formatNumberAr(avg, decimals: 1)} طلب', false),
             ])),
@@ -65,11 +65,11 @@ class _ManagerCustomersScreenState
               rows: [
                 for (final c in list)
                   [
-                    staffCellName(
+                    staffCellName(context, 
                         c['full_name']?.toString() ?? '—',
                         secondary: c['phone']?.toString()),
-                    staffCellText('${c['orders']}'),
-                    staffCellText(
+                    staffCellText(context, '${c['orders']}'),
+                    staffCellText(context, 
                         (c['orders'] as int) > 0 ? 'نشط' : 'جديد'),
                   ],
               ],

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../theme/staff_type.dart';
+import '../../../core/theme/theme.dart';
 import '../staff_async.dart';
 import '../staff_controls.dart';
 import '../staff_data_display.dart';
@@ -15,13 +15,13 @@ import 'manager_staff_account_screens.dart';
 // ---------------------------------------------------------------------------
 
 /// خلية الاسم + شارة «محتاج إعادة تعيين» لو فيه طلب مفتوح.
-Widget _staffNameCell(String name, {required bool needsReset}) => Column(
+Widget _staffNameCell(BuildContext context, String name, {required bool needsReset}) => Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
           name,
-          style: StaffText.tableName,
+          style: StaffText.of(context).tableName,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
@@ -55,7 +55,7 @@ class ManagerTeamScreen extends ConsumerWidget {
       children: (list) {
         final active = list.where((m) => m['is_active'] == true).length;
         return [
-            StaffCountRow(span: staffCountSpan([
+            StaffCountRow(span: staffCountSpan(context, [
               ('$active نشط', true),
             ])),
             StaffTable(
@@ -67,11 +67,11 @@ class ManagerTeamScreen extends ConsumerWidget {
               rows: [
                 for (final m in list)
                   [
-                    _staffNameCell(
+                    _staffNameCell(context,
                       m['name']?.toString() ?? '—',
                       needsReset: resetIds.contains(m['profile_id']?.toString()),
                     ),
-                    staffCellText(
+                    staffCellText(context, 
                         (m['roles'] as List).join(' · ')),
                     StaffStatusChip(
                         label: m['is_active'] == true ? 'نشط' : 'موقوف',
@@ -123,7 +123,7 @@ class ManagerPermissionsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget cell(bool v) => Text(v ? '✓' : '—',
-        style: StaffText.tableBody,
+        style: StaffText.of(context).tableBody,
         textAlign: TextAlign.center);
     return StaffScaffold(
       appBar: StaffAppBar(
@@ -140,7 +140,7 @@ class ManagerPermissionsScreen extends StatelessWidget {
           rows: [
             for (final r in _rows)
               [
-                staffCellText(r.$1),
+                staffCellText(context, r.$1),
                 cell(r.$2),
                 cell(r.$3),
                 cell(r.$4),

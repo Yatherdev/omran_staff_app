@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/formatters.dart';
-import '../../theme/staff_type.dart';
+import '../../../core/theme/theme.dart';
 import '../staff_async.dart';
 import '../staff_controls.dart';
 import '../staff_data_display.dart';
@@ -68,7 +68,7 @@ class EmployeeVerificationScreen extends ConsumerWidget {
       loadingRows: 4,
       onRetry: () => ref.invalidate(verificationsProvider),
       children: (list) => [
-        StaffCountRow(span: staffCountSpan([
+        StaffCountRow(span: staffCountSpan(context, [
           ('${list.length} مستني', true),
         ])),
         if (list.isEmpty)
@@ -86,7 +86,7 @@ class EmployeeVerificationScreen extends ConsumerWidget {
                         Expanded(
                           child: Text(
                             'طلب ${v.orderNumber}',
-                            style: StaffText.cardTitle,
+                            style: StaffText.of(context).cardTitle,
                           ),
                         ),
                         StaffStatusChip(
@@ -99,13 +99,13 @@ class EmployeeVerificationScreen extends ConsumerWidget {
                     Text(
                       'طلبها: ${v.requestedBy} · إصدار ${v.versionNo} · '
                       '${formatEgpAr(v.total)} ج.م',
-                      style: StaffText.cardBody,
+                      style: StaffText.of(context).cardBody,
                     ),
                     if (v.createdAt != null) ...[
                       const SizedBox(height: 4),
                       Text(
                         'منذ ${v.createdAt!.toLocal().toString().substring(0, 16)}',
-                        style: StaffText.timelineTime,
+                        style: StaffText.of(context).timelineTime,
                       ),
                     ],
                     const SizedBox(height: 10),

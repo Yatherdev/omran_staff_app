@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../theme/staff_type.dart';
+import '../../../core/theme/theme.dart';
 import '../staff_async.dart';
 import '../staff_controls.dart';
 import '../staff_data_display.dart';
@@ -115,9 +115,9 @@ class _ProductionRecordStageScreenState
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('المرحلة', style: StaffText.cardTitle),
+              Text('المرحلة', style: StaffText.of(context).cardTitle),
               const SizedBox(height: 4),
-              Text(widget.stageName, style: StaffText.cardBody),
+              Text(widget.stageName, style: StaffText.of(context).cardBody),
             ],
           ),
         ),
@@ -126,7 +126,7 @@ class _ProductionRecordStageScreenState
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('صور المرحلة', style: StaffText.cardTitle),
+              Text('صور المرحلة', style: StaffText.of(context).cardTitle),
               const SizedBox(height: 8),
               StaffPhotoGrid(
                 itemCount: _photos.length,
@@ -134,7 +134,7 @@ class _ProductionRecordStageScreenState
                 onAddTap: _busy ? null : _pickPhoto,
               ),
               const SizedBox(height: 4),
-              Text('${_photos.length} من ٦ صور', style: StaffText.cardKey),
+              Text('${_photos.length} من ٦ صور', style: StaffText.of(context).cardKey),
             ],
           ),
         ),
@@ -235,13 +235,13 @@ class _ProductionDelayScreenState
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text('سبب التأخير · اختار سبب واحد',
-                      style: StaffText.cardTitle),
+                      style: StaffText.of(context).cardTitle),
                   const SizedBox(height: 8),
                   for (final r in _reasons)
                     RadioListTile<String>(
                       dense: true,
                       contentPadding: EdgeInsets.zero,
-                      title: Text(r, style: StaffText.cardBody),
+                      title: Text(r, style: StaffText.of(context).cardBody),
                       value: r,
                       groupValue: _reason,
                       onChanged: (v) =>
@@ -255,11 +255,11 @@ class _ProductionDelayScreenState
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('الميعاد الجديد', style: StaffText.cardTitle),
+                  Text('الميعاد الجديد', style: StaffText.of(context).cardTitle),
                   const SizedBox(height: 8),
                   Text(
                     '${_newDate.day}/${_newDate.month}/${_newDate.year}',
-                    style: StaffText.cardBody,
+                    style: StaffText.of(context).cardBody,
                   ),
                   TextButton(
                     onPressed: () async {
@@ -379,14 +379,14 @@ class _ProductionRemakeScreenState
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('رجّع لمرحلة', style: StaffText.cardTitle),
+                  Text('رجّع لمرحلة', style: StaffText.of(context).cardTitle),
                   const SizedBox(height: 8),
                   for (final key in recorded)
                     RadioListTile<String>(
                       dense: true,
                       contentPadding: EdgeInsets.zero,
                       title: Text(names[key]?.toString() ?? key,
-                          style: StaffText.cardBody),
+                          style: StaffText.of(context).cardBody),
                       value: key,
                       groupValue: _backTo,
                       onChanged: (v) => setState(() => _backTo = v),
