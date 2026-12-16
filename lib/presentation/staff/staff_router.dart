@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../data/auth_repository.dart';
-import '../theme/staff_type.dart';
+import '../../core/theme/theme.dart';
 import 'auth/staff_account_screen.dart';
 import 'auth/staff_login_screen.dart';
 import 'auth/staff_session.dart';

@@ -37,6 +37,24 @@ final class StaffText {
         decoration: decoration,
       );
 
+  /// Free-form style for one-off sizes the named getters do not cover.
+  TextStyle s(
+    double size,
+    FontWeight weight,
+    Color color, {
+    double? height,
+    double? spacing,
+    TextDecoration? decoration,
+  }) =>
+      _style(
+        size: size,
+        weight: weight,
+        color: color,
+        height: height,
+        letterSpacing: spacing,
+        decoration: decoration,
+      );
+
   TextStyle get appBarTitle => _style(size: 19, weight: FontWeight.w700, color: AppColors.staffOnAccent, height: 1.25);
   TextStyle get appBarSubtitle => _style(size: 11.5, weight: FontWeight.w400, color: AppColors.staffAppBarSubtitle);
   TextStyle get kpiLabel => _style(size: 11.5, weight: FontWeight.w400, color: AppColors.staffLabel);

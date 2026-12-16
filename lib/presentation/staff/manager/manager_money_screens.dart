@@ -4,7 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/formatters.dart';
 import '../../../data/auth_repository.dart';
-import '../../theme/staff_type.dart';
+import '../../../core/theme/theme.dart';
 import '../staff_async.dart';
 import '../staff_controls.dart';
 import '../staff_data_display.dart';
@@ -156,7 +156,7 @@ class ManagerProofsLogScreen extends ConsumerWidget {
         final approved = list.where((p) => p['state'] == 'approved').length;
         final rejected = list.where((p) => p['state'] == 'rejected').length;
         return [
-            StaffCountRow(span: staffCountSpan([
+            StaffCountRow(span: staffCountSpan(context, [
               ('$approved مثبتة', true),
               ('$rejected ملغاة', rejected > 0),
             ])),
@@ -170,9 +170,9 @@ class ManagerProofsLogScreen extends ConsumerWidget {
               rows: [
                 for (final p in list)
                   [
-                    staffCellCode(p['order_number']?.toString() ?? '—'),
-                    staffCellName(p['customer_name']?.toString() ?? '—'),
-                    staffCellText(p['created_at']?.toString() ?? '—'),
+                    staffCellCode(context, p['order_number']?.toString() ?? '—'),
+                    staffCellName(context, p['customer_name']?.toString() ?? '—'),
+                    staffCellText(context, p['created_at']?.toString() ?? '—'),
                     StaffStatusChip(
                         label: p['state'] == 'approved'
                             ? 'مثبتة'
@@ -239,11 +239,11 @@ class ManagerRefundsScreen extends ConsumerWidget {
               rows: [
                 for (final r in list)
                   [
-                    staffCellCode(r['order_number']?.toString() ?? '—'),
-                    staffCellText(r['reason']?.toString() ?? ''),
-                    staffCellAmount(formatEgpAr(
+                    staffCellCode(context, r['order_number']?.toString() ?? '—'),
+                    staffCellText(context, r['reason']?.toString() ?? ''),
+                    staffCellAmount(context, formatEgpAr(
                         (r['amount_egp'] as num?)?.toDouble())),
-                    staffCellText('اتردّ'),
+                    staffCellText(context, 'اتردّ'),
                   ],
               ],
             ),
@@ -289,12 +289,12 @@ class ManagerMarginsScreen extends ConsumerWidget {
               rows: [
                 for (final q in list)
                   [
-                    staffCellCode(q['order_number']?.toString() ?? '—'),
-                    staffCellName(q['customer_name']?.toString() ?? '—'),
-                    staffCellAmount(formatEgpAr(
+                    staffCellCode(context, q['order_number']?.toString() ?? '—'),
+                    staffCellName(context, q['customer_name']?.toString() ?? '—'),
+                    staffCellAmount(context, formatEgpAr(
                         ((q['version'] as Map?)?['total'] as num?)
                             ?.toDouble())),
-                    staffCellText(margins[q['id']?.toString()] != null
+                    staffCellText(context, margins[q['id']?.toString()] != null
                         ? formatPercentAr(margins[q['id'].toString()]!,
                             decimals: 1)
                         : '—'),
@@ -373,13 +373,13 @@ class _MarginTable extends ConsumerWidget {
               rows: [
                 for (final i in list)
                   [
-                    staffCellName(i['title']?.toString() ?? ''),
-                    staffCellAmount(formatEgpAr(
+                    staffCellName(context, i['title']?.toString() ?? ''),
+                    staffCellAmount(context, formatEgpAr(
                         (i['line_total'] as num?)?.toDouble())),
-                    staffCellAmount(i['cost_total'] != null
+                    staffCellAmount(context, i['cost_total'] != null
                         ? formatEgpAr((i['cost_total'] as num).toDouble())
                         : '—'),
-                    staffCellAmount(i['margin_pct'] != null
+                    staffCellAmount(context, i['margin_pct'] != null
                         ? formatPercentAr(
                             (i['margin_pct'] as num).toDouble(),
                             decimals: 1)
@@ -537,7 +537,7 @@ class _RefundSheetState extends ConsumerState<_RefundSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('تسجيل استرداد', style: StaffText.sectionTitle),
+          Text('تسجيل استرداد', style: StaffText.of(context).sectionTitle),
           const SizedBox(height: 12),
           TextField(
             controller: _orderNo,
@@ -574,7 +574,7 @@ class _RefundSheetState extends ConsumerState<_RefundSheet> {
           ),
           if (_error != null) ...[
             const SizedBox(height: 8),
-            Text(_error!, style: StaffText.cardKey),
+            Text(_error!, style: StaffText.of(context).cardKey),
           ],
           const SizedBox(height: 12),
           StaffButton(

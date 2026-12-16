@@ -12,9 +12,9 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/formatters.dart';
 import '../../../data/auth_repository.dart';
-import '../../theme/colors.dart';
-import '../../theme/spacing.dart';
-import '../../theme/staff_type.dart';
+import '../../../core/theme/theme.dart';
+import '../../../core/theme/theme.dart';
+import '../../../core/theme/theme.dart';
 import '../staff_controls.dart';
 import '../staff_feedback.dart';
 import '../staff_journey_v2.dart';
@@ -538,31 +538,31 @@ class _OrderHeader extends StatelessWidget {
         bottom: false,
         child: Padding(
           padding: const EdgeInsetsDirectional.fromSTEB(
-            AppSpacing.x4,
-            AppSpacing.x2,
-            AppSpacing.x4,
-            AppSpacing.x3,
+            AppSpace.x4,
+            AppSpace.x2,
+            AppSpace.x4,
+            AppSpace.x3,
           ),
           child: Column(
             children: [
               Row(
                 children: [
-                  Text('الطلبات', style: StaffText.appBarTitle),
-                  const SizedBox(width: AppSpacing.x2),
+                  Text('الطلبات', style: StaffText.of(context).appBarTitle),
+                  const SizedBox(width: AppSpace.x2),
                   _HeaderBadge(
                     label: data == null ? '—' : _badgeLabel(data!.status),
                   ),
-                  const SizedBox(width: AppSpacing.x2),
+                  const SizedBox(width: AppSpace.x2),
                   Container(
                     width: 1,
                     height: 14,
                     color: const Color(0x40F6EEE0),
                   ),
-                  const SizedBox(width: AppSpacing.x2),
+                  const SizedBox(width: AppSpace.x2),
                   Flexible(
                     child: Text(
                       'رقم الطلب ${orderNumber.isEmpty ? '—' : ltrIsolate(orderNumber)}',
-                      style: StaffText.appBarSubtitle,
+                      style: StaffText.of(context).appBarSubtitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -575,19 +575,19 @@ class _OrderHeader extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: AppSpacing.x3),
+              const SizedBox(height: AppSpace.x3),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _CustomerAvatar(name: name),
-                  const SizedBox(width: AppSpacing.x3),
+                  const SizedBox(width: AppSpace.x3),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           name.isEmpty ? '—' : name,
-                          style: StaffText.s(
+                          style: StaffText.of(context).s(
                             17,
                             FontWeight.w700,
                             AppColors.staffOnAccent,
@@ -607,11 +607,11 @@ class _OrderHeader extends StatelessWidget {
                             StaffLtr(
                               child: Text(
                                 phone.isEmpty ? '—' : toArabicDigits(phone),
-                                style: StaffText.appBarSubtitle,
+                                style: StaffText.of(context).appBarSubtitle,
                                 maxLines: 1,
                               ),
                             ),
-                            const SizedBox(width: AppSpacing.x3),
+                            const SizedBox(width: AppSpace.x3),
                             const Icon(
                               Icons.place_outlined,
                               size: 13,
@@ -621,7 +621,7 @@ class _OrderHeader extends StatelessWidget {
                             Flexible(
                               child: Text(
                                 area.isEmpty ? 'العنوان —' : area,
-                                style: StaffText.appBarSubtitle,
+                                style: StaffText.of(context).appBarSubtitle,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),
@@ -635,7 +635,7 @@ class _OrderHeader extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const SizedBox(width: AppSpacing.x3),
+                  const SizedBox(width: AppSpace.x3),
                   _ArrivalBox(submittedAtIso: data?.submittedAtIso),
                 ],
               ),
@@ -662,7 +662,7 @@ class _HeaderBadge extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: StaffText.s(11, FontWeight.w600, AppColors.staffOnAccent),
+        style: StaffText.of(context).s(11, FontWeight.w600, AppColors.staffOnAccent),
         maxLines: 1,
       ),
     );
@@ -686,7 +686,7 @@ class _CustomerAvatar extends StatelessWidget {
       ),
       child: Text(
         name.isEmpty ? '؟' : name.substring(0, 1),
-        style: StaffText.s(17, FontWeight.w700, AppColors.staffOnAccent),
+        style: StaffText.of(context).s(17, FontWeight.w700, AppColors.staffOnAccent),
       ),
     );
   }
@@ -703,7 +703,7 @@ class _ArrivalBox extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: 10,
-        vertical: AppSpacing.x2,
+        vertical: AppSpace.x2,
       ),
       decoration: BoxDecoration(
         border: Border.all(color: const Color(0x33F6EEE0)),
@@ -714,17 +714,17 @@ class _ArrivalBox extends StatelessWidget {
         children: [
           Text(
             'وقت وصول الطلب',
-            style: StaffText.s(10.5, FontWeight.w400, AppColors.staffAppBarSubtitle),
+            style: StaffText.of(context).s(10.5, FontWeight.w400, AppColors.staffAppBarSubtitle),
           ),
           const SizedBox(height: 2),
           Text(
             time.isEmpty ? '—' : time,
-            style: StaffText.s(15, FontWeight.w700, AppColors.staffOnAccent),
+            style: StaffText.of(context).s(15, FontWeight.w700, AppColors.staffOnAccent),
           ),
           const SizedBox(height: 2),
           Text(
             'من تطبيق العميل',
-            style: StaffText.s(10.5, FontWeight.w400, AppColors.staffQuietText),
+            style: StaffText.of(context).s(10.5, FontWeight.w400, AppColors.staffQuietText),
           ),
         ],
       ),
@@ -753,7 +753,7 @@ class _OrderDataCard extends StatelessWidget {
     final signed = formatDateAr(data.signedAtIso);
 
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.x4),
+      padding: const EdgeInsets.all(AppSpace.x4),
       decoration: BoxDecoration(
         color: AppColors.staffCard,
         border: Border.all(color: AppColors.staffBorder),
@@ -773,10 +773,10 @@ class _OrderDataCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 6),
-              Text('بيانات الطلب', style: StaffText.cardTitle),
+              Text('بيانات الطلب', style: StaffText.of(context).cardTitle),
             ],
           ),
-          const SizedBox(height: AppSpacing.x1),
+          const SizedBox(height: AppSpace.x1),
           _KeyValueRow(
             label: 'النوع العام',
             value: generalType.isEmpty ? null : generalType,
@@ -788,7 +788,7 @@ class _OrderDataCard extends StatelessWidget {
             value: signed.isEmpty ? 'لسه من غير عقد' : 'اتعقد $signed',
             isLast: true,
           ),
-          const SizedBox(height: AppSpacing.x3),
+          const SizedBox(height: AppSpace.x3),
           _CustomerNotesBox(notes: data.notes),
         ],
       ),
@@ -826,14 +826,14 @@ class _KeyValueRow extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: StaffText.cardKey),
-          const SizedBox(width: AppSpacing.x5),
+          Text(label, style: StaffText.of(context).cardKey),
+          const SizedBox(width: AppSpace.x5),
           Flexible(
             child: text == null
                 ? _MissingValue(withPill: withPill)
                 : Text(
                     text,
-                    style: StaffText.cardValueBold,
+                    style: StaffText.of(context).cardValueBold,
                     textAlign: TextAlign.start,
                   ),
           ),
@@ -852,7 +852,7 @@ class _CustomerNotesBox extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = notes.trim();
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.x3),
+      padding: const EdgeInsets.all(AppSpace.x3),
       decoration: BoxDecoration(
         color: AppColors.staffQuiet,
         border: Border.all(color: AppColors.staffHairline),
@@ -867,14 +867,14 @@ class _CustomerNotesBox extends StatelessWidget {
               const SizedBox(width: 6),
               Text(
                 'ملاحظات العميل',
-                style: StaffText.s(11, FontWeight.w600, AppColors.staffLabel),
+                style: StaffText.of(context).s(11, FontWeight.w600, AppColors.staffLabel),
               ),
             ],
           ),
           const SizedBox(height: 6),
           Text(
             text.isEmpty ? 'مفيش ملاحظات' : text,
-            style: StaffText.s(
+            style: StaffText.of(context).s(
               12.5,
               FontWeight.w400,
               AppColors.staffBodyStrong,
@@ -905,8 +905,8 @@ class _UnitsSection extends StatelessWidget {
       children: [
         Row(
           children: [
-            Text('الوحدات', style: StaffText.sectionTitle),
-            const SizedBox(width: AppSpacing.x2),
+            Text('الوحدات', style: StaffText.of(context).sectionTitle),
+            const SizedBox(width: AppSpace.x2),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
               decoration: BoxDecoration(
@@ -916,19 +916,19 @@ class _UnitsSection extends StatelessWidget {
               child: Text(
                 '${formatNumberAr(data.units.length)} وحدات · '
                 '${formatNumberAr(data.photoTotal)} صور',
-                style: StaffText.sectionQualifier,
+                style: StaffText.of(context).sectionQualifier,
                 maxLines: 1,
               ),
             ),
-            const SizedBox(width: AppSpacing.x3),
+            const SizedBox(width: AppSpace.x3),
             Expanded(
               child: Container(height: 1, color: AppColors.staffBorder),
             ),
           ],
         ),
-        const SizedBox(height: AppSpacing.x3),
+        const SizedBox(height: AppSpace.x3),
         for (var i = 0; i < data.units.length; i++) ...[
-          if (i > 0) const SizedBox(height: AppSpacing.x3),
+          if (i > 0) const SizedBox(height: AppSpace.x3),
           _UnitCard(
             number: i + 1,
             unit: data.units[i],
@@ -988,12 +988,12 @@ class _UnitCard extends StatelessWidget {
                   showPrice: showPrice,
                 ),
                 Padding(
-                  padding: const EdgeInsets.all(AppSpacing.x3),
+                  padding: const EdgeInsets.all(AppSpace.x3),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       _UnitPhotos(unit: unit),
-                      const SizedBox(height: AppSpacing.x3),
+                      const SizedBox(height: AppSpace.x3),
                       IntrinsicHeight(
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1005,14 +1005,14 @@ class _UnitCard extends StatelessWidget {
                                 ltr: true,
                               ),
                             ),
-                            const SizedBox(width: AppSpacing.x2),
+                            const SizedBox(width: AppSpace.x2),
                             Expanded(
                               child: _UnitSpecBox(
                                 label: 'الخامة',
                                 value: unit.materialText,
                               ),
                             ),
-                            const SizedBox(width: AppSpacing.x2),
+                            const SizedBox(width: AppSpace.x2),
                             Expanded(
                               child: _UnitSpecBox(
                                 label: 'اللون',
@@ -1022,9 +1022,9 @@ class _UnitCard extends StatelessWidget {
                           ],
                         ),
                       ),
-                      const SizedBox(height: AppSpacing.x3),
+                      const SizedBox(height: AppSpace.x3),
                       const _DashedDivider(),
-                      const SizedBox(height: AppSpacing.x2),
+                      const SizedBox(height: AppSpace.x2),
                       _UnitNotes(notes: unit.notes),
                     ],
                   ),
@@ -1071,17 +1071,17 @@ class _UnitHeaderBand extends StatelessWidget {
                 Flexible(
                   child: Text(
                     unit.name.trim().isEmpty ? '—' : unit.name,
-                    style: StaffText.cardTitle,
+                    style: StaffText.of(context).cardTitle,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                const SizedBox(width: AppSpacing.x2),
+                const SizedBox(width: AppSpace.x2),
                 _PhotoCountChip(count: unit.photoCount),
               ],
             ),
           ),
-          const SizedBox(width: AppSpacing.x2),
+          const SizedBox(width: AppSpace.x2),
           _UnitPriceLine(unit: unit, showPrice: showPrice),
         ],
       ),
@@ -1103,7 +1103,7 @@ class _UnitNumberBadge extends StatelessWidget {
       decoration: const BoxDecoration(color: _cta, shape: BoxShape.circle),
       child: Text(
         formatNumberAr(number),
-        style: StaffText.s(12, FontWeight.w700, AppColors.staffOnAccent),
+        style: StaffText.of(context).s(12, FontWeight.w700, AppColors.staffOnAccent),
       ),
     );
   }
@@ -1124,7 +1124,7 @@ class _PhotoCountChip extends StatelessWidget {
       ),
       child: Text(
         '${formatNumberAr(count)} صور',
-        style: StaffText.s(11, FontWeight.w600, AppColors.staffLabel),
+        style: StaffText.of(context).s(11, FontWeight.w600, AppColors.staffLabel),
         maxLines: 1,
       ),
     );
@@ -1148,16 +1148,16 @@ class _UnitPriceLine extends StatelessWidget {
       children: [
         Text(
           'سعر الوحدة',
-          style: StaffText.s(11.5, FontWeight.w400, AppColors.staffQuietText),
+          style: StaffText.of(context).s(11.5, FontWeight.w400, AppColors.staffQuietText),
         ),
         const SizedBox(width: 6),
         if (hasPrice)
           Text(
             formatEgpAr(price),
-            style: StaffText.s(12.5, FontWeight.w700, AppColors.heading),
+            style: StaffText.of(context).s(12.5, FontWeight.w700, AppColors.heading),
           )
         else ...[
-          Text('—', style: StaffText.cardValueBold),
+          Text('—', style: StaffText.of(context).cardValueBold),
           const SizedBox(width: 6),
           const _NoPricePill(),
         ],
@@ -1190,7 +1190,7 @@ class _UnitPhotos extends StatelessWidget {
                 const SizedBox(height: 6),
                 Text(
                   'مفيش صور للوحدة دي',
-                  style: StaffText.s(
+                  style: StaffText.of(context).s(
                     10.5,
                     FontWeight.w400,
                     AppColors.staffQuietText,
@@ -1209,13 +1209,13 @@ class _UnitPhotos extends StatelessWidget {
           paths: unit.photoPaths,
           bucket: 'request-media',
           crossAxisCount: 4,
-          gap: AppSpacing.x2,
+          gap: AppSpace.x2,
         ),
         if (unit.unlinkedPhotoCount > 0) ...[
           const SizedBox(height: 6),
           Text(
             '${formatNumberAr(unit.unlinkedPhotoCount)} صورة بدون وحدة',
-            style: StaffText.s(10.5, FontWeight.w400, AppColors.staffQuietText),
+            style: StaffText.of(context).s(10.5, FontWeight.w400, AppColors.staffQuietText),
           ),
         ],
       ],
@@ -1239,11 +1239,11 @@ class _UnitSpecBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = value.trim();
-    final style = StaffText.s(12.5, FontWeight.w700, AppColors.staffBodyStrong);
+    final style = StaffText.of(context).s(12.5, FontWeight.w700, AppColors.staffBodyStrong);
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: 10,
-        vertical: AppSpacing.x2,
+        vertical: AppSpace.x2,
       ),
       decoration: BoxDecoration(
         color: AppColors.staffQuiet,
@@ -1256,7 +1256,7 @@ class _UnitSpecBox extends StatelessWidget {
         children: [
           Text(
             label,
-            style: StaffText.s(10.5, FontWeight.w400, AppColors.staffLabel),
+            style: StaffText.of(context).s(10.5, FontWeight.w400, AppColors.staffLabel),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
@@ -1291,13 +1291,13 @@ class _UnitNotes extends StatelessWidget {
       children: [
         Text(
           'ملاحظات الوحدة',
-          style: StaffText.s(11, FontWeight.w600, AppColors.staffLabel),
+          style: StaffText.of(context).s(11, FontWeight.w600, AppColors.staffLabel),
         ),
-        const SizedBox(width: AppSpacing.x3),
+        const SizedBox(width: AppSpace.x3),
         Expanded(
           child: Text(
             text.isEmpty ? '—' : text,
-            style: StaffText.s(
+            style: StaffText.of(context).s(
               11.5,
               FontWeight.w400,
               AppColors.staffBodyStrong,
@@ -1322,7 +1322,7 @@ class _DashedDivider extends StatelessWidget {
         return Row(
           children: [
             for (var i = 0; i < count; i++) ...[
-              if (i > 0) const SizedBox(width: AppSpacing.x1),
+              if (i > 0) const SizedBox(width: AppSpace.x1),
               Container(width: 4, height: 1, color: AppColors.staffDashBorder),
             ],
           ],
@@ -1357,10 +1357,10 @@ class _OrderBottomBar extends StatelessWidget {
         Container(
           color: AppColors.page,
           padding: const EdgeInsetsDirectional.fromSTEB(
-            AppSpacing.x4,
-            AppSpacing.x3,
-            AppSpacing.x4,
-            AppSpacing.x3,
+            AppSpace.x4,
+            AppSpace.x3,
+            AppSpace.x4,
+            AppSpace.x3,
           ),
           child: _MoneyBar(data: data, phase: _phaseOf(data)),
         ),
@@ -1373,7 +1373,7 @@ class _OrderBottomBar extends StatelessWidget {
             child: SafeArea(
               top: false,
               child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.x4),
+                padding: const EdgeInsets.all(AppSpace.x4),
                 child: StaffButtonRow(
                   children: [
                     StaffButton(
@@ -1412,12 +1412,12 @@ class _MoneyBar extends StatelessWidget {
       children: [
         Text(
           _title(),
-          style: StaffText.s(13, FontWeight.w700, AppColors.staffOnAccent),
+          style: StaffText.of(context).s(13, FontWeight.w700, AppColors.staffOnAccent),
         ),
         const SizedBox(height: 2),
         Text(
           _caption(),
-          style: StaffText.s(
+          style: StaffText.of(context).s(
             10.5,
             FontWeight.w400,
             AppColors.staffAppBarSubtitle,
@@ -1428,7 +1428,7 @@ class _MoneyBar extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.x4,
+        horizontal: AppSpace.x4,
         vertical: 14,
       ),
       decoration: BoxDecoration(
@@ -1439,8 +1439,8 @@ class _MoneyBar extends StatelessWidget {
           ? Row(
               children: [
                 Expanded(child: titleBlock),
-                const SizedBox(width: AppSpacing.x4),
-                _value(),
+                const SizedBox(width: AppSpace.x4),
+                _value(context),
               ],
             )
           : Column(
@@ -1448,8 +1448,8 @@ class _MoneyBar extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 titleBlock,
-                const SizedBox(height: AppSpacing.x3),
-                Align(alignment: AlignmentDirectional.centerStart, child: _value()),
+                const SizedBox(height: AppSpace.x3),
+                Align(alignment: AlignmentDirectional.centerStart, child: _value(context)),
               ],
             ),
     );
@@ -1474,7 +1474,7 @@ class _MoneyBar extends StatelessWidget {
     return 'المدفوع والباقي بيظهروا بعد توقيع العقد';
   }
 
-  Widget _value() {
+  Widget _value(BuildContext context) {
     if (phase == _MoneyPhase.agreed) {
       final total = data.quoteTotal;
       final paid = data.paid;
@@ -1509,7 +1509,7 @@ class _MoneyBar extends StatelessWidget {
     if (phase == _MoneyPhase.budget && data.budgetBand != null) {
       return Text(
         journeyBudgetAr(data.budgetBand) ?? '—',
-        style: StaffText.s(15, FontWeight.w700, AppColors.staffOnAccent),
+        style: StaffText.of(context).s(15, FontWeight.w700, AppColors.staffOnAccent),
       );
     }
 
@@ -1520,10 +1520,10 @@ class _MoneyBar extends StatelessWidget {
       children: [
         Text(
           hasTotal ? formatEgpAr(total) : '—',
-          style: StaffText.s(15, FontWeight.w700, AppColors.staffOnAccent),
+          style: StaffText.of(context).s(15, FontWeight.w700, AppColors.staffOnAccent),
         ),
         if (!hasTotal) ...[
-          const SizedBox(width: AppSpacing.x2),
+          const SizedBox(width: AppSpace.x2),
           const _NoPricePill(),
         ],
       ],
@@ -1550,7 +1550,7 @@ class _MoneyColumn extends StatelessWidget {
       children: [
         Text(
           label,
-          style: StaffText.s(
+          style: StaffText.of(context).s(
             10.5,
             FontWeight.w400,
             AppColors.staffAppBarSubtitle,
@@ -1560,7 +1560,7 @@ class _MoneyColumn extends StatelessWidget {
         const SizedBox(height: 3),
         Text(
           value,
-          style: StaffText.s(
+          style: StaffText.of(context).s(
             15,
             FontWeight.w700,
             tint ? _cta : AppColors.staffOnAccent,
@@ -1580,7 +1580,7 @@ class _MoneyDivider extends StatelessWidget {
     return Container(
       width: 1,
       height: 28,
-      margin: const EdgeInsets.symmetric(horizontal: AppSpacing.x3),
+      margin: const EdgeInsets.symmetric(horizontal: AppSpace.x3),
       color: const Color(0x33F6EEE0),
     );
   }
@@ -1604,7 +1604,7 @@ class _NadaPill extends StatelessWidget {
       ),
       child: Text(
         'ناقص',
-        style: StaffText.s(10, FontWeight.w600, AppColors.staffAmberText),
+        style: StaffText.of(context).s(10, FontWeight.w600, AppColors.staffAmberText),
         maxLines: 1,
       ),
     );
@@ -1624,7 +1624,7 @@ class _NoPricePill extends StatelessWidget {
       ),
       child: Text(
         'لسه من غير سعر',
-        style: StaffText.s(10.5, FontWeight.w600, AppColors.staffAmberText),
+        style: StaffText.of(context).s(10.5, FontWeight.w600, AppColors.staffAmberText),
         maxLines: 1,
       ),
     );
@@ -1642,7 +1642,7 @@ class _MissingValue extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text('—', style: StaffText.cardValueBold),
+        Text('—', style: StaffText.of(context).cardValueBold),
         if (withPill) ...[
           const SizedBox(width: 6),
           const _NadaPill(),
@@ -1672,11 +1672,11 @@ class _AccentButton extends StatelessWidget {
           onTap: onPressed,
           borderRadius: BorderRadius.circular(StaffMetrics.radiusControl),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.x4),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpace.x4),
             child: Center(
               child: Text(
                 label,
-                style: StaffText.s(
+                style: StaffText.of(context).s(
                   14,
                   FontWeight.w700,
                   enabled
@@ -1744,13 +1744,13 @@ class _RejectReasonSheetState extends State<_RejectReasonSheet> {
         TextField(
           controller: _controller,
           maxLines: 4,
-          style: StaffText.cardBody,
+          style: StaffText.of(context).cardBody,
           onChanged: (_) => setState(() {}),
           decoration: const InputDecoration(
             hintText: 'اكتب السبب اللي هيوصل للعميل',
           ),
         ),
-        const SizedBox(height: AppSpacing.x3),
+        const SizedBox(height: AppSpace.x3),
         _AccentButton(
           label: 'ابعت السبب',
           onPressed: canSend

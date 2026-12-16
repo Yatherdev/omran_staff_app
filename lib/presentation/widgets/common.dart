@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../theme/colors.dart';
-import '../theme/spacing.dart';
-import '../theme/typography.dart';
+import '../../core/theme/theme.dart';
+import '../../core/theme/theme.dart';
+import '../../core/theme/theme.dart';
 
 /// Omran app bar: back chevron on the right in RTL (handled by
 /// Directionality), centered title, optional overflow actions.
@@ -41,7 +41,7 @@ class AppCard extends StatelessWidget {
   const AppCard({
     super.key,
     required this.child,
-    this.padding = const EdgeInsets.all(AppSpacing.x4),
+    this.padding = const EdgeInsets.all(AppSpace.x4),
     this.onTap,
     this.color = AppColors.white,
   });
@@ -131,8 +131,8 @@ class AppChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.x3,
-        vertical: AppSpacing.x1,
+        horizontal: AppSpace.x3,
+        vertical: AppSpace.x1,
       ),
       decoration: BoxDecoration(
         color: backgroundColor,
@@ -147,7 +147,7 @@ class AppChip extends StatelessWidget {
           ],
           Text(
             label,
-            style: AppText.tiny.copyWith(
+            style: AppText.of(context).tiny.copyWith(
               color: textColor,
               fontWeight: FontWeight.w500,
             ),

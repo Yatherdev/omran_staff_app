@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../theme/staff_type.dart';
+import '../../../core/theme/theme.dart';
 import '../staff_async.dart';
 import '../staff_controls.dart';
 import '../staff_data_display.dart';
@@ -53,7 +53,7 @@ class _ProductionOrdersScreenState
               selectedIndex: _chip,
               onSelect: (i) => setState(() => _chip = i),
             ),
-            StaffCountRow(span: staffCountSpan([
+            StaffCountRow(span: staffCountSpan(context, [
               ('${list.length} أوامر شغالة', true),
               ('$late متأخرين', late > 0),
             ])),
@@ -67,8 +67,8 @@ class _ProductionOrdersScreenState
               rows: [
                 for (final o in list)
                   [
-                    staffCellCode(o.orderNumber),
-                    staffCellName(
+                    staffCellCode(context, o.orderNumber),
+                    staffCellName(context, 
                         '${o.categoryName} · ${o.customerName}'),
                     StaffStatusChip(
                       label: o.isLate
@@ -78,7 +78,7 @@ class _ProductionOrdersScreenState
                           ? StaffChipTone.red
                           : StaffChipTone.blue,
                     ),
-                    staffCellText(o.deliveryDate),
+                    staffCellText(context, o.deliveryDate),
                   ],
               ],
               onRowTap: (i) => Navigator.of(context).push(
@@ -152,14 +152,14 @@ class ProductionOrderScreen extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('الخامات والبنود', style: StaffText.cardTitle),
+                    Text('الخامات والبنود', style: StaffText.of(context).cardTitle),
                     const SizedBox(height: 8),
                     for (final i in items.take(6))
                       Padding(
                         padding: const EdgeInsets.only(bottom: 4),
                         child: Text(
                           '${(i as Map)['title']} · ${(i['qty'] ?? '')} ${(i['unit'] ?? '')}',
-                          style: StaffText.cardBody,
+                          style: StaffText.of(context).cardBody,
                         ),
                       ),
                   ],
@@ -170,10 +170,10 @@ class ProductionOrderScreen extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('الرسومات', style: StaffText.cardTitle),
+                  Text('الرسومات', style: StaffText.of(context).cardTitle),
                   const SizedBox(height: 8),
                   Text('${drawings.length} صور ورسومات من العميل',
-                      style: StaffText.cardKey),
+                      style: StaffText.of(context).cardKey),
                 ],
               ),
             ),

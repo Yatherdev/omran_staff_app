@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../theme/staff_type.dart';
+import '../../../core/theme/theme.dart';
 import '../staff_async.dart';
 import '../staff_controls.dart';
 import '../staff_data_display.dart';
@@ -32,7 +32,7 @@ class ProductionNotificationsScreen extends ConsumerWidget {
       children: (list) {
         final unread = list.where((n) => n['read_at'] == null).length;
         return [
-          StaffCountRow(span: staffCountSpan([
+          StaffCountRow(span: staffCountSpan(context, [
               ('${list.length} إشعارات', true),
               ('$unread جداد', unread > 0),
             ])),
@@ -49,7 +49,7 @@ class ProductionNotificationsScreen extends ConsumerWidget {
                           Expanded(
                             child: Text(
                               n['type']?.toString() ?? '',
-                              style: StaffText.cardTitle,
+                              style: StaffText.of(context).cardTitle,
                             ),
                           ),
                           if (n['read_at'] == null)
@@ -60,7 +60,7 @@ class ProductionNotificationsScreen extends ConsumerWidget {
                       const SizedBox(height: 4),
                       Text(
                         n['created_at']?.toString() ?? '',
-                        style: StaffText.timelineTime,
+                        style: StaffText.of(context).timelineTime,
                       ),
                     ],
                   ),
@@ -141,10 +141,10 @@ class _ProductionOfflineScreenState
                 child: ListTile(
                   contentPadding: EdgeInsets.zero,
                   title: Text(_jobs[i]['label']?.toString() ?? '',
-                      style: StaffText.cardTitle),
+                      style: StaffText.of(context).cardTitle),
                   subtitle: Text(
                     'اتسجّل ${_jobs[i]['created_at']?.toString().substring(0, 16) ?? ''}',
-                    style: StaffText.cardKey,
+                    style: StaffText.of(context).cardKey,
                   ),
                   trailing: IconButton(
                     icon: const Icon(Icons.delete_outline),

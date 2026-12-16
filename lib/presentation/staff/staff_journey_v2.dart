@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../theme/staff_type.dart';
+import '../../core/theme/theme.dart';
 import 'staff_controls.dart';
 import 'staff_data_display.dart';
 
@@ -166,7 +166,7 @@ class StaffJourneyV2Card extends StatelessWidget {
               children: [
                 if (needs.isNotEmpty) ...[
                   const SizedBox(height: 8),
-                  Text('الاحتياجات', style: StaffText.sheetKey),
+                  Text('الاحتياجات', style: StaffText.of(context).sheetKey),
                   const SizedBox(height: 4),
                   Wrap(
                     spacing: 6,
@@ -179,7 +179,7 @@ class StaffJourneyV2Card extends StatelessWidget {
                 ],
                 if (priorities.isNotEmpty) ...[
                   const SizedBox(height: 8),
-                  Text('الأولويات', style: StaffText.sheetKey),
+                  Text('الأولويات', style: StaffText.of(context).sheetKey),
                   const SizedBox(height: 4),
                   Wrap(
                     spacing: 6,
@@ -210,7 +210,7 @@ class _Chip extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: const Color(0xFFD8CDBB)),
       ),
-      child: Text(label, style: StaffText.cardKey),
+      child: Text(label, style: StaffText.of(context).cardKey),
     );
   }
 }

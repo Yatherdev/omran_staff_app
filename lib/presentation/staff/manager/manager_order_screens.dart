@@ -4,7 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/formatters.dart';
 import '../../../data/auth_repository.dart';
-import '../../theme/staff_type.dart';
+import '../../../core/theme/theme.dart';
 import '../staff_async.dart';
 import '../staff_controls.dart';
 import '../staff_data_display.dart';
@@ -66,11 +66,11 @@ class ManagerOrderDetailScreen extends ConsumerWidget {
                   const SizedBox(height: 8),
                   Text(
                     '${m['category_name'] ?? ''} · ${o['order_number']} ${statusLabelAr(o['status']?.toString())}',
-                    style: StaffText.cardKey,
+                    style: StaffText.of(context).cardKey,
                   ),
                   Text(
                     '${m['customer_name'] ?? ''} · ${m['phone'] ?? ''} · ${m['area'] ?? ''}',
-                    style: StaffText.cardKey,
+                    style: StaffText.of(context).cardKey,
                   ),
                 ],
               ),

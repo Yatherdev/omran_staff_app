@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../theme/staff_type.dart';
+import '../../../core/theme/theme.dart';
 import '../employee/employee_comm_screens.dart' show EmployeeChatScreen;
 import '../employee/employee_repository.dart'
     show employeeComplaintsProvider;
@@ -28,7 +28,7 @@ class ManagerConversationsScreen extends ConsumerWidget {
       loadingRows: 5,
       onRetry: () => ref.invalidate(managerConversationsProvider),
       children: (list) => [
-          StaffCountRow(span: staffCountSpan([
+          StaffCountRow(span: staffCountSpan(context, [
             ('${list.length} محادثة', true),
           ])),
           if (list.isEmpty)
@@ -40,11 +40,11 @@ class ManagerConversationsScreen extends ConsumerWidget {
                   contentPadding: EdgeInsets.zero,
                   title: Text(
                     '${c['customer_name'] ?? ''} · ${c['order_number'] ?? 'محادثة عامة'}',
-                    style: StaffText.tableName,
+                    style: StaffText.of(context).tableName,
                   ),
                   subtitle: Text(
                     c['status']?.toString() ?? '',
-                    style: StaffText.cardKey,
+                    style: StaffText.of(context).cardKey,
                   ),
                   trailing: const Icon(Icons.chevron_left),
                   onTap: c['request_id'] == null
@@ -83,7 +83,7 @@ class ManagerComplaintsScreen extends ConsumerWidget {
       subtitle: 'كل الشكاوى',
       loadingRows: 4,
       children: (list) => [
-          StaffCountRow(span: staffCountSpan([
+          StaffCountRow(span: staffCountSpan(context, [
             ('${list.where((c) => c['status'] == 'open').length} مفتوحة', true),
           ])),
           StaffTable(
@@ -95,10 +95,10 @@ class ManagerComplaintsScreen extends ConsumerWidget {
             rows: [
               for (final c in list)
                 [
-                  staffCellCode(c['order_number']?.toString() ?? '—'),
-                  staffCellText(
+                  staffCellCode(context, c['order_number']?.toString() ?? '—'),
+                  staffCellText(context, 
                       '${c['kind'] ?? ''} · ${c['description'] ?? ''}'),
-                  staffCellText(c['status']?.toString() ?? '—'),
+                  staffCellText(context, c['status']?.toString() ?? '—'),
                 ],
             ],
           ),

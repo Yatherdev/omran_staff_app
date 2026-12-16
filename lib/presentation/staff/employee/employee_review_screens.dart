@@ -6,8 +6,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/formatters.dart';
 import '../../../data/auth_repository.dart';
-import '../../theme/colors.dart';
-import '../../theme/staff_type.dart';
+import '../../../core/theme/theme.dart';
+import '../../../core/theme/theme.dart';
 import '../staff_async.dart';
 import '../staff_controls.dart';
 import '../staff_data_display.dart';
@@ -227,7 +227,7 @@ class _EmployeeReviewScreenState extends ConsumerState<EmployeeReviewScreen> {
                       Expanded(
                         child: TextField(
                           controller: _notes[i],
-                          style: StaffText.cardBody,
+                          style: StaffText.of(context).cardBody,
                           decoration: InputDecoration(
                             hintText: 'ملاحظة ${i + 1}',
                             filled: true,
@@ -298,11 +298,11 @@ class _MiniField extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: StaffText.sheetKey),
+          Text(label, style: StaffText.of(context).sheetKey),
           const SizedBox(height: 4),
           TextField(
             controller: controller,
-            style: StaffText.cardBody,
+            style: StaffText.of(context).cardBody,
             decoration: InputDecoration(
               filled: true,
               fillColor: AppColors.staffQuiet,
@@ -386,7 +386,7 @@ class EmployeeReviewSentScreen extends ConsumerWidget {
             const SizedBox(height: 8),
             Text(
               reviewRow == null ? '' : 'اتسجلت مراجعة رقم ${reviewRow['round']}',
-              style: StaffText.count,
+              style: StaffText.of(context).count,
               textAlign: TextAlign.center,
             ),
         ];

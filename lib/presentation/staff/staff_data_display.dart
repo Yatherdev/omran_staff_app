@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../theme/colors.dart';
-import '../theme/staff_type.dart';
+import '../../core/theme/theme.dart';
+import '../../core/theme/theme.dart';
 import 'staff_metrics.dart';
 import 'staff_scaffold.dart';
 
@@ -73,17 +73,17 @@ class _KpiCell extends StatelessWidget {
         children: [
           Text(
             item.label,
-            style: StaffText.kpiLabel,
+            style: StaffText.of(context).kpiLabel,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
           const SizedBox(height: 3),
-          Text(item.value, style: StaffText.kpiValue),
+          Text(item.value, style: StaffText.of(context).kpiValue),
           if (item.detail != null) ...[
             const SizedBox(height: 3),
             Text(
               item.detail!,
-              style: StaffText.kpiDetail.copyWith(color: detailColor),
+              style: StaffText.of(context).kpiDetail.copyWith(color: detailColor),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -151,7 +151,7 @@ class StaffTable extends StatelessWidget {
                     flex: columns[i].flex,
                     child: Text(
                       columns[i].header,
-                      style: StaffText.tableHeader,
+                      style: StaffText.of(context).tableHeader,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -230,24 +230,24 @@ class _TableRow extends StatelessWidget {
 // ---------------------------------------------------------------------------
 
 /// Code cell: 13/700, LTR, right-aligned in its cell (WD-1038, Q-318…).
-Widget staffCellCode(String code) =>
-    StaffLtrText(code, style: StaffText.tableCode);
+Widget staffCellCode(BuildContext context, String code) =>
+    StaffLtrText(code, style: StaffText.of(context).tableCode);
 
 /// Name cell: 13.5 one line ellipsis, optional 11 quiet secondary line.
-Widget staffCellName(String name, {String? secondary}) => Column(
+Widget staffCellName(BuildContext context, String name, {String? secondary}) => Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
           name,
-          style: StaffText.tableName,
+          style: StaffText.of(context).tableName,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
         if (secondary != null)
           Text(
             secondary,
-            style: StaffText.tableSecondary,
+            style: StaffText.of(context).tableSecondary,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
@@ -255,13 +255,13 @@ Widget staffCellName(String name, {String? secondary}) => Column(
     );
 
 /// Amount cell: 13.5/700, LTR, left-aligned.
-Widget staffCellAmount(String amount) =>
-    StaffLtrText(amount, style: StaffText.tableAmount, align: TextAlign.left);
+Widget staffCellAmount(BuildContext context, String amount) =>
+    StaffLtrText(amount, style: StaffText.of(context).tableAmount, align: TextAlign.left);
 
 /// Plain body cell.
-Widget staffCellText(String text, {int maxLines = 1}) => Text(
+Widget staffCellText(BuildContext context, String text, {int maxLines = 1}) => Text(
       text,
-      style: StaffText.tableBody,
+      style: StaffText.of(context).tableBody,
       maxLines: maxLines,
       overflow: maxLines == 1 ? TextOverflow.ellipsis : null,
     );
@@ -299,7 +299,7 @@ class StaffCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(title!, style: StaffText.cardTitle),
+                Text(title!, style: StaffText.of(context).cardTitle),
                 const SizedBox(height: 8),
                 child,
               ],
@@ -345,7 +345,7 @@ class StaffKeyValue extends StatelessWidget {
           Flexible(
             child: Text(
               label,
-              style: StaffText.cardKey,
+              style: StaffText.of(context).cardKey,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),
@@ -358,7 +358,7 @@ class StaffKeyValue extends StatelessWidget {
                 Text(
                   value,
                   style:
-                      bold ? StaffText.cardValueBold : StaffText.cardValue,
+                      bold ? StaffText.of(context).cardValueBold : StaffText.of(context).cardValue,
                   textAlign: TextAlign.end,
                 ),
                 if (badge != null) ...[
@@ -372,7 +372,7 @@ class StaffKeyValue extends StatelessWidget {
                       border:
                           Border.all(color: const Color(0xFFD8CDBB)),
                     ),
-                    child: Text(badge!, style: StaffText.sheetKey),
+                    child: Text(badge!, style: StaffText.of(context).sheetKey),
                   ),
                 ],
               ],
@@ -444,7 +444,7 @@ class StaffNote extends StatelessWidget {
       ),
       child: Text(
         text,
-        style: isGreen ? StaffText.noteGreen : StaffText.note,
+        style: isGreen ? StaffText.of(context).noteGreen : StaffText.of(context).note,
       ),
     );
   }
@@ -463,17 +463,17 @@ class StaffCountRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      Text.rich(span, style: StaffText.count, maxLines: 2);
+      Text.rich(span, style: StaffText.of(context).count, maxLines: 2);
 }
 
-/// Builds a count-row span: plain runs in [StaffText.count], bold runs in
-/// [StaffText.countBold]. Pass (text, bold) pairs.
-InlineSpan staffCountSpan(List<(String, bool)> parts) {
+/// Builds a count-row span: plain runs in [StaffText.of(context).count], bold runs in
+/// [StaffText.of(context).countBold]. Pass (text, bold) pairs.
+InlineSpan staffCountSpan(BuildContext context, List<(String, bool)> parts) {
   final children = <TextSpan>[];
   for (final (text, bold) in parts) {
     children.add(TextSpan(
       text: text,
-      style: bold ? StaffText.countBold : StaffText.count,
+      style: bold ? StaffText.of(context).countBold : StaffText.of(context).count,
     ));
   }
   return TextSpan(children: children);
@@ -505,11 +505,11 @@ class StaffSectionHeader extends StatelessWidget {
           child: Text.rich(
             TextSpan(
               children: [
-                TextSpan(text: title, style: StaffText.sectionTitle),
+                TextSpan(text: title, style: StaffText.of(context).sectionTitle),
                 if (qualifier != null)
                   TextSpan(
                     text: ' · $qualifier',
-                    style: StaffText.sectionQualifier,
+                    style: StaffText.of(context).sectionQualifier,
                   ),
               ],
             ),
@@ -521,7 +521,7 @@ class StaffSectionHeader extends StatelessWidget {
           const SizedBox(width: 8),
           GestureDetector(
             onTap: onAction,
-            child: Text(action!, style: StaffText.sectionAction),
+            child: Text(action!, style: StaffText.of(context).sectionAction),
           ),
         ],
       ],
@@ -597,7 +597,7 @@ class _StaffTab extends StatelessWidget {
         alignment: Alignment.center,
         child: Text(
           label,
-          style: active ? StaffText.tabActive : StaffText.tab,
+          style: active ? StaffText.of(context).tabActive : StaffText.of(context).tab,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
@@ -654,11 +654,11 @@ class StaffTimeline extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(steps[i].text, style: StaffText.timelineText),
+                          Text(steps[i].text, style: StaffText.of(context).timelineText),
                           if (steps[i].time != null)
                             Text(
                               steps[i].time!,
-                              style: StaffText.timelineTime,
+                              style: StaffText.of(context).timelineTime,
                             ),
                         ],
                       ),

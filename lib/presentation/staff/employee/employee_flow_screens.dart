@@ -4,8 +4,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/formatters.dart';
 import '../../../data/auth_repository.dart';
-import '../../theme/colors.dart';
-import '../../theme/staff_type.dart';
+import '../../../core/theme/theme.dart';
+import '../../../core/theme/theme.dart';
 import '../staff_async.dart';
 import '../staff_controls.dart';
 import '../staff_data_display.dart';
@@ -191,7 +191,7 @@ class EmployeePaymentsScreen extends ConsumerWidget {
                           Expanded(
                             child: Text(
                               '${p['kind'] == 'deposit' ? 'مقدمة' : 'الباقي'} · ${p['kind'] == 'deposit' ? '٪${f.depositPercent}' : ''} ${staffMoneyAr(p['amount_egp'] as num?)}',
-                              style: StaffText.cardTitle,
+                              style: StaffText.of(context).cardTitle,
                             ),
                           ),
                           StaffStatusChip(
@@ -212,7 +212,7 @@ class EmployeePaymentsScreen extends ConsumerWidget {
                       const SizedBox(height: 6),
                       Text(
                         '${p['method'] ?? ''} · ${p['paid_at'] ?? p['created_at'] ?? ''}',
-                        style: StaffText.cardKey,
+                        style: StaffText.of(context).cardKey,
                       ),
                       if (proofByPayment[p['id']] != null &&
                           p['state'] == 'under_review')

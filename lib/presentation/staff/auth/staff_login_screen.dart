@@ -6,8 +6,8 @@ import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../data/auth_repository.dart';
-import '../../theme/colors.dart';
-import '../../theme/staff_type.dart';
+import '../../../core/theme/theme.dart';
+import '../../../core/theme/theme.dart';
 import '../staff_scaffold.dart';
 import '../staff_controls.dart';
 import '../staff_data_display.dart';
@@ -194,7 +194,7 @@ class _StaffLoginScreenState extends ConsumerState<StaffLoginScreen> {
               const SizedBox(height: 8),
               Text(
                 'ع عمران · تطبيق الموظفين\nادخل ببريدك الوظيفي',
-                style: StaffText.cardBody.copyWith(color: AppColors.heading),
+                style: StaffText.of(context).cardBody.copyWith(color: AppColors.heading),
               ),
               const SizedBox(height: 24),
               StaffAuthCard(
@@ -399,13 +399,13 @@ class StaffAuthField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: StaffText.sheetKey),
+        Text(label, style: StaffText.of(context).sheetKey),
         const SizedBox(height: 6),
         TextField(
           controller: controller,
           keyboardType: keyboardType,
           obscureText: obscure,
-          style: StaffText.cardBody,
+          style: StaffText.of(context).cardBody,
           decoration: InputDecoration(
             filled: true,
             fillColor: AppColors.staffQuiet,

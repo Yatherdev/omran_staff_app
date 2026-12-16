@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../theme/staff_type.dart';
+import '../../../core/theme/theme.dart';
 import '../staff_async.dart';
 import '../staff_data_display.dart';
 import '../staff_feedback.dart';
@@ -69,7 +69,7 @@ class EmployeeMoneyScreen extends ConsumerWidget {
                         Expanded(
                           child: Text(
                             '${o.orderNumber} · ${o.customerName}',
-                            style: StaffText.cardTitle,
+                            style: StaffText.of(context).cardTitle,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),

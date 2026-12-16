@@ -3,8 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../data/auth_repository.dart';
-import '../../theme/colors.dart';
-import '../../theme/staff_type.dart';
+import '../../../core/theme/theme.dart';
+import '../../../core/theme/theme.dart';
 import '../manager/manager_more_repository.dart';
 import '../staff_scaffold.dart';
 import '../staff_controls.dart';
@@ -48,7 +48,7 @@ class StaffAccountScreen extends ConsumerWidget {
                     ),
                     child: Text(
                       name.isNotEmpty ? name[0] : 'م',
-                      style: StaffText.cardTitle,
+                      style: StaffText.of(context).cardTitle,
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -56,13 +56,13 @@ class StaffAccountScreen extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(name, style: StaffText.cardTitle),
+                        Text(name, style: StaffText.of(context).cardTitle),
                         const SizedBox(height: 2),
                         Directionality(
                           textDirection: TextDirection.ltr,
                           child: Text(
                             email,
-                            style: StaffText.cardBody,
+                            style: StaffText.of(context).cardBody,
                             textAlign: TextAlign.left,
                           ),
                         ),

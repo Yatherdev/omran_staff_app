@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:omran_staff/presentation/staff/staff_gallery.dart';
-import 'package:omran_staff/presentation/theme/staff_type.dart';
+import 'package:omran_staff/core/theme/theme.dart';
 
 Widget _app(Size size) {
   return MaterialApp(
-    theme: buildStaffTheme(),
+    theme: buildStaffTheme(const Sizes(width: 412, height: 844, scale: 1, textScale: 1)),
     home: Directionality(
       textDirection: TextDirection.rtl,
       child: MediaQuery(

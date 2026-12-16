@@ -30,9 +30,9 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/formatters.dart';
 import '../../../data/auth_repository.dart';
-import '../../theme/colors.dart';
-import '../../theme/spacing.dart';
-import '../../theme/staff_type.dart';
+import '../../../core/theme/theme.dart';
+import '../../../core/theme/theme.dart';
+import '../../../core/theme/theme.dart';
 import '../staff_controls.dart';
 import '../staff_data_display.dart';
 import '../staff_feedback.dart';
@@ -555,14 +555,14 @@ class _EmployeeOrdersScreenState extends ConsumerState<EmployeeOrdersScreen> {
           list.where((order) => _sectionOf(order.status) == section).toList();
       if (rows.isEmpty) continue;
       if (children.isNotEmpty) {
-        children.add(const SizedBox(height: AppSpacing.x6));
+        children.add(const SizedBox(height: AppSpace.x6));
       }
       children.add(
         _SectionHeader(title: _sectionTitle(section), count: rows.length),
       );
-      children.add(const SizedBox(height: AppSpacing.x3));
+      children.add(const SizedBox(height: AppSpace.x3));
       for (var i = 0; i < rows.length; i++) {
-        if (i > 0) children.add(const SizedBox(height: AppSpacing.x3));
+        if (i > 0) children.add(const SizedBox(height: AppSpace.x3));
         final order = rows[i];
         children.add(_OrderCard(order: order, onTap: () => _open(order)));
       }
@@ -634,7 +634,7 @@ class _OrdersAppBar extends StatelessWidget implements PreferredSizeWidget {
         color: AppColors.primary,
         border: Border(bottom: BorderSide(color: AppColors.staffCta, width: 2)),
       ),
-      padding: const EdgeInsetsDirectional.symmetric(horizontal: AppSpacing.x4),
+      padding: const EdgeInsetsDirectional.symmetric(horizontal: AppSpace.x4),
       child: Row(
         children: [
           Expanded(
@@ -644,16 +644,16 @@ class _OrdersAppBar extends StatelessWidget implements PreferredSizeWidget {
               children: [
                 Row(
                   children: [
-                    Text('الطلبات', style: StaffText.appBarTitle, maxLines: 1),
+                    Text('الطلبات', style: StaffText.of(context).appBarTitle, maxLines: 1),
                     if (count != null) ...[
-                      const SizedBox(width: AppSpacing.x2),
+                      const SizedBox(width: AppSpace.x2),
                       _OrdersCountPill(count: count!),
                     ],
                   ],
                 ),
                 Text(
                   'مرتبة بالأولوية: اللي محتاج تصرّف منك فوق',
-                  style: StaffText.appBarSubtitle,
+                  style: StaffText.of(context).appBarSubtitle,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -677,7 +677,7 @@ class _OrdersCountPill extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsetsDirectional.symmetric(
-        horizontal: AppSpacing.x2,
+        horizontal: AppSpace.x2,
         vertical: 3,
       ),
       decoration: BoxDecoration(
@@ -686,7 +686,7 @@ class _OrdersCountPill extends StatelessWidget {
       ),
       child: Text(
         '${formatNumberAr(count)} طلبات',
-        style: StaffText.s(11.5, FontWeight.w600, AppColors.staffOnAccent),
+        style: StaffText.of(context).s(11.5, FontWeight.w600, AppColors.staffOnAccent),
         maxLines: 1,
       ),
     );
@@ -748,7 +748,7 @@ class _TabDivider extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: 1,
-      height: AppSpacing.x4,
+      height: AppSpace.x4,
       color: AppColors.staffHairline,
     );
   }
@@ -773,16 +773,16 @@ class _TabItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final labelStyle = active
-        ? StaffText.tabActive.copyWith(fontWeight: FontWeight.w700)
-        : StaffText.tab.copyWith(fontWeight: FontWeight.w500);
+        ? StaffText.of(context).tabActive.copyWith(fontWeight: FontWeight.w700)
+        : StaffText.of(context).tab.copyWith(fontWeight: FontWeight.w500);
 
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Container(
         padding: const EdgeInsetsDirectional.symmetric(
-          horizontal: AppSpacing.x3,
-          vertical: AppSpacing.x2,
+          horizontal: AppSpace.x3,
+          vertical: AppSpace.x2,
         ),
         decoration: BoxDecoration(
           color: active ? AppColors.staffBadgeOrangeFill : null,
@@ -807,11 +807,11 @@ class _TabItem extends StatelessWidget {
                   shape: BoxShape.circle,
                 ),
               ),
-              const SizedBox(width: AppSpacing.x1),
+              const SizedBox(width: AppSpace.x1),
             ],
             if (count != null) ...[
               _TabCountBadge(count: count!, active: active),
-              const SizedBox(width: AppSpacing.x1 + 2),
+              const SizedBox(width: AppSpace.x1 + 2),
             ],
             Text(label, style: labelStyle, maxLines: 1),
           ],
@@ -840,7 +840,7 @@ class _TabCountBadge extends StatelessWidget {
       ),
       child: Text(
         formatNumberAr(count),
-        style: StaffText.countBold.copyWith(
+        style: StaffText.of(context).countBold.copyWith(
           fontSize: 10.5,
           color: active ? AppColors.staffOnAccent : AppColors.staffLabel,
         ),
@@ -873,9 +873,9 @@ class _SectionHeader extends StatelessWidget {
             shape: BoxShape.circle,
           ),
         ),
-        const SizedBox(width: AppSpacing.x2),
-        Text(title, style: StaffText.sectionTitle, maxLines: 1),
-        const SizedBox(width: AppSpacing.x2),
+        const SizedBox(width: AppSpace.x2),
+        Text(title, style: StaffText.of(context).sectionTitle, maxLines: 1),
+        const SizedBox(width: AppSpace.x2),
         Container(
           padding: const EdgeInsetsDirectional.symmetric(
             horizontal: 7,
@@ -887,11 +887,11 @@ class _SectionHeader extends StatelessWidget {
           ),
           child: Text(
             formatNumberAr(count),
-            style: StaffText.s(11, FontWeight.w600, AppColors.staffLabel),
+            style: StaffText.of(context).s(11, FontWeight.w600, AppColors.staffLabel),
             maxLines: 1,
           ),
         ),
-        const SizedBox(width: AppSpacing.x3),
+        const SizedBox(width: AppSpace.x3),
         const Expanded(
           child: Divider(
             height: 1,
@@ -943,20 +943,20 @@ class _OrderCard extends StatelessWidget {
                       alignment: AlignmentDirectional.centerStart,
                       child: _StatusBadge(order: order),
                     ),
-                    const SizedBox(height: AppSpacing.x2),
+                    const SizedBox(height: AppSpace.x2),
                     Text(
                       order.customerName.isEmpty ? '—' : order.customerName,
-                      style: StaffText.cardTitle,
+                      style: StaffText.of(context).cardTitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    const SizedBox(height: AppSpacing.x1),
+                    const SizedBox(height: AppSpace.x1),
                     Row(
                       children: [
                         Flexible(
                           child: Text(
                             _typeLine(order),
-                            style: StaffText.s(
+                            style: StaffText.of(context).s(
                               12,
                               FontWeight.w400,
                               AppColors.staffQuietText,
@@ -966,11 +966,11 @@ class _OrderCard extends StatelessWidget {
                             textAlign: TextAlign.start,
                           ),
                         ),
-                        const SizedBox(width: AppSpacing.x3),
+                        const SizedBox(width: AppSpace.x3),
                         Flexible(
                           child: Text(
                             _lastMoveLine(order),
-                            style: StaffText.s(
+                            style: StaffText.of(context).s(
                               12,
                               FontWeight.w400,
                               AppColors.staffQuietText,
@@ -982,13 +982,13 @@ class _OrderCard extends StatelessWidget {
                         ),
                       ],
                     ),
-                    const SizedBox(height: AppSpacing.x3),
+                    const SizedBox(height: AppSpace.x3),
                     _MoneyStrip(order: order),
                     if (action != null) ...[
-                      const SizedBox(height: AppSpacing.x2),
+                      const SizedBox(height: AppSpace.x2),
                       _ActionBar(text: action),
                     ] else if (quiet != null) ...[
-                      const SizedBox(height: AppSpacing.x2),
+                      const SizedBox(height: AppSpace.x2),
                       _QuietLine(text: quiet, done: order.isDone),
                     ],
                   ],
@@ -997,9 +997,9 @@ class _OrderCard extends StatelessWidget {
               // الخط البرتقالي على حرف الكارت = الطلب محتاج تصرّف منك.
               if (action != null)
                 PositionedDirectional(
-                  start: AppSpacing.x1,
-                  top: AppSpacing.x2,
-                  bottom: AppSpacing.x2,
+                  start: AppSpace.x1,
+                  top: AppSpace.x2,
+                  bottom: AppSpace.x2,
                   child: Container(
                     width: 3,
                     decoration: BoxDecoration(
@@ -1105,8 +1105,8 @@ class _StatusBadge extends StatelessWidget {
     return Container(
       height: 24,
       padding: const EdgeInsetsDirectional.symmetric(
-        horizontal: AppSpacing.x2,
-        vertical: AppSpacing.x1,
+        horizontal: AppSpace.x2,
+        vertical: AppSpace.x1,
       ),
       decoration: BoxDecoration(
         color: style.fill,
@@ -1120,10 +1120,10 @@ class _StatusBadge extends StatelessWidget {
             height: 6,
             decoration: BoxDecoration(color: style.dot, shape: BoxShape.circle),
           ),
-          const SizedBox(width: AppSpacing.x1),
+          const SizedBox(width: AppSpace.x1),
           Text(
             style.label,
-            style: StaffText.s(11, FontWeight.w600, style.text),
+            style: StaffText.of(context).s(11, FontWeight.w600, style.text),
             maxLines: 1,
           ),
         ],
@@ -1136,12 +1136,12 @@ class _StatusBadge extends StatelessWidget {
 // شريط الفلوس + سطر التصرّف + السطر الهادي
 // ---------------------------------------------------------------------------
 
-final TextStyle _stripLabel =
-    StaffText.s(12, FontWeight.w400, AppColors.staffLabel);
-final TextStyle _stripQuiet =
-    StaffText.s(12, FontWeight.w400, AppColors.staffQuietText);
-final TextStyle _stripAmount =
-    StaffText.s(12, FontWeight.w700, AppColors.heading);
+TextStyle _stripLabel(BuildContext context) =>
+    StaffText.of(context).s(12, FontWeight.w400, AppColors.staffLabel);
+TextStyle _stripQuiet(BuildContext context) =>
+    StaffText.of(context).s(12, FontWeight.w400, AppColors.staffQuietText);
+TextStyle _stripAmount(BuildContext context) =>
+    StaffText.of(context).s(12, FontWeight.w700, AppColors.heading);
 
 /// شريط الفلوس — بيتغير حسب المرحلة (قسم ٤ في البرومبت).
 class _MoneyStrip extends StatelessWidget {
@@ -1160,19 +1160,19 @@ class _MoneyStrip extends StatelessWidget {
     if (phase == 'budget') {
       // ميزانية العميل بس: مفيش أي مبلغ ولا «ج.م» على الكارت.
       final band = journeyBudgetAr(order.budgetBand);
-      start = Text('ميزانية العميل', style: _stripLabel, maxLines: 1);
+      start = Text('ميزانية العميل', style: _stripLabel(context), maxLines: 1);
       end = _BandChip(text: band ?? '—');
     } else if (total == null) {
-      start = Text('لسه من غير سعر', style: _stripQuiet, maxLines: 1);
-      end = _amountLine('—');
+      start = Text('لسه من غير سعر', style: _stripQuiet(context), maxLines: 1);
+      end = _amountLine(context, '—');
     } else if (phase == 'quote') {
-      start = Text('لسه مفيش مدفوعات', style: _stripQuiet, maxLines: 1);
-      end = _amountLine(formatEgpAr(total));
+      start = Text('لسه مفيش مدفوعات', style: _stripQuiet(context), maxLines: 1);
+      end = _amountLine(context, formatEgpAr(total));
     } else {
       final remaining = total - order.paid;
       start = Wrap(
-        spacing: AppSpacing.x1 + 2,
-        runSpacing: AppSpacing.x1,
+        spacing: AppSpace.x1 + 2,
+        runSpacing: AppSpace.x1,
         children: [
           _MoneyChip(label: 'مدفوع', value: formatNumberAr(order.paid)),
           _MoneyChip(
@@ -1181,13 +1181,13 @@ class _MoneyStrip extends StatelessWidget {
           ),
         ],
       );
-      end = _amountLine(formatEgpAr(total));
+      end = _amountLine(context, formatEgpAr(total));
     }
 
     return Container(
       padding: const EdgeInsetsDirectional.symmetric(
         horizontal: 10,
-        vertical: AppSpacing.x2,
+        vertical: AppSpace.x2,
       ),
       decoration: BoxDecoration(
         color: AppColors.staffQuiet,
@@ -1198,20 +1198,20 @@ class _MoneyStrip extends StatelessWidget {
       child: Wrap(
         alignment: WrapAlignment.spaceBetween,
         crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: AppSpacing.x2,
-        runSpacing: AppSpacing.x1,
+        spacing: AppSpace.x2,
+        runSpacing: AppSpace.x1,
         children: [start, end],
       ),
     );
   }
 
   /// «الإجمالي <المبلغ>» — المبلغ جاي من formatEgpAr، يعني «ج.م» مرة واحدة.
-  Widget _amountLine(String amount) {
+  Widget _amountLine(BuildContext context, String amount) {
     return Text.rich(
       TextSpan(
         children: [
-          TextSpan(text: 'الإجمالي ', style: _stripLabel),
-          TextSpan(text: amount, style: _stripAmount),
+          TextSpan(text: 'الإجمالي ', style: _stripLabel(context)),
+          TextSpan(text: amount, style: _stripAmount(context)),
         ],
       ),
       textAlign: TextAlign.end,
@@ -1240,7 +1240,7 @@ class _BandChip extends StatelessWidget {
       ),
       child: Text(
         text,
-        style: StaffText.s(11.5, FontWeight.w600, AppColors.primary),
+        style: StaffText.of(context).s(11.5, FontWeight.w600, AppColors.primary),
         maxLines: 1,
       ),
     );
@@ -1259,7 +1259,7 @@ class _MoneyChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsetsDirectional.symmetric(
-        horizontal: AppSpacing.x2,
+        horizontal: AppSpace.x2,
         vertical: 3,
       ),
       decoration: BoxDecoration(
@@ -1272,13 +1272,13 @@ class _MoneyChip extends StatelessWidget {
         children: [
           Text(
             label,
-            style: StaffText.s(11, FontWeight.w400, AppColors.staffLabel),
+            style: StaffText.of(context).s(11, FontWeight.w400, AppColors.staffLabel),
             maxLines: 1,
           ),
-          const SizedBox(width: AppSpacing.x1),
+          const SizedBox(width: AppSpace.x1),
           Text(
             value,
-            style: StaffText.s(11.5, FontWeight.w700, AppColors.heading),
+            style: StaffText.of(context).s(11.5, FontWeight.w700, AppColors.heading),
             maxLines: 1,
           ),
         ],
@@ -1309,13 +1309,13 @@ class _ActionBar extends StatelessWidget {
           Expanded(
             child: Text(
               'المطلوب منك: $text',
-              style: StaffText.s(12, FontWeight.w700, AppColors.primary),
+              style: StaffText.of(context).s(12, FontWeight.w700, AppColors.primary),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.start,
             ),
           ),
-          const SizedBox(width: AppSpacing.x1),
+          const SizedBox(width: AppSpace.x1),
           // في RTL الأيقونة بتتعكس، فـ chevron_right هي اللي بتطلع سهم
           // على الطرف التاني زي التصميم.
           const Icon(
@@ -1341,7 +1341,7 @@ class _QuietLine extends StatelessWidget {
     return Container(
       padding: const EdgeInsetsDirectional.symmetric(
         horizontal: 10,
-        vertical: AppSpacing.x2,
+        vertical: AppSpace.x2,
       ),
       decoration: BoxDecoration(
         color: AppColors.staffQuiet,
@@ -1354,11 +1354,11 @@ class _QuietLine extends StatelessWidget {
             size: 13,
             color: AppColors.staffQuietText,
           ),
-          const SizedBox(width: AppSpacing.x1 + 2),
+          const SizedBox(width: AppSpace.x1 + 2),
           Expanded(
             child: Text(
               text,
-              style: StaffText.s(11.5, FontWeight.w400, AppColors.staffQuietText),
+              style: StaffText.of(context).s(11.5, FontWeight.w400, AppColors.staffQuietText),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.start,
@@ -1437,13 +1437,13 @@ class EmployeeOrderCard extends StatelessWidget {
             Row(
               children: [
                 StaffLtr(
-                  child: Text(order.orderNumber, style: StaffText.tableCode),
+                  child: Text(order.orderNumber, style: StaffText.of(context).tableCode),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     order.customerName,
-                    style: StaffText.tableName,
+                    style: StaffText.of(context).tableName,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
@@ -1460,12 +1460,12 @@ class EmployeeOrderCard extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               '${order.categoryName} · ${order.areaText} · ${formatEgpAr(order.total)}',
-              style: StaffText.cardBody,
+              style: StaffText.of(context).cardBody,
             ),
             const SizedBox(height: 4),
             Text(
               'مدفوع ${formatEgpAr(order.paid)} · باقي ${formatEgpAr(order.remaining)}',
-              style: StaffText.cardKey,
+              style: StaffText.of(context).cardKey,
             ),
             if (order.isLate)
               Padding(

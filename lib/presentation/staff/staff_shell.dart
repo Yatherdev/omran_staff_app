@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../theme/colors.dart';
-import '../theme/staff_type.dart';
+import '../../core/theme/theme.dart';
+import '../../core/theme/theme.dart';
 import 'staff_metrics.dart';
 import 'staff_scaffold.dart';
 
@@ -141,7 +141,7 @@ class _NavItem extends StatelessWidget {
           const SizedBox(height: 3),
           Text(
             destination.label,
-            style: StaffText.s(
+            style: StaffText.of(context).s(
               11,
               active ? FontWeight.w700 : FontWeight.w400,
               color,
@@ -237,7 +237,7 @@ class _RailItem extends StatelessWidget {
             if (extended)
               Text(
                 destination.label,
-                style: StaffText.s(
+                style: StaffText.of(context).s(
                   11,
                   active ? FontWeight.w700 : FontWeight.w400,
                   color,

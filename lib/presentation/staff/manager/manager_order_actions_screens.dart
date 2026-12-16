@@ -4,7 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/formatters.dart';
 import '../../../data/auth_repository.dart';
-import '../../theme/staff_type.dart';
+import '../../../core/theme/theme.dart';
 import '../staff_async.dart';
 import '../staff_controls.dart';
 import '../staff_data_display.dart';
@@ -78,8 +78,8 @@ class _ManagerStatusChangeScreenState
                 rows: [
                   for (final h in history)
                     [
-                      staffCellText(statusLabelAr((h as Map)['to_status'])),
-                      staffCellText(
+                      staffCellText(context, statusLabelAr((h as Map)['to_status'])),
+                      staffCellText(context, 
                           '${h['created_at'] ?? ''} · ${(h['profiles'] as Map?)?['full_name'] ?? ''}'),
                     ],
                 ],
@@ -89,7 +89,7 @@ class _ManagerStatusChangeScreenState
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('الحالة الجديدة', style: StaffText.cardTitle),
+                  Text('الحالة الجديدة', style: StaffText.of(context).cardTitle),
                   const SizedBox(height: 8),
                   Wrap(
                     spacing: 8,
@@ -193,13 +193,13 @@ class _ManagerRejectScreenState
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('السبب', style: StaffText.cardTitle),
+              Text('السبب', style: StaffText.of(context).cardTitle),
               const SizedBox(height: 8),
               for (final r in _reasons)
                 RadioListTile<String>(
                   dense: true,
                   contentPadding: EdgeInsets.zero,
-                  title: Text(r, style: StaffText.cardBody),
+                  title: Text(r, style: StaffText.of(context).cardBody),
                   value: r,
                   groupValue: _reason,
                   onChanged: (v) => setState(() => _reason = v ?? _reason),
@@ -276,9 +276,9 @@ class ManagerStatusGuideScreen extends StatelessWidget {
           rows: [
             for (final r in _rows)
               [
-                staffCellText(statusLabelAr(r.$1)),
-                staffCellText(r.$2),
-                staffCellText(r.$3),
+                staffCellText(context, statusLabelAr(r.$1)),
+                staffCellText(context, r.$2),
+                staffCellText(context, r.$3),
               ],
           ],
         ),
@@ -374,11 +374,11 @@ class ManagerItemsTable extends ConsumerWidget {
             rows: [
               for (final i in list)
                 [
-                  staffCellName(i['title']?.toString() ?? ''),
-                  staffCellText('${i['qty'] ?? ''}'),
-                  staffCellAmount(formatEgpAr(
+                  staffCellName(context, i['title']?.toString() ?? ''),
+                  staffCellText(context, '${i['qty'] ?? ''}'),
+                  staffCellAmount(context, formatEgpAr(
                       (i['unit_price'] as num?)?.toDouble())),
-                  staffCellText(_itemAvailLabel(
+                  staffCellText(context, _itemAvailLabel(
                       i['availability_status']?.toString())),
                 ],
             ],

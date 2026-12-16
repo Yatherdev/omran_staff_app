@@ -4,7 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/formatters.dart';
 import '../../../data/auth_repository.dart';
-import '../../theme/staff_type.dart';
+import '../../../core/theme/theme.dart';
 import '../staff_async.dart';
 import '../staff_controls.dart';
 import '../staff_data_display.dart';
@@ -62,7 +62,7 @@ class ManagerReviewScreen extends ConsumerWidget {
               StaffCard(
                 child: Text(
                   'مراجعة الموظف · جولة ${review['round'] ?? 1}',
-                  style: StaffText.cardBody,
+                  style: StaffText.of(context).cardBody,
                 ),
               ),
             const SizedBox(height: 8),
@@ -240,11 +240,11 @@ class ManagerContractScreen extends ConsumerWidget {
                           if ((c?['terms_ar']?.toString() ?? '')
                               .isNotEmpty) ...[
                             const SizedBox(height: 14),
-                            Text('الشروط', style: StaffText.cardTitle),
+                            Text('الشروط', style: StaffText.of(context).cardTitle),
                             const SizedBox(height: 6),
                             Text(
                               c?['terms_ar'].toString() ?? '',
-                              style: StaffText.cardBody,
+                              style: StaffText.of(context).cardBody,
                             ),
                           ],
                         ],

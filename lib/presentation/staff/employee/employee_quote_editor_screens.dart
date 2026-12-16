@@ -6,8 +6,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/formatters.dart';
 import '../../../data/auth_repository.dart';
-import '../../theme/colors.dart';
-import '../../theme/staff_type.dart';
+import '../../../core/theme/theme.dart';
+import '../../../core/theme/theme.dart';
 import '../staff_async.dart';
 import '../staff_controls.dart';
 import '../staff_data_display.dart';
@@ -145,10 +145,10 @@ class _EmployeeQuoteEditorScreenState
             for (final m in mats)
               ListTile(
                 title: Text('${m['code']} · ${m['name_ar']}',
-                    style: StaffText.cardBody),
+                    style: StaffText.of(context).cardBody),
                 subtitle: Text(
                   'لوح ${formatEgpAr((m['board_price_egp'] as num?)?.toDouble() ?? 0)} ج.م · ${m['unit'] ?? ''}',
-                  style: StaffText.sheetKey,
+                  style: StaffText.of(context).sheetKey,
                 ),
                 onTap: () => Navigator.of(ctx).pop(m),
               ),
@@ -302,7 +302,7 @@ class _LineEditor extends StatelessWidget {
               line.title = v;
               onChanged();
             },
-            style: StaffText.cardBody,
+            style: StaffText.of(context).cardBody,
             decoration: const InputDecoration(hintText: 'اسم البند'),
           ),
           Row(
@@ -413,17 +413,17 @@ class EmployeeQuotePreviewScreen extends ConsumerWidget {
                 for (final i in draft.items)
                   [
                     Text(i['title'] as String? ?? '',
-                        style: StaffText.tableBody),
-                    Text('${i['qty'] ?? 1}', style: StaffText.tableBody),
+                        style: StaffText.of(context).tableBody),
+                    Text('${i['qty'] ?? 1}', style: StaffText.of(context).tableBody),
                     StaffLtrText(
                         formatEgpAr(
                             (i['unit_price'] as num?)?.toDouble() ?? 0),
-                        style: StaffText.tableAmount),
+                        style: StaffText.of(context).tableAmount),
                     StaffLtrText(
                         formatEgpAr(
                             ((i['qty'] as num?)?.toDouble() ?? 1) *
                                 ((i['unit_price'] as num?)?.toDouble() ?? 0)),
-                        style: StaffText.tableAmount),
+                        style: StaffText.of(context).tableAmount),
                   ],
               ],
             ),
@@ -442,12 +442,12 @@ class EmployeeQuotePreviewScreen extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(i['title'] as String? ?? '',
-                              style: StaffText.cardTitle),
+                              style: StaffText.of(context).cardTitle),
                           const SizedBox(height: 4),
                           Text(
                             'الإتاحة: ${_availabilityAr(i['availability_status'] as String?)}'
                             ' · الجدوى: ${_feasibilityAr(i['feasibility_status'] as String?)}',
-                            style: StaffText.cardKey,
+                            style: StaffText.of(context).cardKey,
                           ),
                           const SizedBox(height: 8),
                           StaffButtonRow(children: [

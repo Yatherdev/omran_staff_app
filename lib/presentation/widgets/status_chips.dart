@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/enums.dart';
-import '../theme/colors.dart';
+import '../../core/theme/theme.dart';
 import 'common.dart';
 
 /// Availability chip (green = available family, orange = pending,

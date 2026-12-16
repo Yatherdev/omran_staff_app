@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../theme/colors.dart';
-import '../theme/staff_type.dart';
+import '../../core/theme/theme.dart';
+import '../../core/theme/theme.dart';
 import 'staff_controls.dart';
 import 'staff_metrics.dart';
 
@@ -39,7 +39,7 @@ class StaffStatusChip extends StatelessWidget {
           color: fill,
           borderRadius: BorderRadius.circular(StaffMetrics.radiusStatusChip),
         ),
-        child: Text(label, style: StaffText.statusChip.copyWith(color: text)),
+        child: Text(label, style: StaffText.of(context).statusChip.copyWith(color: text)),
       ),
     );
   }
@@ -77,12 +77,12 @@ class StaffEmptyState extends StatelessWidget {
           children: [
             Icon(icon, size: 34, color: AppColors.staffPlaceholderIcon),
             const SizedBox(height: 10),
-            Text(title, style: StaffText.stateTitle, textAlign: TextAlign.center),
+            Text(title, style: StaffText.of(context).stateTitle, textAlign: TextAlign.center),
             if (message != null) ...[
               const SizedBox(height: 4),
               Text(
                 message!,
-                style: StaffText.stateBody,
+                style: StaffText.of(context).stateBody,
                 textAlign: TextAlign.center,
               ),
             ],
@@ -208,11 +208,11 @@ class StaffErrorState extends StatelessWidget {
               color: AppColors.staffBadText,
             ),
             const SizedBox(height: 10),
-            Text(title, style: StaffText.stateTitle, textAlign: TextAlign.center),
+            Text(title, style: StaffText.of(context).stateTitle, textAlign: TextAlign.center),
             const SizedBox(height: 4),
             Text(
               message,
-              style: StaffText.stateBody,
+              style: StaffText.of(context).stateBody,
               textAlign: TextAlign.center,
             ),
             if (onRetry != null) ...[
@@ -251,9 +251,9 @@ class StaffOfflineStrip extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(text, style: StaffText.note),
+          Text(text, style: StaffText.of(context).note),
           if (queueText != null)
-            Text(queueText!, style: StaffText.note),
+            Text(queueText!, style: StaffText.of(context).note),
         ],
       ),
     );

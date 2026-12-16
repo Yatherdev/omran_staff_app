@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/formatters.dart';
-import '../../theme/staff_type.dart';
+import '../../../core/theme/theme.dart';
 import '../staff_async.dart';
 import '../staff_controls.dart';
 import '../staff_data_display.dart';
@@ -65,9 +65,9 @@ class ManagerUnpaidDeliveriesScreen extends ConsumerWidget {
               rows: [
                 for (final d in queue)
                   [
-                    staffCellCode(d['order_number']?.toString() ?? '—'),
-                    staffCellName(d['customer_name']?.toString() ?? '—'),
-                    staffCellAmount(formatEgpAr(
+                    staffCellCode(context, d['order_number']?.toString() ?? '—'),
+                    staffCellName(context, d['customer_name']?.toString() ?? '—'),
+                    staffCellAmount(context, formatEgpAr(
                         (d['outstanding_amount_egp'] as num?)?.toDouble())),
                   ],
               ],
@@ -156,7 +156,7 @@ class _ManagerDeliveryReviewScreenState
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('ملاحظاتك', style: StaffText.cardTitle),
+                  Text('ملاحظاتك', style: StaffText.of(context).cardTitle),
                   const SizedBox(height: 8),
                   const Text(
                     'خلّي العميل يوقّع على إيصال الباقي، وصوّر الإيصال مع صور التسليم.',
@@ -242,7 +242,7 @@ class ManagerDeliveredScreen extends ConsumerWidget {
         final delivered =
             list.where((d) => d['delivered_at'] != null).toList();
         return [
-            StaffCountRow(span: staffCountSpan([
+            StaffCountRow(span: staffCountSpan(context, [
               ('${delivered.length} تسليم', true),
             ])),
             StaffTable(
@@ -255,10 +255,10 @@ class ManagerDeliveredScreen extends ConsumerWidget {
               rows: [
                 for (final d in delivered)
                   [
-                    staffCellCode(d['order_number']?.toString() ?? '—'),
-                    staffCellName(d['customer_name']?.toString() ?? '—'),
-                    staffCellText(d['delivered_at']?.toString() ?? '—'),
-                    staffCellText(
+                    staffCellCode(context, d['order_number']?.toString() ?? '—'),
+                    staffCellName(context, d['customer_name']?.toString() ?? '—'),
+                    staffCellText(context, d['delivered_at']?.toString() ?? '—'),
+                    staffCellText(context, 
                         d['rating'] != null ? '${d['rating']} من ٥' : '—'),
                   ],
               ],
@@ -289,7 +289,7 @@ class ManagerWarrantiesScreen extends ConsumerWidget {
       loadingRows: 5,
       onRetry: () => ref.invalidate(managerWarrantiesProvider),
       children: (list) => [
-          StaffCountRow(span: staffCountSpan([
+          StaffCountRow(span: staffCountSpan(context, [
             ('${list.length} سارية', true),
           ])),
           StaffTable(
@@ -301,8 +301,8 @@ class ManagerWarrantiesScreen extends ConsumerWidget {
             rows: [
               for (final d in list)
                 [
-                  staffCellCode(d['order_number']?.toString() ?? '—'),
-                  staffCellName(
+                  staffCellCode(context, d['order_number']?.toString() ?? '—'),
+                  staffCellName(context, 
                       '${d['customer_name'] ?? ''}',
                       secondary:
                           '${d['warranty_months'] ?? '—'} شهر · حتى ${d['warranty_end'] ?? '—'}'),

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../theme/staff_type.dart';
+import '../../core/theme/theme.dart';
 import 'staff_controls.dart';
 import 'staff_data_display.dart';
 import 'staff_feedback.dart';
@@ -86,7 +86,7 @@ class _Section extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: StaffText.sectionTitle),
+          Text(title, style: StaffText.of(context).sectionTitle),
           const SizedBox(height: 8),
           child,
         ],
@@ -103,7 +103,7 @@ class _AppBarDemo extends StatelessWidget {
     return StaffCard(
       child: Text(
         'الشاشة بتستخدم StaffScaffold + StaffAppBar. البار بيظهر فوق في المعرض.',
-        style: StaffText.cardBody,
+        style: StaffText.of(context).cardBody,
       ),
     );
   }
@@ -139,22 +139,22 @@ class _TableDemo extends StatelessWidget {
       ],
       rows: [
         [
-          staffCellCode('WD-1042'),
-          staffCellName('أمل حسن', secondary: 'مطبخ · أوميتال'),
+          staffCellCode(context, 'WD-1042'),
+          staffCellName(context, 'أمل حسن', secondary: 'مطبخ · أوميتال'),
           const StaffStatusChip(label: 'قيد المراجعة', tone: StaffChipTone.amber),
-          staffCellAmount('١٨٬٠٠٠'),
+          staffCellAmount(context, '١٨٬٠٠٠'),
         ],
         [
-          staffCellCode('WD-1038'),
-          staffCellName('محمد سمير', secondary: 'غرفة نوم · HPL'),
+          staffCellCode(context, 'WD-1038'),
+          staffCellName(context, 'محمد سمير', secondary: 'غرفة نوم · HPL'),
           const StaffStatusChip(label: 'معتمد', tone: StaffChipTone.green),
-          staffCellAmount('٤٢٬٥٠٠'),
+          staffCellAmount(context, '٤٢٬٥٠٠'),
         ],
         [
-          staffCellCode('WD-1031'),
-          staffCellName('مي سمير', secondary: 'دواليب · MDF'),
+          staffCellCode(context, 'WD-1031'),
+          staffCellName(context, 'مي سمير', secondary: 'دواليب · MDF'),
           const StaffStatusChip(label: 'متأخر', tone: StaffChipTone.red),
-          staffCellAmount('١٢٬٠٠٠'),
+          staffCellAmount(context, '١٢٬٠٠٠'),
         ],
       ],
       selectedIndex: 0,
@@ -281,7 +281,7 @@ class _HeaderDemo extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         StaffCountRow(
-          span: staffCountSpan([('٩ طلبات · ', false), ('٢', true), (' محتاجين متابعة', false)]),
+          span: staffCountSpan(context, [('٩ طلبات · ', false), ('٢', true), (' محتاجين متابعة', false)]),
         ),
       ],
     );

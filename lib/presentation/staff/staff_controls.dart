@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../theme/colors.dart';
-import '../theme/staff_type.dart';
+import '../../core/theme/theme.dart';
+import '../../core/theme/theme.dart';
 import 'staff_metrics.dart';
 
 // ---------------------------------------------------------------------------
@@ -39,25 +39,25 @@ class StaffButton extends StatelessWidget {
       StaffButtonKind.primary => (
           AppColors.primary,
           null,
-          StaffText.buttonPrimary,
+          StaffText.of(context).buttonPrimary,
           AppColors.staffOnAccent,
         ),
       StaffButtonKind.secondary => (
           AppColors.staffCard,
           AppColors.staffBorder,
-          StaffText.buttonSecondary,
+          StaffText.of(context).buttonSecondary,
           AppColors.staffTableText,
         ),
       StaffButtonKind.tertiary => (
           AppColors.staffQuiet,
           null,
-          StaffText.buttonTertiary,
+          StaffText.of(context).buttonTertiary,
           AppColors.staffTableText,
         ),
       StaffButtonKind.destructive => (
           AppColors.staffBadText,
           null,
-          StaffText.buttonPrimary,
+          StaffText.of(context).buttonPrimary,
           AppColors.staffOnAccent,
         ),
     };
@@ -205,7 +205,7 @@ class _FilterChip extends StatelessWidget {
         ),
         child: Text(
           label,
-          style: selected ? StaffText.filterChipSelected : StaffText.filterChip,
+          style: selected ? StaffText.of(context).filterChipSelected : StaffText.of(context).filterChip,
           maxLines: 1,
         ),
       ),
@@ -337,10 +337,10 @@ class _SearchField extends StatelessWidget {
             child: TextField(
               controller: controller,
               onChanged: onChanged,
-              style: StaffText.searchHint,
+              style: StaffText.of(context).searchHint,
               decoration: InputDecoration(
                 hintText: hint,
-                hintStyle: StaffText.searchHint,
+                hintStyle: StaffText.of(context).searchHint,
                 border: InputBorder.none,
                 enabledBorder: InputBorder.none,
                 focusedBorder: InputBorder.none,
@@ -378,8 +378,8 @@ class _SelectCell extends StatelessWidget {
               child: Text.rich(
                 TextSpan(
                   children: [
-                    TextSpan(text: field.label, style: StaffText.filterLabel),
-                    TextSpan(text: '  ${field.value}', style: StaffText.filterValue),
+                    TextSpan(text: field.label, style: StaffText.of(context).filterLabel),
+                    TextSpan(text: '  ${field.value}', style: StaffText.of(context).filterValue),
                   ],
                 ),
                 maxLines: 1,
