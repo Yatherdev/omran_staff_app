@@ -543,27 +543,42 @@ final employeeQuoteProvider =
       .eq('id', orderId)
       .single().timeout(const Duration(seconds: 20));
 
+  // A request can carry several quotes — one per room. Never assume a
+  // single row: read them all and prefer the accepted version.
   final quotes = await client
       .from('quotes')
-      .select('id, current_version_id')
+      .select('id, current_version_id, created_at')
       .eq('request_id', orderId)
-      .maybeSingle().timeout(const Duration(seconds: 20));
+      .order('created_at')
+      .timeout(const Duration(seconds: 20));
+  final versionIds = <String>[
+    for (final q in quotes)
+      if (q['current_version_id'] != null) q['current_version_id'] as String,
+  ];
   String? versionId;
   String status = 'none';
   String validUntil = '';
-  if (quotes != null) {
-    final vid = quotes['current_version_id'] as String?;
-    if (vid != null) {
-      final v = await client
-          .from('quote_versions')
-          .select('id, status, valid_until')
-          .eq('id', vid)
-          .maybeSingle().timeout(const Duration(seconds: 20));
-      if (v != null) {
-        versionId = v['id'] as String;
-        status = v['status'] as String;
-        validUntil = v['valid_until']?.toString() ?? '';
-      }
+  String? vid = versionIds.isEmpty ? null : versionIds.last;
+  if (versionIds.isNotEmpty) {
+    final statuses = await client
+        .from('quote_versions')
+        .select('id, status')
+        .inFilter('id', versionIds)
+        .timeout(const Duration(seconds: 20));
+    for (final s in statuses) {
+      if (s['status'] == 'accepted') vid = s['id'] as String;
+    }
+  }
+  if (vid != null) {
+    final v = await client
+        .from('quote_versions')
+        .select('id, status, valid_until')
+        .eq('id', vid)
+        .maybeSingle().timeout(const Duration(seconds: 20));
+    if (v != null) {
+      versionId = v['id'] as String;
+      status = v['status'] as String;
+      validUntil = v['valid_until']?.toString() ?? '';
     }
   }
   List<Map<String, dynamic>> items = const [];

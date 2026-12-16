@@ -17,7 +17,7 @@ import '../staff_overlays.dart';
 import '../staff_photo_gallery.dart';
 import 'employee_photo_notes_screen.dart';
 import '../staff_scaffold.dart';
-import 'employee_quote_editor_screens.dart';
+import 'employee_quote_builder_screens.dart';
 import 'employee_repository.dart';
 // ---------------------------------------------------------------------------
 // E-05 معاينة الطلب
@@ -380,7 +380,7 @@ class EmployeeReviewSentScreen extends ConsumerWidget {
             StaffButton(
               label: 'كمّل لعرض السعر',
               onPressed: () => Navigator.of(context).push(MaterialPageRoute(
-                builder: (_) => EmployeeQuoteEditorScreen(orderId: orderId),
+                builder: (_) => EmployeeQuoteBuilderScreen(orderId: orderId),
               )),
             ),
             const SizedBox(height: 8),
