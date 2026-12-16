@@ -15,7 +15,7 @@ import '../staff_scaffold.dart';
 import '../staff_toast.dart';
 import 'employee_flow_screens.dart';
 import 'employee_orders_screen.dart' show EmployeeOrderCard;
-import 'employee_quote_editor_screens.dart';
+import 'employee_quote_builder_screens.dart';
 import 'employee_review_screens.dart';
 import 'employee_stages_screens.dart';
 import 'employee_repository.dart';
@@ -258,7 +258,7 @@ class EmployeeOrderHubScreen extends ConsumerWidget {
               icon: Icons.request_quote_outlined,
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute(
-                  builder: (_) => EmployeeQuoteEditorScreen(orderId: orderId),
+                  builder: (_) => EmployeeQuoteBuilderScreen(orderId: orderId),
                 ),
               ),
             ),
