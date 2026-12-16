@@ -43,6 +43,7 @@ final staffDbTickProvider = StreamProvider<int>((ref) async* {
     'complaints',
     'bookings',
     'staff_members',
+    'staff_password_reset_requests',
   ];
 
   var channel = client.channel('staff-db-tick');

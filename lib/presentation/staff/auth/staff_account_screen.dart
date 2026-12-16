@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../data/auth_repository.dart';
 import '../../theme/colors.dart';
@@ -8,6 +9,7 @@ import '../manager/manager_more_repository.dart';
 import '../staff_scaffold.dart';
 import '../staff_controls.dart';
 import '../staff_data_display.dart';
+import '../staff_toast.dart';
 import 'staff_session.dart';
 
 /// M-08: الملف والحساب — read-only except password (wired in a later
@@ -19,6 +21,7 @@ class StaffAccountScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final session = ref.watch(staffSessionProvider).valueOrNull;
     final config = ref.watch(appConfigProvider).valueOrNull ?? const {};
+    final resetReq = ref.watch(myOpenResetRequestProvider).valueOrNull;
     final name = session?.fullName.isNotEmpty == true
         ? session!.fullName
         : 'موظف عمران';
@@ -115,6 +118,20 @@ class StaffAccountScreen extends ConsumerWidget {
                 StaffKeyValue(label: 'الوضع الليلي', value: ''),
               ],
             ),
+            const SizedBox(height: 16),
+            if (resetReq != null)
+              const StaffNote(
+                kind: StaffNoteKind.green,
+                text: 'طلبت إعادة تعيين الرقم السري — مستني المدير',
+              )
+            else
+              StaffButton(
+                label: 'نسيت الرقم السري؟',
+                kind: StaffButtonKind.tertiary,
+                onPressed: session == null
+                    ? null
+                    : () => _requestReset(context, ref, session.userId),
+              ),
             const SizedBox(height: 24),
             StaffButton(
               label: 'تسجيل الخروج',
@@ -127,6 +144,31 @@ class StaffAccountScreen extends ConsumerWidget {
         )],
       ),
     );
+  }
+
+  /// الموظف بيسجّل طلب إعادة تعيين لنفسه — طلب مفتوح واحد بس لكل موظف.
+  static Future<void> _requestReset(
+      BuildContext context, WidgetRef ref, String userId) async {
+    try {
+      await Supabase.instance.client
+          .from('staff_password_reset_requests')
+          .insert({
+            'profile_id': userId,
+            'requested_by': userId,
+            'reason': 'طلب من صفحة الحساب',
+          })
+          .timeout(const Duration(seconds: 20));
+    } catch (_) {
+      // غالبًا فيه طلب مفتوح بالفعل — الـ invalidate هيوري الحالة الصح.
+    }
+    ref.invalidate(myOpenResetRequestProvider);
+    if (context.mounted) {
+      staffToast(
+        context,
+        'وصل طلبك للمدير، وهو هيظبطلك رقم سري جديد',
+        kind: StaffToastKind.ok,
+      );
+    }
   }
 
   static String _cfg(Map<String, dynamic> c, String key) {

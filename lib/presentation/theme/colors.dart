@@ -172,6 +172,12 @@ abstract final class AppColors {
   static const Color staffBlueChipFill = Color(0xFFEEF2F7);
   static const Color staffBlueChipText = Color(0xFF3A4E6B);
 
+  /// Action CTA + badge orange measured from the approved reference.
+  static const Color staffCta = Color(0xFFC46A34);
+  static const Color staffCtaPressed = Color(0xFFB0511F);
+  static const Color staffBadgeOrangeFill = Color(0xFFFBEDE1);
+  static const Color staffBadgeOrangeText = Color(0xFFB0511F);
+
   /// Selected table row fill #FAF5EE.
   static const Color staffSelectedFill = Color(0xFFFAF5EE);
 

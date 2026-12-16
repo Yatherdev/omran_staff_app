@@ -231,14 +231,12 @@ class OrderPhoto {
     required this.path,
     required this.kind,
     this.note,
-    this.annotations = const [],
   });
 
   final String id;
   final String path;
   final String kind;
   final String? note;
-  final List<Map<String, dynamic>> annotations;
 
   String get caption {
     final kindAr = switch (kind) {
@@ -377,7 +375,7 @@ final employeeOrderDetailProvider =
 
   final photoRows = await client
       .from('request_photos')
-      .select('id, storage_path, kind, note, sort, created_at, annotations')
+      .select('id, storage_path, kind, note, sort, created_at, room_id')
       .eq('request_id', id)
       .order('sort')
       .order('created_at')
@@ -389,10 +387,6 @@ final employeeOrderDetailProvider =
         path: r['storage_path'] as String? ?? '',
         kind: r['kind'] as String? ?? 'reference',
         note: r['note'] as String?,
-        annotations: [
-          for (final a in ((r['annotations'] as List?) ?? const []))
-            Map<String, dynamic>.from(a as Map),
-        ],
       ),
   ].where((p) => p.path.isNotEmpty).toList();
 
