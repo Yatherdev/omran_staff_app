@@ -4,8 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'core/env.dart';
+import 'core/theme/app_theme.dart' as token_theme;
+import 'core/theme/responsive.dart';
 import 'presentation/staff/staff_router.dart';
-import 'presentation/theme/staff_type.dart';
 
 /// Omran staff app — مدير / موظف / إنتاج / مسؤول الموارد.
 /// Same Supabase project and migrations as the customer app; the
@@ -27,10 +28,11 @@ class OmranStaffApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(staffRouterProvider);
+    final sizes = Sizes.fromView(context);
     return MaterialApp.router(
       title: 'عمران — الموظفين',
       debugShowCheckedModeBanner: false,
-      theme: buildStaffTheme(),
+      theme: token_theme.buildStaffTheme(sizes),
       locale: const Locale('ar'),
       supportedLocales: const [Locale('ar'), Locale('en')],
       localizationsDelegates: const [
