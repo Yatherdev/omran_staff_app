@@ -1,30 +1,13 @@
 // =============================================================================
-// «الدبابيس على الصور» + شيت «دبوس جديد» — شاشة الموظف (خطوة ٦ في برومبت التصميم)
+// «الدبابيس على الصور» + شيت «دبوس جديد».
 //
-// مكان الملف في المستودع:
-//   lib/presentation/staff/employee/employee_photo_notes_screen.dart
-//   (بيستبدل الشاشة القديمة اللي كانت بتقرا العمود photo.annotations)
+// البنية: الشاشة + الحالة في الملف ده، وأجزاء العرض في
+// employee_photo_notes_pins.dart (part). بيانات الدبابيس والـprovider
+// في employee_repository.dart (employee_repository_pins.dart).
 //
-// بيعتمد على اللي موجود في المستودع (مش بيعيد بناءه):
-//   AppColors (theme/colors.dart) · AppSpacing (theme/spacing.dart)
-//   StaffText (theme/staff_type.dart) · StaffMetrics (staff/staff_metrics.dart)
-//   StaffScaffold / StaffBody / StaffIconButton (staff/staff_scaffold.dart)
-//   StaffCard (staff/staff_data_display.dart)
-//   StaffLoadingTable / StaffEmptyState / StaffErrorState / StaffOfflineStrip
-//     (staff/staff_feedback.dart)
-//   StaffButton / StaffButtonKind (staff/staff_controls.dart)
-//   staffShowSheet (staff/staff_overlays.dart)
-//   staffToast / StaffToastKind / staffErrorMessage (staff/staff_toast.dart)
-//   staffSignedUrlProvider / staffPhotoKey (staff/staff_photo_gallery.dart)
-//   authStateProvider (data/auth_repository.dart) · staffDbTickProvider (staff/staff_realtime.dart)
-//   formatNumberAr / formatDateAr / formatTimeAr / formatCountAr (core/formatters.dart)
-//   requestStatusAr (staff/staff_labels.dart) · AppImage (widgets/app_image.dart)
-//
-// ملحوظة واحدة قبل التشغيل: الشاشة بتستخدم توكِنز §2 اللي بتتضاف مرة واحدة في
-// colors.dart في خطوة ٣. لو لسه مش موجودة، ضيف التلاتة دول وبس:
-//   static const Color staffCta = Color(0xFFC46A34);
-//   static const Color staffBadgeOrangeFill = Color(0xFFFBEDE1);
-//   static const Color staffBadgeOrangeText = Color(0xFFB0511F);
+// التوكنات من core/theme/theme.dart: AppColors · AppSpace · StaffText.of(context)
+// · StaffMetrics. الويدجتس المشتركة من staff_scaffold / staff_data_display /
+// staff_feedback / staff_controls / staff_overlays / staff_photo_gallery.
 // =============================================================================
 
 import 'dart:math';
@@ -61,7 +44,7 @@ part 'employee_photo_notes_pins.dart';
 
 /// دبوس مرقّم على الصورة: دايرة ٢٨، خلفية cameraSurface ٩٢٪، حلقة ٢ staffCard.
 ///
-/// TODO(repo §12.6): مكانه employee_units_widgets.dart مع باقي الويدجتس المشتركة.
+/// TODO: place it in the shared widget library (staff_data_display.dart) with the other status badges.
 class PinDot extends StatelessWidget {
   const PinDot({super.key, required this.number});
 

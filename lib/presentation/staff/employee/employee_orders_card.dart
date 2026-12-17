@@ -240,7 +240,7 @@ TextStyle _stripQuiet(BuildContext context) =>
 TextStyle _stripAmount(BuildContext context) =>
     StaffText.of(context).s(12, FontWeight.w700, AppColors.heading);
 
-/// شريط الفلوس — بيتغير حسب المرحلة (قسم ٤ في البرومبت).
+/// شريط الفلوس — بيتغير حسب المرحلة (قسم الفلوس في تصميم الشاشة).
 class _MoneyStrip extends StatelessWidget {
   const _MoneyStrip({required this.order});
 

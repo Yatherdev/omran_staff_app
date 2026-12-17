@@ -1,28 +1,12 @@
-// شاشة «قائمة الطلبات» (الرئيسية للموظف) — الخطوة ٣ في ملف البرومبت.
+// شاشة «قائمة الطلبات» (الرئيسية للموظف).
 //
-// مكانها في المستودع:
-//   lib/presentation/staff/employee/employee_orders_screen.dart
+// البنية: الشاشة + هيدر/تابs + كارت الطلب + الكارت القديم في ملفات part
+// (employee_orders_chrome / _card / _legacy). البيانات والـproviders
+// في employee_repository.dart (المجلس employee_repository_board.dart).
 //
-// بتعتمد على اللي موجود في المستودع:
-//   AppColors · AppSpacing · StaffText · StaffMetrics · StaffBreakpoints
-//   StaffIconButton (staff_scaffold.dart) · StaffCard (staff_data_display.dart)
-//   StaffEmptyState · StaffErrorState · StaffLoadingTable (staff_feedback.dart)
-//   formatNumberAr · formatEgpAr · formatDateAr · formatTimeAr · toArabicDigits (core/formatters.dart)
-//   journeyBudgetAr (staff_journey_v2.dart) · requestStatusAr · bookingKindAr (staff_labels.dart)
-//   authStateProvider (data/auth_repository.dart) · staffDbTickProvider (staff_realtime.dart)
-//
-// حاجة واحدة قبل التشغيل: البرتقالي اللي في التصميم (قسم ٢ من البرومبت) لسه
-// مش موجود في theme/colors.dart، بيتضاف مرة واحدة هناك وبعدها الكود ده يشتغل:
-//   static const Color staffCta = Color(0xFFC46A34);
-//   static const Color staffBadgeOrangeFill = Color(0xFFFBEDE1);
-//   static const Color staffBadgeOrangeText = Color(0xFFB0511F);
-//
-// ملاحظة تانية: الودجتس المشتركة (_StatusBadge · _MoneyStrip · _QuietLine · _ActionBar)
-// مكانها الطبيعي employee_units_widgets.dart حسب قسم ٩.١ و١٢.٦، وحطّيتها هنا
-// لأن التسليم ملف واحد.
-//
-// ملاحظة تالتة: StaffScaffold بيقبل StaffAppBar بس، والشاشة دي محتاجة عدّاد
-// «٩ طلبات» جوه سطر العنوان، فبنستخدم Scaffold عادي بنفس إعدادات StaffScaffold.
+// التوكنات من core/theme/theme.dart: AppColors · AppSpace · StaffText.of(context)
+// · StaffMetrics · StaffBreakpoints. الويدجتس المشتركة من
+// staff_scaffold / staff_data_display / staff_feedback / staff_controls.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
