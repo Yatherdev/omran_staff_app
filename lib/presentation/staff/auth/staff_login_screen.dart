@@ -241,12 +241,12 @@ class _StaffLoginScreenState extends ConsumerState<StaffLoginScreen> {
                 ],
               ),
               const SizedBox(height: 24),
-              const Center(
+              Center(
                 child: Text(
                   'الإصدار ٢٫١ · بناء ٢١٤',
                   style: TextStyle(
                     fontFamily: 'IBMPlexSansArabic',
-                    fontSize: 11,
+                    fontSize: context.sizes.f(11),
                     color: AppColors.staffLabel,
                   ),
                 ),
@@ -266,8 +266,8 @@ class _StaffLoginScreenState extends ConsumerState<StaffLoginScreen> {
                       padding: const EdgeInsets.only(top: 6),
                       child: Text(
                         'كود: $_gateCode',
-                        style: const TextStyle(
-                          fontSize: 10,
+                        style: TextStyle(
+                          fontSize: context.sizes.f(10),
                           color: AppColors.staffLabel,
                         ),
                       ),
@@ -339,12 +339,12 @@ class _StaffLoginScreenState extends ConsumerState<StaffLoginScreen> {
                 ],
               ),
               const SizedBox(height: 24),
-              const Center(
+              Center(
                 child: Text(
                   'لو عندك حساب عميل بنفس البريد، كلّم المدير يظبطلك الحساب.',
                   style: TextStyle(
                     fontFamily: 'IBMPlexSansArabic',
-                    fontSize: 11.5,
+                    fontSize: context.sizes.f(11.5),
                     color: AppColors.staffLabel,
                   ),
                 ),

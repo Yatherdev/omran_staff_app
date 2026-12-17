@@ -286,11 +286,11 @@ class _EmployeeChatScreenState extends ConsumerState<EmployeeChatScreen>
                                       CrossAxisAlignment.start,
                                   children: [
                                     if (isInternal)
-                                      const Text('داخلية · مش بتوصل للعميل',
+                                      Text('داخلية · مش بتوصل للعميل',
                                           style: TextStyle(
                                               fontFamily:
                                                   'IBMPlexSansArabic',
-                                              fontSize: 10,
+                                              fontSize: context.sizes.f(10),
                                               color: AppColors
                                                   .staffAmberText)),
                                     if (m['media_path'] != null)
@@ -521,7 +521,7 @@ class _OrderConversationCard extends StatelessWidget {
                           toArabicDigits('$unread'),
                           style: StaffText.of(context).statusChip.copyWith(
                             color: AppColors.staffOnAccent,
-                            fontSize: 10,
+                            fontSize: context.sizes.f(10),
                           ),
                         ),
                       ),

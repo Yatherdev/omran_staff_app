@@ -158,9 +158,9 @@ class _ManagerDeliveryReviewScreenState
                 children: [
                   Text('ملاحظاتك', style: StaffText.of(context).cardTitle),
                   const SizedBox(height: 8),
-                  const Text(
+                  Text(
                     'خلّي العميل يوقّع على إيصال الباقي، وصوّر الإيصال مع صور التسليم.',
-                    style: TextStyle(fontFamily: 'IBMPlexSansArabic', fontSize: 13),
+                    style: TextStyle(fontFamily: 'IBMPlexSansArabic', fontSize: context.sizes.f(13)),
                   ),
                   const SizedBox(height: 8),
                   TextField(
