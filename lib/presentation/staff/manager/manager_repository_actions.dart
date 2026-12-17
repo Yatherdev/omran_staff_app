@@ -1,0 +1,157 @@
+part of 'manager_repository.dart';
+
+
+// ---------------------------------------------------------------------------
+// Manager actions — RPCs and small writes the manager screens trigger.
+// ---------------------------------------------------------------------------
+
+/// ينشئ حساب موظف («admin_create_staff» — owner-only).
+Future<void> adminCreateStaff({
+  required String email,
+  required String password,
+  required String fullName,
+  required String role,
+  String? employeeCode,
+}) {
+  return Supabase.instance.client
+      .rpc('admin_create_staff', params: {
+        'p_email': email,
+        'p_password': password,
+        'p_full_name': fullName,
+        'p_role': role,
+        'p_employee_code': employeeCode,
+      })
+      .timeout(const Duration(seconds: 20));
+}
+
+/// يحدّث حساب موظف («admin_update_staff»).
+Future<void> adminUpdateStaff({
+  required String profileId,
+  required String fullName,
+  String? email,
+  String? password,
+  required String employeeCode,
+  String? phone,
+  List<String>? roles,
+}) {
+  return Supabase.instance.client
+      .rpc('admin_update_staff', params: {
+        'p_profile_id': profileId,
+        'p_full_name': fullName,
+        'p_email': email,
+        'p_password': password,
+        'p_employee_code': employeeCode,
+        'p_phone': phone,
+        'p_roles': roles,
+      })
+      .timeout(const Duration(seconds: 20));
+}
+
+/// يفعّل/يعطّل حساب موظف.
+Future<void> staffSetMemberActive(String profileId, bool active) {
+  return Supabase.instance.client
+      .from('staff_members')
+      .update({'is_active': active})
+      .eq('profile_id', profileId)
+      .timeout(const Duration(seconds: 20));
+}
+
+/// يلاقي طلب برقم الطلب.
+Future<Map<String, dynamic>?> managerFindRequestByOrderNumber(
+    String orderNumber) async {
+  final req = await Supabase.instance.client
+      .from('requests')
+      .select('id, order_number')
+      .eq('order_number', orderNumber)
+      .maybeSingle()
+      .timeout(const Duration(seconds: 20));
+  return req == null ? null : Map<String, dynamic>.from(req);
+}
+
+/// الدفعات المدفوعة لطلب («order_payments» بـ state = paid).
+Future<List<Map<String, dynamic>>> managerPaidPaymentsForRequest(
+    String requestId) async {
+  final rows = await Supabase.instance.client
+      .from('order_payments')
+      .select('id, kind, amount_egp, state')
+      .eq('request_id', requestId)
+      .eq('state', 'paid')
+      .timeout(const Duration(seconds: 20));
+  return [
+    for (final r in rows as List) Map<String, dynamic>.from(r as Map),
+  ];
+}
+
+/// يسجّل استرداد على دفعة مدفوعة.
+Future<void> managerInsertRefund({
+  required String paymentId,
+  required double amount,
+  required String reason,
+  required String createdBy,
+}) {
+  return Supabase.instance.client.from('order_refunds').insert({
+        'payment_id': paymentId,
+        'amount_egp': amount,
+        'reason': reason,
+        'created_by': createdBy,
+      }).timeout(const Duration(seconds: 20));
+}
+
+/// يعلّم دفعة كمدفوعة («staff_mark_payment_paid»).
+Future<void> staffMarkPaymentPaid({
+  required String paymentId,
+  required String method,
+}) {
+  return Supabase.instance.client.rpc('staff_mark_payment_paid', params: {
+    'p_payment_id': paymentId,
+    'p_method': method,
+  });
+}
+
+/// يأكّد أو يلغي حجز («staff_confirm_booking»).
+Future<void> staffConfirmBooking({
+  required String bookingId,
+  required bool confirm,
+}) {
+  return Supabase.instance.client.rpc('staff_confirm_booking', params: {
+    'p_booking_id': bookingId,
+    'p_confirm': confirm,
+  });
+}
+
+/// يراجع تسليم غير مدفوع («staff_review_unpaid_delivery»).
+Future<void> staffReviewUnpaidDelivery({
+  required String deliveryId,
+  required String notes,
+}) {
+  return Supabase.instance.client.rpc('staff_review_unpaid_delivery', params: {
+    'p_delivery_id': deliveryId,
+    'p_notes': notes,
+  });
+}
+
+/// ينقل حالة الطلب («transition_request_status»).
+Future<void> staffTransitionRequestStatus({
+  required String requestId,
+  required String to,
+  String? reason,
+}) {
+  return Supabase.instance.client.rpc('transition_request_status', params: {
+    'p_request_id': requestId,
+    'p_to': to,
+    'p_reason': reason,
+  });
+}
+
+/// يقفل طلب استرجاع كلمة سر («resolve_password_reset»).
+Future<void> resolvePasswordReset({
+  required String requestId,
+  required String newPassword,
+}) {
+  return Supabase.instance.client
+      .rpc<dynamic>('resolve_password_reset', params: {
+        'p_request_id': requestId,
+        'p_new_password': newPassword,
+      })
+      .timeout(const Duration(seconds: 20));
+}

@@ -1,0 +1,253 @@
+part of 'employee_repository.dart';
+
+// ---------------------------------------------------------------------------
+// Order flow provider (contract + payments + delivery)
+// ---------------------------------------------------------------------------
+
+class OrderFlow {
+  const OrderFlow({
+    required this.contract,
+    required this.payments,
+    required this.proofs,
+    required this.delivery,
+    required this.depositPercent,
+  });
+  final Map<String, dynamic>? contract;
+  final List<Map<String, dynamic>> payments;
+  final List<Map<String, dynamic>> proofs;
+  final Map<String, dynamic>? delivery;
+  final int depositPercent;
+}
+
+final orderFlowProvider =
+    FutureProvider.family<OrderFlow, String>((ref, orderId) async {
+  ref.watch(authStateProvider);
+  ref.watch(staffDbTickProvider);
+  final client = Supabase.instance.client;
+  final results = await Future.wait<dynamic>([
+    client.from('order_contracts').select().eq('request_id', orderId).maybeSingle(),
+    client.from('order_payments').select().eq('request_id', orderId),
+    client.from('payment_proofs').select().order('created_at', ascending: false),
+    client.from('deliveries').select().eq('request_id', orderId).maybeSingle(),
+    client.from('app_config').select('value').eq('key', 'payment_deposit_percent').maybeSingle(),
+  ]);
+  var deposit = 40;
+  try {
+    final v = results[4];
+    if (v is Map && v['value'] != null) {
+      deposit = int.tryParse(v['value'].toString().replaceAll('"', '')) ?? 40;
+    }
+  } catch (_) {}
+  // payment_proofs has no request_id — filter via payment ids
+  final payIds = [
+    for (final p in results[1] as List) (p as Map)['id'] as String,
+  ];
+  final proofs = payIds.isEmpty
+      ? <Map<String, dynamic>>[]
+      : [
+          for (final p in await client
+              .from('payment_proofs')
+              .select()
+              .inFilter('payment_id', payIds)
+              .order('created_at', ascending: false) as List)
+            Map<String, dynamic>.from(p as Map),
+        ];
+  return OrderFlow(
+    contract: results[0] as Map<String, dynamic>?,
+    payments: [for (final p in results[1] as List) Map<String, dynamic>.from(p as Map)],
+    proofs: proofs,
+    delivery: results[3] as Map<String, dynamic>?,
+    depositPercent: deposit,
+  );
+});
+
+// ---------------------------------------------------------------------------
+// Conversation / complaints / notifications providers
+// ---------------------------------------------------------------------------
+/// Conversation for a request (type='request'), created lazily.
+final requestConversationProvider =
+    FutureProvider.family<Map<String, dynamic>?, String>((ref, orderId) async {
+  ref.watch(authStateProvider);
+  ref.watch(staffDbTickProvider);
+  final client = Supabase.instance.client;
+  var conv = await client
+      .from('conversations')
+      .select('id, status, rating, rated_at')
+      .eq('request_id', orderId)
+      .eq('type', 'request')
+      .maybeSingle().timeout(const Duration(seconds: 20));
+  if (conv == null) {
+    // الـRPC بيرجع uuid (نص)، مش صف — تحويله لـMap كان بيوقع الشات.
+    final created = await client.rpc('ensure_request_conversation',
+        params: {'p_request_id': orderId}).timeout(const Duration(seconds: 20));
+    if (created == null) return null;
+    conv = {'id': created.toString(), 'status': 'open'};
+  }
+  if (conv['id'] == null) return null;
+  final id = conv['id'].toString();
+  final msgs = await client
+      .from('messages')
+      .select('id, sender_id, kind, body, media_path, internal, created_at, '
+          'read_at')
+      .eq('conversation_id', id)
+      .order('created_at').timeout(const Duration(seconds: 20));
+  return {'id': id, 'status': conv['status'], 'messages': msgs};
+});
+
+/// E-24: محادثة واحدة لكل طلب (مش لكل شخص).
+///
+/// كل صف طلب: رقمه واسمه، العميل، الخبير المسؤول، آخر رسالة، وعدد رسايل
+/// العميل اللي لسه مقروءتش. الرسايل الداخلية مش محسوبة ولا بتظهر.
+final employeeConversationsProvider =
+    FutureProvider<List<Map<String, dynamic>>>((ref) async {
+  ref.watch(authStateProvider);
+  ref.watch(staffDbTickProvider);
+  final client = Supabase.instance.client;
+  final reqs = await client
+      .from('requests')
+      .select('id, order_number, status, customer_id, assigned_expert_id, '
+          'created_at, categories(name_ar)')
+      .eq('draft', false)
+      .order('created_at', ascending: false)
+      .timeout(const Duration(seconds: 20));
+  final rows = [for (final r in reqs as List) Map<String, dynamic>.from(r as Map)];
+  if (rows.isEmpty) return const [];
+  final ids = [for (final r in rows) r['id'] as String];
+
+  final convs = await client
+      .from('conversations')
+      .select('id, request_id, status, updated_at')
+      .inFilter('request_id', ids)
+      .eq('type', 'request')
+      .order('updated_at', ascending: false)
+      .timeout(const Duration(seconds: 20));
+  final convByRequest = <String, Map<String, dynamic>>{};
+  for (final c in convs as List) {
+    final m = Map<String, dynamic>.from(c as Map);
+    convByRequest[m['request_id'] as String] = m;
+  }
+
+  // أسماء العملاء والخبراء في قراءة واحدة لكل نوع.
+  final peopleIds = <String>{
+    for (final r in rows)
+      if (r['customer_id'] != null) r['customer_id'] as String,
+    for (final r in rows)
+      if (r['assigned_expert_id'] != null) r['assigned_expert_id'] as String,
+  };
+  final names = <String, String>{};
+  if (peopleIds.isNotEmpty) {
+    final profiles = await client
+        .from('profiles')
+        .select('id, full_name')
+        .inFilter('id', peopleIds.toList())
+        .timeout(const Duration(seconds: 20));
+    for (final p in profiles as List) {
+      final m = p as Map;
+      final name = (m['full_name'] as String?)?.trim() ?? '';
+      if (name.isNotEmpty) names[m['id'] as String] = name;
+    }
+  }
+
+  final out = <Map<String, dynamic>>[];
+  for (final r in rows) {
+    final conv = convByRequest[r['id']];
+    if (conv == null) continue; // طلب لسه مفتحش محادثة
+    final conversationId = conv['id'] as String;
+    final customerId = r['customer_id'] as String?;
+
+    final last = await client
+        .from('messages')
+        .select('body, created_at, kind, internal')
+        .eq('conversation_id', conversationId)
+        .eq('internal', false)
+        .order('created_at', ascending: false)
+        .limit(1)
+        .maybeSingle()
+        .timeout(const Duration(seconds: 20));
+
+    var unread = 0;
+    if (customerId != null) {
+      final res = await client
+          .from('messages')
+          .select('id')
+          .eq('conversation_id', conversationId)
+          .eq('sender_id', customerId)
+          .isFilter('read_at', null)
+          .count(CountOption.exact)
+          .timeout(const Duration(seconds: 20));
+      unread = res.count;
+    }
+
+    out.add({
+      'id': conversationId,
+      'request_id': r['id'],
+      'status': conv['status'],
+      'updated_at': conv['updated_at'],
+      'order_number': r['order_number'],
+      'order_title': (r['categories'] as Map?)?['name_ar'] ?? 'طلب',
+      'order_status': r['status'],
+      'customer_name': customerId == null ? null : names[customerId],
+      'expert_name': r['assigned_expert_id'] == null
+          ? null
+          : names[r['assigned_expert_id'] as String],
+      'last_body': last?['body'],
+      'last_kind': last?['kind'],
+      'last_at': last?['created_at'],
+      'unread': unread,
+    });
+  }
+  return out;
+});
+
+/// E-22: complaints on my orders.
+final employeeComplaintsProvider =
+    FutureProvider<List<Map<String, dynamic>>>((ref) async {
+  ref.watch(authStateProvider);
+  ref.watch(staffDbTickProvider);
+  final client = Supabase.instance.client;
+  final rows = await client
+      .from('complaints')
+      .select('id, kind, order_number, description, status, created_at, staff_note')
+      .order('created_at', ascending: false)
+      .limit(50).timeout(const Duration(seconds: 20));
+  return [for (final r in rows as List) Map<String, dynamic>.from(r as Map)];
+});
+
+/// E-26: my notifications.
+final employeeNotificationsProvider =
+    FutureProvider<List<Map<String, dynamic>>>((ref) async {
+  ref.watch(authStateProvider);
+  ref.watch(staffDbTickProvider);
+  final client = Supabase.instance.client;
+  final uid = client.auth.currentUser?.id;
+  if (uid == null) return const [];
+  final rows = await client
+      .from('notifications')
+      .select('id, type, payload, read_at, created_at')
+      .eq('user_id', uid)
+      .order('created_at', ascending: false)
+      .limit(50).timeout(const Duration(seconds: 20));
+  return [for (final r in rows as List) Map<String, dynamic>.from(r as Map)];
+});
+
+/// E-25: صندوق مهام الموظف — كل المهام المفتوحة من staff_list_tasks.
+final employeeTasksProvider =
+    FutureProvider<List<Map<String, dynamic>>>((ref) async {
+  ref.watch(authStateProvider);
+  ref.watch(staffDbTickProvider);
+  final rows = await Supabase.instance.client
+      .rpc('staff_list_tasks', params: {'p_status': 'open'})
+      .timeout(const Duration(seconds: 20));
+  return [
+    for (final r in rows as List) Map<String, dynamic>.from(r as Map),
+  ];
+});
+
+/// يرجّع الطلب للعميل بسبب مكتوب. الطلب مايتلغيش: حالته بتبقى rejected،
+/// والعميل بيشوف السبب ويعدّل ويبعت تاني.
+Future<void> rejectEmployeeRequest(String requestId, String reason) async {
+  await Supabase.instance.client.rpc<dynamic>('reject_request', params: {
+    'p_request_id': requestId,
+    'p_reason': reason,
+  }).timeout(const Duration(seconds: 20));
+}
