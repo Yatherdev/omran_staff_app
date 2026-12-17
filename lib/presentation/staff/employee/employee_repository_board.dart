@@ -6,7 +6,7 @@ part of 'employee_repository.dart';
 
 String _text(dynamic value) => value == null ? '' : '$value';
 /// صف واحد في قائمة الطلبات — كل حاجة الكارت بيرسمها، من نفس الـquery.
-/// المصادر زي قسم ٣ في البرومبت: requests · profiles · categories · quotes ·
+/// المصادر من نفس مصادر البيانات: requests · profiles · categories · quotes ·
 /// quote_versions · order_payments · order_contracts · request_status_history ·
 /// tasks · bookings · order_stages.
 class EmployeeOrderRow {

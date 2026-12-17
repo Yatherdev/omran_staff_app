@@ -1,11 +1,12 @@
-// شاشة الطلب بنظام الوحدات — الشاشة ٢ في تطبيق الموظفين.
-// الملف في المستودع: lib/presentation/staff/employee/employee_order_detail_screen.dart
-// بتعتمد على اللي موجود في المستودع: StaffScaffold · StaffBody · StaffIconButton ·
-// StaffLtr · StaffLoadingTable · StaffErrorState · StaffEmptyState · StaffButton ·
-// StaffButtonRow · StaffRemotePhotoGrid · StaffPhotoSlot · staffShowSheet ·
-// staffToast · staffErrorMessage · StaffMetrics · StaffText · AppColors ·
-// AppSpacing · formatNumberAr · formatEgpAr · formatDateAr · formatTimeAr ·
-// toArabicDigits · ltrIsolate · journeyBudgetAr · rejectEmployeeRequest.
+// شاشة الطلب بنظام الوحدات.
+//
+// البنية: الشاشة + _OrderBody في الملف ده، والأقسام في ملفات part
+// (employee_order_detail_header / _units / _bar / _reject). البيانات
+// والـproviders في employee_repository.dart.
+//
+// التوكنات من core/theme/theme.dart: AppColors · AppSpace · StaffText.of(context)
+// · StaffMetrics. النصوص والتواريخ من core/formatters.dart.
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

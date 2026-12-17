@@ -89,9 +89,6 @@ DateTime? _parsePinTime(String? raw) {
 
 /// دبابيس الوحدة: قراءة واحدة من `request_photo_annotations` + استعلام واحد
 /// لأسماء الكتّاب. الشاشة مبتحاولش تقرا العمود annotations خالص (§6.2).
-///
-/// TODO(repo §12.1): البروفايدر ده مكانه employee_repository.dart — اتنقل هناك
-/// مع باقي بروفايدرات الموظف.
 final unitPinsProvider =
     FutureProvider.family<UnitPinsData, String>((ref, unitKey) async {
   ref.watch(authStateProvider);

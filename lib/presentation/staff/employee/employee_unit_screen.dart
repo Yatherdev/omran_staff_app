@@ -1,31 +1,12 @@
-// صفحة الوحدة — شاشة الموظف رقم ٣ (الخطوة ٥ في ملف البرومبت).
-// الملف في المستودع: lib/presentation/staff/employee/employee_unit_screen.dart
-// المرجع البصري: omran-unit-page.png (نفس الترتيب: هيدر ← صور ← مواصفات ← ملاحظات ← مالية ← شريط سفلي).
+// صفحة الوحدة — شاشة الموظف لعرض وحدة واحدة من طلب.
 //
-// بيستخدم من المستودع (من غير أي نسخة تانية منهم):
-//   AppColors / AppSpacing / StaffMetrics / StaffText — الtheme
-//   StaffScaffold, StaffBody, StaffIconButton, StaffBreakpoints — staff_scaffold.dart / staff_metrics.dart
-//   StaffCard, StaffSectionHeader — staff_data_display.dart
-//   StaffButton, StaffButtonRow — staff_controls.dart
-//   StaffLoadingTable, StaffErrorState, StaffEmptyState — staff_feedback.dart
-//   StaffPhotoViewerScreen, staffSignedUrlProvider, staffPhotoKey — staff_photo_gallery.dart
-//   staffToast — staff_toast.dart
-//   AppImage — widgets/app_image.dart
-//   formatNumberAr, formatEgpAr — core/formatters.dart
-//   buildRequestFieldGroups — staff_journey_v2.dart
-//   authStateProvider — data/auth_repository.dart
-//   staffDbTickProvider — staff_realtime.dart
-//   EmployeeQuoteEditorScreen — employee_quote_editor_screens.dart
+// البنية: الشاشة + الحالة في الملف ده، والأقسام في
+// employee_unit_header.dart / employee_unit_photos.dart (parts).
+// البيانات والـprovider (employeeUnitProvider) في
+// employee_repository.dart (employee_repository_unit_detail.dart).
 //
-// محتاج حاجتين قبل ما يترجم:
-//   ١) الأربع ألوان اللي في §2 من ملف البرومبت لسه مش في theme/colors.dart.
-//      ضيفهم جوه AppColors مرة واحدة وبعدها الملف ده بيشتغل زي ما هو:
-//        static const Color staffCta = Color(0xFFC46A34);
-//        static const Color staffCtaPressed = Color(0xFFB0511F);
-//        static const Color staffBadgeOrangeFill = Color(0xFFFBEDE1);
-//        static const Color staffBadgeOrangeText = Color(0xFFB0511F);
-//   ٢) الprovider اللي تحت مكتوب هنا مؤقتًا. §11.1 عايزه في
-//      employee_repository.dart — انقله زي ما هو لما الشاشة تتسلم.
+// التوكنات من core/theme/theme.dart: AppColors · AppSpace · StaffText.of(context)
+// · StaffMetrics · StaffBreakpoints. النصوص من core/formatters.dart.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -47,7 +28,7 @@ import 'employee_repository.dart';
 part 'employee_unit_header.dart';
 part 'employee_unit_photos.dart';
 
-/// المسافة بين الصور في الشبكة (§11.3.1). مش في AppSpacing، فهي ثابت هنا.
+/// المسافة بين الصور في شبكة الوحدة. مفيش قيمة مطابقة في AppSpace، فهي ثابت هنا.
 const double _photoGap = 10;
 
 /// مفتاح الوحدة: الطلب + صف request_rooms.
