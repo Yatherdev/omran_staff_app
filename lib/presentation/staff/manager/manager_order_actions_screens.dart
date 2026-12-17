@@ -120,15 +120,13 @@ class _ManagerStatusChangeScreenState
                   : () async {
                       setState(() => _busy = true);
                       try {
-                        await Supabase.instance.client.rpc(
-                            'transition_request_status',
-                            params: {
-                              'p_request_id': widget.orderId,
-                              'p_to': _to,
-                              'p_reason': _reason.text.trim().isEmpty
-                                  ? null
-                                  : _reason.text.trim(),
-                            });
+                        await staffTransitionRequestStatus(
+                            requestId: widget.orderId,
+                            to: _to!,
+                            reason: _reason.text.trim().isEmpty
+                                ? null
+                                : _reason.text.trim(),
+                          );
                         ref.invalidate(managerOrderProvider(widget.orderId));
                         ref.invalidate(managerOrdersProvider);
                         if (context.mounted) Navigator.of(context).pop();
@@ -221,14 +219,12 @@ class _ManagerRejectScreenState
               : () async {
                   setState(() => _busy = true);
                   try {
-                    await Supabase.instance.client.rpc(
-                        'transition_request_status',
-                        params: {
-                          'p_request_id': widget.orderId,
-                          'p_to': 'cancelled',
-                          'p_reason':
+                    await staffTransitionRequestStatus(
+                          requestId: widget.orderId,
+                          to: 'cancelled',
+                          reason:
                               '$_reason${_note.text.trim().isEmpty ? '' : ' — ${_note.text.trim()}'}',
-                        });
+                        );
                     ref.invalidate(managerOrdersProvider);
                     if (context.mounted) Navigator.of(context).pop();
                   } catch (e) {

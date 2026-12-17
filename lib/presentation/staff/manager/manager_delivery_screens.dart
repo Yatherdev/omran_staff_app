@@ -10,6 +10,7 @@ import '../staff_data_display.dart';
 import '../staff_feedback.dart';
 import '../staff_scaffold.dart';
 import 'manager_followup_repository.dart';
+import 'manager_repository.dart';
 
 import '../staff_toast.dart';
 // ---------------------------------------------------------------------------
@@ -187,12 +188,10 @@ class _ManagerDeliveryReviewScreenState
                       : () async {
                           setState(() => _busy = true);
                           try {
-                            await Supabase.instance.client.rpc(
-                                'staff_review_unpaid_delivery',
-                                params: {
-                                  'p_delivery_id': widget.deliveryId,
-                                  'p_notes': _notes.text.trim(),
-                                });
+                            await staffReviewUnpaidDelivery(
+                                deliveryId: widget.deliveryId,
+                                notes: _notes.text.trim(),
+                              );
                             ref.invalidate(managerDeliveriesProvider);
                             if (context.mounted) Navigator.of(context).pop();
                           } catch (e) {

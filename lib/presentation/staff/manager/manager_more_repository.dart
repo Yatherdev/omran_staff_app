@@ -177,3 +177,23 @@ final myOpenResetRequestProvider =
       .timeout(const Duration(seconds: 20));
   return row == null ? null : Map<String, dynamic>.from(row);
 });
+
+/// الموظف بيسجّل طلب إعادة تعيين لنفسه — طلب مفتوح واحد بس لكل موظف.
+Future<void> requestOwnPasswordReset(String profileId) {
+  return Supabase.instance.client
+      .from('staff_password_reset_requests')
+      .insert({
+        'profile_id': profileId,
+        'requested_by': profileId,
+        'reason': 'طلب من صفحة الحساب',
+      })
+      .timeout(const Duration(seconds: 20));
+}
+
+/// «نسيت الرقم السري؟» — RPC بتسجّل الطلب من غير جلسة وبترجّع
+/// نفس الرد دايماً عشان محدش يعرف مين موظف ومين لأ.
+Future<void> requestPasswordResetByEmail(String email) {
+  return Supabase.instance.client
+      .rpc<dynamic>('request_password_reset', params: {'p_email': email})
+      .timeout(const Duration(seconds: 20));
+}

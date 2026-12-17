@@ -2,11 +2,9 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/formatters.dart';
 import '../../../data/auth_repository.dart';
-import '../../../core/theme/theme.dart';
 import '../../../core/theme/theme.dart';
 import '../staff_async.dart';
 import '../staff_controls.dart';
@@ -157,11 +155,11 @@ class _EmployeeReviewScreenState extends ConsumerState<EmployeeReviewScreen> {
             'saving_egp': int.tryParse(_saving.text.trim()) ?? 0,
         };
       }
-      await Supabase.instance.client.rpc('submit_order_review', params: {
-        'p_request_id': widget.orderId,
-        'p_notes_ar': notes,
-        'p_change': change,
-      });
+      await staffSubmitOrderReview(
+        requestId: widget.orderId,
+        notesAr: notes,
+        change: change,
+      );
       if (mounted) {
         Navigator.of(context).pushReplacement(MaterialPageRoute(
           builder: (_) => EmployeeReviewSentScreen(orderId: widget.orderId),

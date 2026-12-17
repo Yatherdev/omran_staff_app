@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/formatters.dart';
 import '../../../core/theme/theme.dart';
@@ -306,10 +305,7 @@ class ResourcesMaterialScreen extends ConsumerWidget {
     );
     if (ok != true) return;
     try {
-      await Supabase.instance.client
-          .from('material_colors')
-          .delete()
-          .eq('id', colorId).timeout(const Duration(seconds: 20));
+      await deleteMaterialColor(colorId);
       ref.invalidate(resourcesCatalogProvider);
       if (context.mounted) Navigator.of(context).pop();
     } catch (e) {

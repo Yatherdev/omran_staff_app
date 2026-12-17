@@ -1,16 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/formatters.dart';
-import '../../../data/auth_repository.dart';
 import '../../../core/theme/theme.dart';
 import '../staff_async.dart';
 import '../staff_controls.dart';
 import '../staff_data_display.dart';
 import '../staff_feedback.dart';
-import '../staff_realtime.dart';
 import '../staff_scaffold.dart';
+import 'employee_repository.dart';
 import '../staff_toast.dart';
 
 // ---------------------------------------------------------------------------
@@ -32,313 +30,7 @@ import '../staff_toast.dart';
 
 // --- data ----------------------------------------------------------------
 
-class QuoteRoomOption {
-  const QuoteRoomOption({required this.name, this.requestRoomId});
 
-  final String name;
-  final String? requestRoomId;
-}
-
-class QuoteSummary {
-  const QuoteSummary({
-    required this.quoteId,
-    required this.roomName,
-    required this.status,
-    required this.offerNumber,
-    required this.total,
-    required this.versionId,
-  });
-
-  final String quoteId;
-  final String roomName;
-  final String status;
-  final String offerNumber;
-  final double total;
-  final String? versionId;
-
-  bool get isDraft => status == 'draft';
-  String get statusAr => switch (status) {
-        'draft' => 'مسودة',
-        'sent' => 'مرسل',
-        'accepted' => 'معتمد',
-        'rejected' => 'مرفوض',
-        'expired' => 'منتهي',
-        'superseded' => 'مستبدل',
-        'cancelled' => 'ملغي',
-        _ => '—',
-      };
-}
-
-class QuoteBuilderData {
-  const QuoteBuilderData({
-    required this.requestId,
-    required this.orderNumber,
-    required this.customerName,
-    required this.rooms,
-    required this.quotes,
-  });
-
-  final String requestId;
-  final String orderNumber;
-  final String customerName;
-  final List<QuoteRoomOption> rooms;
-  final List<QuoteSummary> quotes;
-}
-
-class QuoteDraftItem {
-  QuoteDraftItem({
-    this.title = '',
-    this.pricingMethod = '',
-    this.basisLine = '',
-    this.qty = 1,
-    this.unit = '',
-    this.unitPrice = 0,
-    this.storeys = 1,
-    this.kind = 'unit',
-  });
-
-  String title;
-  String pricingMethod;
-  String basisLine;
-  double qty;
-  String unit;
-  double unitPrice;
-  int storeys;
-  String kind;
-
-  double get lineTotal => (qty * unitPrice * (storeys < 1 ? 1 : storeys));
-}
-
-class QuoteDraftMaterial {
-  QuoteDraftMaterial({this.name = '', this.code = '', this.kind = ''});
-
-  String name;
-  String code;
-  String kind;
-}
-
-class QuoteDraftData {
-  const QuoteDraftData({
-    required this.quoteId,
-    required this.roomName,
-    required this.versionId,
-    required this.status,
-    required this.offerNumber,
-    required this.items,
-    required this.materials,
-    required this.paymentTerms,
-    required this.warrantyTerms,
-    required this.executionPeriod,
-    required this.exclusions,
-    required this.pricingConfidence,
-    required this.depositPercent,
-    required this.total,
-  });
-
-  final String quoteId;
-  final String roomName;
-  final String? versionId;
-  final String status;
-  final String offerNumber;
-  final List<QuoteDraftItem> items;
-  final List<QuoteDraftMaterial> materials;
-  final String paymentTerms;
-  final String warrantyTerms;
-  final String executionPeriod;
-  final String exclusions;
-  final String? pricingConfidence;
-  final int? depositPercent;
-  final double total;
-
-  bool get isEditable => versionId == null || status == 'draft';
-}
-
-// --- providers -----------------------------------------------------------
-
-final quoteBuilderProvider =
-    FutureProvider.family<QuoteBuilderData, String>((ref, orderId) async {
-  ref.watch(authStateProvider);
-  ref.watch(staffDbTickProvider);
-  final client = Supabase.instance.client;
-
-  final req = await client
-      .from('requests')
-      .select('id, rooms, customer_id')
-      .eq('id', orderId)
-      .maybeSingle()
-      .timeout(const Duration(seconds: 20));
-
-  // Staff read profiles for the customers they work with (20261208000029).
-  var customerName = '';
-  final customerId = req?['customer_id'] as String?;
-  if (customerId != null) {
-    final p = await client
-        .from('profiles')
-        .select('full_name')
-        .eq('id', customerId)
-        .maybeSingle()
-        .timeout(const Duration(seconds: 20));
-    customerName = (p?['full_name'] as String? ?? '').trim();
-  }
-
-  final rooms = <QuoteRoomOption>[];
-  try {
-    final rows = await client
-        .from('request_rooms')
-        .select('id, sort, categories(name_ar)')
-        .eq('request_id', orderId)
-        .order('sort')
-        .timeout(const Duration(seconds: 20));
-    for (final r in rows) {
-      final cat = (r['categories'] as Map?)?.cast<String, dynamic>();
-      final name = (cat?['name_ar'] as String? ?? '').trim();
-      if (name.isNotEmpty) {
-        rooms.add(QuoteRoomOption(
-          name: name,
-          requestRoomId: r['id'] as String?,
-        ));
-      }
-    }
-  } catch (_) {
-    // No request_rooms rows is normal for a single-room request.
-  }
-  final payloadRooms = (req?['rooms'] as List?) ?? const [];
-  for (final r in payloadRooms) {
-    final name = ((r as Map)['name_ar'] as String? ?? '').trim();
-    if (name.isEmpty) continue;
-    if (rooms.any((x) => x.name == name)) continue;
-    rooms.add(QuoteRoomOption(name: name));
-  }
-
-  final quotes = <QuoteSummary>[];
-  final qRows = await client
-      .from('quotes')
-      .select('id, room_name, current_version_id, created_at')
-      .eq('request_id', orderId)
-      .order('created_at')
-      .timeout(const Duration(seconds: 20));
-  if (qRows.isNotEmpty) {
-    final ids = [for (final q in qRows) q['id'] as String];
-    final vRows = await client
-        .from('quote_versions')
-        .select('id, quote_id, status, offer_number, total, version_no')
-        .inFilter('quote_id', ids)
-        .order('version_no')
-        .timeout(const Duration(seconds: 20));
-    for (final q in qRows) {
-      final qid = q['id'] as String;
-      final current = q['current_version_id'] as String?;
-      Map<String, dynamic>? v;
-      for (final row in vRows) {
-        if (row['id'] == current) {
-          v = row;
-          break;
-        }
-      }
-      v ??= vRows.where((row) => row['quote_id'] == qid).fold<Map<String, dynamic>?>(
-          null, (acc, row) => row);
-      quotes.add(QuoteSummary(
-        quoteId: qid,
-        roomName: (q['room_name'] as String? ?? '').trim(),
-        status: v?['status'] as String? ?? 'draft',
-        offerNumber: v?['offer_number'] as String? ?? '',
-        total: (v?['total'] as num?)?.toDouble() ?? 0,
-        versionId: v?['id'] as String?,
-      ));
-    }
-  }
-
-  return QuoteBuilderData(
-    requestId: orderId,
-    orderNumber: orderId.length >= 6
-        ? orderId.replaceAll('-', '').substring(0, 6).toUpperCase()
-        : orderId,
-    customerName: customerName,
-    rooms: rooms,
-    quotes: quotes,
-  );
-});
-
-final quoteDraftProvider =
-    FutureProvider.family<QuoteDraftData, String>((ref, quoteId) async {
-  ref.watch(authStateProvider);
-  ref.watch(staffDbTickProvider);
-  final client = Supabase.instance.client;
-
-  final q = await client
-      .from('quotes')
-      .select('id, room_name, current_version_id')
-      .eq('id', quoteId)
-      .maybeSingle()
-      .timeout(const Duration(seconds: 20));
-  final versionId = q?['current_version_id'] as String?;
-
-  Map<String, dynamic>? v;
-  if (versionId != null) {
-    v = await client
-        .from('quote_versions')
-        .select('id, status, offer_number, total, payment_terms, '
-            'warranty_terms, execution_period, exclusions_ar, '
-            'pricing_confidence, deposit_percent')
-        .eq('id', versionId)
-        .maybeSingle()
-        .timeout(const Duration(seconds: 20));
-  }
-
-  final items = <QuoteDraftItem>[];
-  final materials = <QuoteDraftMaterial>[];
-  if (versionId != null) {
-    final iRows = await client
-        .from('quote_items')
-        .select('title, kind, pricing_method, basis_line, qty, unit, '
-            'unit_price, storeys, sort')
-        .eq('version_id', versionId)
-        .order('sort')
-        .timeout(const Duration(seconds: 20));
-    for (final r in iRows) {
-      items.add(QuoteDraftItem(
-        title: r['title'] as String? ?? '',
-        kind: r['kind'] as String? ?? 'unit',
-        pricingMethod: r['pricing_method'] as String? ?? '',
-        basisLine: r['basis_line'] as String? ?? '',
-        qty: (r['qty'] as num?)?.toDouble() ?? 1,
-        unit: r['unit'] as String? ?? '',
-        unitPrice: (r['unit_price'] as num?)?.toDouble() ?? 0,
-        storeys: (r['storeys'] as num?)?.toInt() ?? 1,
-      ));
-    }
-    final mRows = await client
-        .from('quote_materials')
-        .select('name_ar, code, kind, sort')
-        .eq('version_id', versionId)
-        .order('sort')
-        .timeout(const Duration(seconds: 20));
-    for (final r in mRows) {
-      materials.add(QuoteDraftMaterial(
-        name: r['name_ar'] as String? ?? '',
-        code: r['code'] as String? ?? '',
-        kind: r['kind'] as String? ?? '',
-      ));
-    }
-  }
-
-  return QuoteDraftData(
-    quoteId: quoteId,
-    roomName: (q?['room_name'] as String? ?? '').trim(),
-    versionId: versionId,
-    status: v?['status'] as String? ?? 'draft',
-    offerNumber: v?['offer_number'] as String? ?? '',
-    items: items,
-    materials: materials,
-    paymentTerms: v?['payment_terms'] as String? ?? '',
-    warrantyTerms: v?['warranty_terms'] as String? ?? '',
-    executionPeriod: v?['execution_period'] as String? ?? '',
-    exclusions: v?['exclusions_ar'] as String? ?? '',
-    pricingConfidence: v?['pricing_confidence'] as String?,
-    depositPercent: (v?['deposit_percent'] as num?)?.toInt(),
-    total: (v?['total'] as num?)?.toDouble() ?? 0,
-  );
-});
 
 // --- the screen ----------------------------------------------------------
 
@@ -468,19 +160,17 @@ class _RoomPicker extends ConsumerWidget {
       name = typed.trim();
     }
     try {
-      final id = await Supabase.instance.client
-          .rpc<dynamic>('staff_create_quote', params: {
-            'p_request_id': orderId,
-            'p_room_name': name,
-            'p_request_room_id': room?.requestRoomId,
-          })
-          .timeout(const Duration(seconds: 20));
+      final id = await staffCreateQuote(
+        requestId: orderId,
+        roomName: name,
+        requestRoomId: room?.requestRoomId,
+      );
       if (!context.mounted) return;
       ref.invalidate(quoteBuilderProvider(orderId));
       Navigator.of(context).push(MaterialPageRoute(
         builder: (_) => EmployeeQuoteBuilderScreen(
           orderId: orderId,
-          quoteId: id as String,
+          quoteId: id,
         ),
       ));
     } catch (e) {
@@ -866,13 +556,12 @@ class _QuoteEditorState extends ConsumerState<_QuoteEditor> {
       _error = null;
     });
     try {
-      final client = Supabase.instance.client;
-      final versionId = await client.rpc<dynamic>('staff_save_quote', params: {
-        'p_request_id': widget.orderId,
-        'p_quote_id': widget.quoteId,
-        'p_room_name': _roomName.isEmpty ? null : _roomName,
-        'p_items': _itemsPayload(),
-        'p_materials': [
+      final versionId = await staffSaveQuote(
+        requestId: widget.orderId,
+        quoteId: widget.quoteId,
+        roomName: _roomName.isEmpty ? null : _roomName,
+        items: _itemsPayload(),
+        materials: [
           for (final m in _mats)
             if (m.name.text.trim().isNotEmpty)
               {
@@ -881,18 +570,16 @@ class _QuoteEditorState extends ConsumerState<_QuoteEditor> {
                 'kind': m.kind.text.trim(),
               },
         ],
-        'p_execution_period': _execution.text.trim(),
-        'p_warranty_terms': _warranty.text.trim(),
-        'p_payment_terms': _payments.text.trim(),
-        'p_exclusions': _exclusions.text.trim(),
-        'p_pricing_confidence': _confidence,
-        'p_deposit_percent': int.tryParse(_deposit.text.trim()),
-      }).timeout(const Duration(seconds: 25));
+        executionPeriod: _execution.text.trim(),
+        warrantyTerms: _warranty.text.trim(),
+        paymentTerms: _payments.text.trim(),
+        exclusions: _exclusions.text.trim(),
+        pricingConfidence: _confidence,
+        depositPercent: int.tryParse(_deposit.text.trim()),
+      );
 
       if (send) {
-        await client
-            .rpc<void>('staff_send_quote', params: {'p_version_id': versionId})
-            .timeout(const Duration(seconds: 25));
+        await staffSendQuote(versionId);
       }
 
       ref.invalidate(quoteDraftProvider(widget.quoteId));
@@ -917,11 +604,7 @@ class _QuoteEditorState extends ConsumerState<_QuoteEditor> {
   Future<void> _newVersion() async {
     setState(() => _busy = true);
     try {
-      await Supabase.instance.client
-          .rpc<dynamic>('staff_new_quote_version', params: {
-            'p_quote_id': widget.quoteId,
-          })
-          .timeout(const Duration(seconds: 20));
+      await staffNewQuoteVersion(widget.quoteId);
       ref.invalidate(quoteDraftProvider(widget.quoteId));
       ref.invalidate(quoteBuilderProvider(widget.orderId));
       await _load();

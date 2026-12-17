@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/formatters.dart';
 import '../../../core/theme/theme.dart';
@@ -209,10 +208,7 @@ class ResourcesManufacturerScreen extends ConsumerWidget {
     );
     if (ok != true) return;
     try {
-      await Supabase.instance.client
-          .from('manufacturers')
-          .delete()
-          .eq('id', manufacturerId).timeout(const Duration(seconds: 20));
+      await deleteManufacturer(manufacturerId);
       ref.invalidate(resourcesCatalogProvider);
       if (context.mounted) Navigator.of(context).pop();
     } catch (e) {
@@ -261,13 +257,12 @@ class _ResourcesAddManufacturerScreenState
     if (_name.text.trim().isEmpty) return;
     setState(() => _busy = true);
     try {
-      await Supabase.instance.client.from('manufacturers').insert({
-        'name': _name.text.trim(),
-        'kind': _kind,
-        'price_tier': _tier,
-        'catalog_year': _year,
-        'status': 'approved',
-      });
+      await createManufacturer(
+        name: _name.text.trim(),
+        kind: _kind,
+        priceTier: _tier,
+        catalogYear: _year,
+      );
       ref.invalidate(resourcesCatalogProvider);
       if (mounted) Navigator.of(context).pop();
     } catch (e) {

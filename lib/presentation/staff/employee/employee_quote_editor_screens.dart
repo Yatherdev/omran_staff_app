@@ -2,11 +2,8 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/formatters.dart';
-import '../../../data/auth_repository.dart';
-import '../../../core/theme/theme.dart';
 import '../../../core/theme/theme.dart';
 import '../staff_async.dart';
 import '../staff_controls.dart';
@@ -15,6 +12,7 @@ import '../staff_feedback.dart';
 import '../staff_overlays.dart';
 import '../staff_labels.dart';
 import '../staff_scaffold.dart';
+import 'employee_repository.dart';
 import '../staff_toast.dart';
 import 'employee_repository.dart';
 
@@ -99,7 +97,6 @@ class _EmployeeQuoteEditorScreenState
       _error = null;
     });
     try {
-      final client = Supabase.instance.client;
       final items = [
         for (final l in _lines)
           if (l.title.trim().isNotEmpty)
@@ -110,15 +107,12 @@ class _EmployeeQuoteEditorScreenState
               'unit_price': l.unitPrice ?? 0,
             },
       ];
-      await client.rpc('staff_save_quote', params: {
-        'p_request_id': widget.orderId,
-        'p_items': items,
-      });
+      await staffSaveQuoteItems(
+        requestId: widget.orderId,
+        items: items,
+      );
       if (_warrantyMonths != null) {
-        await client
-            .from('requests')
-            .update({'warranty_months': _warrantyMonths})
-            .eq('id', widget.orderId);
+        await staffSetWarrantyMonths(widget.orderId, _warrantyMonths!);
       }
       ref.invalidate(employeeQuoteProvider(widget.orderId));
       if (mounted) {
@@ -521,10 +515,7 @@ class EmployeeQuotePreviewScreen extends ConsumerWidget {
                   ? null
                   : () async {
                       try {
-                        await Supabase.instance.client
-                            .rpc('staff_send_quote',
-                                params: {'p_version_id': draft.versionId})
-                            .timeout(const Duration(seconds: 20));
+                        await staffSendQuote(draft.versionId!);
                         ref.invalidate(employeeQuoteProvider(orderId));
                         ref.invalidate(employeeOrderDetailProvider(orderId));
                         ref.invalidate(employeeOrdersProvider);
@@ -568,11 +559,11 @@ class EmployeeQuotePreviewScreen extends ConsumerWidget {
     String status,
   ) async {
     try {
-      await Supabase.instance.client.rpc('staff_set_item_check', params: {
-        'p_quote_item_id': itemId,
-        'p_kind': kind,
-        'p_status': status,
-      }).timeout(const Duration(seconds: 20));
+      await staffSetItemCheck(
+        itemId: itemId,
+        kind: kind,
+        status: status,
+      );
       ref.invalidate(employeeQuoteProvider(orderId));
     } catch (e) {
       if (context.mounted) {
