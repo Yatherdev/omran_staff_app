@@ -1,10 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/formatters.dart';
-import '../../../data/auth_repository.dart';
-import '../../../core/theme/theme.dart';
 import '../../../core/theme/theme.dart';
 import '../staff_async.dart';
 import '../staff_controls.dart';
@@ -13,6 +10,7 @@ import '../staff_feedback.dart';
 import '../staff_overlays.dart';
 import '../staff_labels.dart';
 import '../staff_scaffold.dart';
+import 'employee_repository.dart';
 import '../staff_photo_gallery.dart';
 import 'employee_repository.dart';
 
@@ -50,10 +48,7 @@ class EmployeeContractScreen extends ConsumerWidget {
                       label: 'اعمل العقد',
                       onPressed: () async {
                         try {
-                          await Supabase.instance.client
-                              .rpc('issue_order_contract',
-                                  params: {'p_request_id': orderId})
-                              .timeout(const Duration(seconds: 20));
+                          await staffIssueOrderContract(orderId);
                           ref.invalidate(orderFlowProvider(orderId));
                           if (context.mounted) {
                             staffToastOk(context, 'العقد اتعمل');
@@ -121,19 +116,8 @@ class EmployeeContractScreen extends ConsumerWidget {
                   label: 'ابعت تذكير للعميل',
                   kind: StaffButtonKind.secondary,
                   onPressed: () async {
-                    final client = Supabase.instance.client;
                     try {
-                      final conv = await client
-                          .rpc('ensure_request_conversation',
-                              params: {'p_request_id': orderId})
-                          .timeout(const Duration(seconds: 20));
-                      await client
-                          .rpc('send_chat_message', params: {
-                            'p_conversation_id': conv,
-                            'p_body':
-                                'تذكير: العقد مستني توقيعك — افتح التطبيق وكمّل الخطوات عشان نبدأ التنفيذ.',
-                          })
-                          .timeout(const Duration(seconds: 20));
+                      await staffSendContractReminder(orderId);
                       if (context.mounted) {
                         staffToastOk(context, 'اتبعت تذكير للعميل');
                       }
@@ -291,12 +275,11 @@ class _EmployeeProofReviewScreenState
     }
     setState(() => _busy = true);
     try {
-      await Supabase.instance.client.rpc('staff_review_payment_proof',
-          params: {
-            'p_proof_id': widget.proof['id'],
-            'p_approve': approve,
-            'p_reason': approve ? null : reason,
-          }).timeout(const Duration(seconds: 20));
+      await staffReviewPaymentProof(
+        proofId: widget.proof['id'].toString(),
+        approve: approve,
+        reason: approve ? null : reason,
+      );
       ref.invalidate(orderFlowProvider(widget.orderId));
       if (mounted) Navigator.of(context).maybePop();
     } catch (e) {

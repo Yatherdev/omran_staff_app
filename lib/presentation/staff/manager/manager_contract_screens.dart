@@ -13,6 +13,7 @@ import '../staff_overlays.dart';
 import '../staff_scaffold.dart';
 import 'manager_order_screens.dart';
 import 'manager_repository.dart';
+import '../employee/employee_repository.dart';
 
 import '../staff_toast.dart';
 /// M-24 مراجعة الطلب — read-only، مفيش اعتماد
@@ -175,9 +176,7 @@ class ManagerContractScreen extends ConsumerWidget {
                 label: 'اصدر العقد',
                 onPressed: () async {
                   try {
-                    await Supabase.instance.client.rpc(
-                        'issue_order_contract',
-                        params: {'p_request_id': orderId});
+                    await staffIssueOrderContract(orderId);
                     ref.invalidate(managerOrderProvider(orderId));
                   } catch (e) {
                     if (context.mounted) {
@@ -271,13 +270,10 @@ class ManagerContractScreen extends ConsumerWidget {
                         return;
                       }
                       try {
-                        await Supabase.instance.client.rpc(
-                          'staff_mark_payment_paid',
-                          params: {
-                            'p_payment_id': dep['id'],
-                            'p_method': 'cash_at_workshop',
-                          },
-                        );
+                        await staffMarkPaymentPaid(
+                            paymentId: '${dep['id']}',
+                            method: 'cash_at_workshop',
+                          );
                         ref.invalidate(managerOrderProvider(orderId));
                         if (context.mounted) {
                           staffToastOk(context, 'اتسجل العربون كمدفوع');

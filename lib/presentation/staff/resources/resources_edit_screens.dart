@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/formatters.dart';
 import '../../../core/theme/theme.dart';
@@ -82,7 +81,6 @@ class _ResourcesAddMaterialScreenState
     }
     setState(() => _busy = true);
     try {
-      final client = Supabase.instance.client;
       final data = {
         'manufacturer_id': _manufacturerId,
         'code': _code.text.trim(),
@@ -93,14 +91,7 @@ class _ResourcesAddMaterialScreenState
         'price_unit': _unit,
         'hex': _hex.text.trim().isEmpty ? null : _hex.text.trim(),
       };
-      if (widget.colorId == null) {
-        await client.from('material_colors').insert(data).timeout(const Duration(seconds: 20));
-      } else {
-        await client
-            .from('material_colors')
-            .update(data)
-            .eq('id', widget.colorId!).timeout(const Duration(seconds: 20));
-      }
+      await saveMaterialColor(colorId: widget.colorId, data: data);
       ref.invalidate(resourcesCatalogProvider);
       if (mounted) Navigator.of(context).pop();
     } catch (e) {

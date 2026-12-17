@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../data/auth_repository.dart';
-import '../../../core/theme/theme.dart';
 import '../../../core/theme/theme.dart';
 import '../manager/manager_more_repository.dart';
 import '../staff_scaffold.dart';
@@ -150,14 +148,7 @@ class StaffAccountScreen extends ConsumerWidget {
   static Future<void> _requestReset(
       BuildContext context, WidgetRef ref, String userId) async {
     try {
-      await Supabase.instance.client
-          .from('staff_password_reset_requests')
-          .insert({
-            'profile_id': userId,
-            'requested_by': userId,
-            'reason': 'طلب من صفحة الحساب',
-          })
-          .timeout(const Duration(seconds: 20));
+      await requestOwnPasswordReset(userId);
     } catch (_) {
       // غالبًا فيه طلب مفتوح بالفعل — الـ invalidate هيوري الحالة الصح.
     }

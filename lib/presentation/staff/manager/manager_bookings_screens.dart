@@ -292,12 +292,7 @@ class ManagerBookingDetailScreen extends ConsumerWidget {
                 label: 'تأكيد الحجز',
                 onPressed: () async {
                   try {
-                    await Supabase.instance.client.rpc(
-                        'staff_confirm_booking',
-                        params: {
-                          'p_booking_id': bookingId,
-                          'p_confirm': true,
-                        });
+                    await staffConfirmBooking(bookingId: bookingId, confirm: true);
                     ref.invalidate(managerBookingsProvider);
                   } catch (e) {
                     if (context.mounted) {
@@ -312,12 +307,7 @@ class ManagerBookingDetailScreen extends ConsumerWidget {
                 kind: StaffButtonKind.destructive,
                 onPressed: () async {
                   try {
-                    await Supabase.instance.client.rpc(
-                        'staff_confirm_booking',
-                        params: {
-                          'p_booking_id': bookingId,
-                          'p_confirm': false,
-                        });
+                    await staffConfirmBooking(bookingId: bookingId, confirm: false);
                     ref.invalidate(managerBookingsProvider);
                   } catch (e) {
                     if (context.mounted) {

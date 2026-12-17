@@ -75,7 +75,13 @@ class _ProductionRecordStageScreenState
       'p_storage_paths': _photos,
     };
     try {
-      await Supabase.instance.client.rpc('create_order_stage', params: params).timeout(const Duration(seconds: 20));
+      await createOrderStage(
+        requestId: widget.orderId,
+        stageKey: widget.stageKey,
+        happenedOn: DateTime.now().toIso8601String().substring(0, 10),
+        noteAr: _note.text.trim(),
+        storagePaths: _photos,
+      );
       ref.invalidate(productionOrderProvider(widget.orderId));
       ref.invalidate(productionOrdersProvider);
       if (mounted) Navigator.of(context).pop();
@@ -295,15 +301,13 @@ class _ProductionDelayScreenState
                         // update the latest stage's expected_on/delay_reason
                         final stageId = current?['id']?.toString();
                         if (stageId != null) {
-                          await Supabase.instance.client
-                              .from('order_stages')
-                              .update({
-                                'expected_on':
-                                    _newDate.toIso8601String()
-                                        .substring(0, 10),
-                                'delay_reason': _reason,
-                              })
-                              .eq('id', stageId);
+                          await updateStageSchedule(
+                            stageId: stageId,
+                            expectedOn: _newDate
+                                .toIso8601String()
+                                .substring(0, 10),
+                            delayReason: _reason,
+                          );
                         }
                         ref.invalidate(
                             productionOrderProvider(widget.orderId));
@@ -418,18 +422,16 @@ class _ProductionRemakeScreenState
                             // upsert the earlier stage with the remake note;
                             // later stages stay recorded but the order
                             // status rolls back via the stage position.
-                            await Supabase.instance.client.rpc(
-                                'create_order_stage',
-                                params: {
-                                  'p_request_id': widget.orderId,
-                                  'p_stage_key': _backTo,
-                                  'p_happened_on':
-                                      DateTime.now().toIso8601String()
-                                          .substring(0, 10),
-                                  'p_note_ar':
-                                      'إعادة تصنيع: ${_reason.text.trim()}',
-                                  'p_storage_paths': <String>[],
-                                });
+                            await createOrderStage(
+                              requestId: widget.orderId,
+                              stageKey: _backTo!,
+                              happenedOn: DateTime.now()
+                                  .toIso8601String()
+                                  .substring(0, 10),
+                              noteAr:
+                                  'إعادة تصنيع: ${_reason.text.trim()}',
+                              storagePaths: const <String>[],
+                            );
                             ref.invalidate(
                                 productionOrderProvider(widget.orderId));
                             ref.invalidate(productionOrdersProvider);

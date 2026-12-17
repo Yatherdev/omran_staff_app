@@ -4,10 +4,9 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/formatters.dart';
-import '../../../core/theme/theme.dart';
+import '../../../data/auth_repository.dart';
 import '../../../core/theme/theme.dart';
 import '../staff_async.dart';
 import '../staff_controls.dart';
@@ -69,10 +68,7 @@ class _EmployeeChatScreenState extends ConsumerState<EmployeeChatScreen>
   Future<void> _closeConversation(String? conversationId) async {
     if (conversationId == null) return;
     try {
-      await Supabase.instance.client.rpc('close_conversation', params: {
-        'p_conversation_id': conversationId,
-        'p_reason': null,
-      }).timeout(const Duration(seconds: 20));
+      await staffCloseConversation(conversationId);
       ref.invalidate(requestConversationProvider(widget.orderId));
       if (mounted) {
         staffToast(context, 'اتقفلت المحادثة — العميل يقدر يقيّم دلوقتي',
@@ -95,12 +91,12 @@ class _EmployeeChatScreenState extends ConsumerState<EmployeeChatScreen>
       final conv =
           await ref.read(requestConversationProvider(widget.orderId).future);
       if (conv == null) return;
-      await Supabase.instance.client.rpc('send_chat_message', params: {
-        'p_conversation_id': conv['id'],
-        'p_body': body,
-        'p_internal': _internal,
-        'p_client_msg_id': clientMsgId,
-      }).timeout(const Duration(seconds: 20));
+      await staffSendChatMessage(
+        conversationId: conv['id'].toString(),
+        body: body,
+        internal: _internal,
+        clientMsgId: clientMsgId,
+      );
       _pendingMsgId = null;
       _input.clear();
       ref.invalidate(requestConversationProvider(widget.orderId));
@@ -127,19 +123,19 @@ class _EmployeeChatScreenState extends ConsumerState<EmployeeChatScreen>
       if (conv == null) return;
       final conversationId = conv['id'].toString();
       final ext = file.path.split('.').last;
-      final path = '$conversationId/$clientMsgId.$ext';
-      await Supabase.instance.client.storage
-          .from('chat-media')
-          .upload(path, file,
-              fileOptions: const FileOptions(upsert: false))
-          .timeout(const Duration(seconds: 40));
-      await Supabase.instance.client.rpc('send_chat_message', params: {
-        'p_conversation_id': conversationId,
-        'p_body': null,
-        'p_kind': kind,
-        'p_media_path': path,
-        'p_client_msg_id': clientMsgId,
-      }).timeout(const Duration(seconds: 20));
+      final path = await staffUploadChatMedia(
+        conversationId: conversationId,
+        clientMsgId: clientMsgId,
+        file: file,
+        ext: ext,
+      );
+      await staffSendChatMessage(
+        conversationId: conversationId,
+        internal: _internal,
+        clientMsgId: clientMsgId,
+        kind: kind,
+        mediaPath: path,
+      );
       _pendingFileMsgId = null;
       ref.invalidate(requestConversationProvider(widget.orderId));
       ref.invalidate(employeeConversationsProvider);
@@ -183,10 +179,7 @@ class _EmployeeChatScreenState extends ConsumerState<EmployeeChatScreen>
     if (_markedRead) return;
     _markedRead = true;
     try {
-      await Supabase.instance.client
-          .rpc('mark_conversation_read',
-              params: {'p_conversation_id': conversationId})
-          .timeout(const Duration(seconds: 20));
+      await staffMarkConversationRead(conversationId);
       ref.invalidate(employeeConversationsProvider);
     } catch (_) {
       _markedRead = false;
@@ -255,8 +248,8 @@ class _EmployeeChatScreenState extends ConsumerState<EmployeeChatScreen>
                             // مين اللي بعت — مش هل الرسالة داخلية.
                             final mine = m['sender_id'] != null &&
                                 m['sender_id'] ==
-                                    Supabase.instance.client.auth.currentUser
-                                        ?.id;
+                                    ref.read(supabaseClientProvider)
+                                        .auth.currentUser?.id;
                             final isInternal = m['internal'] == true;
                             final convId = c?['id'] as String?;
                             if (!_markedRead &&
@@ -718,11 +711,11 @@ Future<void> _updateComplaint(
   );
   if (ok != true) return;
   try {
-    await Supabase.instance.client.rpc('staff_update_complaint', params: {
-      'p_complaint_id': c['id'],
-      'p_status': status,
-      'p_note': note.text.trim().isEmpty ? null : note.text.trim(),
-    }).timeout(const Duration(seconds: 20));
+    await staffUpdateComplaint(
+      complaintId: c['id'].toString(),
+      status: status,
+      note: note.text.trim().isEmpty ? null : note.text.trim(),
+    );
     ref.invalidate(employeeComplaintsProvider);
     if (context.mounted) {
       staffToast(context, 'اتحدّثت الشكوى', kind: StaffToastKind.ok);
@@ -823,9 +816,7 @@ class _EmployeeNotificationsScreenState
     if (unread.isEmpty) return;
     _marked = true;
     try {
-      await Supabase.instance.client
-          .rpc('mark_notifications_read', params: {'p_ids': unread})
-          .timeout(const Duration(seconds: 20));
+      await staffMarkNotificationsRead(unread);
       if (mounted) ref.invalidate(employeeNotificationsProvider);
     } catch (_) {
       _marked = false; // نحاول تاني في المرة الجاية
@@ -933,9 +924,7 @@ class EmployeeTasksScreen extends ConsumerWidget {
   Future<void> _close(
       BuildContext context, WidgetRef ref, String taskId) async {
     try {
-      await Supabase.instance.client
-          .rpc('staff_close_task', params: {'p_task_id': taskId})
-          .timeout(const Duration(seconds: 20));
+      await staffCloseTask(taskId);
       ref.invalidate(employeeTasksProvider);
     } catch (e) {
       if (context.mounted) {

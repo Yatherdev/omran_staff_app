@@ -12,6 +12,8 @@ import '../staff_feedback.dart';
 import '../staff_labels.dart';
 import '../staff_scaffold.dart';
 import 'manager_repository.dart';
+import '../employee/employee_repository.dart';
+import '../staff_photo_gallery.dart';
 import '../staff_toast.dart';
 class ManagerProofScreen extends ConsumerWidget {
   const ManagerProofScreen({super.key, required this.proofId});
@@ -95,12 +97,10 @@ class ManagerProofScreen extends ConsumerWidget {
 
   Future<void> _review(BuildContext context, WidgetRef ref, bool approve) async {
     try {
-      await Supabase.instance.client.rpc('staff_review_payment_proof',
-          params: {
-            'p_proof_id': proofId,
-            'p_approve': approve,
-            'p_reason': null,
-          });
+      await staffReviewPaymentProof(
+        proofId: proofId,
+        approve: approve,
+      );
       ref.invalidate(managerProofsProvider);
       ref.invalidate(managerPaymentsProvider);
     } catch (e) {
@@ -113,26 +113,23 @@ class ManagerProofScreen extends ConsumerWidget {
   static void _noop() {}
 }
 
-class _ProofImage extends StatelessWidget {
+class _ProofImage extends ConsumerWidget {
   const _ProofImage({required this.path});
   final String path;
 
   @override
-  Widget build(BuildContext context) {
-    return FutureBuilder<String>(
-      future: Supabase.instance.client.storage
-          .from('payment-proofs')
-          .createSignedUrl(path, 3600),
-      builder: (_, snap) {
-        if (!snap.hasData) {
-          return const SizedBox(
-              height: 200, child: Center(child: CircularProgressIndicator()));
-        }
-        return ClipRRect(
-          borderRadius: BorderRadius.circular(10),
-          child: Image.network(snap.data!, fit: BoxFit.contain),
-        );
-      },
+  Widget build(BuildContext context, WidgetRef ref) {
+    final url = ref.watch(staffSignedUrlProvider(
+        staffPhotoKey('payment-proofs', path)));
+    return url.when(
+      data: (u) => ClipRRect(
+        borderRadius: BorderRadius.circular(10),
+        child: Image.network(u, fit: BoxFit.contain),
+      ),
+      loading: () => const SizedBox(
+          height: 200, child: Center(child: CircularProgressIndicator())),
+      error: (_, __) => const SizedBox(
+          height: 200, child: Center(child: Icon(Icons.broken_image))),
     );
   }
 }
@@ -455,26 +452,15 @@ class _RefundSheetState extends ConsumerState<_RefundSheet> {
       _paymentId = null;
     });
     try {
-      final client = Supabase.instance.client;
-      final req = await client
-          .from('requests')
-          .select('id, order_number')
-          .eq('order_number', q)
-          .maybeSingle()
-          .timeout(const Duration(seconds: 20));
+      final req = await managerFindRequestByOrderNumber(q);
       if (req == null) {
         setState(() => _error = 'مفيش طلب بالرقم ده');
         return;
       }
-      final rows = await client
-          .from('order_payments')
-          .select('id, kind, amount_egp, state')
-          .eq('request_id', req['id'])
-          .eq('state', 'paid')
-          .timeout(const Duration(seconds: 20));
+      final rows = await managerPaidPaymentsForRequest('${req['id']}');
       setState(() {
         _payments = [
-          for (final r in rows as List) Map<String, dynamic>.from(r as Map),
+          ...rows,
         ];
         if (_payments.isEmpty) _error = 'مفيش دفعة مدفوعة على الطلب ده';
       });
@@ -505,13 +491,12 @@ class _RefundSheetState extends ConsumerState<_RefundSheet> {
       _error = null;
     });
     try {
-      final client = Supabase.instance.client;
-      await client.from('order_refunds').insert({
-        'payment_id': _paymentId,
-        'amount_egp': amount,
-        'reason': reason,
-        'created_by': client.auth.currentUser!.id,
-      }).timeout(const Duration(seconds: 20));
+      await managerInsertRefund(
+        paymentId: _paymentId!,
+        amount: amount,
+        reason: reason,
+        createdBy: ref.read(supabaseClientProvider).auth.currentUser!.id,
+      );
       ref.invalidate(managerRefundsProvider);
       if (mounted) {
         staffToast(context, 'اتسجل الاسترداد', kind: StaffToastKind.ok);

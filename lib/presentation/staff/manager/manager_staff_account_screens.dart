@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/formatters.dart';
 import '../../../core/theme/theme.dart';
@@ -12,6 +11,7 @@ import '../staff_feedback.dart';
 import '../staff_scaffold.dart';
 import '../staff_toast.dart';
 import 'manager_more_repository.dart';
+import 'manager_repository.dart';
 
 // M-52 حساب موظف جديد — edge function create-staff (owner only)
 // ---------------------------------------------------------------------------
@@ -65,16 +65,14 @@ class _ManagerCreateStaffScreenState
     try {
       // admin_create_staff RPC (migration 20261208000027) — owner-only,
       // replaces the undeployed create-staff edge function.
-      await Supabase.instance.client
-          .rpc('admin_create_staff', params: {
-            'p_email': _email.text.trim(),
-            'p_password': _password.text,
-            'p_full_name': _name.text.trim(),
-            'p_role': _role,
-            'p_employee_code':
+      await adminCreateStaff(
+            email: _email.text.trim(),
+            password: _password.text,
+            fullName: _name.text.trim(),
+            role: _role,
+            employeeCode:
                 _code.text.trim().isEmpty ? null : _code.text.trim(),
-          })
-          .timeout(const Duration(seconds: 20));
+          );
       ref.invalidate(managerStaffProvider);
       if (mounted) {
         staffToastOk(context, 'اتعمل حساب الموظف');
@@ -250,11 +248,7 @@ class _ManagerStaffDetailScreenState
   Future<void> _toggle(bool active) async {
     setState(() => _busy = true);
     try {
-      await Supabase.instance.client
-          .from('staff_members')
-          .update({'is_active': !active})
-          .eq('profile_id', widget.profileId)
-          .timeout(const Duration(seconds: 20));
+      await staffSetMemberActive(widget.profileId, !active);
       ref.invalidate(managerStaffProvider);
     } catch (e) {
       if (mounted) staffToastError(context, e);
@@ -285,19 +279,17 @@ class _ManagerStaffDetailScreenState
             !_roles.containsAll(_originalRoles);
     setState(() => _saving = true);
     try {
-      await Supabase.instance.client
-          .rpc('admin_update_staff', params: {
-            'p_profile_id': widget.profileId,
-            'p_full_name': _name.text.trim(),
-            'p_email': _email.text.trim().isEmpty
+      await adminUpdateStaff(
+            profileId: widget.profileId,
+            fullName: _name.text.trim(),
+            email: _email.text.trim().isEmpty
                 ? null
                 : _email.text.trim(),
-            'p_password': pass.isEmpty ? null : pass,
-            'p_employee_code': _code.text,
-            'p_phone': _phone.text.trim(),
-            'p_roles': rolesChanged ? _roles.toList() : null,
-          })
-          .timeout(const Duration(seconds: 20));
+            password: pass.isEmpty ? null : pass,
+            employeeCode: _code.text,
+            phone: _phone.text.trim(),
+            roles: rolesChanged ? _roles.toList() : null,
+          );
       ref.invalidate(managerStaffProvider);
       _password.clear();
       if (mounted) {
@@ -558,12 +550,10 @@ class _ResetRequestBlock extends ConsumerWidget {
     );
     if (ok != true || !context.mounted) return;
     try {
-      await Supabase.instance.client
-          .rpc<dynamic>('resolve_password_reset', params: {
-            'p_request_id': requestId,
-            'p_new_password': pass.text,
-          })
-          .timeout(const Duration(seconds: 20));
+      await resolvePasswordReset(
+            requestId: requestId,
+            newPassword: pass.text,
+          );
       ref.invalidate(openResetRequestsProvider);
       if (context.mounted) {
         staffToast(context, 'اتعيّن رقم سري جديد، والطلب اتقفل',

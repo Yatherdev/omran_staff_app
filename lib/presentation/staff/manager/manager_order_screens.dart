@@ -10,6 +10,7 @@ import '../staff_controls.dart';
 import '../staff_data_display.dart';
 import '../staff_feedback.dart';
 import '../staff_journey_v2.dart';
+import '../staff_photo_gallery.dart';
 import '../staff_overlays.dart';
 import '../staff_scaffold.dart';
 import 'manager_contract_screens.dart';
@@ -217,25 +218,8 @@ class ManagerOrderPhotosScreen extends ConsumerWidget {
               crossAxisCount: 3,
               itemBuilder: (i) {
                 final p = photos[i] as Map;
-                return FutureBuilder<String>(
-                  future: Supabase.instance.client.storage
-                      .from('request-media')
-                      .createSignedUrl(p['storage_path'].toString(), 3600),
-                  builder: (_, snap) => Container(
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFE8DFD4),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: snap.hasData
-                        ? ClipRRect(
-                            borderRadius: BorderRadius.circular(8),
-                            child: Image.network(snap.data!,
-                                fit: BoxFit.cover,
-                                errorBuilder: (_, __, ___) =>
-                                    const Icon(Icons.broken_image_outlined)))
-                        : const Center(child: CircularProgressIndicator(strokeWidth: 2)),
-                  ),
-                );
+                return _ManagerPhotoThumb(
+                    path: p['storage_path'].toString());
               },
             ),
         ];
@@ -277,3 +261,36 @@ class ManagerOrderMaterialsScreen extends ConsumerWidget {
 }
 
 /// M-16 تغيير الحالة
+
+/// صورة مصغّرة من رابط موقّع (request-media).
+class _ManagerPhotoThumb extends ConsumerWidget {
+  const _ManagerPhotoThumb({required this.path});
+
+  final String path;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final url = ref.watch(staffSignedUrlProvider(staffPhotoKey('request-media', path)));
+    return Container(
+      decoration: BoxDecoration(
+        color: const Color(0xFFE8DFD4),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: url.when(
+        data: (u) => ClipRRect(
+          borderRadius: BorderRadius.circular(8),
+          child: Image.network(
+            u,
+            fit: BoxFit.cover,
+            errorBuilder: (_, __, ___) =>
+                const Icon(Icons.broken_image_outlined),
+          ),
+        ),
+        loading: () => const Center(
+            child: CircularProgressIndicator(strokeWidth: 2)),
+        error: (_, __) =>
+            const Icon(Icons.broken_image_outlined),
+      ),
+    );
+  }
+}

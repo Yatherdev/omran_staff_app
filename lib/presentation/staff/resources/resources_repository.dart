@@ -110,3 +110,51 @@ final resourcesManufacturerProvider =
   return {'manufacturer': mfr, 'colors': colors};
 });
 
+
+/// يحفظ لون/خامة — إنشاء أو تحديث («material_colors»).
+Future<void> saveMaterialColor({
+  String? colorId,
+  required Map<String, dynamic> data,
+}) {
+  final q = colorId == null
+      ? Supabase.instance.client.from('material_colors').insert(data)
+      : Supabase.instance.client
+          .from('material_colors')
+          .update(data)
+          .eq('id', colorId);
+  return q.timeout(const Duration(seconds: 20));
+}
+
+/// يحذف لون/خامة («material_colors»).
+Future<void> deleteMaterialColor(String colorId) {
+  return Supabase.instance.client
+      .from('material_colors')
+      .delete()
+      .eq('id', colorId)
+      .timeout(const Duration(seconds: 20));
+}
+
+/// ينشئ مصنع («manufacturers»).
+Future<void> createManufacturer({
+  required String name,
+  required String kind,
+  required int priceTier,
+  required int catalogYear,
+}) {
+  return Supabase.instance.client.from('manufacturers').insert({
+        'name': name,
+        'kind': kind,
+        'price_tier': priceTier,
+        'catalog_year': catalogYear,
+        'status': 'approved',
+      }).timeout(const Duration(seconds: 20));
+}
+
+/// يحذف مصنع («manufacturers»).
+Future<void> deleteManufacturer(String manufacturerId) {
+  return Supabase.instance.client
+      .from('manufacturers')
+      .delete()
+      .eq('id', manufacturerId)
+      .timeout(const Duration(seconds: 20));
+}

@@ -7,11 +7,11 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../data/auth_repository.dart';
 import '../../../core/theme/theme.dart';
-import '../../../core/theme/theme.dart';
 import '../staff_scaffold.dart';
 import '../staff_controls.dart';
 import '../staff_data_display.dart';
 import '../staff_toast.dart';
+import '../manager/manager_more_repository.dart';
 import 'staff_session.dart';
 
 /// M-03 login / M-04 customer-account error state.
@@ -74,9 +74,7 @@ class _StaffLoginScreenState extends ConsumerState<StaffLoginScreen> {
       return;
     }
     try {
-      await Supabase.instance.client
-          .rpc<dynamic>('request_password_reset', params: {'p_email': email})
-          .timeout(const Duration(seconds: 20));
+      await requestPasswordResetByEmail(email);
       if (mounted) {
         staffToast(
           context,

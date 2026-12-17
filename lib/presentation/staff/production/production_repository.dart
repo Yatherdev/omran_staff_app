@@ -251,3 +251,32 @@ Future<void> deleteStagePhoto(String photoId) async {
     params: {'p_photo_id': photoId},
   ).timeout(const Duration(seconds: 20));
 }
+
+/// يسجّل مرحلة تنفيذ جديدة («create_order_stage») — مع صور اختيارية.
+Future<void> createOrderStage({
+  required String requestId,
+  required String stageKey,
+  required String happenedOn,
+  required String noteAr,
+  required List<String> storagePaths,
+}) {
+  return Supabase.instance.client.rpc('create_order_stage', params: {
+    'p_request_id': requestId,
+    'p_stage_key': stageKey,
+    'p_happened_on': happenedOn,
+    'p_note_ar': noteAr,
+    'p_storage_paths': storagePaths,
+  }).timeout(const Duration(seconds: 20));
+}
+
+/// يحدّث موعد/سبب تأخير أحدث مرحلة للطلب.
+Future<void> updateStageSchedule({
+  required String stageId,
+  required String expectedOn,
+  required String delayReason,
+}) {
+  return Supabase.instance.client.from('order_stages').update({
+        'expected_on': expectedOn,
+        'delay_reason': delayReason,
+      }).eq('id', stageId).timeout(const Duration(seconds: 20));
+}

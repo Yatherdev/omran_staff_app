@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/formatters.dart';
 import '../../../data/auth_repository.dart';
-import '../../../core/theme/theme.dart';
 import '../../../core/theme/theme.dart';
 import '../staff_async.dart';
 import '../staff_controls.dart';
@@ -163,7 +161,6 @@ class EmployeeDeliveryScreen extends ConsumerWidget {
             StaffButton(
               label: unpaid ? 'اطلب مراجعة المدير' : 'سجّل التسليم',
               onPressed: () async {
-                final client = Supabase.instance.client;
                 if (unpaid) {
                   final d = f.delivery;
                   // delivery not recorded yet — request review needs a
@@ -171,10 +168,10 @@ class EmployeeDeliveryScreen extends ConsumerWidget {
                   // Use the RPC only when a delivery exists.
                   staffToast(context, 'سجّل التسليم الأول عشان تطلب المراجعة', kind: StaffToastKind.info);
                 } else {
-                  await client.rpc('staff_record_delivery', params: {
-                    'p_request_id': orderId,
-                    'p_warranty_months': detail?.warrantyMonths,
-                  });
+                  await staffRecordDelivery(
+                    orderId,
+                    warrantyMonths: detail?.warrantyMonths,
+                  );
                   ref.invalidate(orderFlowProvider(orderId));
                 }
               },

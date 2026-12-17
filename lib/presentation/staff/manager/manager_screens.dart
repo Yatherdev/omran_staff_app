@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/formatters.dart';
 import '../../../core/theme/theme.dart';
@@ -169,8 +168,7 @@ class _ManagerTasksScreenState extends ConsumerState<ManagerTasksScreen> {
             else
               for (final t in list)
                 _TaskTile(task: t, onClose: () async {
-                  await Supabase.instance.client.rpc('staff_close_task',
-                      params: {'p_task_id': t['id']});
+                  await staffCloseTask('${t['id']}');
                   ref.invalidate(managerTasksProvider);
                 }),
           ];
@@ -284,8 +282,7 @@ class ManagerTaskDetailScreen extends ConsumerWidget {
                   label: 'اقفل المهمة',
                   kind: StaffButtonKind.secondary,
                   onPressed: () async {
-                    await Supabase.instance.client.rpc('staff_close_task',
-                        params: {'p_task_id': taskId});
+                    await staffCloseTask(taskId);
                     ref.invalidate(managerTasksProvider);
                     if (context.mounted) Navigator.of(context).maybePop();
                   },
