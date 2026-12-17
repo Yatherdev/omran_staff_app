@@ -25,7 +25,7 @@ class StaffMaintenanceScreen extends StatelessWidget {
               child: Text('التطبيق تحت الصيانة',
                   style: TextStyle(
                       fontFamily: 'IBMPlexSansArabic',
-                      fontSize: 17,
+                      fontSize: context.sizes.f(17),
                       fontWeight: FontWeight.w700,
                       color: AppColors.heading)),
             ),
@@ -36,7 +36,7 @@ class StaffMaintenanceScreen extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                     fontFamily: 'IBMPlexSansArabic',
-                    fontSize: 13,
+                    fontSize: context.sizes.f(13),
                     color: AppColors.staffTableText),
               ),
             ),
@@ -50,7 +50,7 @@ class StaffMaintenanceScreen extends StatelessWidget {
               child: Text('آخر تحديث ٩:٢٠ · الإصدار ٢٫١',
                   style: TextStyle(
                       fontFamily: 'IBMPlexSansArabic',
-                      fontSize: 11.5,
+                      fontSize: context.sizes.f(11.5),
                       color: AppColors.staffLabel)),
             ),
           ],
@@ -79,7 +79,7 @@ class StaffForceUpdateScreen extends StatelessWidget {
               child: Text('محتاج تحديث إجباري',
                   style: TextStyle(
                       fontFamily: 'IBMPlexSansArabic',
-                      fontSize: 17,
+                      fontSize: context.sizes.f(17),
                       fontWeight: FontWeight.w700,
                       color: AppColors.heading)),
             ),
@@ -90,7 +90,7 @@ class StaffForceUpdateScreen extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                     fontFamily: 'IBMPlexSansArabic',
-                    fontSize: 13,
+                    fontSize: context.sizes.f(13),
                     color: AppColors.staffTableText),
               ),
             ),

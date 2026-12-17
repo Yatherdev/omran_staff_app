@@ -841,7 +841,7 @@ class _TabCountBadge extends StatelessWidget {
       child: Text(
         formatNumberAr(count),
         style: StaffText.of(context).countBold.copyWith(
-          fontSize: 10.5,
+          fontSize: context.sizes.f(10.5),
           color: active ? AppColors.staffOnAccent : AppColors.staffLabel,
         ),
         maxLines: 1,
