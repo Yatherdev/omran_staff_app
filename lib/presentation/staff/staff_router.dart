@@ -489,6 +489,7 @@ class _ManagerMoreHub extends StatelessWidget {
         StaffHubItem(
           label: 'العملاء',
           subtitle: 'كل عملاء التطبيق',
+          permission: 'view_all_customers',
           screen: const ManagerCustomersScreen(),
         ),
         StaffHubItem(

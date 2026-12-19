@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -45,8 +46,23 @@ class StaffSession {
   final bool permissionsLoaded;
 
   /// الحرس التفصيلي: منطقة الموظف بوابة أولى، وده المفتاح اللي بيحدد الفعل.
+  /// الصلاحيات معروفة فعلاً: القراءة نجحت ورجعت مفاتيح.
+  bool get permissionsKnown => permissionsLoaded && permissions.isNotEmpty;
+
+  /// سبب مقفولية الأزرار — بيتعرض للمستخدم، مفيش سلوك صامت.
+  String? get permissionsWarning {
+    if (!permissionsLoaded) return 'مش قادرين نقرا صلاحياتك — جرّب تحدّث الصفحة';
+    if (permissions.isEmpty) return 'صلاحيات دورك مش متظبطة — كلّم المدير';
+    return null;
+  }
+
+  /// الأفعال الكتابية: مقفولة إلا لو المفتاح موجود فعلاً في المصفوفة.
   bool can(String permission) =>
-      !permissionsLoaded || permissions.contains(permission);
+      permissionsKnown && permissions.contains(permission);
+
+  /// الشاشات للقراءة: بتفتح لو الصلاحيات مش معروفة، عشان مفيش شاشة تفضل فاضية.
+  bool canRead(String permission) =>
+      !permissionsKnown || permissions.contains(permission);
 
   bool hasRole(String role) => roles.contains(role);
 
@@ -212,6 +228,11 @@ final staffGateProvider = FutureProvider<StaffGateResult>((ref) async {
     };
   } catch (_) {
     permissionsLoaded = false;
+    debugPrint('[staff] staff_my_permissions failed — read-only mode');
+  }
+  if (permissionsLoaded && permissions.isEmpty) {
+    debugPrint('[staff] staff_my_permissions returned no keys for roles '
+        '${roles.join(",")} — permission gate disabled');
   }
 
   return StaffGateResult.ok(StaffSession(

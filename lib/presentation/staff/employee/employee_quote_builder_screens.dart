@@ -5,6 +5,7 @@ import '../../../core/formatters.dart';
 import '../../../core/theme/theme.dart';
 import '../auth/staff_session.dart';
 import '../staff_async.dart';
+import '../staff_permissions_banner.dart';
 import '../staff_controls.dart';
 import '../staff_data_display.dart';
 import '../staff_feedback.dart';

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/theme.dart';
 import '../auth/staff_session.dart';
 import '../staff_data_display.dart';
+import '../staff_permissions_banner.dart';
 import '../staff_scaffold.dart';
 
 /// Generic hub screen: a titled list of links to the role's sub-screens.
@@ -24,12 +25,14 @@ class StaffHubScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final session = staffSessionNow(ref);
     final visible = items
-        .where((i) => i.permission == null || (session?.can(i.permission!) ?? true))
+        .where((i) =>
+            i.permission == null || (session?.canRead(i.permission!) ?? true))
         .toList();
     return StaffScaffold(
       appBar: StaffAppBar(title: title, subtitle: subtitle, onClose: () {}),
       body: StaffBody(
         children: [
+          const StaffPermissionsBanner(),
           for (final item in visible)
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
