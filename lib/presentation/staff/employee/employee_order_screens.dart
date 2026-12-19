@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/formatters.dart';
 import '../manager/manager_order_actions_screens.dart';
+import '../staff_customer_order_view.dart';
 import '../staff_async.dart';
 import '../staff_controls.dart';
 import '../staff_data_display.dart';
@@ -270,6 +271,16 @@ class EmployeeOrderHubScreen extends ConsumerWidget {
                 ),
               ),
             ),
+            StaffButton(
+              label: 'اللي العميل شايفه',
+              kind: StaffButtonKind.secondary,
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => CustomerOrderViewScreen(orderId: orderId),
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
             if (!_noRejectStatuses.contains(o.status)) ...[
               const SizedBox(height: 8),
               StaffButton(
