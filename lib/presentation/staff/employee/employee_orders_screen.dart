@@ -19,6 +19,7 @@ import '../staff_feedback.dart';
 import '../staff_journey_v2.dart';
 import '../staff_labels.dart';
 import '../staff_metrics.dart';
+import '../staff_progressive.dart';
 import '../staff_scaffold.dart';
 import 'employee_order_detail_screen.dart';
 import 'employee_order_screens.dart';
@@ -194,11 +195,16 @@ class _EmployeeOrdersScreenState extends ConsumerState<EmployeeOrdersScreen> {
         _SectionHeader(title: _sectionTitle(section), count: rows.length),
       );
       children.add(const SizedBox(height: AppSpace.x3));
-      for (var i = 0; i < rows.length; i++) {
-        if (i > 0) children.add(const SizedBox(height: AppSpace.x3));
-        final order = rows[i];
-        children.add(_OrderCard(order: order, onTap: () => _open(order)));
-      }
+      children.add(StaffProgressive(
+        items: rows,
+        builder: (item) {
+          final order = item as EmployeeOrderRow;
+          return Padding(
+            padding: const EdgeInsets.only(bottom: AppSpace.x3),
+            child: _OrderCard(order: order, onTap: () => _open(order)),
+          );
+        },
+      ));
     }
 
     final bp = StaffBreakpoints.of(context);
