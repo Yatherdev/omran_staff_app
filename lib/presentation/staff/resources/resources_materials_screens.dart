@@ -154,7 +154,7 @@ class ResourcesMaterialTile extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
               ),
               Text(
-                '${material['orders'] ?? 0} أوامر · ${hasPrice ? '${formatEgpAr((price as num?)?.toDouble())} / ${unit ?? 'لوح'}' : 'سعر اللوح ناقص'}',
+                '${material['orders'] ?? 0} أوامر · ${hasPrice ? '${formatEgpAr((price as num?)?.toDouble())} / ${unit ?? 'لوح'}' : 'سعر اللوح ناقص'}${material['is_active'] == false ? ' · موقوفة' : ''}',
                 style: StaffText.of(context).cardKey,
               ),
             ],
@@ -220,6 +220,9 @@ class ResourcesMaterialScreen extends ConsumerWidget {
                     '${c['board_price'] != null ? formatEgpAr((c['board_price'] as num).toDouble()) : '—'} / ${c['price_unit'] ?? '—'}',
                     style: StaffText.of(context).cardBody,
                   ),
+                  if (c['is_active'] == false)
+                    Text('موقوفة — مش ظاهرة في كتالوج العميل',
+                        style: StaffText.of(context).cardKey),
                 ],
               ),
             ),
@@ -273,9 +276,13 @@ class ResourcesMaterialScreen extends ConsumerWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: StaffButton(
-                  label: 'حذف الخامة',
-                  kind: StaffButtonKind.destructive,
-                  onPressed: () => _confirmDelete(context, ref, c),
+                  label: c['is_active'] == false
+                      ? 'رجّعها للكتالوج'
+                      : 'إيقاف الخامة',
+                  kind: c['is_active'] == false
+                      ? StaffButtonKind.secondary
+                      : StaffButtonKind.destructive,
+                  onPressed: () => _toggleActive(context, ref, c),
                 ),
               ),
             ]),
@@ -284,28 +291,34 @@ class ResourcesMaterialScreen extends ConsumerWidget {
     );
   }
 
-  Future<void> _confirmDelete(
+  Future<void> _toggleActive(
       BuildContext context, WidgetRef ref, Map c) async {
+    final active = c['is_active'] != false;
     final ok = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        title: const Text('حذف الخامة'),
-        content: Text('هتحذف ${c['code']} · ${c['name_ar']}؟'),
+        title: Text(active ? 'إيقاف الخامة' : 'رجوع الخامة'),
+        content: Text(active
+            ? 'هتتقفل ${c['code']} · ${c['name_ar']} من كتالوج العميل، والعروض والطلبات القديمة تفضل زي ما هي. مفيش حذف.'
+            : 'هترجع ${c['code']} · ${c['name_ar']} تظهر للعميل تاني.'),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(context, false),
               child: const Text('إلغاء')),
           TextButton(
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('احذف')),
+              child: Text(active ? 'أوقف' : 'رجّع')),
         ],
       ),
     );
     if (ok != true) return;
     try {
-      await deleteMaterialColor(colorId);
+      await setMaterialActive(colorId, !active);
       ref.invalidate(resourcesCatalogProvider);
-      if (context.mounted) Navigator.of(context).pop();
+      ref.invalidate(resourcesMaterialProvider(colorId));
+      if (context.mounted) {
+        staffToastOk(context, active ? 'الخامة اتوقفت' : 'الخامة رجعت');
+      }
     } catch (e) {
       if (context.mounted) {
         staffToast(context, 'فشل: ${staffErrorMessage(e)}', kind: StaffToastKind.error);
@@ -314,4 +327,3 @@ class ResourcesMaterialScreen extends ConsumerWidget {
   }
 
 }
-
