@@ -99,6 +99,15 @@ class _EmployeeQuoteEditorScreenState
   bool get _missingPrice =>
       _lines.any((l) => l.kind == 'material' && (l.unitPrice ?? 0) <= 0);
 
+  /// أسماء البنود اللي من غير سعر، عشان الرسالة تقول أنهي بند بالظبط.
+  List<String> get _linesWithoutPrice => [
+        for (var i = 0; i < _lines.length; i++)
+          if (_lines[i].kind == 'material' && (_lines[i].unitPrice ?? 0) <= 0)
+            _lines[i].title.trim().isEmpty
+                ? 'بند ${formatNumberAr(i + 1)}'
+                : _lines[i].title.trim(),
+      ];
+
   Future<void> _save() async {
     setState(() {
       _busy = true;
@@ -192,9 +201,11 @@ class _EmployeeQuoteEditorScreenState
           ),
         ] else ...[
           if (_missingPrice)
-            const StaffNote(
+            StaffNote(
               text:
-                  'مش هينفع تبعت العرض فيه خامة من غير سعر في الموارد. سجّل سعرها عند مسؤول الموارد، والسعر بيظهر هنا لوحده.',
+                  'مش هينفع تبعت العرض وفيه بند خامة من غير سعر'
+                  '${_linesWithoutPrice.isEmpty ? '' : ' (${_linesWithoutPrice.join(' · ')})'}.'
+                  ' سجّل سعرها عند مسؤول الموارد، والسعر بيظهر هنا لوحده.',
             ),
           for (var i = 0; i < _lines.length; i++)
             _LineEditor(
@@ -377,6 +388,14 @@ class _LineEditorState extends State<_LineEditor> {
               ),
             ],
           ),
+          if (line.kind == 'material' && (line.unitPrice ?? 0) <= 0)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(
+                'البند ده من غير سعر — العرض مش هينفع يتبعت وإجماليه صفر.',
+                style: StaffText.of(context).cardKey,
+              ),
+            ),
         ],
       ),
     );
