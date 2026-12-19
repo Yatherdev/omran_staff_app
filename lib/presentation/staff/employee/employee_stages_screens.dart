@@ -11,6 +11,7 @@ import '../staff_labels.dart';
 import 'employee_repository.dart';
 
 import '../staff_toast.dart';
+
 // ---------------------------------------------------------------------------
 // Shared flow provider: contract + payments + delivery for one order.
 class EmployeeStagesScreen extends ConsumerWidget {
@@ -84,11 +85,10 @@ class EmployeeDeliveryScreen extends ConsumerWidget {
         final remaining = (o?.total ?? 0) - paid;
         final d = f.delivery;
         if (d != null) {
-          // العمود بيتكتب وقت طلب المراجعة، فقبل كده بنحسب الباقي من الدفعات.
-          final recorded =
-              (d['outstanding_amount_egp'] as num?)?.toDouble() ?? 0;
-          final outstanding =
-              recorded > 0 ? recorded : (remaining > 0 ? remaining : 0.0);
+          final outstanding = deliveryOutstanding(
+            recorded: (d['outstanding_amount_egp'] as num?)?.toDouble() ?? 0,
+            remaining: remaining,
+          );
           return [
             const StaffNote(
               text: 'التسليم اتسجل — العميل شاف الطلب مقفول.',
@@ -357,3 +357,8 @@ class _UnpaidDeliveryReviewState extends ConsumerState<_UnpaidDeliveryReview> {
     );
   }
 }
+
+/// الباقي عند التسليم: العمود بيتكتب وقت طلب المراجعة، فقبل كده بنحسبه من
+/// الدفعات. صفر في الحالتين معناه مفيش باقي.
+double deliveryOutstanding({required double recorded, required double remaining}) =>
+    recorded > 0 ? recorded : (remaining > 0 ? remaining : 0.0);
