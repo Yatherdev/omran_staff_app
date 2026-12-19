@@ -179,6 +179,7 @@ class _EmployeeQuoteEditorScreenState
             ),
           for (var i = 0; i < _lines.length; i++)
             _LineEditor(
+              key: ObjectKey(_lines[i]),
               line: _lines[i],
               kinds: _kinds,
               kindLabels: _kindLabels,
@@ -244,8 +245,9 @@ class _EmployeeQuoteEditorScreenState
   }
 }
 
-class _LineEditor extends StatelessWidget {
+class _LineEditor extends StatefulWidget {
   const _LineEditor({
+    super.key,
     required this.line,
     required this.kinds,
     required this.kindLabels,
@@ -259,7 +261,40 @@ class _LineEditor extends StatelessWidget {
   final VoidCallback? onRemove;
 
   @override
+  State<_LineEditor> createState() => _LineEditorState();
+}
+
+/// الكنترولرز بتتعمل مرة واحدة لكل بند — لو اتعملت في build الكيرسور بيروح
+/// لآخر السطر مع كل حرف.
+class _LineEditorState extends State<_LineEditor> {
+  late final TextEditingController _title;
+  late final TextEditingController _qty;
+  late final TextEditingController _price;
+
+  @override
+  void initState() {
+    super.initState();
+    final l = widget.line;
+    _title = TextEditingController(text: l.title);
+    _qty = TextEditingController(text: _qtyText(l.qty));
+    _price = TextEditingController(
+        text: l.unitPrice == null ? '' : l.unitPrice!.toStringAsFixed(0));
+  }
+
+  @override
+  void dispose() {
+    _title.dispose();
+    _qty.dispose();
+    _price.dispose();
+    super.dispose();
+  }
+
+  static String _qtyText(double qty) =>
+      qty == qty.roundToDouble() ? qty.toInt().toString() : '$qty';
+
+  @override
   Widget build(BuildContext context) {
+    final line = widget.line;
     return StaffCard(
       child: Column(
         children: [
@@ -270,28 +305,27 @@ class _LineEditor extends StatelessWidget {
                   initialValue: line.kind,
                   decoration: const InputDecoration(isDense: true),
                   items: [
-                    for (final k in kinds)
-                      DropdownMenuItem(value: k, child: Text(kindLabels[k]!)),
+                    for (final k in widget.kinds)
+                      DropdownMenuItem(value: k, child: Text(widget.kindLabels[k]!)),
                   ],
                   onChanged: (v) {
                     line.kind = v ?? 'other';
-                    onChanged();
+                    widget.onChanged();
                   },
                 ),
               ),
-              if (onRemove != null)
+              if (widget.onRemove != null)
                 IconButton(
                   icon: const Icon(Icons.close, size: 18),
-                  onPressed: onRemove,
+                  onPressed: widget.onRemove,
                 ),
             ],
           ),
           TextField(
-            controller: TextEditingController(text: line.title)
-              ..selection = TextSelection.collapsed(offset: line.title.length),
+            controller: _title,
             onChanged: (v) {
               line.title = v;
-              onChanged();
+              widget.onChanged();
             },
             style: StaffText.of(context).cardBody,
             decoration: const InputDecoration(hintText: 'اسم البند'),
@@ -300,16 +334,11 @@ class _LineEditor extends StatelessWidget {
             children: [
               Expanded(
                 child: TextField(
-                  controller: TextEditingController(
-                          text: line.qty == line.qty.roundToDouble()
-                              ? line.qty.toInt().toString()
-                              : '${line.qty}')
-                        ..selection = TextSelection.collapsed(
-                            offset: line.qty.toString().length),
+                  controller: _qty,
                   keyboardType: TextInputType.number,
                   onChanged: (v) {
                     line.qty = double.tryParse(v) ?? 1;
-                    onChanged();
+                    widget.onChanged();
                   },
                   decoration: const InputDecoration(hintText: 'الكمية'),
                 ),
@@ -317,18 +346,11 @@ class _LineEditor extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: TextField(
-                  controller: TextEditingController(
-                          text: line.unitPrice == null
-                              ? ''
-                              : line.unitPrice!.toStringAsFixed(0))
-                        ..selection = TextSelection.collapsed(
-                            offset: (line.unitPrice ?? 0)
-                                .toStringAsFixed(0)
-                                .length),
+                  controller: _price,
                   keyboardType: TextInputType.number,
                   onChanged: (v) {
                     line.unitPrice = double.tryParse(v);
-                    onChanged();
+                    widget.onChanged();
                   },
                   decoration:
                       const InputDecoration(hintText: 'سعر البيع'),
