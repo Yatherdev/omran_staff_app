@@ -109,9 +109,9 @@ class _QuoteEditorState extends ConsumerState<_QuoteEditor> {
 
   @override
   Widget build(BuildContext context) {
-    // null = الجلسة لسه بتحمّل، مش قراءة فاشلة؛ القراءة الفاشلة أو المصفوفة
-    // الفاضية بتتقفل في can() وبيظهر شريط السبب.
-    final canIssueQuote = staffSessionNow(ref)?.can('issue_quote') ?? true;
+    // الجلسة لو لسه بتحمّل أو الصلاحيات مش معروفة: الفعل الكتابي مقفول،
+    // والقراءة بس اللي مفتوحة. can() بترجّع false في الحالتين.
+    final canIssueQuote = staffSessionNow(ref)?.can('issue_quote') ?? false;
     return StaffScaffold(
       appBar: StaffAppBar(
         title: 'عرض سعر',

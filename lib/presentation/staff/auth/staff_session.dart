@@ -257,6 +257,7 @@ final staffSessionProvider = FutureProvider<StaffSession?>((ref) async {
 });
 
 /// الجلسة الحالية من غير انتظار (null قبل ما تحمّل). الشاشات بتستخدمها
-/// للحرس التفصيلي: `staffSessionNow(ref)?.can('issue_quote') ?? true`.
+/// للحرس التفصيلي: `staffSessionNow(ref)?.can('issue_quote') ?? false` للأفعال
+/// الكتابية — null يعني مقفول — و`canRead` للشاشات.
 StaffSession? staffSessionNow(WidgetRef ref) =>
     ref.watch(staffSessionProvider).valueOrNull;

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:omran_staff/core/theme/theme.dart';
 import 'package:omran_staff/core/formatters.dart';
+import 'package:omran_staff/presentation/staff/auth/staff_session.dart';
 import 'package:omran_staff/presentation/staff/employee/employee_quote_builder_screens.dart';
 import 'package:omran_staff/presentation/staff/employee/employee_repository.dart';
 
@@ -38,8 +39,21 @@ void main() {
         total: 0,
       );
 
+  final session = StaffSession(
+    userId: 'u1',
+    fullName: 'موظف',
+    email: 'e@x.y',
+    employeeCode: 'E1',
+    roles: const ['expert'],
+    area: 'employee',
+    permissions: const {'issue_quote'},
+  );
+
   Widget builder(Override override) => ProviderScope(
-        overrides: [override],
+        overrides: [
+          staffSessionProvider.overrideWith((ref) async => session),
+          override,
+        ],
         child: MaterialApp(
           theme: buildStaffTheme(
               const Sizes(width: 412, height: 2400, scale: 1, textScale: 1)),

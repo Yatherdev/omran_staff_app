@@ -24,9 +24,11 @@ class StaffHubScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final session = staffSessionNow(ref);
+    // الشاشات للقراءة: لو الجلسة لسه بتحمّل أو الصلاحيات مش معروفة البند بيفضل
+    // ظاهر؛ القفل بيقع على الأفعال الكتابية بس.
     final visible = items
         .where((i) =>
-            i.permission == null || (session?.canRead(i.permission!) ?? true))
+            i.permission == null || session == null || session.canRead(i.permission!))
         .toList();
     return StaffScaffold(
       appBar: StaffAppBar(title: title, subtitle: subtitle, onClose: () {}),

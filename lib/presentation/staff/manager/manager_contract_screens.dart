@@ -183,7 +183,7 @@ class ManagerContractScreen extends ConsumerWidget {
             ),
             const SizedBox(height: 16),
             const StaffPermissionsBanner(),
-            if (!signed && (staffSessionNow(ref)?.can('manage_contracts') ?? true))
+            if (!signed && (staffSessionNow(ref)?.can('manage_contracts') ?? false))
               StaffButton(
                 label: 'اصدر العقد',
                 onPressed: () async {
