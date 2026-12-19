@@ -46,7 +46,7 @@ class ManagerConversationsScreen extends ConsumerWidget {
                     style: StaffText.of(context).tableName,
                   ),
                   subtitle: Text(
-                    c['status']?.toString() ?? '',
+                    requestStatusAr(c['status']?.toString()),
                     style: StaffText.of(context).cardKey,
                   ),
                   trailing: const Icon(Icons.chevron_left),

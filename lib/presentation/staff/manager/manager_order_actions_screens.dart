@@ -84,7 +84,7 @@ class _ManagerStatusChangeScreenState
                     [
                       staffCellText(context, statusLabelAr((h as Map)['to_status'])),
                       staffCellText(context, 
-                          '${h['created_at'] ?? ''} · ${(h['profiles'] as Map?)?['full_name'] ?? ''}'),
+                          '${formatDateArOr(h['created_at']?.toString())} · ${(h['profiles'] as Map?)?['full_name'] ?? ''}'),
                     ],
                 ],
               ),
