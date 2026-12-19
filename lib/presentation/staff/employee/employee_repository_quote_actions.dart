@@ -105,25 +105,6 @@ class QuoteSummary {
       };
 }
 
-/// يحفظ بنود عرض السعر بس («staff_save_quote» بالحد الأدنى).
-Future<void> staffSaveQuoteItems({
-  required String requestId,
-  required List<Map<String, dynamic>> items,
-}) {
-  return Supabase.instance.client.rpc('staff_save_quote', params: {
-    'p_request_id': requestId,
-    'p_items': items,
-  });
-}
-
-/// يضبط مدة الضمان على الطلب.
-Future<void> staffSetWarrantyMonths(String requestId, int months) {
-  return Supabase.instance.client
-      .from('requests')
-      .update({'warranty_months': months})
-      .eq('id', requestId);
-}
-
 /// يعلّم بند في العرض («staff_set_item_check»).
 Future<void> staffSetItemCheck({
   required String itemId,

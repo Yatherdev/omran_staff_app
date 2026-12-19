@@ -86,12 +86,26 @@ class _QuoteEditorState extends ConsumerState<_QuoteEditor> {
         _loaded = true;
       });
     } catch (e) {
-      if (mounted) setState(() => _error = staffErrorMessage(e));
+      // القراءة ممكن تفشل (شبكة، صلاحية، عمود) — الشاشة تقول السبب بدل ما
+      // تفضل على التحميل للأبد.
+      if (mounted) {
+        setState(() {
+          _error = staffErrorMessage(e);
+          _loaded = true;
+        });
+      }
     }
   }
 
   double get _total =>
       _items.fold(0, (s, i) => s + i.lineTotal);
+
+  /// بنود مكتوب لها اسم من غير سعر — العرض ماينفعش يتبعت كده.
+  List<String> get _linesWithoutPrice => [
+        for (final i in _items)
+          if (i.title.text.trim().isNotEmpty && i.priceValue <= 0)
+            i.title.text.trim(),
+      ];
 
   @override
   Widget build(BuildContext context) {
@@ -207,6 +221,14 @@ class _QuoteEditorState extends ConsumerState<_QuoteEditor> {
               const SizedBox(height: 12),
               StaffNote(text: _error!),
             ],
+            if (_linesWithoutPrice.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              StaffNote(
+                kind: StaffNoteKind.amber,
+                text: 'سعر ناقص في: ${_linesWithoutPrice.join(' · ')} — '
+                    'المسودة بتتحفظ، لكن العرض مايتبعتش للعميل غير لما كل بند يبقى له سعر.',
+              ),
+            ],
             const SizedBox(height: 24),
             if (_editable) ...[
               StaffButton(
@@ -216,8 +238,23 @@ class _QuoteEditorState extends ConsumerState<_QuoteEditor> {
               ),
               const SizedBox(height: 8),
               StaffButton(
-                label: 'ابعت العرض للعميل',
-                onPressed: _busy ? null : () => _save(send: true),
+                label: _linesWithoutPrice.isEmpty ? 'ابعت العرض للعميل' : 'سعر ناقص',
+                onPressed: _busy || _linesWithoutPrice.isNotEmpty
+                    ? null
+                    : () => _save(send: true),
+              ),
+              const SizedBox(height: 8),
+              StaffButton(
+                label: 'اللي العميل شايفه',
+                kind: StaffButtonKind.secondary,
+                onPressed: _versionId == null
+                    ? null
+                    : () => Navigator.of(context).push(MaterialPageRoute<void>(
+                          builder: (_) => EmployeeQuoteDocumentScreen(
+                            orderId: widget.orderId,
+                            versionId: _versionId!,
+                          ),
+                        )),
               ),
               const SizedBox(height: 8),
               const StaffNote(
