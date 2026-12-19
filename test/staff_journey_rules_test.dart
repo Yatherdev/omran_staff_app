@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:omran_staff/core/formatters.dart';
+import 'package:omran_staff/presentation/staff/employee/employee_stages_screens.dart';
 import 'package:omran_staff/presentation/staff/staff_offline_queue.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -61,6 +62,21 @@ void main() {
       final left = await StaffOfflineQueue.pending();
       expect(left.length, 1);
       expect((left.first['params'] as Map)['p_stage_key'], 'b');
+    });
+  });
+
+  group('الباقي عند التسليم', () {
+    test('المسجّل على التسليم بيكسب لو موجود', () {
+      expect(deliveryOutstanding(recorded: 2500, remaining: 9999), 2500);
+    });
+
+    test('من غير مسجّل بيحسب من الدفعات', () {
+      expect(deliveryOutstanding(recorded: 0, remaining: 3000), 3000);
+    });
+
+    test('مفيش باقي ولا مسجّل بيرجع صفر مش سالب', () {
+      expect(deliveryOutstanding(recorded: 0, remaining: -500), 0);
+      expect(deliveryOutstanding(recorded: 0, remaining: 0), 0);
     });
   });
 
