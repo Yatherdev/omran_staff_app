@@ -62,7 +62,11 @@ class _EmployeeConversationsScreenState
                   : 'مفيش محادثات',
             )
           else
-            for (final c in shown) _OrderConversationCard(row: c),
+            StaffProgressive(
+              items: shown,
+              builder: (item) =>
+                  _OrderConversationCard(row: item as Map<String, dynamic>),
+            ),
         ];
       },
     );

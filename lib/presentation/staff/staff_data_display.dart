@@ -106,13 +106,14 @@ class StaffTableColumn {
 
 /// Bordered table: header fill #F7F4F0, 11.5 label text; rows 13 body,
 /// min-height 46, hairline separators, optional selected row.
-class StaffTable extends StatelessWidget {
+class StaffTable extends StatefulWidget {
   const StaffTable({
     super.key,
     required this.columns,
     required this.rows,
     this.selectedIndex,
     this.onRowTap,
+    this.batch = 50,
   });
 
   final List<StaffTableColumn> columns;
@@ -122,8 +123,23 @@ class StaffTable extends StatelessWidget {
   final int? selectedIndex;
   final void Function(int index)? onRowTap;
 
+  /// عدد الصفوف اللي بتترسم قبل ما يتحمّل اللي بعده.
+  final int batch;
+
+  @override
+  State<StaffTable> createState() => _StaffTableState();
+}
+
+class _StaffTableState extends State<StaffTable> {
+  late int _shown = widget.batch;
+
   @override
   Widget build(BuildContext context) {
+    final columns = widget.columns;
+    final rows = widget.rows;
+    final selectedIndex = widget.selectedIndex;
+    final onRowTap = widget.onRowTap;
+    final drawn = _shown < rows.length ? _shown : rows.length;
     return Container(
       decoration: BoxDecoration(
         color: AppColors.staffCard,
@@ -159,13 +175,20 @@ class StaffTable extends StatelessWidget {
               ],
             ),
           ),
-          for (var r = 0; r < rows.length; r++)
+          for (var r = 0; r < drawn; r++)
             _TableRow(
               cells: rows[r],
               columns: columns,
-              isLast: r == rows.length - 1,
+              isLast: r == drawn - 1,
               selected: r == selectedIndex,
               onTap: onRowTap == null ? null : () => onRowTap!(r),
+            ),
+          if (drawn < rows.length)
+            _TableMoreSentinel(
+              onVisible: () {
+                if (!mounted) return;
+                setState(() => _shown += widget.batch);
+              },
             ),
         ],
       ),
@@ -698,4 +721,26 @@ class _TimelineDot extends StatelessWidget {
       ),
     );
   }
+}
+
+/// بيتنادى لما يتمرسم — يعني المستخدم وصل لآخر الصفوف المترسمة.
+class _TableMoreSentinel extends StatefulWidget {
+  const _TableMoreSentinel({required this.onVisible});
+  final VoidCallback onVisible;
+
+  @override
+  State<_TableMoreSentinel> createState() => _TableMoreSentinelState();
+}
+
+class _TableMoreSentinelState extends State<_TableMoreSentinel> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) widget.onVisible();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox(height: 1);
 }
