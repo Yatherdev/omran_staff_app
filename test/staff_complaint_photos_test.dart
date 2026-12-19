@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:omran_staff/core/theme/theme.dart';
 import 'package:omran_staff/presentation/staff/employee/employee_comm_screens.dart';
 import 'package:omran_staff/presentation/staff/employee/employee_repository.dart';
+import 'package:omran_staff/presentation/staff/manager/manager_comms_screens.dart';
 import 'package:omran_staff/presentation/staff/staff_overlays.dart';
 import 'package:omran_staff/presentation/staff/staff_photo_gallery.dart';
 
@@ -22,6 +23,7 @@ Widget _app(
   List<Map<String, dynamic>> complaints, {
   bool signUrls = false,
   bool failSignUrls = false,
+  Widget screen = const EmployeeComplaintsScreen(),
 }) =>
     ProviderScope(
       overrides: [
@@ -36,11 +38,11 @@ Widget _app(
       child: MaterialApp(
         theme: buildStaffTheme(
             const Sizes(width: 412, height: 844, scale: 1, textScale: 1)),
-        home: const MediaQuery(
-          data: MediaQueryData(size: Size(412, 2400)),
+        home: MediaQuery(
+          data: const MediaQueryData(size: Size(412, 2400)),
           child: Directionality(
             textDirection: TextDirection.rtl,
-            child: EmployeeComplaintsScreen(),
+            child: screen,
           ),
         ),
       ),
@@ -124,6 +126,62 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(StaffPhotoViewerScreen), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('شاشة شكاوى المدير', () {
+    testWidgets('عمود الصور بيعرض العدد', (tester) async {
+      await tester.pumpWidget(_app(
+        [
+          _complaint(photos: ['uid/a.jpg', 'uid/b.jpg']),
+          _complaint(photos: const []),
+        ],
+        screen: const ManagerComplaintsScreen(),
+      ));
+      await tester.pump();
+
+      expect(find.text('الصور'), findsOneWidget);
+      expect(find.text('٢'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('الضغط على الشكوى بيفتح صورها', (tester) async {
+      await tester.pumpWidget(_app(
+        [
+          _complaint(photos: ['uid/a.jpg', 'uid/b.jpg']),
+        ],
+        failSignUrls: true,
+        screen: const ManagerComplaintsScreen(),
+      ));
+      await tester.pump();
+
+      await tester.tap(find.textContaining('الدهان فيه خطوط').first);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ManagerComplaintScreen), findsOneWidget);
+      final grid = tester.widget<StaffRemotePhotoGrid>(
+        find.byType(StaffRemotePhotoGrid),
+      );
+      expect(grid.bucket, 'complaint-media');
+      expect(grid.paths, ['uid/a.jpg', 'uid/b.jpg']);
+      expect(find.byType(StaffPhotoSlot), findsNWidgets(2));
+      expect(find.byIcon(Icons.broken_image_outlined), findsWidgets);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('شكوى من غير صور مافيهاش شبكة في التفاصيل', (tester) async {
+      await tester.pumpWidget(_app(
+        [_complaint(photos: const [])],
+        screen: const ManagerComplaintsScreen(),
+      ));
+      await tester.pump();
+
+      await tester.tap(find.textContaining('الدهان فيه خطوط').first);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ManagerComplaintScreen), findsOneWidget);
+      expect(find.byType(StaffRemotePhotoGrid), findsNothing);
       expect(tester.takeException(), isNull);
     });
   });
