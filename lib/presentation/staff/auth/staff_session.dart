@@ -24,6 +24,8 @@ class StaffSession {
     required this.roles,
     required this.area,
     this.phone = '',
+    this.permissions = const <String>{},
+    this.permissionsLoaded = true,
   });
 
   final String userId;
@@ -35,6 +37,16 @@ class StaffSession {
 
   /// One of: manager, employee, production, resources.
   final String area;
+
+  /// مفاتيح `role_permissions` بتاعة الموظف، من `staff_my_permissions()`
+  /// وقت الدخول. فاضية + `permissionsLoaded = false` يعني القراءة فشلت،
+  /// وساعتها الحراسة بترجع لمنطقة الموظف بس (مفيش شاشة بتفضل فاضية).
+  final Set<String> permissions;
+  final bool permissionsLoaded;
+
+  /// الحرس التفصيلي: منطقة الموظف بوابة أولى، وده المفتاح اللي بيحدد الفعل.
+  bool can(String permission) =>
+      !permissionsLoaded || permissions.contains(permission);
 
   bool hasRole(String role) => roles.contains(role);
 
@@ -185,8 +197,27 @@ final staffGateProvider = FutureProvider<StaffGateResult>((ref) async {
     profile = null;
   }
 
+  // الصلاحيات: قراءة واحدة مع الجلسة. لو فشلت القراءة بنكمّل بمنطقة
+  // الموظف زي الأول بدل ما نقفل الشاشات على حد.
+  var permissions = const <String>{};
+  var permissionsLoaded = true;
+  try {
+    final res = await client
+        .rpc<dynamic>('staff_my_permissions')
+        .timeout(const Duration(seconds: 15));
+    permissions = {
+      if (res is List)
+        for (final p in res)
+          if (p is String) p,
+    };
+  } catch (_) {
+    permissionsLoaded = false;
+  }
+
   return StaffGateResult.ok(StaffSession(
     userId: userId,
+    permissions: permissions,
+    permissionsLoaded: permissionsLoaded,
     fullName: (profile?['full_name'] as String?) ?? '',
     email: (profile?['email'] as String?) ??
         auth.client.auth.currentUser?.email ??
@@ -203,3 +234,8 @@ final staffSessionProvider = FutureProvider<StaffSession?>((ref) async {
   final result = await ref.watch(staffGateProvider.future);
   return result.session;
 });
+
+/// الجلسة الحالية من غير انتظار (null قبل ما تحمّل). الشاشات بتستخدمها
+/// للحرس التفصيلي: `staffSessionNow(ref)?.can('issue_quote') ?? true`.
+StaffSession? staffSessionNow(WidgetRef ref) =>
+    ref.watch(staffSessionProvider).valueOrNull;

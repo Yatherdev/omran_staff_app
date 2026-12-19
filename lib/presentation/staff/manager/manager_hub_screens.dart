@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/theme.dart';
+import '../auth/staff_session.dart';
 import '../staff_data_display.dart';
 import '../staff_scaffold.dart';
 
 /// Generic hub screen: a titled list of links to the role's sub-screens.
 /// Used for tabs that own many destinations (المتابعة / المزيد).
-class StaffHubScreen extends StatelessWidget {
+class StaffHubScreen extends ConsumerWidget {
   const StaffHubScreen({
     super.key,
     required this.title,
@@ -19,12 +21,16 @@ class StaffHubScreen extends StatelessWidget {
   final List<StaffHubItem> items;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final session = staffSessionNow(ref);
+    final visible = items
+        .where((i) => i.permission == null || (session?.can(i.permission!) ?? true))
+        .toList();
     return StaffScaffold(
       appBar: StaffAppBar(title: title, subtitle: subtitle, onClose: () {}),
       body: StaffBody(
         children: [
-          for (final item in items)
+          for (final item in visible)
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
               child: StaffCard(
@@ -57,10 +63,14 @@ class StaffHubItem {
     this.subtitle,
     this.screen,
     this.onTap,
+    this.permission,
   });
 
   final String label;
   final String? subtitle;
   final Widget? screen;
   final VoidCallback? onTap;
+
+  /// مفتاح الصلاحية اللي البند ده محتاجها؛ null يعني متاح لأي حد في المساحة.
+  final String? permission;
 }

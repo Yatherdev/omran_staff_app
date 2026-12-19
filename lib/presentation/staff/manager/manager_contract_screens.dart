@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/formatters.dart';
 import '../employee/employee_repository.dart';
+import '../auth/staff_session.dart';
 import '../staff_toast.dart';
 import '../../../core/theme/theme.dart';
 import '../staff_async.dart';
@@ -180,7 +181,7 @@ class ManagerContractScreen extends ConsumerWidget {
                   'الضمان يغطي عيوب الصناعة والخامات لمدة الضمان المذكورة أعلاه، ولا يغطي سوء الاستخدام أو التلف الناتج عن الاستعمال الخاطئ أو أي تعديلات بتتعمل على المنتج من خارج شركتنا.',
             ),
             const SizedBox(height: 16),
-            if (!signed)
+            if (!signed && (staffSessionNow(ref)?.can('manage_contracts') ?? true))
               StaffButton(
                 label: 'اصدر العقد',
                 onPressed: () async {

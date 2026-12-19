@@ -109,6 +109,7 @@ class _QuoteEditorState extends ConsumerState<_QuoteEditor> {
 
   @override
   Widget build(BuildContext context) {
+    final canIssueQuote = staffSessionNow(ref)?.can('issue_quote') ?? true;
     return StaffScaffold(
       appBar: StaffAppBar(
         title: 'عرض سعر',
@@ -230,7 +231,12 @@ class _QuoteEditorState extends ConsumerState<_QuoteEditor> {
               ),
             ],
             const SizedBox(height: 24),
-            if (_editable) ...[
+            if (_editable && !canIssueQuote) ...[
+              const StaffNote(
+                text: 'مش مسموح لك تكتب عرض سعر — كلّم المدير لو ده شغلك.',
+              ),
+            ],
+            if (_editable && canIssueQuote) ...[
               StaffButton(
                 label: _busy ? 'بيتحفظ...' : 'حفظ المسودة',
                 kind: StaffButtonKind.secondary,

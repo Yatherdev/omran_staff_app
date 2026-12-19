@@ -465,6 +465,7 @@ class _ManagerFollowUpHub extends StatelessWidget {
           screen: const ManagerRefundsScreen(),
         ),
         StaffHubItem(
+          permission: 'view_margin',
           label: 'الهوامش',
           subtitle: 'هامش كل طلب',
           screen: const ManagerMarginsScreen(),
@@ -493,16 +494,19 @@ class _ManagerMoreHub extends StatelessWidget {
         StaffHubItem(
           label: 'إدارة الفريق',
           subtitle: 'الموظفين والأدوار',
+          permission: 'manage_staff',
           screen: const ManagerTeamScreen(),
         ),
         StaffHubItem(
           label: 'موظف جديد',
           subtitle: 'إنشاء حساب موظف (المالك)',
+          permission: 'manage_staff',
           screen: const ManagerCreateStaffScreen(),
         ),
         StaffHubItem(
           label: 'مصفوفة الصلاحيات',
           subtitle: 'صلاحيات كل دور',
+          permission: 'manage_staff',
           screen: const ManagerPermissionsScreen(),
         ),
         StaffHubItem(
@@ -513,6 +517,7 @@ class _ManagerMoreHub extends StatelessWidget {
         StaffHubItem(
           label: 'التقارير',
           subtitle: 'الإيراد والتحصيل والهوامش',
+          permission: 'view_financials',
           screen: const ManagerReportsScreen(),
         ),
         StaffHubItem(
