@@ -23,8 +23,8 @@ class ResourcesCustomerViewScreen extends ConsumerWidget {
     final cat = ref.watch(resourcesCatalogProvider);
     return StaffAsyncScaffold<Map<String, dynamic>>(
       value: cat,
-      title: 'اللي العميل شايفه',
-      subtitle: 'معاينة',
+      title: 'الكتالوج زي ما هيظهر للعميل',
+      subtitle: 'معاينة · شاشة الكتالوج في تطبيق العميل لسه بتتبني',
       loadingRows: 4,
       children: (d) {
         final all = d['materials'] as List;

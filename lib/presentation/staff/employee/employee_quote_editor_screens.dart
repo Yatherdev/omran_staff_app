@@ -368,7 +368,9 @@ class EmployeeQuotePreviewScreen extends ConsumerWidget {
                 s +
                 ((i['qty'] as num?)?.toDouble() ?? 1) *
                     ((i['unit_price'] as num?)?.toDouble() ?? 0));
-        final deposit = total * draft.depositPercent / 100;
+        // المقدم من العرض نفسه لو مسجّل، وإلا حساب النسبة.
+        final deposit =
+            draft.depositEgp ?? total * draft.depositPercent / 100;
         final remaining = total - deposit;
         final warrantyLabel = draft.warrantyMonths == null
             ? '—'
@@ -383,8 +385,9 @@ class EmployeeQuotePreviewScreen extends ConsumerWidget {
                     bold: true),
                 StaffKeyValue(
                   label: 'المقدمة',
-                  value:
-                      '${formatEgpAr(deposit)} · ٪${draft.depositPercent} من الإعدادات',
+                  value: draft.depositEgp != null
+                      ? '${formatEgpAr(deposit)} · ٪${draft.depositPercent}'
+                      : '${formatEgpAr(deposit)} · ٪${draft.depositPercent} من الإعدادات',
                 ),
                 StaffKeyValue(
                     label: 'الباقي',

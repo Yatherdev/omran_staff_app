@@ -511,8 +511,8 @@ class _ResourcesMoreHub extends StatelessWidget {
       subtitle: 'معاينة العميل',
       items: [
         StaffHubItem(
-          label: 'اللي العميل شايفه',
-          subtitle: 'الخامات الظاهرة للعميل',
+          label: 'الكتالوج زي ما هيظهر للعميل',
+          subtitle: 'الخامات اللي هتظهر في الكتالوج',
           screen: const ResourcesCustomerViewScreen(),
         ),
         StaffHubItem(

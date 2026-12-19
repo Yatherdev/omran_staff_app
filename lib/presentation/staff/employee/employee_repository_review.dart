@@ -46,6 +46,7 @@ class QuoteDraft {
     required this.items,
     required this.warrantyMonths,
     required this.depositPercent,
+    this.depositEgp,
   });
   final String? versionId;
   final String status;
@@ -53,6 +54,9 @@ class QuoteDraft {
   final List<Map<String, dynamic>> items;
   final int? warrantyMonths;
   final int depositPercent;
+
+  /// المقدم المسجّل على العرض نفسه — العميل بيشوف ده، مش حساب الشاشة.
+  final double? depositEgp;
 }
 
 final employeeQuoteProvider =
@@ -71,7 +75,7 @@ final employeeQuoteProvider =
   // single row: read them all and prefer the accepted version.
   final quotes = await client
       .from('quotes')
-      .select('id, current_version_id, created_at')
+      .select('id, current_version_id, created_at, deposit_percent, deposit_egp')
       .eq('request_id', orderId)
       .order('created_at')
       .timeout(const Duration(seconds: 20));
@@ -115,6 +119,15 @@ final employeeQuoteProvider =
         .order('sort').timeout(const Duration(seconds: 20));
     items = [for (final r in rows as List) Map<String, dynamic>.from(r as Map)];
   }
+  // المقدم من صف العرض اللي بيتعرض، وapp_config احتياطي.
+  int? quoteDepositPercent;
+  double? quoteDepositEgp;
+  for (final q in quotes) {
+    if (q['current_version_id'] == versionId) {
+      quoteDepositPercent = (q['deposit_percent'] as num?)?.toInt();
+      quoteDepositEgp = (q['deposit_egp'] as num?)?.toDouble();
+    }
+  }
   final cfg = await client
       .from('app_config')
       .select('value')
@@ -132,7 +145,8 @@ final employeeQuoteProvider =
     validUntil: validUntil,
     items: items,
     warrantyMonths: req['warranty_months'] as int?,
-    depositPercent: deposit,
+    depositPercent: quoteDepositPercent ?? deposit,
+    depositEgp: quoteDepositEgp,
   );
 });
 
