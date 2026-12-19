@@ -70,10 +70,15 @@ class _ResourcesAddMaterialScreenState
   }
 
   Future<void> _save() async {
-    if (_code.text.trim().isEmpty ||
-        _name.text.trim().isEmpty ||
-        _manufacturerId == null ||
-        _price.text.trim().isEmpty) {
+    final missing = [
+      if (_code.text.trim().isEmpty) 'الكود',
+      if (_name.text.trim().isEmpty) 'الاسم',
+      if (_manufacturerId == null) 'المصنع',
+      if (_price.text.trim().isEmpty) 'سعر اللوح',
+    ];
+    if (missing.isNotEmpty) {
+      staffToast(context, 'ناقص: ${missing.join(' · ')}',
+          kind: StaffToastKind.error);
       return;
     }
     setState(() => _busy = true);
@@ -136,7 +141,8 @@ class _ResourcesAddMaterialScreenState
                     decoration: const InputDecoration(hintText: 'اختار المصنع'),
                   ),
                   const SizedBox(height: 8),
-                  _field('السماكة والمقاس (١٨ مم · ١٢٢×٢٤٤)', _thickness),
+                  _field('السماكة (مم) · مثال ١٨', _thickness),
+                  _field('مقاس اللوح · مثال ١٢٢×٢٤٤', _size),
                   _field('سعر اللوح', _price, keyboard: TextInputType.number),
                   const SizedBox(height: 8),
                   Text('وحدة البيع', style: StaffText.of(context).cardKey),

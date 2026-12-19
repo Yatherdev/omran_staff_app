@@ -33,10 +33,10 @@ class ResourcesCustomerViewScreen extends ConsumerWidget {
         return [
           StaffKpiStrip(items: [
               StaffKpi(
-                  label: 'ظاهر للعميل',
+                  label: 'في الكتالوج',
                   value: formatNumberAr(visible.length)),
               StaffKpi(
-                  label: 'مخفي · سعر اللوح ناقص',
+                  label: 'سعر اللوح ناقص',
                   value: formatNumberAr(hidden.length),
                   detailTone: hidden.isNotEmpty
                       ? StaffKpiTone.down
