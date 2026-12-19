@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/formatters.dart';
 import '../../../data/auth_repository.dart';
@@ -10,7 +9,6 @@ import '../staff_controls.dart';
 import '../staff_data_display.dart';
 import '../staff_feedback.dart';
 import '../staff_labels.dart';
-import '../staff_scaffold.dart';
 import 'manager_repository.dart';
 import '../employee/employee_repository.dart';
 import '../staff_photo_gallery.dart';
@@ -110,7 +108,6 @@ class ManagerProofScreen extends ConsumerWidget {
     }
   }
 
-  static void _noop() {}
 }
 
 class _ProofImage extends ConsumerWidget {
@@ -189,7 +186,6 @@ class ManagerProofsLogScreen extends ConsumerWidget {
     );
   }
 
-  static void _noop() {}
 }
 
 // ---------------------------------------------------------------------------
@@ -254,7 +250,6 @@ class ManagerRefundsScreen extends ConsumerWidget {
     );
   }
 
-  static void _noop() {}
 }
 
 // ---------------------------------------------------------------------------
@@ -308,7 +303,6 @@ class ManagerMarginsScreen extends ConsumerWidget {
     );
   }
 
-  static void _noop() {}
 }
 
 // ---------------------------------------------------------------------------
@@ -342,7 +336,6 @@ class ManagerMarginDetailScreen extends ConsumerWidget {
     );
   }
 
-  static void _noop() {}
 }
 
 class _MarginTable extends ConsumerWidget {

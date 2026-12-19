@@ -1,6 +1,5 @@
 part of 'manager_repository.dart';
 
-
 // ---------------------------------------------------------------------------
 // Manager actions — RPCs and small writes the manager screens trigger.
 // ---------------------------------------------------------------------------

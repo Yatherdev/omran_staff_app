@@ -1,4 +1,3 @@
-import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,12 +8,10 @@ import '../staff_async.dart';
 import '../staff_controls.dart';
 import '../staff_data_display.dart';
 import '../staff_feedback.dart';
-import '../staff_overlays.dart';
 import '../staff_labels.dart';
 import '../staff_scaffold.dart';
 import 'employee_repository.dart';
 import '../staff_toast.dart';
-import 'employee_repository.dart';
 
 class _QuoteLine {
   _QuoteLine({this.kind = 'other', this.title = '', this.qty = 1, this.unitPrice});
@@ -550,7 +547,6 @@ class EmployeeQuotePreviewScreen extends ConsumerWidget {
     );
   }
 
-
   Future<void> _setCheck(
     BuildContext context,
     WidgetRef ref,
@@ -572,7 +568,6 @@ class EmployeeQuotePreviewScreen extends ConsumerWidget {
     }
   }
 
-  static void _noop() {}
 }
 
 // ---------------------------------------------------------------------------

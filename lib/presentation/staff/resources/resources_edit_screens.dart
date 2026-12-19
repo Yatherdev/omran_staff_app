@@ -1,14 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/formatters.dart';
 import '../../../core/theme/theme.dart';
 import '../staff_async.dart';
 import '../staff_controls.dart';
 import '../staff_data_display.dart';
-import '../staff_feedback.dart';
 import '../staff_labels.dart';
-import '../staff_scaffold.dart';
 import 'resources_materials_screens.dart';
 import 'resources_repository.dart';
 
@@ -196,7 +193,6 @@ class _ResourcesAddMaterialScreenState
     );
   }
 
-  static void _noop() {}
 }
 
 // ---------------------------------------------------------------------------
@@ -255,6 +251,5 @@ class ResourcesColorsScreen extends ConsumerWidget {
     );
   }
 
-  static void _noop() {}
 }
 

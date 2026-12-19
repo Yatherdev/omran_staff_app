@@ -1,16 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/formatters.dart';
-import '../../../data/auth_repository.dart';
-import '../../../core/theme/theme.dart';
 import '../staff_async.dart';
 import '../staff_controls.dart';
 import '../staff_data_display.dart';
-import '../staff_feedback.dart';
 import '../staff_overlays.dart';
 import '../staff_labels.dart';
-import '../staff_scaffold.dart';
 import 'employee_repository.dart';
 
 import '../staff_toast.dart';
@@ -51,7 +46,6 @@ class EmployeeStagesScreen extends ConsumerWidget {
     );
   }
 
-  static void _noop() {}
 }
 
 // ---------------------------------------------------------------------------
@@ -182,5 +176,4 @@ class EmployeeDeliveryScreen extends ConsumerWidget {
     );
   }
 
-  static void _noop() {}
 }

@@ -1,6 +1,5 @@
 part of 'employee_quote_builder_screens.dart';
 
-
 // --- one بند -------------------------------------------------------------
 
 class _ItemCard extends StatelessWidget {

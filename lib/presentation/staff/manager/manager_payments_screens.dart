@@ -1,22 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/formatters.dart';
-import '../../../data/auth_repository.dart';
-import '../../../core/theme/theme.dart';
 import '../staff_async.dart';
-import '../staff_controls.dart';
 import '../staff_data_display.dart';
 import '../staff_feedback.dart';
 import '../staff_labels.dart';
-import '../staff_scaffold.dart';
 import 'manager_repository.dart';
 
 // ---------------------------------------------------------------------------
 // helpers
 // ---------------------------------------------------------------------------
-
 
 // ---------------------------------------------------------------------------
 // M-27 الدفعات · التحصيل
@@ -96,7 +90,6 @@ class ManagerPaymentsScreen extends ConsumerWidget {
     );
   }
 
-  static void _noop() {}
 }
 
 // ---------------------------------------------------------------------------
@@ -160,5 +153,4 @@ class ManagerPaymentsByMethodScreen extends ConsumerWidget {
     );
   }
 
-  static void _noop() {}
 }

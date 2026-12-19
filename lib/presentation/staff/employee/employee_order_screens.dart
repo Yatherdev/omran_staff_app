@@ -2,16 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/formatters.dart';
-import '../../../core/theme/theme.dart';
-import '../../../core/theme/theme.dart';
 import '../staff_async.dart';
 import '../staff_controls.dart';
 import '../staff_data_display.dart';
 import '../staff_feedback.dart';
 import '../staff_journey_v2.dart';
-import '../staff_overlays.dart';
 import '../staff_photo_gallery.dart';
-import '../staff_scaffold.dart';
 import '../staff_toast.dart';
 import 'employee_flow_screens.dart';
 import 'employee_orders_screen.dart' show EmployeeOrderCard;
@@ -62,7 +58,6 @@ class EmployeeNewOrdersScreen extends ConsumerWidget {
     );
   }
 
-  static void _noop() {}
 }
 
 /// E-04: طلب جديد — read-only intake before the review flow.
@@ -152,7 +147,6 @@ class EmployeeIntakeScreen extends ConsumerWidget {
     );
   }
 
-  static void _noop() {}
 }
 
 /// E-13: الطلب — order hub, read-only summary.
@@ -332,7 +326,6 @@ class EmployeeOrderHubScreen extends ConsumerWidget {
     );
   }
 
-  static void _noop() {}
 }
 
 String _numAr(double v) =>

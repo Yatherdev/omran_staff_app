@@ -102,10 +102,7 @@ final unitPinsProvider =
 
   // (أ) وحدات الطلب — عشان نعرف اسم الوحدة وترتيبها.
   final roomRows = await client
-      .from('request_rooms')
-      .select('id, category_id, sort')
-      .eq('request_id', orderId)
-      .order('sort')
+      .rpc('staff_unit_rooms', params: {'p_request_id': orderId})
       .timeout(wait) as List;
 
   // (ب) الطلب: حالته (شارة الهيدر) وصنفه (لو الطلب نفسه من غير وحدات).

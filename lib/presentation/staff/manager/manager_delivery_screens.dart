@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/formatters.dart';
 import '../../../core/theme/theme.dart';
@@ -8,7 +7,6 @@ import '../staff_async.dart';
 import '../staff_controls.dart';
 import '../staff_data_display.dart';
 import '../staff_feedback.dart';
-import '../staff_scaffold.dart';
 import 'manager_followup_repository.dart';
 import 'manager_repository.dart';
 
@@ -89,7 +87,6 @@ class ManagerUnpaidDeliveriesScreen extends ConsumerWidget {
     );
   }
 
-  static void _noop() {}
 }
 
 /// M-46 مراجعة تسليم فيه باقي
@@ -218,7 +215,6 @@ class _ManagerDeliveryReviewScreenState
     );
   }
 
-  static void _noop() {}
 }
 
 /// M-47 تم التسليم
@@ -267,7 +263,6 @@ class ManagerDeliveredScreen extends ConsumerWidget {
     );
   }
 
-  static void _noop() {}
 }
 
 // ---------------------------------------------------------------------------
@@ -319,5 +314,4 @@ class ManagerWarrantiesScreen extends ConsumerWidget {
     );
   }
 
-  static void _noop() {}
 }

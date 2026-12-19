@@ -5,9 +5,7 @@ import '../../../core/theme/theme.dart';
 import '../staff_async.dart';
 import '../staff_controls.dart';
 import '../staff_data_display.dart';
-import '../staff_feedback.dart';
 import '../staff_photo_gallery.dart';
-import '../staff_scaffold.dart';
 import '../staff_toast.dart';
 import 'production_actions_screens.dart';
 import 'production_repository.dart';
@@ -180,9 +178,7 @@ class ProductionStagesScreen extends ConsumerWidget {
     );
   }
 
-  static void _noop() {}
 }
-
 
 /// Bottom sheet لعرض صور مرحلة مع حذف كل صورة على حدة.
 class _StagePhotosSheet extends ConsumerWidget {

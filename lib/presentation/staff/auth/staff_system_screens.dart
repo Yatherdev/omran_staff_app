@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/theme/theme.dart';
+import '../staff_async.dart';
 import '../staff_scaffold.dart';
 import '../staff_controls.dart';
 import '../staff_data_display.dart';
@@ -15,7 +16,7 @@ class StaffMaintenanceScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return StaffScaffold(
-      appBar: const StaffAppBar(title: 'الصيانة', onClose: _noop),
+      appBar: const StaffAppBar(title: 'الصيانة', onClose: staffNoop),
       body: StaffBody(
         children: [ Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -59,7 +60,6 @@ class StaffMaintenanceScreen extends StatelessWidget {
     );
   }
 
-  static void _noop() {}
 }
 
 /// M-07 force-update screen.
@@ -125,5 +125,4 @@ class StaffForceUpdateScreen extends StatelessWidget {
     );
   }
 
-  static void _noop() {}
 }

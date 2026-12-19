@@ -110,7 +110,6 @@ final resourcesManufacturerProvider =
   return {'manufacturer': mfr, 'colors': colors};
 });
 
-
 /// يحفظ لون/خامة — إنشاء أو تحديث («material_colors»).
 Future<void> saveMaterialColor({
   String? colorId,

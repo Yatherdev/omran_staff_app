@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/theme.dart';
-import 'staff_controls.dart';
 import 'staff_data_display.dart';
 
 /// Journey-v2 request data (photos-first flow): level, place readiness,

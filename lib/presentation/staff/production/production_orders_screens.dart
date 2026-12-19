@@ -6,7 +6,6 @@ import '../staff_async.dart';
 import '../staff_controls.dart';
 import '../staff_data_display.dart';
 import '../staff_feedback.dart';
-import '../staff_scaffold.dart';
 import 'production_repository.dart';
 import 'production_stages_screen.dart';
 
@@ -98,7 +97,6 @@ class _ProductionOrdersScreenState
     );
   }
 
-  static void _noop() {}
 }
 
 // ---------------------------------------------------------------------------
@@ -198,6 +196,5 @@ class ProductionOrderScreen extends ConsumerWidget {
     return o['area_text']?.toString() ?? '—';
   }
 
-  static void _noop() {}
 }
 

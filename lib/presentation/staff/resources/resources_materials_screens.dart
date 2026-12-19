@@ -117,7 +117,6 @@ class _ResourcesMaterialsScreenState
     );
   }
 
-  static void _noop() {}
 }
 
 class ResourcesMaterialTile extends StatelessWidget {
@@ -315,6 +314,5 @@ class ResourcesMaterialScreen extends ConsumerWidget {
     }
   }
 
-  static void _noop() {}
 }
 

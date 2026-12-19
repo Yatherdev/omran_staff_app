@@ -1,16 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/formatters.dart';
-import '../../../data/auth_repository.dart';
 import '../../../core/theme/theme.dart';
 import '../staff_async.dart';
 import '../staff_controls.dart';
 import '../staff_data_display.dart';
-import '../staff_feedback.dart';
 import '../staff_overlays.dart';
-import '../staff_scaffold.dart';
 import 'manager_order_screens.dart';
 import 'manager_repository.dart';
 import '../employee/employee_repository.dart';
@@ -86,7 +82,6 @@ class ManagerReviewScreen extends ConsumerWidget {
     );
   }
 
-  static void _noop() {}
 }
 
 /// M-25 العقد + M-26 الموقّع
@@ -292,5 +287,4 @@ class ManagerContractScreen extends ConsumerWidget {
     );
   }
 
-  static void _noop() {}
 }

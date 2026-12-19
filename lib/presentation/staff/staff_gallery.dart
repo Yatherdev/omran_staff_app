@@ -9,6 +9,8 @@ import 'staff_overlays.dart';
 import 'staff_scaffold.dart';
 import 'staff_shell.dart';
 
+void _noop() {}
+
 /// Component gallery: renders every shared component with sample data.
 /// Dev tool only — not a spec screen. Reached from the staff entry point.
 class StaffGalleryScreen extends StatelessWidget {
@@ -220,7 +222,6 @@ class _ChipsDemoState extends State<_ChipsDemo> {
     );
   }
 
-  static void _noop() {}
 }
 
 class _ButtonsDemo extends StatelessWidget {
@@ -249,7 +250,6 @@ class _ButtonsDemo extends StatelessWidget {
     );
   }
 
-  static void _noop() {}
 }
 
 class _FilterBarDemo extends StatelessWidget {
@@ -338,7 +338,6 @@ class _SheetDemo extends StatelessWidget {
     );
   }
 
-  static void _noop() {}
 }
 
 class _TimelineDemo extends StatelessWidget {

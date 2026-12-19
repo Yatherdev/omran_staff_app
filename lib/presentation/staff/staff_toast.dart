@@ -7,7 +7,6 @@ import 'package:supabase_flutter/supabase_flutter.dart'
     show AuthException, FunctionException, FunctionsHttpException;
 
 import '../../core/theme/theme.dart';
-import '../../core/theme/theme.dart';
 
 // ---------------------------------------------------------------------------
 // Glass toast — the app's single feedback channel for action results.

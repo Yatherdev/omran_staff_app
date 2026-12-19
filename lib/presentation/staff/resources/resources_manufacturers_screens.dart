@@ -6,7 +6,6 @@ import '../../../core/theme/theme.dart';
 import '../staff_async.dart';
 import '../staff_controls.dart';
 import '../staff_data_display.dart';
-import '../staff_feedback.dart';
 import '../staff_labels.dart';
 import '../staff_scaffold.dart';
 import 'resources_edit_screens.dart';
@@ -89,7 +88,6 @@ class ResourcesManufacturersScreen extends ConsumerWidget {
     );
   }
 
-  static void _noop() {}
 }
 
 /// R-07 مصنّع · التفاصيل
@@ -218,7 +216,6 @@ class ResourcesManufacturerScreen extends ConsumerWidget {
     }
   }
 
-  static void _noop() {}
 }
 
 /// R-08 إضافة مصنّع
@@ -367,6 +364,5 @@ class _ResourcesAddManufacturerScreenState
     );
   }
 
-  static void _noop() {}
 }
 
