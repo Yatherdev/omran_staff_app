@@ -220,7 +220,9 @@ class ManagerQuoteDetailScreen extends ConsumerWidget {
         }
         final total = (m['quote_total'] as num?)?.toDouble() ??
             ((v['total'] as num?)?.toDouble() ?? 0);
-        final deposit = total * 0.4;
+        // المقدم المسجّل على نسخة العرض؛ لو مش مسجّل يبان «—» مش رقم مخترع.
+        final deposit =
+            (v['deposit_egp'] as num?)?.toDouble();
         return [
             StaffKeyValueCard(
               title: 'الإجماليات',
@@ -228,10 +230,12 @@ class ManagerQuoteDetailScreen extends ConsumerWidget {
                 StaffKeyValue(label: 'الإجمالي', value: formatEgpAr(total)),
                 StaffKeyValue(
                     label: 'العربون',
-                    value:
-                        '${formatEgpAr(deposit)} · ٪٤٠ من الإعدادات'),
+                    value: deposit == null
+                        ? '—'
+                        : '${formatEgpAr(deposit)}${v['deposit_percent'] != null ? ' · ٪${v['deposit_percent']}' : ''}'),
                 StaffKeyValue(
-                    label: 'المتبقي', value: formatEgpAr(total - deposit)),
+                    label: 'المتبقي',
+                    value: deposit == null ? '—' : formatEgpAr(total - deposit)),
                 StaffKeyValue(
                     label: 'صالح حتى',
                     value: v['valid_until']?.toString() ?? '—'),

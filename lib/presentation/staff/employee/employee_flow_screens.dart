@@ -8,6 +8,7 @@ import '../staff_controls.dart';
 import '../staff_data_display.dart';
 import '../staff_feedback.dart';
 import '../staff_labels.dart';
+import '../staff_money_rules.dart';
 import '../staff_scaffold.dart';
 import 'employee_repository.dart';
 import '../staff_photo_gallery.dart';
@@ -34,6 +35,15 @@ class EmployeeContractScreen extends ConsumerWidget {
       children: (f) {
         final c = f.contract;
         final signed = c?['signed_at'] != null;
+        // الفلوس من مصدرها: العقد، والدفعات الفعلية.
+        final _total = orderTotal(
+            contract: c, quotesTotal: o?.total.toDouble() ?? 0);
+        final _deposit = depositAmount(
+          payments: f.payments,
+          contract: c,
+          percent: f.depositPercent.toDouble(),
+          total: _total,
+        );
         return [
           if (c == null)
               StaffCard(
@@ -71,16 +81,17 @@ class EmployeeContractScreen extends ConsumerWidget {
                       label: 'الحالة',
                       value: signed ? 'موقّع' : 'بانتظار توقيع العميل'),
                   StaffKeyValue(
-                      label: 'القيمة', value: staffMoneyAr(o?.total)),
+                      label: 'القيمة',
+                      value: staffMoneyAr(orderTotal(
+                          contract: c,
+                          quotesTotal: o?.total.toDouble() ?? 0))),
                   StaffKeyValue(
                     label: 'المقدمة',
-                    value:
-                        '${staffMoneyAr(o == null ? 0 : o.total * f.depositPercent / 100)} · ٪${f.depositPercent} من الإعدادات',
+                    value: staffMoneyAr(_deposit),
                   ),
                   StaffKeyValue(
                     label: 'الباقي',
-                    value:
-                        '${staffMoneyAr(o == null ? 0 : o.total * (100 - f.depositPercent) / 100)} · عند التسليم',
+                    value: staffMoneyAr(_total - _deposit),
                   ),
                   StaffKeyValue(label: 'الضمان', value: warrantyMonthsAr(detail?.warrantyMonths)),
                 ],
