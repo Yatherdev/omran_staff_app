@@ -5,16 +5,22 @@ import 'package:omran_staff/core/theme/theme.dart';
 import 'package:omran_staff/presentation/staff/employee/employee_comm_screens.dart';
 import 'package:omran_staff/presentation/staff/employee/employee_repository.dart';
 import 'package:omran_staff/presentation/staff/manager/manager_comms_screens.dart';
+import 'package:omran_staff/presentation/staff/staff_labels.dart';
 import 'package:omran_staff/presentation/staff/staff_overlays.dart';
 import 'package:omran_staff/presentation/staff/staff_photo_gallery.dart';
 
-Map<String, dynamic> _complaint({Object? photos}) => {
+Map<String, dynamic> _complaint({
+  Object? photos,
+  String kind = 'quality',
+  String status = 'open',
+}) =>
+    {
       'id': 'c1',
-      'kind': 'quality',
+      'kind': kind,
       'order_number': 'OM-1042',
       'description': 'الدهان فيه خطوط',
       'photo_paths': photos,
-      'status': 'open',
+      'status': status,
       'created_at': '2026-12-19T10:00:00Z',
       'staff_note': null,
     };
@@ -182,6 +188,71 @@ void main() {
 
       expect(find.byType(ManagerComplaintScreen), findsOneWidget);
       expect(find.byType(StaffRemotePhotoGrid), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('تسميات الشكوى بالعربي', () {
+    test('كل حالة ليها تسمية عربية', () {
+      expect(complaintStatusAr('open'), 'مفتوحة');
+      expect(complaintStatusAr('in_progress'), 'قيد المعالجة');
+      expect(complaintStatusAr('resolved'), 'اتحلّت');
+      expect(complaintStatusAr('closed'), 'مقفولة');
+      for (final s in ['open', 'in_progress', 'resolved', 'closed']) {
+        expect(complaintStatusAr(s), isNot(s));
+      }
+    });
+
+    test('حالة غريبة بتظهر شرطة مش القيمة الخام', () {
+      expect(complaintStatusAr('escalated'), '—');
+      expect(complaintStatusAr(null), '—');
+    });
+
+    test('كل نوع ليها تسمية عربية', () {
+      expect(complaintKindAr('quality'), 'جودة');
+      expect(complaintKindAr('delay'), 'تأخير');
+      expect(complaintKindAr('price'), 'سعر');
+      expect(complaintKindAr('delivery'), 'تسليم');
+      expect(complaintKindAr('installation'), 'تركيب');
+      expect(complaintKindAr('other'), 'أخرى');
+    });
+
+    test('الأنواع اللي بيبعتها تطبيق العميل بتظهر زي ما هي', () {
+      for (final k in [
+        'الطلب متأخر',
+        'المنتج فيه عيب',
+        'المقاسات غلط',
+        'مشكلة في الدفع',
+        'مشكلة في التركيب',
+        'صيانة',
+        'حاجة تانية',
+      ]) {
+        expect(complaintKindAr(k), k);
+      }
+    });
+
+    test('نوع لاتيني مش معروف ما بيظهرش خام', () {
+      expect(complaintKindAr('warranty_claim'), 'أخرى');
+      expect(complaintKindAr('newKind'), 'أخرى');
+      expect(complaintKindAr(''), '—');
+      expect(complaintKindAr(null), '—');
+    });
+  });
+
+  group('جدول شكاوى المدير', () {
+    testWidgets('النوع والحالة بالعربي في الجدول', (tester) async {
+      await tester.pumpWidget(_app(
+        [
+          _complaint(photos: const [], kind: 'quality', status: 'in_progress'),
+        ],
+        screen: const ManagerComplaintsScreen(),
+      ));
+      await tester.pump();
+
+      expect(find.textContaining('جودة'), findsOneWidget);
+      expect(find.text('قيد المعالجة'), findsOneWidget);
+      expect(find.text('quality'), findsNothing);
+      expect(find.text('in_progress'), findsNothing);
       expect(tester.takeException(), isNull);
     });
   });

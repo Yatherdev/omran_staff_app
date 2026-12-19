@@ -140,16 +140,24 @@ String complaintStatusAr(String? s) => switch (s) {
       _ => '—',
     };
 
-/// complaints.kind → Arabic. Unknown kinds fall back to the stored text.
-String complaintKindAr(String? k) => switch (k) {
-      'quality' => 'جودة',
-      'delay' => 'تأخير',
-      'price' => 'سعر',
-      'delivery' => 'تسليم',
-      'installation' => 'تركيب',
-      'other' => 'أخرى',
-      _ => k ?? '—',
-    };
+/// complaints.kind → Arabic.
+///
+/// تطبيق العميل بيبعت النوع نص عربي جاهز («الطلب متأخر»…)، فالنص العربي
+/// بيتعرض زي ما هو. أي قيمة لاتينية مش معروفة بتظهر «أخرى» عشان ما يتعرضش
+/// enum خام لصاحب الشركة.
+String complaintKindAr(String? k) {
+  final v = (k ?? '').trim();
+  return switch (v) {
+    'quality' => 'جودة',
+    'delay' => 'تأخير',
+    'price' => 'سعر',
+    'delivery' => 'تسليم',
+    'installation' => 'تركيب',
+    'other' => 'أخرى',
+    '' => '—',
+    _ => RegExp(r'^[A-Za-z0-9 _-]+$').hasMatch(v) ? 'أخرى' : v,
+  };
+}
 
 /// اسم الدفعة زي ما العميل بيشوفه بالظبط (نفس أسماء تطبيق العميل).
 String paymentKindAr(String? kind) => switch (kind) {

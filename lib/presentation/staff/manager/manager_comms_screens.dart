@@ -102,14 +102,15 @@ class ManagerComplaintsScreen extends ConsumerWidget {
                   staffCellCode(
                       context, c['order_number']?.toString() ?? 'استفسار عام'),
                   staffCellText(context, 
-                      '${c['kind'] ?? ''} · ${c['description'] ?? ''}'),
+                      '${complaintKindAr(c['kind']?.toString())} · ${c['description'] ?? ''}'),
                   staffCellText(
                       context,
                       complaintPhotoPaths(c['photo_paths']).isEmpty
                           ? '—'
                           : formatCountAr(
                               complaintPhotoPaths(c['photo_paths']).length)),
-                  staffCellText(context, c['status']?.toString() ?? '—'),
+                  staffCellText(
+                      context, complaintStatusAr(c['status']?.toString())),
                 ],
             ],
             onRowTap: (i) => Navigator.of(context).push(
