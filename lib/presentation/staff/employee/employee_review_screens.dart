@@ -8,6 +8,7 @@ import '../staff_controls.dart';
 import '../staff_data_display.dart';
 import '../staff_feedback.dart';
 import '../staff_journey_v2.dart';
+import '../staff_labels.dart';
 import '../staff_toast.dart';
 import '../staff_photo_gallery.dart';
 import 'employee_photo_notes_screen.dart';
@@ -352,11 +353,10 @@ class EmployeeReviewSentScreen extends ConsumerWidget {
                     StaffKeyValue(
                       label:
                           '${(c as Map)['from_ar']} → ${(c)['to_ar']}',
-                      value: switch (c['state']) {
-                        'accepted' => 'مقبول',
-                        'declined' => 'مرفوض',
-                        _ => 'في انتظار الرد',
-                      },
+                      value: changeDecisionAr(
+                        c['state'] as String?,
+                        c['decided_note'] as String?,
+                      ),
                     ),
                 ],
               ),

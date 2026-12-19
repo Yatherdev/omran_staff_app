@@ -81,6 +81,16 @@ String paymentStateAr(String? s) => switch (s) {
       _ => '—',
     };
 
+/// order_change_requests.state → Arabic (بسبب الرفض لو العميل كتبه).
+String changeDecisionAr(String? state, String? note) {
+  final n = (note ?? '').trim();
+  return switch (state) {
+    'accepted' => 'مقبول',
+    'declined' => n.isEmpty ? 'مرفوض' : 'مرفوض · $n',
+    _ => 'في انتظار الرد',
+  };
+}
+
 /// order_payments.method → Arabic.
 String paymentMethodAr(String? s) => switch (s) {
       'vodafone_cash' => 'فودافون كاش',

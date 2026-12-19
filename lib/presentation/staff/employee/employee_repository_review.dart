@@ -25,7 +25,7 @@ final employeeReviewProvider =
       .order('position').timeout(const Duration(seconds: 20));
   final changes = await client
       .from('order_change_requests')
-      .select('from_ar, to_ar, saving_egp, state, decided_at')
+      .select('from_ar, to_ar, saving_egp, state, decided_at, decided_note')
       .eq('request_id', orderId)
       .order('created_at').timeout(const Duration(seconds: 20));
   return {'review': review, 'notes': notes, 'changes': changes};

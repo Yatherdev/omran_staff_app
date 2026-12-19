@@ -39,5 +39,14 @@ void main() {
       expect(warrantyMonthsAr(12), 'سنة');
       expect(warrantyMonthsAr(null), '—');
     });
+
+    test('قرار العميل على طلب التعديل', () {
+      expect(changeDecisionAr('pending', null), 'في انتظار الرد');
+      expect(changeDecisionAr('accepted', null), 'مقبول');
+      expect(changeDecisionAr('declined', null), 'مرفوض');
+      expect(changeDecisionAr('declined', '  '), 'مرفوض');
+      expect(changeDecisionAr('declined', 'غالي علينا'), 'مرفوض · غالي علينا');
+      expect(changeDecisionAr(null, null), 'في انتظار الرد');
+    });
   });
 }
