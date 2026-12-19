@@ -179,7 +179,7 @@ Writes that still go straight to a table instead of an RPC: `order_stages`, `mat
 
 ## 5. The open items
 
-22 of the 54 findings are still open (3 of them only partly: 18, 36, 52). Each line below says what it is,
+16 of the 54 findings are still open (4 of them only partly: 17, 18, 36, 52). Each line below says what it is,
 what it costs and who decides. Numbers are the finding numbers from the full audit
 (`omran-staff-audit-2026-12-19.md`).
 
@@ -188,15 +188,10 @@ what it costs and who decides. Numbers are the finding numbers from the full aud
 | 2 | `tool/check_architecture.sh` fails: 109 `Supabase.instance`, 222 table queries, 33 RPCs, 23 raw colours inside `lib/presentation` | The written standard cannot be enforced, so the next review repeats this one | Repo owner — either declare the repository folders an exception or move them to `lib/data/` |
 | 4 | 23 raw `Color(0x…)` outside the token set | Visual drift when the palette changes | Repo owner |
 | 5 | `README.md:86,223` and `SHARED_CODE.md:9-14` point at files that do not exist (`boot_log.dart`, `lib/presentation/theme/`) | Misleads a new developer on day one | Repo owner |
-| 6 | Two quote editors are both reachable (`employee_quote_editor_screens.dart` from order detail and unit header, plus the builder); two order cards; `employeeOrdersProvider` next to `employeeOrdersBoardProvider` | A fix has to be made twice, and the old editor writes quotes without unit, spec or validity date | **Product decision:** removing the old editor changes the path for orders that have no rooms yet |
-| 8 | Old quote-sent screen prints a fake log («كتب السعر: النهاردة») | Reads as real history | Closes with 6 |
 | 9 | «طلبات سابقة: —» is a hardcoded dash on the customer screen | The employee thinks a returning customer is new | Repo owner — needs a prior-orders query |
 | 11 | Permission matrix in the team screen is a hardcoded table; `role_permissions` is never read | The screen describes a system that does not exist | **Product decision:** read from `role_permissions` or remove the screen |
-| 12 | The manager can still change an order's status (`staffTransitionRequestStatus`) although the manager is a spectator on orders | Contradicts the recorded decision | **Kept deliberately** — owner decision, not a defect. Recorded here so it is not "fixed" by accident |
-| 13 | Sign-in is by email; the recorded decision was a username the manager types | Staff whose account has no email cannot sign in | **Product decision:** username mapping or keep email |
 | 14 | Production reads only its own `notifications`; no "stage ready" type exists | The workshop gets no push when work arrives | Database work (customer repo) |
-| 15 | `hasPermission` is defined once and never used; screens gate on area only | A staff member sees buttons that the server will refuse | Repo owner — wire it into `StaffButton` / scaffold |
-| 17 | Direct table writes remain: `order_stages`, `material_colors`, `manufacturers`, `app_config`, `order_refunds`, `requests.warranty_months` | No audit trail and no central validation; an RLS change breaks the screen | Database work (customer repo) — needs RPCs |
+| 17 | Direct table writes remain: `order_stages`, `material_colors`, `manufacturers`, `app_config`, `order_refunds` | No audit trail and no central validation; an RLS change breaks the screen | Database work (customer repo) — needs RPCs. Warranty months is already an RPC (`staff_set_warranty`) |
 | 18 | `staff_session.dart:110,132,168` still builds `code: 'error: $e'` | A raw exception string can reach a screen | Repo owner — small |
 | 21 | `managerInsertRefund` inserts with no cap: no check against the payment amount or earlier refunds | A refund larger than what was paid is accepted | Database work (customer repo) — needs central validation |
 | 22 | Reports compute from `limit 500` payments and `limit 100` orders | After a few months the collection rate and monthly revenue are silently wrong | Repo owner — needs aggregation in the database |
@@ -205,12 +200,37 @@ what it costs and who decides. Numbers are the finding numbers from the full aud
 | 36 | `_numAr` prints Western digits for unit dimensions (11 places) | Breaks the Arabic-Indic digit rule used everywhere else | Repo owner |
 | 38 | Accessibility: one `Tooltip` in the whole app, no `liveRegion` on toasts, tables have no horizontal scroll | Screen reader silence on toasts, and four columns truncate at 360dp | Repo owner |
 | 41 | `order_warranties` (per-unit warranty written by `staff_record_delivery`) is read nowhere; the warranty screen uses `deliveries.warranty_end` | Per-unit warranties are invisible to the manager | Database work (customer repo) + screen |
-| 46 | `staffSaveQuoteItems` sends lines without `unit` or `spec` | Only affects the old editor; closes with 6 | Closes with 6 |
 | 52 | No pagination: progressive rendering only (`StaffProgressive`, `StaffTable(batch:)`), data still capped at 100–600 rows | Old orders quietly disappear | Repo owner — the "no load-more button" rule means this needs a different mechanism |
 
 Two items are **not open**: 44 (catalogue preview parity) is not applicable — the customer app has no
 catalogue screen yet, and the staff preview is labelled as a preview of a screen still being built — and
-53, 47, 48, 49, 50, 51, 54 are closed in the audit.
+53, 47, 48, 49, 50, 51 and 54 are closed in the audit.
+
+Closed since that audit:
+
+- **6, 8, 46** — the old quote editor is deleted (with its two capabilities ported to the builder), so a
+  quote is written through one path only, with unit, spec and validity date. The fake "wrote the price
+  today" log went with it.
+- **10** — the status-change screen lives in `employee/employee_status_change_screen.dart`; the manager
+  has no status action (and never had one: the screen was only reachable from the employee screen).
+- **12** — same as 10: the manager stays a spectator on orders, and nothing on the manager side changes
+  an order's status.
+- **13** — sign-in accepts the username the manager types: `staff_login_email` resolves it to the
+  account's email before the password step, and an email still works as before.
+- **15** — `staff_my_permissions()` is read once with the session. `can()` gates writes (closed unless
+  the key is present), `canRead()` gates screens (open when permissions are unknown), and a banner says
+  why a button is locked when the read failed or the role is not in the matrix. The per-call
+  `hasPermission` RPC is still defined and still unused.
+- **20** — margin is read from `staff_quote_margins()`; no screen recomputes money.
+- **42, 43** — closed in the audit.
+
+Margin and money: `staff_quote_margins(p_version_id)` returns `items[]` and `totals` (revenue,
+transport, installation, revenue total, items cost, margin in EGP and percent, items without cost, cost
+coverage) behind `view_margin` / `view_purchase_price`, and the screen shows `items_without_cost` as a
+warning for the manager.
+
+Warranty and refund: delivery records the per-unit warranty through `staff_record_delivery`; the refund
+cap and the warranty months are enforced in the database, not in a screen.
 
 ---
 
@@ -225,6 +245,6 @@ catalogue screen yet, and the staff preview is labelled as a preview of a screen
   behaviour on a real network drop are all verified by test only.
 - **A live database.** All RPC and column checks were made against the migration files in the customer
   repo, not against a running project.
-- **No CI in this repo.** There is no `.github/workflows` here (the customer repo has one). The green
-  gate today is the local `flutter analyze` + `flutter test` pair; adding the workflow is a repo-owner
-  task.
+- **CI.** `.github/workflows/ci.yml` runs `flutter analyze --no-fatal-warnings --no-fatal-infos` and
+  `flutter test` on every push and pull request. It has not been seen green on GitHub yet: the local
+  pair is the only run so far.
