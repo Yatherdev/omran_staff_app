@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:omran_staff/core/theme/theme.dart';
 import 'package:omran_staff/presentation/staff/manager/manager_bookings_screens.dart';
+import 'package:omran_staff/presentation/staff/manager/manager_contract_screens.dart';
+import 'package:omran_staff/presentation/staff/manager/manager_repository.dart';
 import 'package:omran_staff/presentation/staff/manager/manager_followup_repository.dart';
 import 'package:omran_staff/presentation/staff/staff_money_rules.dart';
 
@@ -91,6 +93,57 @@ void main() {
       await tester.pumpWidget(_app(readOnly: false));
       await tester.pumpAndSettle();
       expect(find.text('تأكيد الحجز'), findsOneWidget);
+    });
+  });
+
+  group('شاشة العقد', () {
+    Widget app(Map<String, dynamic> data) => ProviderScope(
+          overrides: [
+            managerOrderProvider('o1').overrideWith((ref) async => data),
+          ],
+          child: MaterialApp(
+            theme: buildStaffTheme(
+                const Sizes(width: 412, height: 2000, scale: 1, textScale: 1)),
+            home: const MediaQuery(
+              data: MediaQueryData(size: Size(412, 2000)),
+              child: Directionality(
+                textDirection: TextDirection.rtl,
+                child: ManagerContractScreen(orderId: 'o1'),
+              ),
+            ),
+          ),
+        );
+
+    testWidgets('أرقام العقد من العقد نفسه', (tester) async {
+      await tester.pumpWidget(app({
+        'order': {'order_number': 'OM-1', 'warranty_months': 24},
+        'contract': {
+          'contract_number': 'C-1',
+          'total_egp': 100000,
+          'deposit_egp': 40000,
+          'balance_egp': 60000,
+        },
+      }));
+      await tester.pump();
+
+      expect(find.textContaining('١٠٠٬٠٠٠'), findsWidgets);
+      expect(find.textContaining('٤٠٬٠٠٠'), findsWidgets);
+      expect(find.textContaining('٦٠٬٠٠٠'), findsWidgets);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('من غير عقد الأرقام تظهر شرطة مش حساب', (tester) async {
+      await tester.pumpWidget(app({
+        'order': {'order_number': 'OM-1'},
+        'quote_total': 90000,
+        'contract': null,
+      }));
+      await tester.pump();
+
+      expect(find.textContaining('٩٠٬٠٠٠'), findsNothing);
+      expect(find.textContaining('٣٦٬٠٠٠'), findsNothing);
+      expect(find.text('قيمة العقد'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
   });
 }

@@ -120,10 +120,10 @@ class ManagerContractScreen extends ConsumerWidget {
       children: (m) {
         final c = m['contract'] as Map?;
         final o = m['order'] as Map;
-        final total = (c?['total_egp'] as num?)?.toDouble() ??
-            ((m['quote_total'] as num?)?.toDouble() ?? 0);
-        final deposit = (c?['deposit_egp'] as num?)?.toDouble() ??
-            total * 0.4;
+        // أرقام العقد من العقد نفسه — مفيش حساب في الشاشة، واللي مش موجود «—».
+        final total = (c?['total_egp'] as num?)?.toDouble();
+        final deposit = (c?['deposit_egp'] as num?)?.toDouble();
+        final balance = (c?['balance_egp'] as num?)?.toDouble();
         final warranty =
             (o['warranty_months'] as num?)?.toInt() ??
                 (c?['warranty_months'] as num?)?.toInt();
@@ -154,15 +154,14 @@ class ManagerContractScreen extends ConsumerWidget {
               title: 'الشروط المالية',
               rows: [
                 StaffKeyValue(
-                    label: 'قيمة العقد', value: formatEgpAr(total)),
+                    label: 'قيمة العقد',
+                    value: total == null ? '—' : formatEgpAr(total)),
                 StaffKeyValue(
                     label: 'العربون',
-                    value:
-                        '${formatEgpAr(deposit)} · ٪٤٠ من الإعدادات'),
+                    value: deposit == null ? '—' : formatEgpAr(deposit)),
                 StaffKeyValue(
                     label: 'المتبقي',
-                    value:
-                        '${formatEgpAr(total - deposit)} · عند التسليم'),
+                    value: balance == null ? '—' : formatEgpAr(balance)),
                 StaffKeyValue(
                     label: 'غرامة التأخير',
                     value: '٪١ أسبوعيًا · حتى ٪١٠'),
@@ -216,17 +215,15 @@ class ManagerContractScreen extends ConsumerWidget {
                                 value: c?['product_line_ar']?.toString() ?? '—'),
                             StaffSheetKV(
                                 key: 'الإجمالي',
-                                value: formatEgpAr(total)),
+                                value: total == null ? '—' : formatEgpAr(total)),
                             StaffSheetKV(
                                 key: 'العربون',
-                                value: formatEgpAr(
-                                    (c?['deposit_egp'] as num?)?.toDouble() ??
-                                        deposit)),
+                                value:
+                                    deposit == null ? '—' : formatEgpAr(deposit)),
                             StaffSheetKV(
                                 key: 'المتبقي',
-                                value: formatEgpAr(
-                                    (c?['balance_egp'] as num?)?.toDouble() ??
-                                        total - deposit)),
+                                value:
+                                    balance == null ? '—' : formatEgpAr(balance)),
                             StaffSheetKV(
                                 key: 'التنفيذ',
                                 value: c?['lead_days'] != null
