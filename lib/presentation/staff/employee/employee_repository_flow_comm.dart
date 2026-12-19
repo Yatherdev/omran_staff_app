@@ -250,3 +250,31 @@ Future<void> rejectEmployeeRequest(String requestId, String reason) async {
     'p_reason': reason,
   }).timeout(const Duration(seconds: 20));
 }
+
+/// يطلب مراجعة المدير على تسليم فيه باقي («staff_request_delivery_review»).
+Future<void> staffRequestDeliveryReview({
+  required String deliveryId,
+  required double outstanding,
+  required String authoriserId,
+  required String reason,
+}) {
+  return Supabase.instance.client.rpc('staff_request_delivery_review', params: {
+    'p_delivery_id': deliveryId,
+    'p_outstanding_amount_egp': outstanding,
+    'p_unpaid_authoriser': authoriserId,
+    'p_unpaid_reason': reason,
+  }).timeout(const Duration(seconds: 20));
+}
+
+/// القرار النهائي للموظف على تسليم فيه باقي («staff_decide_unpaid_delivery»).
+Future<void> staffDecideUnpaidDelivery({
+  required String deliveryId,
+  required bool approve,
+  String? reason,
+}) {
+  return Supabase.instance.client.rpc('staff_decide_unpaid_delivery', params: {
+    'p_delivery_id': deliveryId,
+    'p_decision': approve ? 'approved' : 'refused',
+    'p_reason': approve ? null : reason,
+  }).timeout(const Duration(seconds: 20));
+}
