@@ -508,7 +508,7 @@ class _RefundSheetState extends ConsumerState<_RefundSheet> {
                 groupValue: _paymentId,
                 onChanged: (v) => setState(() => _paymentId = v),
                 title: Text(
-                    '${p['kind'] == 'deposit' ? 'مقدمة' : 'باقي'} · ${p['amount_egp']} ج.م'),
+                    '${paymentKindAr(p['kind']?.toString())} · ${formatEgpAr((p['amount_egp'] as num?)?.toDouble())}'),
               ),
           ],
           const SizedBox(height: 8),

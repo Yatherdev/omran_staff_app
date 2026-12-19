@@ -140,3 +140,20 @@ String complaintKindAr(String? k) => switch (k) {
       'other' => 'أخرى',
       _ => k ?? '—',
     };
+
+/// اسم الدفعة زي ما العميل بيشوفه بالظبط (نفس أسماء تطبيق العميل).
+String paymentKindAr(String? kind) => switch (kind) {
+      'deposit' => 'الدفعة الأولى',
+      'making' => 'دفعة التصنيع',
+      'delivery' => 'دفعة التسليم',
+      'balance' => 'الباقي',
+      _ => 'دفعة',
+    };
+
+/// إمتى بتتستحق — نفس كلام تطبيق العميل.
+String paymentKindWhenAr(String? kind) => switch (kind) {
+      'deposit' => 'عند الاعتماد',
+      'making' => 'وقت التصنيع',
+      'delivery' => 'عند التسليم',
+      _ => '',
+    };

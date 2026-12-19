@@ -181,7 +181,7 @@ class EmployeePaymentsScreen extends ConsumerWidget {
                         children: [
                           Expanded(
                             child: Text(
-                              '${p['kind'] == 'deposit' ? 'مقدمة' : 'الباقي'} · ${p['kind'] == 'deposit' ? '٪${f.depositPercent}' : ''} ${staffMoneyAr(p['amount_egp'] as num?)}',
+                              '${paymentKindAr(p['kind']?.toString())} · ${staffMoneyAr(p['amount_egp'] as num?)}',
                               style: StaffText.of(context).cardTitle,
                             ),
                           ),
