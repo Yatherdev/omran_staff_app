@@ -55,6 +55,9 @@ class EmployeeStagesScreen extends ConsumerWidget {
 // E-19 / E-20 التسليم
 // ---------------------------------------------------------------------------
 
+/// التسليم مقفول لحد ما الصور تتحمّل ويبان إن فيه صورة واحدة على الأقل.
+bool deliveryNeedsPhotos(int? photoCount) => photoCount == null || photoCount <= 0;
+
 class EmployeeDeliveryScreen extends ConsumerWidget {
   const EmployeeDeliveryScreen({super.key, required this.orderId});
   final String orderId;
@@ -63,6 +66,9 @@ class EmployeeDeliveryScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final flow = ref.watch(orderFlowProvider(orderId));
     final detail = ref.watch(employeeOrderDetailProvider(orderId)).valueOrNull;
+    // التسليم لازم يكون معاه صورة واحدة على الأقل من الموقع.
+    final photoCount = ref.watch(orderPhotoCountProvider(orderId)).valueOrNull;
+    final noPhotos = deliveryNeedsPhotos(photoCount);
     final o = detail?.order;
     return StaffAsyncScaffold<OrderFlow>(
       value: flow,
@@ -171,10 +177,19 @@ class EmployeeDeliveryScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 8),
             ],
+            if (noPhotos) ...[
+              const StaffNote(
+                text: 'التسليم بيتسجل بعد ما ترفع صور التسليم من الموقع — '
+                    'ارفع صورة واحدة على الأقل الأول.',
+              ),
+              const SizedBox(height: 8),
+            ],
             StaffButton(
               label: 'سجّل التسليم',
-              onPressed: detail?.warrantyMonths != null &&
-                      (detail!.warrantyMonths! < 6 || detail.warrantyMonths! > 60)
+              onPressed: noPhotos ||
+                      (detail?.warrantyMonths != null &&
+                          (detail!.warrantyMonths! < 6 ||
+                              detail.warrantyMonths! > 60))
                   ? null
                   : () async {
                 try {

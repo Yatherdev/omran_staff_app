@@ -377,3 +377,27 @@ Future<void> staffDecideUnpaidDelivery({
     'p_reason': approve ? null : reason,
   }).timeout(const Duration(seconds: 20));
 }
+
+/// عدد صور التنفيذ المرفوعة على مراحل الطلب. التسليم مش بيتسجل من غيرها:
+/// الموظف بيرفع صور التسليم في الموقع، وهي اللي بتوصل للعميل.
+final orderPhotoCountProvider =
+    FutureProvider.family<int, String>((ref, orderId) async {
+  ref.watch(staffOrdersTickProvider);
+  final client = Supabase.instance.client;
+  final stages = await client
+      .from('order_stages')
+      .select('id')
+      .eq('request_id', orderId)
+      .timeout(const Duration(seconds: 20));
+  final ids = [
+    for (final s in stages as List)
+      if (s is Map && s['id'] != null) s['id'].toString(),
+  ];
+  if (ids.isEmpty) return 0;
+  final photos = await client
+      .from('order_stage_photos')
+      .select('id')
+      .inFilter('stage_id', ids)
+      .timeout(const Duration(seconds: 20));
+  return (photos as List).length;
+});

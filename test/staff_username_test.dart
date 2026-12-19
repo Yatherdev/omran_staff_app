@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:omran_staff/presentation/staff/auth/staff_session.dart';
 import 'package:omran_staff/presentation/staff/manager/manager_staff_account_screens.dart';
+import 'package:omran_staff/presentation/staff/employee/employee_stages_screens.dart';
 import 'package:omran_staff/presentation/staff/staff_money_rules.dart';
 
 void main() {
@@ -112,6 +113,21 @@ void main() {
         expect(s.first > 0 && s.making > 0 && s.delivery > 0, isTrue,
             reason: 'مقدم $p');
       }
+    });
+  });
+
+  group('شرط صور التسليم', () {
+    test('من غير صور التسليم مقفول', () {
+      expect(deliveryNeedsPhotos(0), isTrue);
+    });
+
+    test('صورة واحدة تكفي', () {
+      expect(deliveryNeedsPhotos(1), isFalse);
+      expect(deliveryNeedsPhotos(7), isFalse);
+    });
+
+    test('وهو لسه بيعد الصور بيفضل مقفول', () {
+      expect(deliveryNeedsPhotos(null), isTrue);
     });
   });
 }
