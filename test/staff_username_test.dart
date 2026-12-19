@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:omran_staff/presentation/staff/auth/staff_session.dart';
+import 'package:omran_staff/presentation/staff/manager/manager_repository.dart';
 import 'package:omran_staff/presentation/staff/manager/manager_staff_account_screens.dart';
 import 'package:omran_staff/presentation/staff/employee/employee_stages_screens.dart';
 import 'package:omran_staff/presentation/staff/staff_money_rules.dart';
@@ -128,6 +129,59 @@ void main() {
 
     test('وهو لسه بيعد الصور بيفضل مقفول', () {
       expect(deliveryNeedsPhotos(null), isTrue);
+    });
+  });
+
+  group('هوامش العرض', () {
+    test('cost_coverage نص items_only مش بيوقع القراءة', () {
+      final m = quoteMarginsFromJson({
+        'can_view_cost': true,
+        'totals': {
+          'margin_percent': 18.5,
+          'margin_egp': 4200,
+          'revenue_total': 22700,
+          'items_without_cost': 2,
+          'cost_coverage': 'items_only',
+        },
+      });
+      expect(m.costCoverage, 'items_only');
+      expect(m.marginPercent, 18.5);
+      expect(m.marginEgp, 4200);
+      expect(m.revenueTotal, 22700);
+      expect(m.itemsWithoutCost, 2);
+      expect(m.canViewCost, isTrue);
+    });
+
+    test('نسبة تغطية رقمية بتتحول لنص', () {
+      final m = quoteMarginsFromJson({
+        'totals': {'cost_coverage': 0.75},
+      });
+      expect(m.costCoverage, '0.75');
+    });
+
+    test('الرد الناقص مش بيوقع الشاشة', () {
+      final m = quoteMarginsFromJson({'totals': const {}});
+      expect(m.marginPercent, isNull);
+      expect(m.costCoverage, isNull);
+      expect(m.canViewCost, isFalse);
+    });
+
+    test('نص رقمي في مكان رقم بيتقرا', () {
+      final m = quoteMarginsFromJson({
+        'totals': {'margin_percent': '12.5'},
+      });
+      expect(m.marginPercent, 12.5);
+    });
+  });
+
+  group('اسم المستخدم في تعديل الموظف', () {
+    test('فاضي بيتبعت null مش نص فاضي', () {
+      expect(staffUsernamePayload(''), isNull);
+      expect(staffUsernamePayload('   '), isNull);
+    });
+
+    test('الاسم بيتظبط صغير من غير مسافات', () {
+      expect(staffUsernamePayload(' Ahmed.Y '), 'ahmed.y');
     });
   });
 }

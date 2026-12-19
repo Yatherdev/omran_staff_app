@@ -170,8 +170,32 @@ class QuoteMargins {
   final double? revenueTotal;
   final int itemsWithoutCost;
 
-  /// نسبة الإيراد اللي عنده تكلفة مسجّلة (٠-١).
-  final double? costCoverage;
+  /// تغطية التكلفة زي ما الدالة بترجّعها: نسبة، أو نص زي `items_only`
+  /// لما التكلفة متسجلة على البنود بس. نص عرض، مش رقم.
+  final String? costCoverage;
+}
+
+/// قراءة رد `staff_quote_margins` — الدالة بترجّع أرقام ونصوص في نفس الكائن
+/// (`cost_coverage` ممكن تبقى `items_only`)، فأي حاجة مش رقم بترجع null بدل
+/// ما ترمي TypeError وتوقّع شاشة الهوامش كلها.
+QuoteMargins quoteMarginsFromJson(Map<dynamic, dynamic> raw) {
+  final totals = (raw['totals'] as Map?) ?? const {};
+  double? numOf(Object? v) =>
+      v is num ? v.toDouble() : (v is String ? double.tryParse(v) : null);
+  String? textOf(Object? v) {
+    if (v == null) return null;
+    final t = v.toString().trim();
+    return t.isEmpty ? null : t;
+  }
+
+  return QuoteMargins(
+    canViewCost: raw['can_view_cost'] == true,
+    marginPercent: numOf(totals['margin_percent']),
+    marginEgp: numOf(totals['margin_egp']),
+    revenueTotal: numOf(totals['revenue_total']),
+    itemsWithoutCost: (totals['items_without_cost'] as num?)?.toInt() ?? 0,
+    costCoverage: textOf(totals['cost_coverage']),
+  );
 }
 
 final quoteMarginsProvider =
@@ -184,16 +208,7 @@ final quoteMarginsProvider =
     params: {'p_version_id': versionId},
   ).timeout(const Duration(seconds: 20));
   if (raw is! Map) return null;
-  final totals = (raw['totals'] as Map?) ?? const {};
-  double? numOf(Object? v) => (v as num?)?.toDouble();
-  return QuoteMargins(
-    canViewCost: raw['can_view_cost'] == true,
-    marginPercent: numOf(totals['margin_percent']),
-    marginEgp: numOf(totals['margin_egp']),
-    revenueTotal: numOf(totals['revenue_total']),
-    itemsWithoutCost: (totals['items_without_cost'] as num?)?.toInt() ?? 0,
-    costCoverage: numOf(totals['cost_coverage']),
-  );
+  return quoteMarginsFromJson(raw);
 });
 
 /// M-32: هامش كل عرض — النداء بيتعمل لنسخة كل عرض حالية.
