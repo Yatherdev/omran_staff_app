@@ -70,7 +70,7 @@ class UnitGoneException implements Exception {
 final employeeUnitProvider =
     FutureProvider.family<EmployeeUnit, UnitRef>((ref, unitRef) async {
   ref.watch(authStateProvider);
-  ref.watch(staffDbTickProvider);
+  ref.watch(staffOrdersTickProvider);
   final client = Supabase.instance.client;
   const wait = Duration(seconds: 20);
 

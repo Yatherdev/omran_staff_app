@@ -15,7 +15,8 @@ part 'manager_repository_actions.dart';
 final managerDashboardProvider =
     FutureProvider<Map<String, dynamic>>((ref) async {
   ref.watch(authStateProvider);
-  ref.watch(staffDbTickProvider);
+  ref.watch(staffOrdersTickProvider);
+  ref.watch(staffMoneyTickProvider);
   final client = Supabase.instance.client;
 
   final monthStart = DateTime(DateTime.now().year, DateTime.now().month);
@@ -118,7 +119,7 @@ final managerDashboardProvider =
 final managerTasksProvider =
     FutureProvider<List<Map<String, dynamic>>>((ref) async {
   ref.watch(authStateProvider);
-  ref.watch(staffDbTickProvider);
+  ref.watch(staffOrdersTickProvider);
   final client = Supabase.instance.client;
   final rows = await client.rpc('staff_list_tasks',
       params: {'p_status': 'open', 'p_limit': 100});
@@ -144,7 +145,7 @@ final managerTasksProvider =
 /// M-12: all orders (not just assigned).
 final managerOrdersProvider = FutureProvider<List<EmployeeOrder>>((ref) async {
   ref.watch(authStateProvider);
-  ref.watch(staffDbTickProvider);
+  ref.watch(staffOrdersTickProvider);
   final client = Supabase.instance.client;
 
   final rows = await client
@@ -252,7 +253,7 @@ final managerOrdersProvider = FutureProvider<List<EmployeeOrder>>((ref) async {
 final managerOrderProvider =
     FutureProvider.family<Map<String, dynamic>, String>((ref, id) async {
   ref.watch(authStateProvider);
-  ref.watch(staffDbTickProvider);
+  ref.watch(staffOrdersTickProvider);
   final client = Supabase.instance.client;
 
   final req = await client
@@ -394,7 +395,7 @@ final managerOrderProvider =
 final managerQuotesProvider =
     FutureProvider<List<Map<String, dynamic>>>((ref) async {
   ref.watch(authStateProvider);
-  ref.watch(staffDbTickProvider);
+  ref.watch(staffOrdersTickProvider);
   final client = Supabase.instance.client;
   final quotes = await client
       .from('quotes')

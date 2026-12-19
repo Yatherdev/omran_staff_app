@@ -38,7 +38,7 @@ class ProductionOrder {
 final productionOrdersProvider =
     FutureProvider<List<ProductionOrder>>((ref) async {
   ref.watch(authStateProvider);
-  ref.watch(staffDbTickProvider);
+  ref.watch(staffOrdersTickProvider);
   final client = Supabase.instance.client;
 
   final reqs = await client
@@ -128,7 +128,7 @@ final productionOrdersProvider =
 final productionOrderProvider =
     FutureProvider.family<Map<String, dynamic>, String>((ref, id) async {
   ref.watch(authStateProvider);
-  ref.watch(staffDbTickProvider);
+  ref.watch(staffOrdersTickProvider);
   final client = Supabase.instance.client;
 
   final req = await client
@@ -250,7 +250,7 @@ final productionOrderProvider =
 final productionNotificationsProvider =
     FutureProvider<List<Map<String, dynamic>>>((ref) async {
   ref.watch(authStateProvider);
-  ref.watch(staffDbTickProvider);
+  ref.watch(staffOrdersTickProvider);
   final uid = Supabase.instance.client.auth.currentUser?.id;
   if (uid == null) return const [];
   final rows = await Supabase.instance.client

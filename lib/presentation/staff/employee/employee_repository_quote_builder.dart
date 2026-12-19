@@ -93,7 +93,7 @@ class QuoteDraftData {
 final quoteBuilderProvider =
     FutureProvider.family<QuoteBuilderData, String>((ref, orderId) async {
   ref.watch(authStateProvider);
-  ref.watch(staffDbTickProvider);
+  ref.watch(staffOrdersTickProvider);
   final client = Supabase.instance.client;
 
   final req = await client
@@ -197,7 +197,7 @@ final quoteBuilderProvider =
 final quoteDraftProvider =
     FutureProvider.family<QuoteDraftData, String>((ref, quoteId) async {
   ref.watch(authStateProvider);
-  ref.watch(staffDbTickProvider);
+  ref.watch(staffOrdersTickProvider);
   final client = Supabase.instance.client;
 
   final q = await client

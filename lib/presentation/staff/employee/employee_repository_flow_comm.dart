@@ -22,7 +22,8 @@ class OrderFlow {
 final orderFlowProvider =
     FutureProvider.family<OrderFlow, String>((ref, orderId) async {
   ref.watch(authStateProvider);
-  ref.watch(staffDbTickProvider);
+  ref.watch(staffOrdersTickProvider);
+  ref.watch(staffMoneyTickProvider);
   final client = Supabase.instance.client;
   final results = await Future.wait<dynamic>([
     client.from('order_contracts').select().eq('request_id', orderId).maybeSingle(),
@@ -67,7 +68,7 @@ final orderFlowProvider =
 final requestConversationProvider =
     FutureProvider.family<Map<String, dynamic>?, String>((ref, orderId) async {
   ref.watch(authStateProvider);
-  ref.watch(staffDbTickProvider);
+  ref.watch(staffChatTickProvider);
   final client = Supabase.instance.client;
   var conv = await client
       .from('conversations')
@@ -100,7 +101,7 @@ final requestConversationProvider =
 final employeeConversationsProvider =
     FutureProvider<List<Map<String, dynamic>>>((ref) async {
   ref.watch(authStateProvider);
-  ref.watch(staffDbTickProvider);
+  ref.watch(staffChatTickProvider);
   final client = Supabase.instance.client;
   final reqs = await client
       .from('requests')
@@ -213,7 +214,7 @@ final employeeConversationsProvider =
 final employeeComplaintsProvider =
     FutureProvider<List<Map<String, dynamic>>>((ref) async {
   ref.watch(authStateProvider);
-  ref.watch(staffDbTickProvider);
+  ref.watch(staffOrdersTickProvider);
   final client = Supabase.instance.client;
   final rows = await client
       .from('complaints')
@@ -227,7 +228,7 @@ final employeeComplaintsProvider =
 final employeeNotificationsProvider =
     FutureProvider<List<Map<String, dynamic>>>((ref) async {
   ref.watch(authStateProvider);
-  ref.watch(staffDbTickProvider);
+  ref.watch(staffOrdersTickProvider);
   final client = Supabase.instance.client;
   final uid = client.auth.currentUser?.id;
   if (uid == null) return const [];
@@ -244,7 +245,7 @@ final employeeNotificationsProvider =
 final employeeTasksProvider =
     FutureProvider<List<Map<String, dynamic>>>((ref) async {
   ref.watch(authStateProvider);
-  ref.watch(staffDbTickProvider);
+  ref.watch(staffOrdersTickProvider);
   final rows = await Supabase.instance.client
       .rpc('staff_list_tasks', params: {'p_status': 'open'})
       .timeout(const Duration(seconds: 20));

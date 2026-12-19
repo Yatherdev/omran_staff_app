@@ -7,7 +7,7 @@ part of 'employee_repository.dart';
 final employeeReviewProvider =
     FutureProvider.family<Map<String, dynamic>, String>((ref, orderId) async {
   ref.watch(authStateProvider);
-  ref.watch(staffDbTickProvider);
+  ref.watch(staffOrdersTickProvider);
   final client = Supabase.instance.client;
   final reviews = await client
       .from('order_reviews')
@@ -58,7 +58,7 @@ class QuoteDraft {
 final employeeQuoteProvider =
     FutureProvider.family<QuoteDraft, String>((ref, orderId) async {
   ref.watch(authStateProvider);
-  ref.watch(staffDbTickProvider);
+  ref.watch(staffOrdersTickProvider);
   final client = Supabase.instance.client;
 
   final req = await client
@@ -139,7 +139,7 @@ final employeeQuoteProvider =
 /// Materials picker data (material_colors — public read).
 final employeeMaterialsProvider = FutureProvider<List<Map<String, dynamic>>>((ref) async {
   ref.watch(authStateProvider);
-  ref.watch(staffDbTickProvider);
+  ref.watch(staffOrdersTickProvider);
   final client = Supabase.instance.client;
   final rows = await client
       .from('material_colors')
