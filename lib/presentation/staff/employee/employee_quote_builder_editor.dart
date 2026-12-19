@@ -83,7 +83,7 @@ class _QuoteEditorState extends ConsumerState<_QuoteEditor> {
         _loaded = true;
       });
     } catch (e) {
-      if (mounted) setState(() => _error = 'حصل خطأ: $e');
+      if (mounted) setState(() => _error = staffErrorMessage(e));
     }
   }
 

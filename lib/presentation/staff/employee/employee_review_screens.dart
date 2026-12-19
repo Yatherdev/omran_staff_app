@@ -8,6 +8,7 @@ import '../staff_controls.dart';
 import '../staff_data_display.dart';
 import '../staff_feedback.dart';
 import '../staff_journey_v2.dart';
+import '../staff_toast.dart';
 import '../staff_photo_gallery.dart';
 import 'employee_photo_notes_screen.dart';
 import '../staff_scaffold.dart';
@@ -162,7 +163,7 @@ class _EmployeeReviewScreenState extends ConsumerState<EmployeeReviewScreen> {
         ));
       }
     } catch (e) {
-      if (mounted) setState(() => _error = 'حصل خطأ: $e');
+      if (mounted) setState(() => _error = staffErrorMessage(e));
     } finally {
       if (mounted) setState(() => _busy = false);
     }

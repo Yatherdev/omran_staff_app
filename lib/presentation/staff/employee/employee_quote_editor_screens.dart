@@ -138,7 +138,7 @@ class _EmployeeQuoteEditorScreenState
         ));
       }
     } catch (e) {
-      if (mounted) setState(() => _error = 'حصل خطأ: $e');
+      if (mounted) setState(() => _error = staffErrorMessage(e));
     } finally {
       if (mounted) setState(() => _busy = false);
     }

@@ -83,7 +83,7 @@ String staffErrorMessage(Object error) {
       return 'البيانات المدخلة مش صحيحة — راجع الحقول';
     }
     if (code == 'PGRST116') return 'مش لاقي البيانات المطلوبة';
-    if (msg.isNotEmpty && msg.length < 120) return msg;
+    // الكود الخام مبيوصلش للموظف أبدًا: خريطة، وبعدها رسالة عامة.
     return 'حصل خطأ من السيرفر — حاول تاني';
   }
   if (error is AuthException) {
@@ -93,8 +93,7 @@ String staffErrorMessage(Object error) {
     return 'الخدمة مش متاحة دلوقتي — حاول تاني بعد شوية';
   }
   if (error is FormatException) return 'البيانات الراجعة مش مفهومة';
-  final s = error.toString();
-  if (s.length < 140 && !s.startsWith('Exception: ')) return s;
+  // أي استثناء تاني: رسالة عربية عامة، ممنوع نص إنجليزي أو كود خام للموظف.
   return 'حصلت مشكلة غير متوقعة — حاول تاني';
 }
 
