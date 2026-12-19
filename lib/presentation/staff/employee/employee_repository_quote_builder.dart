@@ -41,7 +41,9 @@ class QuoteDraftItem {
   int storeys;
   String kind;
 
-  double get lineTotal => (qty * unitPrice * (storeys < 1 ? 1 : storeys));
+  /// نفس معادلة القاعدة (`_quote_line_total`): round(qty × price × storeys, 2).
+  double get lineTotal =>
+      quoteLineTotal(qty: qty, unitPrice: unitPrice, storeys: storeys);
 }
 
 class QuoteDraftMaterial {

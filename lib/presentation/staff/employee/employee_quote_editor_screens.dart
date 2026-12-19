@@ -9,6 +9,7 @@ import '../staff_controls.dart';
 import '../staff_data_display.dart';
 import '../staff_feedback.dart';
 import '../staff_labels.dart';
+import '../staff_money_rules.dart';
 import '../staff_scaffold.dart';
 import 'employee_repository.dart';
 import '../staff_toast.dart';
@@ -95,7 +96,9 @@ class _EmployeeQuoteEditorScreenState
   }
 
   double get _total => _lines.fold(
-      0, (s, l) => s + l.qty * (l.unitPrice ?? 0));
+      0,
+      (s, l) =>
+          s + quoteLineTotal(qty: l.qty, unitPrice: l.unitPrice ?? 0));
   bool get _missingPrice =>
       _lines.any((l) => l.kind == 'material' && (l.unitPrice ?? 0) <= 0);
 

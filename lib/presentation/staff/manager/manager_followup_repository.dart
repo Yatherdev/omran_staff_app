@@ -190,12 +190,23 @@ final managerDeliveriesProvider =
         : client.from('profiles').select('id, full_name').inFilter('id', custIds),
     reqIds.isEmpty
         ? Future.value(<dynamic>[])
-        : client.from('order_payments')
+        : client
+            .from('order_payments')
             .select('request_id, amount_egp, state')
+            .inFilter('request_id', reqIds),
+    reqIds.isEmpty
+        ? Future.value(<dynamic>[])
+        : client
+            .from('order_contracts')
+            .select('request_id, total_egp')
             .inFilter('request_id', reqIds),
   ]);
   final numOf = {for (final r in results[0]) (r as Map)['id']: r['order_number']};
   final nameOf = {for (final p in results[1]) (p as Map)['id']: p['full_name']};
+  final contractTotal = {
+    for (final c in results[3] as List)
+      (c as Map)['request_id'] as String: (c['total_egp'] as num?)?.toDouble(),
+  };
   final paidOf = <String, double>{};
   for (final p in results[2]) {
     final m = p as Map;
@@ -212,6 +223,7 @@ final managerDeliveriesProvider =
         'order_number': numOf[d['request_id']],
         'customer_name': nameOf[d['customer_id']],
         'paid': paidOf[d['request_id']] ?? 0,
+        'contract_total': contractTotal[d['request_id']],
       }
   ];
 });

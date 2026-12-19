@@ -132,8 +132,9 @@ class _ManagerDeliveryReviewScreenState
                     label: 'الباقي', value: formatEgpAr(outstanding)),
                 StaffKeyValue(
                     label: 'إجمالي الطلب',
-                    value:
-                        '${formatEgpAr(paid + outstanding)} · مدفوع ${formatEgpAr(paid)}'),
+                    value: d['contract_total'] == null
+                        ? '—'
+                        : '${formatEgpAr((d['contract_total'] as num).toDouble())} · مدفوع ${formatEgpAr(paid)}'),
                 StaffKeyValue(
                     label: 'ميعاد التسليم',
                     value: formatDateAr(d['delivered_at']?.toString()),

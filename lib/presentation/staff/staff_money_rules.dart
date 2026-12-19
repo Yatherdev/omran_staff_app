@@ -38,6 +38,7 @@ double depositAmount({
   Map? contract,
   double? percent,
   double total = 0,
+  double? payFirstEgp,
 }) {
   for (final p in payments) {
     if (p is! Map) continue;
@@ -48,6 +49,8 @@ double depositAmount({
   }
   final fromContract = (contract?['deposit_egp'] as num?)?.toDouble();
   if (fromContract != null) return fromContract;
+  // المقدم المسجّل على نسخة العرض (نفس اللي العميل بيشوفه).
+  if (payFirstEgp != null) return payFirstEgp;
   if (percent != null) return total * percent / 100;
   return 0;
 }
@@ -56,4 +59,15 @@ double depositAmount({
 double orderTotal({Map? contract, required double quotesTotal}) {
   final contracted = (contract?['total_egp'] as num?)?.toDouble();
   return contracted ?? quotesTotal;
+}
+
+/// إجمالي بند عرض — نفس معادلة `_quote_line_total` في القاعدة:
+/// round(qty × unit_price × storeys, 2).
+double quoteLineTotal({
+  required double qty,
+  required double unitPrice,
+  int storeys = 1,
+}) {
+  final s = storeys < 1 ? 1 : storeys;
+  return double.parse((qty * unitPrice * s).toStringAsFixed(2));
 }
