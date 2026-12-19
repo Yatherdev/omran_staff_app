@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/formatters.dart';
+import '../../../core/theme/theme.dart';
+import '../manager/manager_more_repository.dart';
 import '../staff_async.dart';
 import '../staff_controls.dart';
 import '../staff_data_display.dart';
@@ -77,14 +80,18 @@ class EmployeeDeliveryScreen extends ConsumerWidget {
       children: (f) {
         final paid = f.payments
             .where((p) => p['state'] == 'paid')
-            .fold<double>(0, (s, p) => s + ((p['amount_egp'] as num?)?.toDouble() ?? 0));
+            .fold<double>(
+                0,
+                (s, p) =>
+                    s + ((p['amount_egp'] as num?)?.toDouble() ?? 0));
         final remaining = (o?.total ?? 0) - paid;
-        if (f.delivery != null) {
-          // E-20 تم التسليم
-          final d = f.delivery!;
+        final d = f.delivery;
+        if (d != null) {
+          final outstanding =
+              (d['outstanding_amount_egp'] as num?)?.toDouble() ?? 0;
           return [
             const StaffNote(
-              text: 'التسليم اتسجل — التوقيع والصورة اتحفظوا · والعميل شاف الطلب مقفول.',
+              text: 'التسليم اتسجل — العميل شاف الطلب مقفول.',
               kind: StaffNoteKind.green,
             ),
             const SizedBox(height: 16),
@@ -94,10 +101,10 @@ class EmployeeDeliveryScreen extends ConsumerWidget {
                 StaffKeyValue(label: 'الطلب', value: o?.orderNumber ?? ''),
                 StaffKeyValue(
                     label: 'اتسلّم',
-                    value: d['delivered_at']?.toString() ?? ''),
+                    value: formatDateAr(d['delivered_at']?.toString())),
                 StaffKeyValue(
                   label: 'الضمان يبدأ',
-                  value: d['warranty_start']?.toString() ?? '—',
+                  value: formatDateAr(d['warranty_start']?.toString()),
                 ),
                 StaffKeyValue(
                     label: 'مدة الضمان',
@@ -107,24 +114,20 @@ class EmployeeDeliveryScreen extends ConsumerWidget {
                       label: 'تقييم العميل', value: '★ ${d['rating']}'),
               ],
             ),
-            if ((d['signature_path'] as String?)?.isNotEmpty ?? false) ...[
-              const SizedBox(height: 8),
-              const StaffSectionHeader(title: 'توقيع العميل'),
-              const SizedBox(height: 8),
-              StaffRemotePhotoGrid(
-                bucket: 'request-media',
-                paths: [d['signature_path'] as String],
-                captions: const ['توقيع العميل على التسليم'],
-                crossAxisCount: 2,
-              ),
-            ],
             if (d['review'] != null) ...[
               const SizedBox(height: 8),
               StaffNote(text: '«${d['review']}»'),
             ],
+            if (outstanding > 0) ...[
+              const SizedBox(height: 16),
+              _UnpaidDeliveryReview(
+                orderId: orderId,
+                delivery: d,
+                outstanding: outstanding,
+              ),
+            ],
           ];
         }
-        final unpaid = remaining > 0;
         return [
           StaffKeyValueCard(
               title: 'التسليم',
@@ -134,51 +137,44 @@ class EmployeeDeliveryScreen extends ConsumerWidget {
                 StaffKeyValue(
                   label: 'الضمان',
                   value:
-                      '${warrantyMonthsAr(detail?.warrantyMonths)} · يبدأ عند التسليم · للقراءة بس',
+                      '${warrantyMonthsAr(detail?.warrantyMonths)} · يبدأ عند التسليم',
                 ),
               ],
             ),
-            const SizedBox(height: 8),
-            const StaffNote(
-              text: 'التوقيع على التسليم بيوصل من تطبيق العميل، '
-                  'وبيظهر هنا أول ما يسجّله.',
-            ),
             const SizedBox(height: 16),
             StaffKeyValueCard(
-              title: 'الحساب والاستثناء',
+              title: 'الحساب',
               rows: [
-                StaffKeyValue(label: 'إجمالي الطلب', value: staffMoneyAr(o?.total)),
+                StaffKeyValue(
+                    label: 'إجمالي الطلب', value: staffMoneyAr(o?.total)),
                 StaffKeyValue(label: 'مدفوع', value: staffMoneyAr(paid)),
                 StaffKeyValue(
-                    label: 'الباقي عند التسليم', value: staffMoneyAr(remaining)),
-                if (unpaid) ...[
-                  StaffKeyValue(label: 'إذن من', value: ''),
-                  StaffKeyValue(label: 'السبب', value: ''),
-                ],
+                    label: 'الباقي عند التسليم',
+                    value: staffMoneyAr(remaining)),
               ],
             ),
-            if (unpaid) ...[
+            if (remaining > 0) ...[
               const SizedBox(height: 8),
               const StaffNote(
-                text: 'الباقي مش مدفوع · مينفعش تسجّل التسليم من غير إذن وسبب',
+                text: 'الباقي لسه متحصّلش · التسليم بيتسجل عادي، وبعده '
+                    'بتطلب مراجعة المدير وتكتب إذنه وسببه، والقرار الأخير ليك.',
               ),
             ],
             const SizedBox(height: 24),
             StaffButton(
-              label: unpaid ? 'اطلب مراجعة المدير' : 'سجّل التسليم',
+              label: 'سجّل التسليم',
               onPressed: () async {
-                if (unpaid) {
-                  final d = f.delivery;
-                  // delivery not recorded yet — request review needs a
-                  // delivery row; record first is the employee's call.
-                  // Use the RPC only when a delivery exists.
-                  staffToast(context, 'سجّل التسليم الأول عشان تطلب المراجعة', kind: StaffToastKind.info);
-                } else {
+                try {
                   await staffRecordDelivery(
                     orderId,
                     warrantyMonths: detail?.warrantyMonths,
                   );
                   ref.invalidate(orderFlowProvider(orderId));
+                  if (context.mounted) {
+                    staffToastOk(context, 'التسليم اتسجل');
+                  }
+                } catch (e) {
+                  if (context.mounted) staffToastError(context, e);
                 }
               },
             ),
@@ -187,5 +183,172 @@ class EmployeeDeliveryScreen extends ConsumerWidget {
       },
     );
   }
+}
 
+/// مراجعة تسليم فيه باقي: طلب المراجعة، ملاحظات المدير، والقرار النهائي للموظف.
+class _UnpaidDeliveryReview extends ConsumerStatefulWidget {
+  const _UnpaidDeliveryReview({
+    required this.orderId,
+    required this.delivery,
+    required this.outstanding,
+  });
+
+  final String orderId;
+  final Map<String, dynamic> delivery;
+  final double outstanding;
+
+  @override
+  ConsumerState<_UnpaidDeliveryReview> createState() =>
+      _UnpaidDeliveryReviewState();
+}
+
+class _UnpaidDeliveryReviewState extends ConsumerState<_UnpaidDeliveryReview> {
+  final _reason = TextEditingController();
+  String? _authoriserId;
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    _reason.dispose();
+    super.dispose();
+  }
+
+  Future<void> _run(Future<void> Function() action, String done) async {
+    setState(() => _busy = true);
+    try {
+      await action();
+      ref.invalidate(orderFlowProvider(widget.orderId));
+      if (mounted) staffToastOk(context, done);
+    } catch (e) {
+      if (mounted) staffToastError(context, e);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final d = widget.delivery;
+    final deliveryId = d['id'].toString();
+    final decision = d['decision'] as String?;
+    final notes = d['review_notes'] as String?;
+    final requestedAt = d['review_requested_at'];
+
+    if (decision != null) {
+      return StaffNote(
+        kind:
+            decision == 'approved' ? StaffNoteKind.green : StaffNoteKind.amber,
+        text: decision == 'approved'
+            ? 'التسليم مع باقي اتقبل · القرار مسجل باسمك.'
+            : 'التسليم مع باقي اترفض · القرار مسجل باسمك.',
+      );
+    }
+
+    if (notes != null && notes.trim().isNotEmpty) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          StaffCard(
+            title: 'ملاحظات المدير',
+            child: Text(notes, style: StaffText.of(context).cardBody),
+          ),
+          const SizedBox(height: 12),
+          StaffButtonRow(children: [
+            StaffButton(
+              label: 'ارفض',
+              kind: StaffButtonKind.secondary,
+              onPressed: _busy
+                  ? null
+                  : () => _run(
+                        () => staffDecideUnpaidDelivery(
+                          deliveryId: deliveryId,
+                          approve: false,
+                          reason: 'الباقي متحصّلش',
+                        ),
+                        'اتسجل الرفض',
+                      ),
+            ),
+            StaffButton(
+              label: 'اعتمد التسليم',
+              onPressed: _busy
+                  ? null
+                  : () => _run(
+                        () => staffDecideUnpaidDelivery(
+                          deliveryId: deliveryId,
+                          approve: true,
+                        ),
+                        'اتسجل القرار',
+                      ),
+            ),
+          ]),
+        ],
+      );
+    }
+
+    if (requestedAt != null) {
+      return const StaffNote(text: 'مستني مراجعة المدير.');
+    }
+
+    final staff = ref.watch(managerStaffProvider).valueOrNull ?? const [];
+    final managers = [
+      for (final m in staff)
+        if ((m['roles'] as List? ?? const [])
+            .any((r) => r == 'owner' || r == 'management'))
+          m,
+    ];
+    return StaffCard(
+      title: 'طلب مراجعة المدير',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'الباقي ${staffMoneyAr(widget.outstanding)} · اكتب مين أذن بالباقي وليه.',
+            style: StaffText.of(context).cardKey,
+          ),
+          const SizedBox(height: 8),
+          DropdownButtonFormField<String>(
+            initialValue: _authoriserId,
+            decoration: const InputDecoration(hintText: 'الإذن من'),
+            items: [
+              for (final m in managers)
+                DropdownMenuItem(
+                  value: m['profile_id'].toString(),
+                  child: Text(m['name']?.toString() ?? ''),
+                ),
+            ],
+            onChanged: (v) => setState(() => _authoriserId = v),
+          ),
+          const SizedBox(height: 8),
+          TextField(
+            controller: _reason,
+            maxLines: 2,
+            decoration:
+                const InputDecoration(hintText: 'سبب التسليم قبل التحصيل'),
+          ),
+          const SizedBox(height: 12),
+          StaffButton(
+            label: 'اطلب مراجعة المدير',
+            onPressed: _busy
+                ? null
+                : () {
+                    if (_authoriserId == null || _reason.text.trim().isEmpty) {
+                      staffToast(context, 'اختار اللي أذن واكتب السبب',
+                          kind: StaffToastKind.error);
+                      return;
+                    }
+                    _run(
+                      () => staffRequestDeliveryReview(
+                        deliveryId: deliveryId,
+                        outstanding: widget.outstanding,
+                        authoriserId: _authoriserId!,
+                        reason: _reason.text.trim(),
+                      ),
+                      'طلب المراجعة اتبعت للمدير',
+                    );
+                  },
+          ),
+        ],
+      ),
+    );
+  }
 }
