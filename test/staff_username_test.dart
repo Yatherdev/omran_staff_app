@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:omran_staff/presentation/staff/auth/staff_session.dart';
 import 'package:omran_staff/presentation/staff/manager/manager_staff_account_screens.dart';
+import 'package:omran_staff/presentation/staff/staff_money_rules.dart';
 
 void main() {
   group('اسم المستخدم', () {
@@ -70,6 +71,47 @@ void main() {
       expect(s.canRead('view_margin'), isTrue);
       expect(s.can('view_financials'), isFalse);
       expect(s.canRead('view_financials'), isFalse);
+    });
+  });
+
+  group('نسب الدفعات التلاتة', () {
+    test('من غير مقدم بيرجع ٤٠/٣٠/٣٠', () {
+      final s = paymentSplitFor(null);
+      expect([s.first, s.making, s.delivery], [40, 30, 30]);
+      expect(s.total, 100);
+    });
+
+    test('مقدم ٣٠ بيوزع الباقي ٣٥/٣٥', () {
+      final s = paymentSplitFor(30);
+      expect([s.first, s.making, s.delivery], [30, 35, 35]);
+      expect(s.total, 100);
+    });
+
+    test('مقدم ٢٠ بيوزع ٤٠/٤٠', () {
+      final s = paymentSplitFor(20);
+      expect([s.first, s.making, s.delivery], [20, 40, 40]);
+    });
+
+    test('مقدم ٢٥ بيرجع مجموع ١٠٠ من غير كسور', () {
+      final s = paymentSplitFor(25);
+      expect(s.total, 100);
+      expect(s.making + s.delivery, 75);
+    });
+
+    test('مقدم مش صالح بيرجع للافتراضي', () {
+      expect(paymentSplitFor(0).first, 40);
+      expect(paymentSplitFor(-5).first, 40);
+      expect(paymentSplitFor(50).first, 40);
+      expect(paymentSplitFor(90).first, 40);
+    });
+
+    test('كل النسب اللي بتتقبل مجموعها ١٠٠ ومفيش صفر', () {
+      for (var p = 1; p <= 40; p++) {
+        final s = paymentSplitFor(p);
+        expect(s.total, 100, reason: 'مقدم $p');
+        expect(s.first > 0 && s.making > 0 && s.delivery > 0, isTrue,
+            reason: 'مقدم $p');
+      }
     });
   });
 }

@@ -71,3 +71,42 @@ double quoteLineTotal({
   final s = storeys < 1 ? 1 : storeys;
   return double.parse((qty * unitPrice * s).toStringAsFixed(2));
 }
+
+/// نسب الدفعات التلاتة اللي العرض بيتبني عليها (مقدم / أثناء التنفيذ / تسليم).
+///
+/// القاعدة بترفض الاعتماد لو النسب مش موجودة أو مجموعها مش ١٠٠ أو فيها نسبة
+/// صفر (`pay_split_missing` / `pay_split_not_100` / `pay_split_zero_stage`)،
+/// فأي عرض بيتحفظ لازم يمشي من هنا.
+class PaymentSplit {
+  const PaymentSplit({
+    required this.first,
+    required this.making,
+    required this.delivery,
+  });
+
+  final int first;
+  final int making;
+  final int delivery;
+
+  int get total => first + making + delivery;
+
+  /// ٤٠ / ٣٠ / ٣٠ — الافتراضي لما مفيش حاجة محددة.
+  static const PaymentSplit fallback = PaymentSplit(
+    first: 40,
+    making: 30,
+    delivery: 30,
+  );
+}
+
+/// نسبة المقدم اللي الموظف كتبها بتحكم الشريحة الأولى، والباقي بيتوزع ٣٠/٣٠.
+/// أي مدخل مش صالح (أقل من ١ أو أكتر من ٤٠، أو الباقي مش موجب) بيرجع للافتراضي.
+PaymentSplit paymentSplitFor(int? depositPercent) {
+  if (depositPercent == null) return PaymentSplit.fallback;
+  final first = depositPercent;
+  if (first < 1 || first > 40) return PaymentSplit.fallback;
+  final rest = 100 - first;
+  final making = (rest / 2).floor();
+  final delivery = rest - making;
+  if (making < 1 || delivery < 1) return PaymentSplit.fallback;
+  return PaymentSplit(first: first, making: making, delivery: delivery);
+}

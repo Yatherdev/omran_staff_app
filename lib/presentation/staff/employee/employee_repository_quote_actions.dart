@@ -35,6 +35,8 @@ Future<String> staffSaveQuote({
   int? depositPercent,
   String? validUntil,
 }) async {
+  // القاعدة بترفض الاعتماد لو النسب التلاتة مش متحددة، فبنبعتها دايمًا.
+  final split = paymentSplitFor(depositPercent);
   final versionId = await Supabase.instance.client
       .rpc<dynamic>('staff_save_quote', params: {
         'p_request_id': requestId,
@@ -47,8 +49,11 @@ Future<String> staffSaveQuote({
         'p_payment_terms': paymentTerms,
         'p_exclusions': exclusions,
         'p_pricing_confidence': pricingConfidence,
-        'p_deposit_percent': depositPercent,
+        'p_deposit_percent': depositPercent ?? split.first,
         'p_valid_until': validUntil,
+        'p_pay_first_percent': split.first,
+        'p_pay_making_percent': split.making,
+        'p_pay_delivery_percent': split.delivery,
       })
       .timeout(const Duration(seconds: 25));
   return versionId as String;
