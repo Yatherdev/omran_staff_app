@@ -306,7 +306,8 @@ class _ManagerStaffDetailScreenState
       await adminUpdateStaff(
             profileId: widget.profileId,
             fullName: _name.text.trim(),
-            username: username,
+            // فاضي = سيب الاسم زي ما هو؛ القاعدة بتفهم '' على إنه شيل الاسم.
+            username: staffUsernamePayload(_username.text),
             email: _email.text.trim().isEmpty
                 ? null
                 : _email.text.trim(),
@@ -637,6 +638,13 @@ class _ResetRequestBlock extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// اللي بيتبعت للدالة في تعديل الموظف: فاضي = `null` (سيب الاسم زي ما هو)،
+/// لأن `''` معناها في القاعدة «شيل الاسم».
+String? staffUsernamePayload(String raw) {
+  final v = raw.trim().toLowerCase();
+  return v.isEmpty ? null : v;
 }
 
 /// اسم المستخدم: حروف إنجليزي وأرقام و . _ - من ٣ لـ٣٢ — نفس قيد القاعدة.
