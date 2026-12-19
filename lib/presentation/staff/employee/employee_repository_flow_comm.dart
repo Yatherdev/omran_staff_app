@@ -147,35 +147,46 @@ final employeeConversationsProvider =
     }
   }
 
+  // آخر رسالة وعدد غير المقروء لكل محادثة في قراءتين بدل قراءتين لكل طلب.
+  final custOfConv = <String, String?>{};
+  for (final r in rows) {
+    final conv = convByRequest[r['id']];
+    if (conv == null) continue;
+    custOfConv[conv['id'] as String] = r['customer_id'] as String?;
+  }
+  final lastByConv = <String, Map<String, dynamic>>{};
+  final unreadByConv = <String, int>{};
+  if (custOfConv.isNotEmpty) {
+    final msgs = await client
+        .from('messages')
+        .select('conversation_id, body, created_at, kind, internal, '
+            'sender_id, read_at')
+        .inFilter('conversation_id', custOfConv.keys.toList())
+        .order('created_at', ascending: false)
+        .limit(2000)
+        .timeout(const Duration(seconds: 20));
+    for (final m in msgs as List) {
+      final row = m as Map;
+      final cid = row['conversation_id'] as String;
+      if (row['internal'] != true) {
+        lastByConv.putIfAbsent(
+            cid, () => Map<String, dynamic>.from(row));
+      }
+      if (row['read_at'] == null &&
+          custOfConv[cid] != null &&
+          row['sender_id'] == custOfConv[cid]) {
+        unreadByConv[cid] = (unreadByConv[cid] ?? 0) + 1;
+      }
+    }
+  }
+
   final out = <Map<String, dynamic>>[];
   for (final r in rows) {
     final conv = convByRequest[r['id']];
     if (conv == null) continue; // طلب لسه مفتحش محادثة
     final conversationId = conv['id'] as String;
     final customerId = r['customer_id'] as String?;
-
-    final last = await client
-        .from('messages')
-        .select('body, created_at, kind, internal')
-        .eq('conversation_id', conversationId)
-        .eq('internal', false)
-        .order('created_at', ascending: false)
-        .limit(1)
-        .maybeSingle()
-        .timeout(const Duration(seconds: 20));
-
-    var unread = 0;
-    if (customerId != null) {
-      final res = await client
-          .from('messages')
-          .select('id')
-          .eq('conversation_id', conversationId)
-          .eq('sender_id', customerId)
-          .isFilter('read_at', null)
-          .count(CountOption.exact)
-          .timeout(const Duration(seconds: 20));
-      unread = res.count;
-    }
+    final last = lastByConv[conversationId];
 
     out.add({
       'id': conversationId,
@@ -192,7 +203,7 @@ final employeeConversationsProvider =
       'last_body': last?['body'],
       'last_kind': last?['kind'],
       'last_at': last?['created_at'],
-      'unread': unread,
+      'unread': unreadByConv[conversationId] ?? 0,
     });
   }
   return out;

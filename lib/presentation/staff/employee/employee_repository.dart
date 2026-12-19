@@ -109,7 +109,10 @@ final employeeOrdersProvider = FutureProvider<List<EmployeeOrder>>((ref) async {
         ? Future.value(const <Map<String, dynamic>>[])
         : client.from('profiles').select('id, full_name, area').inFilter('id', custIds),
     client.from('categories').select('id, name_ar'),
-    client.from('quotes').select('id, request_id, current_version_id'),
+    client
+        .from('quotes')
+        .select('id, request_id, current_version_id')
+        .inFilter('request_id', ids),
     client.from('quote_versions').select('id, quote_id, status, total'),
     client.from('order_payments')
         .select('request_id, amount_egp, state')
@@ -140,6 +143,7 @@ final employeeOrdersProvider = FutureProvider<List<EmployeeOrder>>((ref) async {
               .select('conversation_id, body, created_at')
               .inFilter('conversation_id', convIds)
               .order('created_at', ascending: false)
+              .limit(600)
               .timeout(const Duration(seconds: 20)) as List)
             Map<String, dynamic>.from(m as Map),
         ];
