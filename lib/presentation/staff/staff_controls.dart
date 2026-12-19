@@ -125,7 +125,12 @@ class StaffButtonRow extends StatelessWidget {
       children: [
         for (var i = 0; i < children.length; i++) ...[
           if (i > 0) const SizedBox(width: 10),
-          Expanded(child: children[i]),
+          // الزرار اللي جاي متلفوف بـExpanded/Flexible بيتساب زي ما هو،
+          // عشان مايتلفّش مرتين على نفس الـRenderObject.
+          if (children[i] is Expanded || children[i] is Flexible)
+            children[i]
+          else
+            Expanded(child: children[i]),
         ],
       ],
     );
