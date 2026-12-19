@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/formatters.dart';
-import '../../../data/auth_repository.dart';
 import '../../../core/theme/theme.dart';
 import '../staff_async.dart';
 import '../staff_controls.dart';
@@ -12,12 +10,10 @@ import '../staff_feedback.dart';
 import '../staff_journey_v2.dart';
 import '../staff_photo_gallery.dart';
 import '../staff_overlays.dart';
-import '../staff_scaffold.dart';
 import 'manager_contract_screens.dart';
 import 'manager_order_actions_screens.dart';
 import 'manager_repository.dart';
 import '../staff_labels.dart';
-
 
 /// M-13 طلب · التفاصيل
 class ManagerOrderDetailScreen extends ConsumerWidget {
@@ -191,7 +187,6 @@ class ManagerOrderDetailScreen extends ConsumerWidget {
     return '${formatEgpAr((min as num?)?.toDouble())} – ${formatEgpAr((max as num?)?.toDouble())}';
   }
 
-  static void _noop() {}
 }
 
 /// M-14 صور الطلب
@@ -227,7 +222,6 @@ class ManagerOrderPhotosScreen extends ConsumerWidget {
     );
   }
 
-  static void _noop() {}
 }
 
 /// M-15 المواد — بنود عرض السعر الحالي
@@ -257,7 +251,6 @@ class ManagerOrderMaterialsScreen extends ConsumerWidget {
     );
   }
 
-  static void _noop() {}
 }
 
 /// M-16 تغيير الحالة

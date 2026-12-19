@@ -33,8 +33,6 @@ part 'employee_quote_builder_cards.dart';
 
 // --- data ----------------------------------------------------------------
 
-
-
 // --- the screen ----------------------------------------------------------
 
 class EmployeeQuoteBuilderScreen extends ConsumerWidget {

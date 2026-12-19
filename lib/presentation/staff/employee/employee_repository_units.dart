@@ -112,10 +112,7 @@ final employeeOrderUnitsProvider =
         .single()
         .timeout(const Duration(seconds: 20)),
     client
-        .from('request_rooms')
-        .select('id, sort, category_id, notes_ar, categories(name_ar)')
-        .eq('request_id', orderId)
-        .order('sort')
+        .rpc('staff_unit_rooms', params: {'p_request_id': orderId})
         .timeout(const Duration(seconds: 20)),
     client
         .from('request_photos')

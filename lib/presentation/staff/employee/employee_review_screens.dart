@@ -1,17 +1,13 @@
-import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/formatters.dart';
-import '../../../data/auth_repository.dart';
 import '../../../core/theme/theme.dart';
 import '../staff_async.dart';
 import '../staff_controls.dart';
 import '../staff_data_display.dart';
 import '../staff_feedback.dart';
 import '../staff_journey_v2.dart';
-import '../staff_overlays.dart';
 import '../staff_photo_gallery.dart';
 import 'employee_photo_notes_screen.dart';
 import '../staff_scaffold.dart';
@@ -392,13 +388,11 @@ class EmployeeReviewSentScreen extends ConsumerWidget {
     );
   }
 
-  static void _noop() {}
 }
 
 // ---------------------------------------------------------------------------
 // E-09 / E-10 كتابة السعر — staff_save_quote + warranty chips
 // ---------------------------------------------------------------------------
-
 
 String _numAr(double v) =>
     v == v.roundToDouble() ? v.toInt().toString() : v.toString();

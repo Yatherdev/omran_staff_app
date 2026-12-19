@@ -1,6 +1,5 @@
 part of 'employee_comm_screens.dart';
 
-
 // ---------------------------------------------------------------------------
 // E-22 / E-23 الشكاوى
 // ---------------------------------------------------------------------------
@@ -88,7 +87,6 @@ class EmployeeComplaintsScreen extends ConsumerWidget {
     );
   }
 
-  static void _noop() {}
 }
 
 /// تحديث شكوى: بيسأل على رد مكتوب (إجباري عند الحل) وبينادي الـ RPC.
@@ -184,5 +182,4 @@ class EmployeeCustomerScreen extends ConsumerWidget {
     );
   }
 
-  static void _noop() {}
 }

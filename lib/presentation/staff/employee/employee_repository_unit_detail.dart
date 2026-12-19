@@ -75,13 +75,10 @@ final employeeUnitProvider =
   const wait = Duration(seconds: 20);
 
   // ١) وحدات الطلب — منها اسم الوحدة وملاحظاتها.
+  // الوحدات من الدالة المحمية: staff_note_ar مش متاح للقراءة من الجدول.
   final roomRows = await client
-      .from('request_rooms')
-      .select('id, sort, category_id, notes_ar, staff_note_ar, '
-          'categories(name_ar)')
-      .eq('request_id', unitRef.orderId)
-      .order('sort')
-      .timeout(wait);
+      .rpc('staff_unit_rooms', params: {'p_request_id': unitRef.orderId})
+      .timeout(wait) as List;
 
   Map<String, dynamic>? room;
   var firstRoomId = '';

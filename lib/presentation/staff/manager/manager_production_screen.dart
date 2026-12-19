@@ -1,12 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/theme/theme.dart';
 import '../staff_async.dart';
 import '../staff_controls.dart';
 import '../staff_data_display.dart';
-import '../staff_feedback.dart';
-import '../staff_scaffold.dart';
 import 'manager_followup_repository.dart';
 
 // ---------------------------------------------------------------------------
@@ -85,6 +82,5 @@ class _ManagerProductionScreenState
     );
   }
 
-  static void _noop() {}
 }
 

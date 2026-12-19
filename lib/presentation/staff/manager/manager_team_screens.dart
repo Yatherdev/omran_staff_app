@@ -100,7 +100,6 @@ class ManagerTeamScreen extends ConsumerWidget {
     );
   }
 
-  static void _noop() {}
 }
 
 // ---------------------------------------------------------------------------
@@ -155,7 +154,6 @@ class ManagerPermissionsScreen extends StatelessWidget {
     );
   }
 
-  static void _noop() {}
 }
 
 // ---------------------------------------------------------------------------

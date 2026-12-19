@@ -92,9 +92,7 @@ class ManagerDashboardScreen extends ConsumerWidget {
     return '${days[now.weekday - 1]} ${now.day}/${now.month}';
   }
 
-  static void _noop() {}
 }
-
 
 // ---------------------------------------------------------------------------
 // M-10 صندوق المهام
@@ -176,7 +174,6 @@ class _ManagerTasksScreenState extends ConsumerState<ManagerTasksScreen> {
     );
   }
 
-  static void _noop() {}
 }
 
 class _TaskTile extends StatelessWidget {
@@ -294,7 +291,6 @@ class ManagerTaskDetailScreen extends ConsumerWidget {
     );
   }
 
-  static void _noop() {}
 }
 
 // ---------------------------------------------------------------------------
@@ -398,5 +394,4 @@ class _ManagerOrdersScreenState extends ConsumerState<ManagerOrdersScreen> {
     );
   }
 
-  static void _noop() {}
 }

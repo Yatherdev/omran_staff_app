@@ -1,6 +1,5 @@
 part of 'employee_unit_screen.dart';
 
-
 /// صورة واحدة: رقمها فوق عند البداية، وزر «تكبير» تحت عند البداية.
 class _UnitPhotoTile extends ConsumerWidget {
   const _UnitPhotoTile({required this.paths, required this.index});

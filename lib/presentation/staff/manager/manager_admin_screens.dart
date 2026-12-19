@@ -1,16 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/formatters.dart';
-import '../../../data/auth_repository.dart';
-import '../../../core/theme/theme.dart';
 import '../staff_async.dart';
 import '../staff_controls.dart';
 import '../staff_data_display.dart';
 import '../staff_feedback.dart';
-import '../staff_labels.dart';
-import '../staff_scaffold.dart';
 import '../auth/staff_session.dart';
 import 'manager_more_repository.dart';
 import 'manager_repository.dart';
@@ -235,7 +230,6 @@ class ManagerReportsScreen extends ConsumerWidget {
     );
   }
 
-  static void _noop() {}
 }
 
 // ---------------------------------------------------------------------------
@@ -282,7 +276,6 @@ class ManagerAuditScreen extends ConsumerWidget {
     );
   }
 
-  static void _noop() {}
 }
 
 // ---------------------------------------------------------------------------

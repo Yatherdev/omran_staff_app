@@ -6,7 +6,6 @@ import '../../../core/theme/theme.dart';
 import '../staff_async.dart';
 import '../staff_controls.dart';
 import '../staff_data_display.dart';
-import '../staff_feedback.dart';
 import '../staff_offline_queue.dart';
 import '../staff_overlays.dart';
 import '../staff_photo_upload.dart';
@@ -326,7 +325,6 @@ class _ProductionDelayScreenState
     );
   }
 
-  static void _noop() {}
 }
 
 // ---------------------------------------------------------------------------
@@ -460,6 +458,5 @@ class _ProductionRemakeScreenState
     );
   }
 
-  static void _noop() {}
 }
 

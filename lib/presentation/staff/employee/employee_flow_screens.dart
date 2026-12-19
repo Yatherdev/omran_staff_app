@@ -1,18 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/formatters.dart';
 import '../../../core/theme/theme.dart';
 import '../staff_async.dart';
 import '../staff_controls.dart';
 import '../staff_data_display.dart';
 import '../staff_feedback.dart';
-import '../staff_overlays.dart';
 import '../staff_labels.dart';
 import '../staff_scaffold.dart';
 import 'employee_repository.dart';
 import '../staff_photo_gallery.dart';
-import 'employee_repository.dart';
 
 import '../staff_toast.dart';
 // ---------------------------------------------------------------------------
@@ -132,7 +129,6 @@ class EmployeeContractScreen extends ConsumerWidget {
     );
   }
 
-  static void _noop() {}
 }
 
 // ---------------------------------------------------------------------------
@@ -238,7 +234,6 @@ class EmployeePaymentsScreen extends ConsumerWidget {
     );
   }
 
-  static void _noop() {}
 }
 
 class EmployeeProofReviewScreen extends ConsumerStatefulWidget {

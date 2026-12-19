@@ -1,6 +1,5 @@
 part of 'employee_unit_screen.dart';
 
-
 /// الهيدر الفاتح: رجوع + اسم الوحدة + شارة الحالة + عدّاد الصور + سطر العميل.
 class _UnitHeader extends StatelessWidget {
   const _UnitHeader({required this.unit});

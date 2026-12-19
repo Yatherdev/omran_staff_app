@@ -8,7 +8,6 @@ import '../employee/employee_repository.dart'
 import '../staff_async.dart';
 import '../staff_data_display.dart';
 import '../staff_feedback.dart';
-import '../staff_scaffold.dart';
 import 'manager_followup_repository.dart';
 
 // ---------------------------------------------------------------------------
@@ -64,7 +63,6 @@ class ManagerConversationsScreen extends ConsumerWidget {
     );
   }
 
-  static void _noop() {}
 }
 
 // ---------------------------------------------------------------------------
@@ -106,6 +104,5 @@ class ManagerComplaintsScreen extends ConsumerWidget {
     );
   }
 
-  static void _noop() {}
 }
 

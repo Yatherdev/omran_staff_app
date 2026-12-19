@@ -1,6 +1,5 @@
 part of 'employee_quote_builder_screens.dart';
 
-
 class _QuoteEditor extends ConsumerStatefulWidget {
   const _QuoteEditor({required this.orderId, required this.quoteId});
 

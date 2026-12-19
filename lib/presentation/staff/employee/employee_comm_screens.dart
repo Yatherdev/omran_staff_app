@@ -22,7 +22,6 @@ part 'employee_comm_conversations.dart';
 part 'employee_comm_complaints.dart';
 part 'employee_comm_notifications.dart';
 
-
 // ---------------------------------------------------------------------------
 // E-21 المحادثة
 // ---------------------------------------------------------------------------
