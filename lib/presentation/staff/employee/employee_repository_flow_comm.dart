@@ -378,8 +378,8 @@ Future<void> staffDecideUnpaidDelivery({
   }).timeout(const Duration(seconds: 20));
 }
 
-/// عدد صور التنفيذ المرفوعة على مراحل الطلب. التسليم مش بيتسجل من غيرها:
-/// الموظف بيرفع صور التسليم في الموقع، وهي اللي بتوصل للعميل.
+/// عدد صور مرحلة التسليم (`handover`) بس — دي اللي بتترفع من الموقع وقت
+/// التسليم. صور التصنيع القديمة مش دليل تسليم.
 final orderPhotoCountProvider =
     FutureProvider.family<int, String>((ref, orderId) async {
   ref.watch(staffOrdersTickProvider);
@@ -388,6 +388,7 @@ final orderPhotoCountProvider =
       .from('order_stages')
       .select('id')
       .eq('request_id', orderId)
+      .eq('stage_key', 'handover')
       .timeout(const Duration(seconds: 20));
   final ids = [
     for (final s in stages as List)
