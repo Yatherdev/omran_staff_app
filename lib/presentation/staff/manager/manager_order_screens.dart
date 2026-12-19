@@ -7,6 +7,7 @@ import '../staff_async.dart';
 import '../staff_controls.dart';
 import '../staff_data_display.dart';
 import '../staff_feedback.dart';
+import '../staff_customer_order_view.dart';
 import '../staff_journey_v2.dart';
 import '../staff_photo_gallery.dart';
 import '../staff_overlays.dart';
@@ -153,6 +154,16 @@ class ManagerOrderDetailScreen extends ConsumerWidget {
                 ),
               ),
             ]),
+            const SizedBox(height: 8),
+            StaffButton(
+              label: 'اللي العميل شايفه',
+              kind: StaffButtonKind.secondary,
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => CustomerOrderViewScreen(orderId: orderId),
+                ),
+              ),
+            ),
         ];
       },
     );
