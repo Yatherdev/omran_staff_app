@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/formatters.dart';
+import '../employee/employee_repository.dart';
+import '../staff_toast.dart';
 import '../../../core/theme/theme.dart';
 import '../staff_async.dart';
 import '../staff_money_rules.dart';
@@ -178,8 +180,22 @@ class ManagerContractScreen extends ConsumerWidget {
                   'الضمان يغطي عيوب الصناعة والخامات لمدة الضمان المذكورة أعلاه، ولا يغطي سوء الاستخدام أو التلف الناتج عن الاستعمال الخاطئ أو أي تعديلات بتتعمل على المنتج من خارج شركتنا.',
             ),
             const SizedBox(height: 16),
-            // المدير متفرج على الطلبات: إصدار العقد بيحصل من شاشة الموظف.
-            if (signed)
+            if (!signed)
+              StaffButton(
+                label: 'اصدر العقد',
+                onPressed: () async {
+                  try {
+                    await staffIssueOrderContract(orderId);
+                    ref.invalidate(managerOrderProvider(orderId));
+                  } catch (e) {
+                    if (context.mounted) {
+                      staffToast(context, 'فشل: ${staffErrorMessage(e)}',
+                          kind: StaffToastKind.error);
+                    }
+                  }
+                },
+              )
+            else
               StaffButtonRow(children: [
                 Expanded(
                   child: StaffButton(
