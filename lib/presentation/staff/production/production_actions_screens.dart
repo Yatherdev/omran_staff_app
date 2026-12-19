@@ -3,7 +3,6 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/theme/theme.dart';
 import '../staff_async.dart';
@@ -229,7 +228,6 @@ class _ProductionDelayScreenState
           '${(m['order'] as Map)['order_number']} · ${m['customer_name'] ?? ''}',
       children: (m) {
         final c = m['contract'] as Map?;
-        final stageByKey = m['stage_by_key'] as Map? ?? const {};
         // find current stage row
         Map? current;
         for (final s in (m['stages'] as List? ?? const [])) {

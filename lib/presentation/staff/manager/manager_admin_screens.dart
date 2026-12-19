@@ -127,7 +127,6 @@ class ManagerReportsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final pays = ref.watch(managerReportPaymentsProvider);
-    final list0 = pays.valueOrNull ?? const <Map<String, dynamic>>[];
     return StaffAsyncScaffold<List<Map<String, dynamic>>>(
       value: pays,
       title: 'التقارير',
@@ -243,7 +242,6 @@ class ManagerAuditScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final logs = ref.watch(auditLogProvider);
-    final list0 = logs.valueOrNull ?? const <Map<String, dynamic>>[];
     return StaffAsyncScaffold<List<Map<String, dynamic>>>(
       value: logs,
       title: 'سجل الإجراءات',

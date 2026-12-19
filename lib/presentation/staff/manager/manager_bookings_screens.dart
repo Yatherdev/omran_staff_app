@@ -10,7 +10,6 @@ import '../staff_labels.dart';
 import 'manager_followup_repository.dart';
 import 'manager_repository.dart';
 
-import '../staff_toast.dart';
 // ---------------------------------------------------------------------------
 // M-37/38 الحجوزات
 // ---------------------------------------------------------------------------
@@ -259,7 +258,6 @@ class ManagerBookingDetailScreen extends ConsumerWidget {
         if (b.isEmpty) {
           return const [StaffEmptyState(title: 'الحجز مش موجود')];
         }
-        final pending = b['status'] == 'requested';
         return [
             StaffKeyValueCard(
               title: 'الحجز',

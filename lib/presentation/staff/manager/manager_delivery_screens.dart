@@ -27,10 +27,6 @@ class ManagerUnpaidDeliveriesScreen extends ConsumerWidget {
             (d['outstanding_amount_egp'] as num? ?? 0) > 0 &&
             d['review_requested_at'] != null)
         .toList();
-    final total0 = queue0.fold<double>(
-        0,
-        (s, d) =>
-            s + ((d['outstanding_amount_egp'] as num?)?.toDouble() ?? 0));
     return StaffAsyncScaffold<List<Map<String, dynamic>>>(
       value: dels,
       title: 'طلبات فيها باقي',
@@ -226,8 +222,6 @@ class ManagerDeliveredScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final dels = ref.watch(managerDeliveriesProvider);
     final list0 = dels.valueOrNull ?? const <Map<String, dynamic>>[];
-    final delivered0 =
-        list0.where((d) => d['delivered_at'] != null).toList();
     return StaffAsyncScaffold<List<Map<String, dynamic>>>(
       value: dels,
       title: 'تم التسليم',

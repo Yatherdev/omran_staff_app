@@ -230,9 +230,6 @@ class ResourcesColorsScreen extends ConsumerWidget {
       },
       children: (d) {
         final mfrs = d['manufacturers'] as List;
-        final mfr = mfrs.firstWhere(
-            (m) => (m as Map)['id'] == manufacturerId,
-            orElse: () => const {});
         final colors = (d['materials'] as List)
             .where((m) =>
                 (m as Map)['manufacturer_id'] == manufacturerId)

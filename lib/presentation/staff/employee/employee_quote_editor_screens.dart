@@ -580,7 +580,6 @@ class EmployeeQuoteSentScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final q = ref.watch(employeeQuoteProvider(orderId)).valueOrNull;
     final d = ref.watch(employeeOrderDetailProvider(orderId)).valueOrNull;
     final o = d?.order;
     return StaffScaffold(

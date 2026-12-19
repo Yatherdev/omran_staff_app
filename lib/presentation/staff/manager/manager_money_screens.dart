@@ -10,7 +10,6 @@ import '../staff_data_display.dart';
 import '../staff_feedback.dart';
 import '../staff_labels.dart';
 import 'manager_repository.dart';
-import '../employee/employee_repository.dart';
 import '../staff_photo_gallery.dart';
 import '../staff_toast.dart';
 class ManagerProofScreen extends ConsumerWidget {
