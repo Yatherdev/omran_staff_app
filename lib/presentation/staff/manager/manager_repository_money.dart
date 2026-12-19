@@ -342,17 +342,27 @@ final managerWorkingHoursProvider =
   ref.watch(staffOrdersTickProvider);
   final rows = await Supabase.instance.client
       .from('workshop_working_hours')
-      .select('*')
+      .select('weekday, opens_at, closes_at, slot_minutes, capacity_per_slot')
       .order('weekday').timeout(const Duration(seconds: 20));
   const days = [
     'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء',
     'الخميس', 'الجمعة', 'السبت'
   ];
-  return [
+  final byDay = {
     for (final r in rows as List)
+      ((r as Map)['weekday'] as num).toInt(): Map<String, dynamic>.from(r),
+  };
+  // يوم من غير صف = اليوم مقفول (زي ما القاعدة بتقول).
+  return [
+    for (var d = 0; d < 7; d++)
       {
-        ...Map<String, dynamic>.from(r as Map),
-        'day_ar': days[((r)['weekday'] as num?)?.toInt() ?? 0 % 7],
+        'weekday': d,
+        'day_ar': days[d],
+        'opens_at': byDay[d]?['opens_at'],
+        'closes_at': byDay[d]?['closes_at'],
+        'slot_minutes': byDay[d]?['slot_minutes'],
+        'capacity_per_slot': byDay[d]?['capacity_per_slot'],
+        'open': byDay[d] != null,
       }
   ];
 });

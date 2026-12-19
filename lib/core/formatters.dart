@@ -42,6 +42,26 @@ String formatTimeAr(String? iso) {
 
 String formatCountAr(num? n) => n == null ? '' : _arDigits('$n');
 
+/// عدد الفتحات في يوم عمل من `workshop_working_hours`:
+/// من `opens_at` لـ`closes_at` كل `slot_minutes` دقيقة. «—» لو اليوم مقفول.
+String slotsPerDay(Object? opensAt, Object? closesAt, Object? slotMinutes) {
+  int? mins(Object? t) {
+    final parts = (t?.toString() ?? '').split(':');
+    if (parts.length < 2) return null;
+    final h = int.tryParse(parts[0]);
+    final m = int.tryParse(parts[1]);
+    if (h == null || m == null) return null;
+    return h * 60 + m;
+  }
+
+  final from = mins(opensAt);
+  final to = mins(closesAt);
+  final len = (slotMinutes as num?)?.toInt();
+  if (from == null || to == null || len == null || len <= 0) return '—';
+  final count = (to - from) ~/ len;
+  return count <= 0 ? '—' : formatCountAr(count);
+}
+
 /// تاريخ من غير وقت بصيغة الداتابيز `yyyy-mm-dd`.
 String isoDateOnly(DateTime d) =>
     '${d.year.toString().padLeft(4, '0')}-'

@@ -9,6 +9,7 @@ import '../staff_data_display.dart';
 import '../staff_feedback.dart';
 import '../staff_labels.dart';
 import '../staff_scaffold.dart';
+import '../staff_toast.dart';
 import 'manager_order_screens.dart';
 import 'manager_repository.dart';
 import '../employee/employee_repository.dart';
@@ -279,9 +280,13 @@ class ManagerTaskDetailScreen extends ConsumerWidget {
                   label: 'اقفل المهمة',
                   kind: StaffButtonKind.secondary,
                   onPressed: () async {
-                    await staffCloseTask(taskId);
-                    ref.invalidate(managerTasksProvider);
-                    if (context.mounted) Navigator.of(context).maybePop();
+                    try {
+                      await staffCloseTask(taskId);
+                      ref.invalidate(managerTasksProvider);
+                      if (context.mounted) Navigator.of(context).maybePop();
+                    } catch (e) {
+                      if (context.mounted) staffToastError(context, e);
+                    }
                   },
                 ),
               ),

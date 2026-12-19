@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/formatters.dart';
 import '../../../core/theme/theme.dart';
 import '../staff_async.dart';
 import '../staff_controls.dart';
@@ -104,7 +105,7 @@ class ProductionStagesScreen extends ConsumerWidget {
                                       style: StaffText.of(context).cardTitle),
                                   Text(
                                     done
-                                        ? '${st['happened_on']} · $photos صور'
+                                        ? '${formatDateArOr(st['happened_on']?.toString())} · $photos صور'
                                         : isNext
                                             ? 'المرحلة الجاية'
                                             : 'مستنية',

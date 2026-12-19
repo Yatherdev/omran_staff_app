@@ -240,7 +240,8 @@ class ManagerQuoteDetailScreen extends ConsumerWidget {
                     label: 'صالح حتى',
                     value: v['valid_until']?.toString() ?? '—'),
                 StaffKeyValue(
-                    label: 'الحالة', value: v['status']?.toString() ?? '—'),
+                    label: 'الحالة',
+                    value: statusLabelAr(v['status']?.toString())),
               ],
             ),
             const SizedBox(height: 12),

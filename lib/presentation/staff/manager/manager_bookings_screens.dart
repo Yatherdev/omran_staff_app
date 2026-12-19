@@ -368,8 +368,14 @@ class ManagerSlotSettingsScreen extends ConsumerWidget {
               for (final h in list)
                 [
                   staffCellText(context, h['day_ar']?.toString() ?? ''),
-                  staffCellText(context, '${h['slots'] ?? 0}'),
-                  staffCellText(context, h['open'] == true ? 'متاح' : 'مقفول'),
+                  staffCellText(
+                      context, slotsPerDay(h['opens_at'], h['closes_at'],
+                          h['slot_minutes'])),
+                  staffCellText(
+                      context,
+                      h['open'] == true
+                          ? 'متاح · ${h['capacity_per_slot'] ?? '—'} للفتحة'
+                          : 'مقفول'),
                 ],
             ],
           ),

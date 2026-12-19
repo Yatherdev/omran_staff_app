@@ -136,4 +136,18 @@ void main() {
       expect(formatDateArOr('2026-12-19T21:05:00Z').contains('ديسمبر'), isTrue);
     });
   });
+
+  group('فتحات اليوم', () {
+    test('عدد الفتحات من مواعيد العمل', () {
+      expect(slotsPerDay('09:00:00', '18:00:00', 45), '١٢');
+      expect(slotsPerDay('09:00', '10:00', 30), '٢');
+      expect(slotsPerDay('09:00', '09:30', 45), '—');
+    });
+
+    test('يوم مقفول من غير مواعيد', () {
+      expect(slotsPerDay(null, null, null), '—');
+      expect(slotsPerDay('09:00', null, 45), '—');
+      expect(slotsPerDay('09:00', '18:00', 0), '—');
+    });
+  });
 }
