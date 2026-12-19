@@ -272,7 +272,7 @@ final quoteItemsProvider =
 final managerSlotsProvider =
     FutureProvider<List<Map<String, dynamic>>>((ref) async {
   ref.watch(authStateProvider);
-  ref.watch(staffDbTickProvider);
+  // الفتحات بتتقرا وقت فتح الشاشة، مش مع كل تغيير في القاعدة.
   final client = Supabase.instance.client;
   final today = DateTime.now();
   // One call per day for the next 14 days; group by day.
