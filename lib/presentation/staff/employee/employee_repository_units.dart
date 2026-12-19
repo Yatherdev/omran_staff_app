@@ -174,6 +174,8 @@ final employeeOrderUnitsProvider =
       .from('quotes')
       .select('current_version_id')
       .eq('request_id', orderId)
+      .order('created_at', ascending: false)
+      .limit(1)
       .maybeSingle()
       .timeout(const Duration(seconds: 20));
   double? quoteTotal;

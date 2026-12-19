@@ -138,7 +138,7 @@ class _EmployeeQuoteEditorScreenState
                 title: Text('${m['code']} · ${m['name_ar']}',
                     style: StaffText.of(context).cardBody),
                 subtitle: Text(
-                  'لوح ${formatEgpAr((m['board_price_egp'] as num?)?.toDouble() ?? 0)} ج.م · ${m['unit'] ?? ''}',
+                  'لوح ${formatEgpAr((m['board_price_egp'] as num?)?.toDouble() ?? 0)} · ${m['unit'] ?? ''}',
                   style: StaffText.of(context).sheetKey,
                 ),
                 onTap: () => Navigator.of(ctx).pop(m),
@@ -208,7 +208,7 @@ class _EmployeeQuoteEditorScreenState
             rows: [
               StaffKeyValue(
                 label: 'المجموع',
-                value: '${formatEgpAr(_total)} ج.م',
+                value: '${formatEgpAr(_total)}',
                 bold: true,
               ),
             ],
@@ -379,7 +379,7 @@ class EmployeeQuotePreviewScreen extends ConsumerWidget {
               rows: [
                 StaffKeyValue(
                     label: 'الإجمالي',
-                    value: '${formatEgpAr(total)} ج.م',
+                    value: '${formatEgpAr(total)}',
                     bold: true),
                 StaffKeyValue(
                   label: 'المقدمة',
