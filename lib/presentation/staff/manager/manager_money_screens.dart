@@ -175,7 +175,7 @@ class ManagerRefundsScreen extends ConsumerWidget {
     return StaffAsyncScaffold<List<Map<String, dynamic>>>(
       value: refunds,
       title: 'الاستردادات',
-      subtitle: '${list0.length} استرداد',
+      subtitle: '${formatNumberAr(list0.length)} استرداد',
       loadingRows: 4,
       children: (list) {
         final total = list.fold<double>(

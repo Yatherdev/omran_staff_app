@@ -267,7 +267,7 @@ class ManagerWarrantiesScreen extends ConsumerWidget {
     return StaffAsyncScaffold<List<Map<String, dynamic>>>(
       value: warranties,
       title: 'الضمانات',
-      subtitle: '${list0.length} سارية',
+      subtitle: '${formatNumberAr(list0.length)} سارية',
       loadingRows: 5,
       onRetry: () => ref.invalidate(managerWarrantiesProvider),
       children: (list) => [
