@@ -268,8 +268,8 @@ class ManagerMarginsScreen extends ConsumerWidget {
             ),
             const SizedBox(height: 12),
             const StaffNote(
-              text:
-                  'الحد الأدنى للهامش ٪٢٠ · أي طلب تحته بيظهر هنا تلقائي. التكلفة بتتحسب من quote_item_costs.',
+              text: 'الهامش من تكاليف البنود المسجّلة في القاعدة. '
+                  '«—» يعني التكلفة مش مسجّلة أو مش مسموح لك تشوفها.',
             ),
         ];
       },
@@ -318,6 +318,7 @@ class _MarginTable extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final items = ref.watch(quoteItemsProvider(versionId));
+    final margins = ref.watch(quoteMarginsProvider(versionId)).valueOrNull;
     return StaffAsyncBody<List<Map<String, dynamic>>>(
       value: items,
       loadingRows: 4,
@@ -350,13 +351,29 @@ class _MarginTable extends ConsumerWidget {
                   ],
               ],
             ),
+            if (margins != null && margins.itemsWithoutCost > 0) ...[
+              const SizedBox(height: 12),
+              StaffNote(
+                kind: StaffNoteKind.amber,
+                text: '${formatCountAr(margins.itemsWithoutCost)} بند من غير '
+                    'تكلفة مسجّلة — الهامش الظاهر مش كامل. سجّل التكلفة عشان '
+                    'الرقم يبقى صح.',
+              ),
+            ],
             const SizedBox(height: 12),
             StaffKeyValueCard(
               title: 'ملخص الطلب',
               rows: [
                 StaffKeyValue(
-                    label: 'إجمالي البيع', value: formatEgpAr(sell)),
-                if (list.any((i) => i['cost_total'] != null))
+                    label: 'إجمالي البيع',
+                    value: formatEgpAr(margins?.revenueTotal ?? sell)),
+                if (margins?.marginPercent != null)
+                  StaffKeyValue(
+                      label: 'الهامش',
+                      value: formatPercentAr(margins!.marginPercent,
+                          decimals: 1),
+                      bold: true)
+                else if (list.any((i) => i['cost_total'] != null))
                   StaffKeyValue(
                       label: 'الهامش',
                       value: formatPercentAr(

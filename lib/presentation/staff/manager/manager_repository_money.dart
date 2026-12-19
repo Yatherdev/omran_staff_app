@@ -151,69 +151,79 @@ final managerRefundsProvider =
   ];
 });
 
-/// M-32: margin % per quote — computed from quote_items +
-/// quote_item_costs on the quote's current version.
-/// Returns quote_id -> margin percent (null when no cost data).
+/// هوامش نسخة عرض واحدة — من `staff_quote_margins` في القاعدة.
+/// مفيش حساب في الدارت: الأرقام والتحذيرات بتيجي من نفس الدالة اللي
+/// بتطبق بوابة `view_margin` وبتقول كام بند من غير تكلفة.
+class QuoteMargins {
+  const QuoteMargins({
+    required this.canViewCost,
+    required this.marginPercent,
+    required this.marginEgp,
+    required this.revenueTotal,
+    required this.itemsWithoutCost,
+    required this.costCoverage,
+  });
+
+  final bool canViewCost;
+  final double? marginPercent;
+  final double? marginEgp;
+  final double? revenueTotal;
+  final int itemsWithoutCost;
+
+  /// نسبة الإيراد اللي عنده تكلفة مسجّلة (٠-١).
+  final double? costCoverage;
+}
+
+final quoteMarginsProvider =
+    FutureProvider.family<QuoteMargins?, String>((ref, versionId) async {
+  ref.watch(authStateProvider);
+  ref.watch(staffOrdersTickProvider);
+  if (versionId.isEmpty) return null;
+  final raw = await Supabase.instance.client.rpc<dynamic>(
+    'staff_quote_margins',
+    params: {'p_version_id': versionId},
+  ).timeout(const Duration(seconds: 20));
+  if (raw is! Map) return null;
+  final totals = (raw['totals'] as Map?) ?? const {};
+  double? numOf(Object? v) => (v as num?)?.toDouble();
+  return QuoteMargins(
+    canViewCost: raw['can_view_cost'] == true,
+    marginPercent: numOf(totals['margin_percent']),
+    marginEgp: numOf(totals['margin_egp']),
+    revenueTotal: numOf(totals['revenue_total']),
+    itemsWithoutCost: (totals['items_without_cost'] as num?)?.toInt() ?? 0,
+    costCoverage: numOf(totals['cost_coverage']),
+  );
+});
+
+/// M-32: هامش كل عرض — النداء بيتعمل لنسخة كل عرض حالية.
+/// بيتخزن quote_id → النسبة (null لما التكلفة مش معروفة أو مش مسموح).
 final managerQuoteMarginsProvider =
     FutureProvider<Map<String, double?>>((ref) async {
   ref.watch(authStateProvider);
   ref.watch(staffOrdersTickProvider);
-  final client = Supabase.instance.client;
-  const wait = Duration(seconds: 20);
-
-  // العروض اللي ليها نسخة حالية، وبعدها بنود كل النسخ وتكاليفها في قراءتين.
-  final quotes = await client
+  final quotes = await Supabase.instance.client
       .from('quotes')
       .select('id, current_version_id')
       .not('current_version_id', 'is', null)
-      .timeout(wait);
+      .timeout(const Duration(seconds: 20));
+  final out = <String, double?>{
+    for (final q in quotes as List) (q as Map)['id'] as String: null,
+  };
+  if (out.isEmpty) return out;
   final versionOf = {
-    for (final q in quotes as List)
-      (q as Map)['id'] as String: (q)['current_version_id'] as String,
+    for (final q in quotes) (q as Map)['id'] as String:
+        (q)['current_version_id'] as String,
   };
-  final out = <String, double?>{for (final id in versionOf.keys) id: null};
-  if (versionOf.isEmpty) return out;
-
-  final items = await client
-      .from('quote_items')
-      .select('id, version_id, qty, line_total')
-      .inFilter('version_id', versionOf.values.toList())
-      .timeout(wait);
-  if ((items as List).isEmpty) return out;
-  final itemIds = [for (final i in items) (i as Map)['id'] as String];
-  final costs = await client
-      .from('quote_item_costs')
-      .select('item_id, unit_cost')
-      .inFilter('item_id', itemIds)
-      .timeout(wait);
-  final costOf = {
-    for (final c in costs as List)
-      (c as Map)['item_id'] as String:
-          ((c)['unit_cost'] as num?)?.toDouble() ?? 0,
-  };
-
-  final sellByVersion = <String, double>{};
-  final costByVersion = <String, double>{};
-  final hasCostByVersion = <String, bool>{};
-  for (final i in items) {
-    final im = i as Map;
-    final vid = im['version_id'] as String;
-    final line = (im['line_total'] as num?)?.toDouble() ?? 0;
-    sellByVersion[vid] = (sellByVersion[vid] ?? 0) + line;
-    final cid = im['id'] as String;
-    if (costOf.containsKey(cid)) {
-      hasCostByVersion[vid] = true;
-      costByVersion[vid] = (costByVersion[vid] ?? 0) +
-          costOf[cid]! * ((im['qty'] as num?)?.toDouble() ?? 1);
-    }
-  }
-  for (final entry in versionOf.entries) {
-    final vid = entry.value;
-    final sell = sellByVersion[vid] ?? 0;
-    final cost = costByVersion[vid] ?? 0;
-    out[entry.key] = hasCostByVersion[vid] == true && sell > 0
-        ? ((sell - cost) / sell) * 100
-        : null;
+  final results = await Future.wait([
+    for (final entry in versionOf.entries)
+      ref
+          .watch(quoteMarginsProvider(entry.value).future)
+          .then((m) => MapEntry(entry.key, m?.marginPercent))
+          .catchError((Object _) => MapEntry(entry.key, null)),
+  ]);
+  for (final r in results) {
+    out[r.key] = r.value;
   }
   return out;
 });
