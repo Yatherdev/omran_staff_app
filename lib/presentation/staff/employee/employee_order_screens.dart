@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/formatters.dart';
-import '../manager/manager_order_actions_screens.dart';
+import 'employee_status_change_screen.dart';
 import '../staff_customer_order_view.dart';
 import '../staff_async.dart';
 import '../staff_controls.dart';
@@ -265,7 +265,7 @@ class EmployeeOrderHubScreen extends ConsumerWidget {
               kind: StaffButtonKind.secondary,
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute(
-                  builder: (_) => ManagerStatusChangeScreen(
+                  builder: (_) => EmployeeStatusChangeScreen(
                     orderId: orderId,
                     currentStatus: o.status,
                   ),

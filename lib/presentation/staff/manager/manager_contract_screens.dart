@@ -10,9 +10,7 @@ import '../staff_data_display.dart';
 import '../staff_overlays.dart';
 import 'manager_order_screens.dart';
 import 'manager_repository.dart';
-import '../employee/employee_repository.dart';
 
-import '../staff_toast.dart';
 /// M-24 مراجعة الطلب — read-only، مفيش اعتماد
 class ManagerReviewScreen extends ConsumerWidget {
   const ManagerReviewScreen({super.key, required this.orderId});
@@ -180,21 +178,8 @@ class ManagerContractScreen extends ConsumerWidget {
                   'الضمان يغطي عيوب الصناعة والخامات لمدة الضمان المذكورة أعلاه، ولا يغطي سوء الاستخدام أو التلف الناتج عن الاستعمال الخاطئ أو أي تعديلات بتتعمل على المنتج من خارج شركتنا.',
             ),
             const SizedBox(height: 16),
-            if (!signed)
-              StaffButton(
-                label: 'اصدر العقد',
-                onPressed: () async {
-                  try {
-                    await staffIssueOrderContract(orderId);
-                    ref.invalidate(managerOrderProvider(orderId));
-                  } catch (e) {
-                    if (context.mounted) {
-                      staffToast(context, 'فشل: ${staffErrorMessage(e)}', kind: StaffToastKind.error);
-                    }
-                  }
-                },
-              )
-            else
+            // المدير متفرج على الطلبات: إصدار العقد بيحصل من شاشة الموظف.
+            if (signed)
               StaffButtonRow(children: [
                 Expanded(
                   child: StaffButton(
