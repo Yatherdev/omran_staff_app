@@ -12,6 +12,7 @@ import '../staff_feedback.dart';
 import '../staff_labels.dart';
 import '../staff_realtime.dart';
 import '../staff_scaffold.dart';
+import '../staff_toast.dart';
 import 'employee_comm_screens.dart';
 import 'employee_repository.dart';
 
@@ -28,6 +29,7 @@ class StaffReviewNote {
     required this.roomName,
     required this.replyBody,
     required this.repliedAt,
+    required this.seen,
   });
 
   final String id;
@@ -37,7 +39,11 @@ class StaffReviewNote {
   final String? replyBody;
   final String? repliedAt;
 
+  /// الفني اطّلع على الرد؟ (`staff_seen_at`).
+  final bool seen;
+
   bool get hasReply => (replyBody ?? '').trim().isNotEmpty;
+  bool get isNew => hasReply && !seen;
 }
 
 class StaffReviewReplies {
@@ -52,6 +58,7 @@ class StaffReviewReplies {
   final String? reviewedAt;
 
   int get withReply => notes.where((n) => n.hasReply).length;
+  int get newReplies => notes.where((n) => n.isNew).length;
   int get withoutReply => notes.length - withReply;
 
   /// الملاحظات مجمّعة بالأوضة، بترتيب أول ظهور.
@@ -105,7 +112,7 @@ final staffReviewRepliesProvider =
 
   final replies = await client
       .from('order_review_note_replies')
-      .select('note_id, body_ar, state, sent_at')
+      .select('note_id, body_ar, state, sent_at, staff_seen_at')
       .inFilter('note_id', noteIds)
       .timeout(wait);
 
@@ -145,6 +152,7 @@ final staffReviewRepliesProvider =
             roomName: roomName[m['room_id']] ?? 'المراجعة',
             replyBody: reply?['body_ar']?.toString(),
             repliedAt: reply?['sent_at']?.toString(),
+            seen: reply?['staff_seen_at'] != null,
           );
         }(),
     ],
@@ -189,6 +197,11 @@ class StaffReviewRepliesScreen extends ConsumerWidget {
                 detailTone:
                     m.withReply > 0 ? StaffKpiTone.up : StaffKpiTone.neutral),
             StaffKpi(
+                label: 'ردود جديدة',
+                value: formatNumberAr(m.newReplies),
+                detailTone:
+                    m.newReplies > 0 ? StaffKpiTone.up : StaffKpiTone.neutral),
+            StaffKpi(
                 label: 'من غير رد',
                 value: formatNumberAr(m.withoutReply),
                 detailTone:
@@ -212,10 +225,14 @@ class StaffReviewRepliesScreen extends ConsumerWidget {
                                 style: StaffText.of(context).cardBody),
                           ),
                           StaffStatusChip(
-                            label: n.hasReply ? 'عليه رد' : 'مفيش رد',
-                            tone: n.hasReply
-                                ? StaffChipTone.green
-                                : StaffChipTone.amber,
+                            label: n.isNew
+                                ? 'جديد'
+                                : (n.hasReply ? 'عليه رد' : 'مفيش رد'),
+                            tone: n.isNew
+                                ? StaffChipTone.accent
+                                : (n.hasReply
+                                    ? StaffChipTone.green
+                                    : StaffChipTone.amber),
                           ),
                         ],
                       ),
@@ -233,6 +250,14 @@ class StaffReviewRepliesScreen extends ConsumerWidget {
                               : '${formatDateArOr(n.repliedAt)} · ${formatTimeAr(n.repliedAt)}',
                           style: StaffText.of(context).timelineTime,
                         ),
+                        if (n.isNew) ...[
+                          const SizedBox(height: 6),
+                          StaffButton(
+                            label: 'علّم إنه اطّلع',
+                            kind: StaffButtonKind.secondary,
+                            onPressed: () => _ack(context, ref, n.id),
+                          ),
+                        ],
                       ] else
                         Text('العميل ماردش على الملاحظة دي لحد دلوقتي.',
                             style: StaffText.of(context).cardKey),
@@ -259,5 +284,19 @@ class StaffReviewRepliesScreen extends ConsumerWidget {
         ];
       },
     );
+  }
+
+  /// الفني بيعلّم إنه اطّلع على الرد، فالعلامة تختفي.
+  Future<void> _ack(BuildContext context, WidgetRef ref, String noteId) async {
+    try {
+      await Supabase.instance.client
+          .rpc<void>('staff_ack_review_reply', params: {'p_note_id': noteId})
+          .timeout(const Duration(seconds: 20));
+      ref.invalidate(staffReviewRepliesProvider(orderId));
+    } catch (e) {
+      if (context.mounted) {
+        staffToast(context, staffErrorMessage(e), kind: StaffToastKind.error);
+      }
+    }
   }
 }

@@ -66,21 +66,32 @@ class _EmployeeQuoteEditorScreenState
   }
 
   Future<void> _load() async {
-    final q = await ref.read(employeeQuoteProvider(widget.orderId).future);
-    if (!mounted) return;
-    setState(() {
-      _warrantyMonths = q.warrantyMonths;
-      for (final it in q.items) {
-        _lines.add(_QuoteLine(
-          kind: it['kind'] as String? ?? 'other',
-          title: it['title'] as String? ?? '',
-          qty: (it['qty'] as num?)?.toDouble() ?? 1,
-          unitPrice: (it['unit_price'] as num?)?.toDouble(),
-        ));
-      }
-      if (_lines.isEmpty) _lines.add(_QuoteLine());
-      _loaded = true;
-    });
+    setState(() => _error = null);
+    try {
+      final q = await ref.read(employeeQuoteProvider(widget.orderId).future);
+      if (!mounted) return;
+      setState(() {
+        _warrantyMonths = q.warrantyMonths;
+        for (final it in q.items) {
+          _lines.add(_QuoteLine(
+            kind: it['kind'] as String? ?? 'other',
+            title: it['title'] as String? ?? '',
+            qty: (it['qty'] as num?)?.toDouble() ?? 1,
+            unitPrice: (it['unit_price'] as num?)?.toDouble(),
+          ));
+        }
+        if (_lines.isEmpty) _lines.add(_QuoteLine());
+        _loaded = true;
+      });
+    } catch (e) {
+      // القراءة ممكن تفشل (شبكة، صلاحية، عمود) — الشاشة تقول السبب وتعيد
+      // المحاولة بدل ما تفضل على التحميل أو ترمي استثناء من غير معالجة.
+      if (!mounted) return;
+      setState(() {
+        _error = staffErrorMessage(e);
+        _loaded = true;
+      });
+    }
   }
 
   double get _total => _lines.fold(
@@ -171,7 +182,15 @@ class _EmployeeQuoteEditorScreenState
       body: StaffBody(children: [
         if (!_loaded)
           const StaffLoadingTable(rows: 5)
-        else ...[
+        else if (_error != null) ...[
+          StaffErrorState(
+            message: _error!,
+            onRetry: () {
+              setState(() => _loaded = false);
+              _load();
+            },
+          ),
+        ] else ...[
           if (_missingPrice)
             const StaffNote(
               text:
