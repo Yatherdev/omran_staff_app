@@ -229,7 +229,6 @@ class ResourcesColorsScreen extends ConsumerWidget {
         return '${mfr['name'] ?? ''} · ${colors.length} ألوان';
       },
       children: (d) {
-        final mfrs = d['manufacturers'] as List;
         final colors = (d['materials'] as List)
             .where((m) =>
                 (m as Map)['manufacturer_id'] == manufacturerId)

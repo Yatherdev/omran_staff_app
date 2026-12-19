@@ -145,7 +145,7 @@ final employeeOrdersProvider = FutureProvider<List<EmployeeOrder>>((ref) async {
 
   // آخر رسالة لكل محادثة من محادثات الطلبات المعروضة بس.
   final convIds = [
-    for (final c in results[6] as List) (c as Map)['id'] as String,
+    for (final c in results[6]) (c as Map)['id'] as String,
   ];
   final msgRows = convIds.isEmpty
       ? const <Map<String, dynamic>>[]
@@ -160,10 +160,10 @@ final employeeOrdersProvider = FutureProvider<List<EmployeeOrder>>((ref) async {
             Map<String, dynamic>.from(m as Map),
         ];
 
-  final profiles = {for (final p in results[0] as List) (p as Map)['id']: p};
-  final cats = {for (final c in results[1] as List) (c as Map)['id']: c};
-  final quotes = results[2] as List;
-  final versions = results[3] as List;
+  final profiles = {for (final p in results[0]) (p as Map)['id']: p};
+  final cats = {for (final c in results[1]) (c as Map)['id']: c};
+  final quotes = results[2];
+  final versions = results[3];
   final quoteByRequest = <String, Map<String, dynamic>>{};
   for (final q in quotes) {
     final m = q as Map;
@@ -174,7 +174,7 @@ final employeeOrdersProvider = FutureProvider<List<EmployeeOrder>>((ref) async {
     if (cur.isNotEmpty) quoteByRequest[m['request_id'] as String] = cur;
   }
   final paidByReq = <String, double>{};
-  for (final p in results[4] as List) {
+  for (final p in results[4]) {
     final m = p as Map;
     if (m['state'] == 'paid') {
       paidByReq[m['request_id'] as String] =
@@ -183,12 +183,12 @@ final employeeOrdersProvider = FutureProvider<List<EmployeeOrder>>((ref) async {
     }
   }
   final deliveryByReq = {
-    for (final c in results[5] as List)
+    for (final c in results[5])
       (c as Map)['request_id'] as String:
           DateTime.tryParse('${(c)['delivery_date']}'),
   };
   final convByReq = {
-    for (final c in results[6] as List) (c as Map)['request_id']: (c)['id'],
+    for (final c in results[6]) (c as Map)['request_id']: (c)['id'],
   };
   final lastMsgByConv = <String, Map<String, dynamic>>{};
   for (final mm in msgRows) {
@@ -196,10 +196,10 @@ final employeeOrdersProvider = FutureProvider<List<EmployeeOrder>>((ref) async {
   }
   final stageByReq = <String, String>{};
   final stageNames = {
-    for (final d in results[8] as List)
+    for (final d in results[8])
       (d as Map)['key']: (d)['name_ar'],
   };
-  for (final s in results[7] as List) {
+  for (final s in results[7]) {
     final m = s as Map;
     stageByReq.putIfAbsent(m['request_id'] as String, () {
       final name = stageNames[m['stage_key']];

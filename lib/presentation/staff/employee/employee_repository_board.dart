@@ -251,13 +251,13 @@ final employeeOrdersBoardProvider =
         .order('created_at', ascending: false),
   ]);
 
-  final profiles = {for (final p in results[0] as List) (p as Map)['id']: p};
-  final categories = {for (final c in results[1] as List) (c as Map)['id']: c};
-  final versions = {for (final v in results[3] as List) (v as Map)['id']: v};
+  final profiles = {for (final p in results[0]) (p as Map)['id']: p};
+  final categories = {for (final c in results[1]) (c as Map)['id']: c};
+  final versions = {for (final v in results[3]) (v as Map)['id']: v};
 
   // الإجمالي = quote_versions.total بتاع quotes.current_version_id.
   final totalByRequest = <String, num>{};
-  for (final q in results[2] as List) {
+  for (final q in results[2]) {
     final row = q as Map;
     final version = versions[row['current_version_id']];
     final total = version is Map ? version['total'] as num? : null;
@@ -268,7 +268,7 @@ final employeeOrdersBoardProvider =
 
   // المدفوع = مجموع order_payments.amount_egp اللي state = paid.
   final paidByRequest = <String, num>{};
-  for (final p in results[4] as List) {
+  for (final p in results[4]) {
     final row = p as Map;
     if (row['state'] != 'paid') continue;
     final id = _text(row['request_id']);
@@ -277,20 +277,20 @@ final employeeOrdersBoardProvider =
   }
 
   final deliveryByRequest = <String, DateTime>{};
-  for (final c in results[5] as List) {
+  for (final c in results[5]) {
     final row = c as Map;
     final date = DateTime.tryParse(_text(row['delivery_date']));
     if (date != null) deliveryByRequest[_text(row['request_id'])] = date;
   }
 
   final lastMoveByRequest = <String, Map>{};
-  for (final h in results[6] as List) {
+  for (final h in results[6]) {
     final row = h as Map;
     lastMoveByRequest.putIfAbsent(_text(row['request_id']), () => row);
   }
 
   final taskByRequest = <String, String>{};
-  for (final t in results[7] as List) {
+  for (final t in results[7]) {
     final row = t as Map;
     final title = row['title'];
     if (title is String && title.trim().isNotEmpty) {
@@ -299,13 +299,13 @@ final employeeOrdersBoardProvider =
   }
 
   final bookingByRequest = <String, Map>{};
-  for (final b in results[8] as List) {
+  for (final b in results[8]) {
     final row = b as Map;
     bookingByRequest.putIfAbsent(_text(row['request_id']), () => row);
   }
 
   final handoverByRequest = <String, DateTime>{};
-  for (final s in results[9] as List) {
+  for (final s in results[9]) {
     final row = s as Map;
     if (row['stage_key'] != 'handover') continue;
     final on = DateTime.tryParse(_text(row['happened_on']));
