@@ -30,16 +30,10 @@ class AuthRepository {
   /// اللي الموظف بيكتبه في خانة الدخول → الإيميل اللي الحساب متسجل بيه.
   ///
   /// فيه `@` يعني إيميل (المالك والحسابات القديمة) وبنرجّعه زي ما هو. غير كده
-  /// بنسأل `staff_login_email`، وهي بترجّع null للاسم المش موجود **وللحساب
-  /// الموقوف** بنفس الرد، فالشاشة بتقول رسالة واحدة في الحالتين.
+  /// اسم مستخدم، وإيميله `username@staff.omran.app` — بيتحسب هنا في التطبيق
+  /// من غير أي نداء للقاعدة.
   Future<String?> staffLoginEmailFor(String identifier) async {
-    final value = identifier.trim();
-    if (value.isEmpty) return null;
-    if (value.contains('@')) return value;
-    final res = await _client
-        .rpc<dynamic>('staff_login_email', params: {'p_username': value})
-        .timeout(const Duration(seconds: 20));
-    final email = (res?.toString() ?? '').trim();
+    final email = staffEmailFor(identifier);
     return email.isEmpty ? null : email;
   }
 
@@ -250,3 +244,15 @@ final authFlagsProvider = FutureProvider<AuthFlags>((ref) async {
     return AuthFlags.fallback;
   }
 });
+
+/// نطاق إيميلات الموظفين اللي بتتحسب من اسم المستخدم.
+const String staffEmailDomain = 'staff.omran.app';
+
+/// مدخل الدخول → الإيميل: اللي فيه `@` إيميل حقيقي، وغيره اسم مستخدم.
+/// فاضي لو المدخل فاضي.
+String staffEmailFor(String identifier) {
+  final v = identifier.trim().toLowerCase();
+  if (v.isEmpty) return '';
+  if (v.contains('@')) return v;
+  return '$v@$staffEmailDomain';
+}

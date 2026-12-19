@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/formatters.dart';
+import '../../../data/auth_repository.dart';
 import '../../../core/theme/theme.dart';
 import '../staff_async.dart';
 import '../staff_labels.dart';
@@ -74,7 +75,10 @@ class _ManagerCreateStaffScreenState
       // admin_create_staff RPC (migration 20261208000027) — owner-only,
       // replaces the undeployed create-staff edge function.
       await adminCreateStaff(
-            email: _email.text.trim(),
+            // من غير إيميل: الحساب بيدخل بإيميل الصيغة الثابتة من اسم المستخدم.
+            email: _email.text.trim().isEmpty
+                ? staffEmailFor(username)
+                : _email.text.trim(),
             username: username,
             password: _password.text,
             fullName: _name.text.trim(),

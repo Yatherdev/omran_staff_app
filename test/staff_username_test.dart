@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:omran_staff/data/auth_repository.dart';
 import 'package:omran_staff/presentation/staff/auth/staff_session.dart';
 import 'package:omran_staff/presentation/staff/manager/manager_repository.dart';
 import 'package:omran_staff/presentation/staff/manager/manager_staff_account_screens.dart';
@@ -182,6 +183,27 @@ void main() {
 
     test('الاسم بيتظبط صغير من غير مسافات', () {
       expect(staffUsernamePayload(' Ahmed.Y '), 'ahmed.y');
+    });
+  });
+
+  group('إيميل الدخول من اسم المستخدم', () {
+    test('اسم المستخدم بيبقى إيميل النطاق الثابت', () {
+      expect(staffEmailFor('ahmed'), 'ahmed@staff.omran.app');
+      expect(staffEmailFor(' Ahmed.Y '), 'ahmed.y@staff.omran.app');
+    });
+
+    test('الإيميل الحقيقي بيرجع زي ما هو', () {
+      expect(staffEmailFor('owner@omran.com'), 'owner@omran.com');
+      expect(staffEmailFor(' Owner@Omran.com '), 'owner@omran.com');
+    });
+
+    test('الفاضي بيرجع فاضي', () {
+      expect(staffEmailFor(''), '');
+      expect(staffEmailFor('   '), '');
+    });
+
+    test('النطاق هو اللي في القاعدة', () {
+      expect(staffEmailDomain, 'staff.omran.app');
     });
   });
 }
