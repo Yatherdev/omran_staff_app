@@ -57,9 +57,12 @@ class _EmployeeNotificationsScreenState
     final payload = (n['payload'] as Map?) ?? const {};
     final requestId = payload['request_id'] as String?;
     if (requestId == null) return;
+    final type = n['type']?.toString();
     await Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => EmployeeOrderHubScreen(orderId: requestId),
+        builder: (_) => type == 'review_reply'
+            ? StaffReviewRepliesScreen(orderId: requestId)
+            : EmployeeOrderHubScreen(orderId: requestId),
       ),
     );
     if (mounted) ref.invalidate(employeeNotificationsProvider);
