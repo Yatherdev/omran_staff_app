@@ -82,20 +82,11 @@ class EmployeeContractScreen extends ConsumerWidget {
                       label: 'الحالة',
                       value: signed ? 'موقّع' : 'بانتظار توقيع العميل'),
                   StaffKeyValue(
-                      label: 'القيمة',
-                      value: o == null && c == null
-                          ? '—'
-                          : staffMoneyAr(_total)),
+                      label: 'القيمة', value: staffMoneyAr(_total)),
                   StaffKeyValue(
-                    label: 'المقدمة',
-                    value: o == null && c == null ? '—' : staffMoneyAr(_deposit),
-                  ),
+                      label: 'المقدمة', value: staffMoneyAr(_deposit)),
                   StaffKeyValue(
-                    label: 'الباقي',
-                    value: o == null && c == null
-                        ? '—'
-                        : staffMoneyAr(_total - _deposit),
-                  ),
+                      label: 'الباقي', value: staffMoneyAr(_total - _deposit)),
                   StaffKeyValue(label: 'الضمان', value: warrantyMonthsAr(detail?.warrantyMonths)),
                 ],
               ),
