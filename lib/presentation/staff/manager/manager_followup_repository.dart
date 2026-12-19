@@ -139,7 +139,10 @@ final managerConversationsProvider =
     for (final c in list)
       if (c['request_id'] != null) c['request_id'] as String
   ];
-  final custIds = [for (final c in list) c['customer_id'] as String];
+  final custIds = [
+    for (final c in list)
+      if (c['customer_id'] != null) c['customer_id'] as String,
+  ];
   final results = await Future.wait([
     reqIds.isEmpty
         ? Future.value(<dynamic>[])

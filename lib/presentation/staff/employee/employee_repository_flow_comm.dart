@@ -61,6 +61,29 @@ final orderFlowProvider =
   );
 });
 
+/// محادثة عامة من غير طلب (type='general') — بتتقري بالمعرف مباشرة.
+final generalConversationProvider =
+    FutureProvider.family<Map<String, dynamic>?, String>((ref, convId) async {
+  ref.watch(authStateProvider);
+  ref.watch(staffChatTickProvider);
+  final client = Supabase.instance.client;
+  final conv = await client
+      .from('conversations')
+      .select('id, status, rating, rated_at, request_id')
+      .eq('id', convId)
+      .maybeSingle()
+      .timeout(const Duration(seconds: 20));
+  if (conv == null) return null;
+  final msgs = await client
+      .from('messages')
+      .select(
+          'id, sender_id, kind, body, media_path, internal, created_at, read_at')
+      .eq('conversation_id', convId)
+      .order('created_at')
+      .timeout(const Duration(seconds: 20));
+  return {'id': convId, 'status': conv['status'], 'messages': msgs};
+});
+
 // ---------------------------------------------------------------------------
 // Conversation / complaints / notifications providers
 // ---------------------------------------------------------------------------
@@ -181,7 +204,71 @@ final employeeConversationsProvider =
     }
   }
 
+  // المحادثات العامة (من غير طلب) بتظهر مع الطلبات، ومكتوب عليها استفسار عام.
+  final generalConvs = await client
+      .from('conversations')
+      .select('id, status, updated_at, customer_id')
+      .eq('type', 'general')
+      .order('updated_at', ascending: false)
+      .limit(100)
+      .timeout(const Duration(seconds: 20));
+  final generalRows = [
+    for (final c in generalConvs as List) Map<String, dynamic>.from(c as Map),
+  ];
+  final generalNames = <String, String>{};
+  if (generalRows.isNotEmpty) {
+    final generalMsgs = await client
+        .from('messages')
+        .select(
+            'conversation_id, body, kind, created_at, read_at, sender_id, internal')
+        .inFilter('conversation_id', [for (final c in generalRows) c['id']])
+        .order('created_at', ascending: false)
+        .limit(500)
+        .timeout(const Duration(seconds: 20));
+    for (final m in generalMsgs as List) {
+      final row = m as Map;
+      if (row['internal'] == true) continue;
+      lastByConv.putIfAbsent(row['conversation_id'] as String,
+          () => Map<String, dynamic>.from(row));
+    }
+    final custs = [
+      for (final c in generalRows)
+        if (c['customer_id'] != null) c['customer_id'] as String,
+    ];
+    if (custs.isNotEmpty) {
+      final profiles = await client
+          .from('profiles')
+          .select('id, full_name')
+          .inFilter('id', custs)
+          .timeout(const Duration(seconds: 20));
+      for (final p in profiles as List) {
+        final m = p as Map;
+        generalNames[m['id'] as String] = m['full_name']?.toString() ?? '';
+      }
+    }
+  }
+
   final out = <Map<String, dynamic>>[];
+  for (final c in generalRows) {
+    final last = lastByConv[c['id']];
+    final customerId = c['customer_id']?.toString();
+    out.add({
+      'id': c['id'],
+      'request_id': null,
+      'status': c['status'],
+      'updated_at': c['updated_at'],
+      'order_number': 'استفسار عام',
+      'order_title': 'استفسار عام',
+      'order_status': null,
+      'customer_name': customerId == null ? null : generalNames[customerId],
+      'expert_name': null,
+      'last_body': last?['body'],
+      'last_kind': last?['kind'],
+      'last_at': last?['created_at'],
+      'unread': 0,
+      'is_general': true,
+    });
+  }
   for (final r in rows) {
     final conv = convByRequest[r['id']];
     if (conv == null) continue; // طلب لسه مفتحش محادثة

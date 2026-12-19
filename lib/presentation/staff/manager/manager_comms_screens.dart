@@ -38,7 +38,7 @@ class ManagerConversationsScreen extends ConsumerWidget {
                 child: ListTile(
                   contentPadding: EdgeInsets.zero,
                   title: Text(
-                    '${c['customer_name'] ?? ''} · ${c['order_number'] ?? 'محادثة عامة'}',
+                    '${c['customer_name'] ?? ''} · ${c['order_number'] ?? 'استفسار عام'}',
                     style: StaffText.of(context).tableName,
                   ),
                   subtitle: Text(
@@ -46,12 +46,13 @@ class ManagerConversationsScreen extends ConsumerWidget {
                     style: StaffText.of(context).cardKey,
                   ),
                   trailing: const Icon(Icons.chevron_left),
-                  onTap: c['request_id'] == null
-                      ? null
-                      : () => Navigator.of(context).push(MaterialPageRoute(
-                            builder: (_) => EmployeeChatScreen(
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                        builder: (_) => c['request_id'] == null
+                            ? EmployeeChatScreen(
+                                conversationId: c['id'].toString())
+                            : EmployeeChatScreen(
                                 orderId: c['request_id'].toString()),
-                          )),
+                      )),
                 ),
               ),
           const SizedBox(height: 12),
@@ -93,7 +94,8 @@ class ManagerComplaintsScreen extends ConsumerWidget {
             rows: [
               for (final c in list)
                 [
-                  staffCellCode(context, c['order_number']?.toString() ?? '—'),
+                  staffCellCode(
+                      context, c['order_number']?.toString() ?? 'استفسار عام'),
                   staffCellText(context, 
                       '${c['kind'] ?? ''} · ${c['description'] ?? ''}'),
                   staffCellText(context, c['status']?.toString() ?? '—'),

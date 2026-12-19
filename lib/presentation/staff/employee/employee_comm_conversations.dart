@@ -102,9 +102,9 @@ class _OrderConversationCard extends StatelessWidget {
       child: InkWell(
         onTap: () => Navigator.of(context).push(
           MaterialPageRoute(
-            builder: (_) => EmployeeChatScreen(
-              orderId: row['request_id'].toString(),
-            ),
+            builder: (_) => row['request_id'] == null
+                ? EmployeeChatScreen(conversationId: row['id'].toString())
+                : EmployeeChatScreen(orderId: row['request_id'].toString()),
           ),
         ),
         child: Column(

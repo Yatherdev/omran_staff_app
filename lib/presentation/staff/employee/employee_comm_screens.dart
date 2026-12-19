@@ -92,8 +92,14 @@ class _ChatAttachment extends ConsumerWidget {
 }
 
 class EmployeeChatScreen extends ConsumerStatefulWidget {
-  const EmployeeChatScreen({super.key, required this.orderId});
-  final String orderId;
+  const EmployeeChatScreen({super.key, this.orderId, this.conversationId})
+      : assert(orderId != null || conversationId != null);
+
+  /// محادثة الطلب (type='request').
+  final String? orderId;
+
+  /// محادثة عامة من غير طلب (type='general').
+  final String? conversationId;
 
   @override
   ConsumerState<EmployeeChatScreen> createState() => _EmployeeChatScreenState();
@@ -111,6 +117,19 @@ class _EmployeeChatScreenState extends ConsumerState<EmployeeChatScreen>
   String? _pendingMsgId;
   String? _pendingFileMsgId;
 
+  /// المحادثة العامة بتتقري بالمعرف مباشرة، ومحادثة الطلب بالطلب.
+  Future<Map<String, dynamic>?> _conversation() => widget.conversationId != null
+      ? ref.read(generalConversationProvider(widget.conversationId!).future)
+      : ref.read(requestConversationProvider(widget.orderId!).future);
+
+  void _invalidateConversation() {
+    if (widget.conversationId != null) {
+      ref.invalidate(generalConversationProvider(widget.conversationId!));
+    } else {
+      ref.invalidate(requestConversationProvider(widget.orderId!));
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -121,7 +140,7 @@ class _EmployeeChatScreenState extends ConsumerState<EmployeeChatScreen>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      ref.invalidate(requestConversationProvider(widget.orderId));
+      _invalidateConversation();
       ref.invalidate(employeeConversationsProvider);
     }
   }
@@ -137,7 +156,7 @@ class _EmployeeChatScreenState extends ConsumerState<EmployeeChatScreen>
     if (conversationId == null) return;
     try {
       await staffCloseConversation(conversationId);
-      ref.invalidate(requestConversationProvider(widget.orderId));
+      _invalidateConversation();
       if (mounted) {
         staffToast(context, 'اتقفلت المحادثة — العميل يقدر يقيّم دلوقتي',
             kind: StaffToastKind.ok);
@@ -157,7 +176,7 @@ class _EmployeeChatScreenState extends ConsumerState<EmployeeChatScreen>
         _pendingMsgId ??= 'staff-${DateTime.now().microsecondsSinceEpoch}';
     try {
       final conv =
-          await ref.read(requestConversationProvider(widget.orderId).future);
+          await _conversation();
       if (conv == null) return;
       await staffSendChatMessage(
         conversationId: conv['id'].toString(),
@@ -167,7 +186,7 @@ class _EmployeeChatScreenState extends ConsumerState<EmployeeChatScreen>
       );
       _pendingMsgId = null;
       _input.clear();
-      ref.invalidate(requestConversationProvider(widget.orderId));
+      _invalidateConversation();
       ref.invalidate(employeeConversationsProvider);
     } catch (e) {
       // الفشل بيبان للموظف بدل ما يفضل ساكت، والمفتاح بيتعاد استخدامه.
@@ -187,7 +206,7 @@ class _EmployeeChatScreenState extends ConsumerState<EmployeeChatScreen>
         _pendingFileMsgId ??= 'staff-${DateTime.now().microsecondsSinceEpoch}';
     try {
       final conv =
-          await ref.read(requestConversationProvider(widget.orderId).future);
+          await _conversation();
       if (conv == null) return;
       final conversationId = conv['id'].toString();
       final ext = file.path.split('.').last;
@@ -205,7 +224,7 @@ class _EmployeeChatScreenState extends ConsumerState<EmployeeChatScreen>
         mediaPath: path,
       );
       _pendingFileMsgId = null;
-      ref.invalidate(requestConversationProvider(widget.orderId));
+      _invalidateConversation();
       ref.invalidate(employeeConversationsProvider);
     } catch (e) {
       if (mounted) {
@@ -256,13 +275,19 @@ class _EmployeeChatScreenState extends ConsumerState<EmployeeChatScreen>
 
   @override
   Widget build(BuildContext context) {
-    final conv = ref.watch(requestConversationProvider(widget.orderId));
-    final detail = ref.watch(employeeOrderDetailProvider(widget.orderId)).valueOrNull;
+    final conv = widget.conversationId != null
+        ? ref.watch(generalConversationProvider(widget.conversationId!))
+        : ref.watch(requestConversationProvider(widget.orderId!));
+    final detail = widget.orderId == null
+        ? null
+        : ref.watch(employeeOrderDetailProvider(widget.orderId!)).valueOrNull;
     final o = detail?.order;
     return StaffScaffold(
       appBar: StaffAppBar(
         title: 'المحادثة',
-        subtitle: o == null ? '' : '${o.orderNumber} · ${o.customerName} · طلب',
+        subtitle: widget.orderId == null
+            ? 'استفسار عام'
+            : (o == null ? '' : '${o.orderNumber} · ${o.customerName} · طلب'),
         onClose: () => Navigator.of(context).maybePop(),
         actions: [
           if (conv.valueOrNull?['status'] != 'closed')
@@ -299,10 +324,9 @@ class _EmployeeChatScreenState extends ConsumerState<EmployeeChatScreen>
                       child: conv.when(
                         loading: () => const Center(
                             child: CircularProgressIndicator()),
-                        error: (_, __) => StaffErrorState(
-                          message: 'حصل خطأ في تحميل المحادثة',
-                          onRetry: () => ref.invalidate(
-                              requestConversationProvider(widget.orderId)),
+                        error: (e, __) => StaffErrorState(
+                          message: staffErrorMessage(e),
+                          onRetry: _invalidateConversation,
                         ),
                         data: (c) => ListView.builder(
                           reverse: true,
