@@ -14,11 +14,8 @@ final resourcesCatalogProvider =
   ref.watch(staffOrdersTickProvider);
   final client = Supabase.instance.client;
   final results = await Future.wait([
-    client.from('manufacturers').select('id, name, kind, price_tier, catalog_year, logo_path'),
-    client.from('material_colors').select('''
-      id, manufacturer_id, code, name_ar, hex, thickness_mm,
-      sheet_size, finish, board_price, price_unit, added_at
-    '''),
+    client.from('manufacturers').select('*'),
+    client.from('material_colors').select('*'),
     client.from('material_costs').select('id, color_id, purchase_price, unit, valid_from'),
     client.from('quote_items').select('color_id').not('color_id', 'is', null).limit(2000),
   ]);
@@ -48,11 +45,17 @@ final resourcesCatalogProvider =
         'orders': usage[c['id']] ?? 0,
         'cost': costByColor[c['id']],
         'has_price': c['board_price'] != null && c['price_unit'] != null,
+        // العمود ممكن يكون لسه مش متضاف في القاعدة، فغيابه معناه «شغّالة».
+        'is_active': c['is_active'] != false,
       }
   ];
-  // sort by usage desc
-  materials.sort((a, b) =>
-      ((b['orders'] as int?) ?? 0).compareTo((a['orders'] as int?) ?? 0));
+  // الشغّال الأول، وبعده الأكثر طلبًا.
+  materials.sort((a, b) {
+    final active = (b['is_active'] == true ? 1 : 0)
+        .compareTo(a['is_active'] == true ? 1 : 0);
+    if (active != 0) return active;
+    return ((b['orders'] as int?) ?? 0).compareTo((a['orders'] as int?) ?? 0);
+  });
 
   return {'manufacturers': mfrs, 'materials': materials};
 });
@@ -124,11 +127,11 @@ Future<void> saveMaterialColor({
   return q.timeout(const Duration(seconds: 20));
 }
 
-/// يحذف لون/خامة («material_colors»).
-Future<void> deleteMaterialColor(String colorId) {
+/// يوقف خامة أو يرجّعها — مفيش حذف، عشان العروض القديمة تفضل مفهومة.
+Future<void> setMaterialActive(String colorId, bool active) {
   return Supabase.instance.client
       .from('material_colors')
-      .delete()
+      .update({'is_active': active})
       .eq('id', colorId)
       .timeout(const Duration(seconds: 20));
 }
@@ -149,11 +152,33 @@ Future<void> createManufacturer({
       }).timeout(const Duration(seconds: 20));
 }
 
-/// يحذف مصنع («manufacturers»).
-Future<void> deleteManufacturer(String manufacturerId) {
-  return Supabase.instance.client
+/// يعدّل بيانات مصنع («manufacturers»).
+Future<void> updateManufacturer({
+  required String id,
+  required String name,
+  required String kind,
+  required int priceTier,
+  required int catalogYear,
+}) {
+  return Supabase.instance.client.from('manufacturers').update({
+        'name': name,
+        'kind': kind,
+        'price_tier': priceTier,
+        'catalog_year': catalogYear,
+      }).eq('id', id).timeout(const Duration(seconds: 20));
+}
+
+/// يوقف مصنع أو يرجّعه، ومعاه خاماته.
+Future<void> setManufacturerActive(String manufacturerId, bool active) async {
+  final client = Supabase.instance.client;
+  await client
       .from('manufacturers')
-      .delete()
+      .update({'is_active': active})
       .eq('id', manufacturerId)
+      .timeout(const Duration(seconds: 20));
+  await client
+      .from('material_colors')
+      .update({'is_active': active})
+      .eq('manufacturer_id', manufacturerId)
       .timeout(const Duration(seconds: 20));
 }

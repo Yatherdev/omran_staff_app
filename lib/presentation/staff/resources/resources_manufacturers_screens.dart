@@ -65,7 +65,7 @@ class ResourcesManufacturersScreen extends ConsumerWidget {
                     title: Text((m as Map)['name']?.toString() ?? '',
                         style: StaffText.of(context).tableName),
                     subtitle: Text(
-                      '${manufacturerKindAr(m['kind']?.toString())} · فئة ${m['price_tier'] ?? '—'} · كتالوج ${m['catalog_year'] ?? '—'} · ${colorCount[m['id']] ?? 0} ألوان',
+                      '${manufacturerKindAr(m['kind']?.toString())} · فئة ${m['price_tier'] ?? '—'} · كتالوج ${m['catalog_year'] ?? '—'} · ${colorCount[m['id']] ?? 0} ألوان${m['is_active'] == false ? ' · موقوف' : ''}',
                       style: StaffText.of(context).cardKey,
                     ),
                     trailing: const Icon(Icons.chevron_left),
@@ -177,9 +177,24 @@ class ResourcesManufacturerScreen extends ConsumerWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: StaffButton(
-                  label: 'حذف المصنّع',
-                  kind: StaffButtonKind.destructive,
-                  onPressed: colors.isEmpty ? () => _delete(context, ref) : null,
+                  label: 'عدّل المصنّع',
+                  kind: StaffButtonKind.secondary,
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => ResourcesAddManufacturerScreen(
+                          manufacturerId: manufacturerId),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: StaffButton(
+                  label: mfr['is_active'] == false ? 'رجّع المصنّع' : 'إيقاف المصنّع',
+                  kind: mfr['is_active'] == false
+                      ? StaffButtonKind.secondary
+                      : StaffButtonKind.destructive,
+                  onPressed: () => _toggleActive(context, ref, mfr),
                 ),
               ),
             ]),
@@ -188,27 +203,34 @@ class ResourcesManufacturerScreen extends ConsumerWidget {
     );
   }
 
-  Future<void> _delete(BuildContext context, WidgetRef ref) async {
+  Future<void> _toggleActive(
+      BuildContext context, WidgetRef ref, Map mfr) async {
+    final active = mfr['is_active'] != false;
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('حذف المصنّع'),
-        content: const Text('المصنّع مفيهوش خامات — تأكيد الحذف؟'),
+        title: Text(active ? 'إيقاف المصنّع' : 'رجوع المصنّع'),
+        content: Text(active
+            ? 'هيتقفل ${mfr['name']} وخاماته كلها من كتالوج العميل، والعروض والطلبات القديمة تفضل زي ما هي. مفيش حذف.'
+            : 'هيرجع ${mfr['name']} وخاماته تظهر للعميل تاني.'),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx, false),
               child: const Text('إلغاء')),
           TextButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('احذف')),
+              child: Text(active ? 'أوقف' : 'رجّع')),
         ],
       ),
     );
     if (ok != true) return;
     try {
-      await deleteManufacturer(manufacturerId);
+      await setManufacturerActive(manufacturerId, !active);
       ref.invalidate(resourcesCatalogProvider);
-      if (context.mounted) Navigator.of(context).pop();
+      ref.invalidate(resourcesManufacturerProvider(manufacturerId));
+      if (context.mounted) {
+        staffToastOk(context, active ? 'المصنّع اتوقف' : 'المصنّع رجع');
+      }
     } catch (e) {
       if (context.mounted) {
         staffToast(context, 'فشل: ${staffErrorMessage(e)}', kind: StaffToastKind.error);
@@ -220,7 +242,8 @@ class ResourcesManufacturerScreen extends ConsumerWidget {
 
 /// R-08 إضافة مصنّع
 class ResourcesAddManufacturerScreen extends ConsumerStatefulWidget {
-  const ResourcesAddManufacturerScreen({super.key});
+  const ResourcesAddManufacturerScreen({super.key, this.manufacturerId});
+  final String? manufacturerId;
 
   @override
   ConsumerState<ResourcesAddManufacturerScreen> createState() =>
@@ -234,6 +257,23 @@ class _ResourcesAddManufacturerScreenState
   int _tier = 1;
   int _year = DateTime.now().year;
   bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.manufacturerId != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        final d =
+            await ref.read(resourcesManufacturerProvider(widget.manufacturerId!).future);
+        final m = d['manufacturer'] as Map;
+        _name.text = m['name']?.toString() ?? '';
+        _kind = m['kind']?.toString() ?? 'mdf';
+        _tier = (m['price_tier'] as num?)?.toInt() ?? 1;
+        _year = (m['catalog_year'] as num?)?.toInt() ?? DateTime.now().year;
+        setState(() {});
+      });
+    }
+  }
 
   static const _kinds = [
     ('mdf', 'MDF'),
@@ -254,12 +294,22 @@ class _ResourcesAddManufacturerScreenState
     if (_name.text.trim().isEmpty) return;
     setState(() => _busy = true);
     try {
-      await createManufacturer(
-        name: _name.text.trim(),
-        kind: _kind,
-        priceTier: _tier,
-        catalogYear: _year,
-      );
+      if (widget.manufacturerId == null) {
+        await createManufacturer(
+          name: _name.text.trim(),
+          kind: _kind,
+          priceTier: _tier,
+          catalogYear: _year,
+        );
+      } else {
+        await updateManufacturer(
+          id: widget.manufacturerId!,
+          name: _name.text.trim(),
+          kind: _kind,
+          priceTier: _tier,
+          catalogYear: _year,
+        );
+      }
       ref.invalidate(resourcesCatalogProvider);
       if (mounted) Navigator.of(context).pop();
     } catch (e) {
@@ -276,7 +326,7 @@ class _ResourcesAddManufacturerScreenState
     final cat = ref.watch(resourcesCatalogProvider);
     return StaffAsyncScaffold<Map<String, dynamic>>(
       value: cat,
-      title: 'إضافة مصنّع',
+      title: widget.manufacturerId == null ? 'إضافة مصنّع' : 'تعديل المصنّع',
       subtitle: 'كتالوج',
       loadingRows: 3,
       onClose: staffClose(context),
@@ -346,7 +396,9 @@ class _ResourcesAddManufacturerScreenState
             StaffButtonRow(children: [
               Expanded(
                 child: StaffButton(
-                  label: 'احفظ المصنّع',
+                  label: widget.manufacturerId == null
+                      ? 'احفظ المصنّع'
+                      : 'احفظ التعديل',
                   onPressed: _busy || _name.text.trim().isEmpty ? null : _save,
                 ),
               ),
