@@ -145,7 +145,15 @@ class _EmployeeQuoteEditorScreenState
   }
 
   Future<void> _pickMaterial() async {
-    final mats = await ref.read(employeeMaterialsProvider.future);
+    final List<Map<String, dynamic>> mats;
+    try {
+      mats = await ref.read(employeeMaterialsProvider.future);
+    } catch (e) {
+      if (mounted) {
+        setState(() => _error = staffErrorMessage(e));
+      }
+      return;
+    }
     if (!mounted || mats.isEmpty) return;
     final picked = await showModalBottomSheet<Map<String, dynamic>>(
       context: context,

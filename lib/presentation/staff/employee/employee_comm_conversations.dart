@@ -28,7 +28,11 @@ class _EmployeeConversationsScreenState
       onRetry: () => ref.invalidate(employeeConversationsProvider),
       onRefresh: () async {
         ref.invalidate(employeeConversationsProvider);
-        await ref.read(employeeConversationsProvider.future);
+        try {
+          await ref.read(employeeConversationsProvider.future);
+        } catch (_) {
+          // الخطأ بيظهر في حالة الشاشة نفسها.
+        }
       },
       children: (list) {
         final needsReply = [

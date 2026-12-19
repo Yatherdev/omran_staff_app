@@ -43,17 +43,25 @@ class _ResourcesAddMaterialScreenState
     if (widget.colorId != null) {
       // load existing for edit
       WidgetsBinding.instance.addPostFrameCallback((_) async {
-        final d = await ref.read(resourcesMaterialProvider(widget.colorId!).future);
-        final c = d['color'] as Map;
-        _code.text = c['code']?.toString() ?? '';
-        _name.text = c['name_ar']?.toString() ?? '';
-        _thickness.text = c['thickness_mm']?.toString() ?? '';
-        _size.text = c['sheet_size']?.toString() ?? '';
-        _price.text = c['board_price']?.toString() ?? '';
-        _hex.text = c['hex']?.toString() ?? '';
-        _manufacturerId = c['manufacturer_id']?.toString();
-        _unit = c['price_unit']?.toString() ?? 'لوح';
-        setState(() {});
+        try {
+          final d =
+              await ref.read(resourcesMaterialProvider(widget.colorId!).future);
+          if (!mounted) return;
+          final c = d['color'] as Map;
+          _code.text = c['code']?.toString() ?? '';
+          _name.text = c['name_ar']?.toString() ?? '';
+          _thickness.text = c['thickness_mm']?.toString() ?? '';
+          _size.text = c['sheet_size']?.toString() ?? '';
+          _price.text = c['board_price']?.toString() ?? '';
+          _hex.text = c['hex']?.toString() ?? '';
+          _manufacturerId = c['manufacturer_id']?.toString();
+          _unit = c['price_unit']?.toString() ?? 'لوح';
+          setState(() {});
+        } catch (e) {
+          if (!mounted) return;
+          staffToast(context, staffErrorMessage(e),
+              kind: StaffToastKind.error);
+        }
       });
     }
   }

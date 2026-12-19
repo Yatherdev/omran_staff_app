@@ -268,14 +268,21 @@ class _ResourcesAddManufacturerScreenState
     super.initState();
     if (widget.manufacturerId != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) async {
-        final d =
-            await ref.read(resourcesManufacturerProvider(widget.manufacturerId!).future);
-        final m = d['manufacturer'] as Map;
-        _name.text = m['name']?.toString() ?? '';
-        _kind = m['kind']?.toString() ?? 'mdf';
-        _tier = (m['price_tier'] as num?)?.toInt() ?? 1;
-        _year = (m['catalog_year'] as num?)?.toInt() ?? DateTime.now().year;
-        setState(() {});
+        try {
+          final d = await ref
+              .read(resourcesManufacturerProvider(widget.manufacturerId!).future);
+          if (!mounted) return;
+          final m = d['manufacturer'] as Map;
+          _name.text = m['name']?.toString() ?? '';
+          _kind = m['kind']?.toString() ?? 'mdf';
+          _tier = (m['price_tier'] as num?)?.toInt() ?? 1;
+          _year = (m['catalog_year'] as num?)?.toInt() ?? DateTime.now().year;
+          setState(() {});
+        } catch (e) {
+          if (!mounted) return;
+          staffToast(context, staffErrorMessage(e),
+              kind: StaffToastKind.error);
+        }
       });
     }
   }

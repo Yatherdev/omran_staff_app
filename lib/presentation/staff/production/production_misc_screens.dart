@@ -101,20 +101,35 @@ class _ProductionOfflineScreenState
   }
 
   Future<void> _load() async {
-    final jobs = await StaffOfflineQueue.pending();
-    if (mounted) setState(() => _jobs = jobs);
+    try {
+      final jobs = await StaffOfflineQueue.pending();
+      if (mounted) setState(() => _jobs = jobs);
+    } catch (e) {
+      if (mounted) {
+        staffToast(context, staffErrorMessage(e), kind: StaffToastKind.error);
+      }
+    }
   }
 
   Future<void> _flush() async {
     setState(() => _busy = true);
-    final (ok, failed) = await StaffOfflineQueue.flush();
-    await _load();
-    if (mounted) {
-      staffToast(context, failed == 0
-              ? 'اتبعت $ok عنصر من الطابور'
-              : 'اتبعت $ok · فشل $failed — هيتحاول تاني',
+    try {
+      final (ok, failed) = await StaffOfflineQueue.flush();
+      await _load();
+      if (mounted) {
+        staffToast(
+            context,
+            failed == 0
+                ? 'اتبعت $ok عنصر من الطابور'
+                : 'اتبعت $ok · فشل $failed — هيتحاول تاني',
             kind: failed == 0 ? StaffToastKind.ok : StaffToastKind.error);
-      setState(() => _busy = false);
+      }
+    } catch (e) {
+      if (mounted) {
+        staffToast(context, staffErrorMessage(e), kind: StaffToastKind.error);
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
   }
 

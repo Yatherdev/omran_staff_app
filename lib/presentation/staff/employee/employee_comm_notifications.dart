@@ -80,7 +80,11 @@ class _EmployeeNotificationsScreenState
       onRetry: () => ref.invalidate(employeeNotificationsProvider),
       onRefresh: () async {
         ref.invalidate(employeeNotificationsProvider);
-        await ref.read(employeeNotificationsProvider.future);
+        try {
+          await ref.read(employeeNotificationsProvider.future);
+        } catch (_) {
+          // الخطأ بيظهر في حالة الشاشة نفسها.
+        }
       },
       children: (list) => [
           StaffCountRow(span: staffCountSpan(context, [
