@@ -134,6 +134,10 @@ class _StaffRoleHomeState extends ConsumerState<StaffRoleHome> {
 
   @override
   Widget build(BuildContext context) {
+    // موظف من غير دور معروف: مفيش تابات، وشاشة واحدة بتقول يكلّم المسؤول.
+    if (widget.session.area.isEmpty) {
+      return _tabBody(widget.session, 0);
+    }
     final labels =
         StaffRoleHome._labels[widget.session.area] ??
         StaffRoleHome._labels['employee']!;

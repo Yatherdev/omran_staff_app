@@ -68,7 +68,8 @@ String _areaFor(List<String> roles) {
   for (final area in _areaPrecedence) {
     if (roles.any((r) => _areaByRole[r] == area)) return area;
   }
-  return 'employee';
+  // من غير دور معروف مفيش مساحة — الشاشة بتقول للموظف يكلّم المسؤول.
+  return '';
 }
 
 /// نتيجة بوابة الموظف: إما session أو سبب واضح للرفض.
