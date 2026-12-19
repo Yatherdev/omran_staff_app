@@ -63,22 +63,9 @@ class ManagerProofScreen extends ConsumerWidget {
             _ProofImage(path: p['storage_path']?.toString() ?? ''),
             const SizedBox(height: 16),
             if (!decided)
-              StaffButtonRow(children: [
-                Expanded(
-                  child: StaffButton(
-                    label: 'ارفض',
-                    kind: StaffButtonKind.destructive,
-                    onPressed: () => _review(context, ref, false),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: StaffButton(
-                    label: 'اعتمد',
-                    onPressed: () => _review(context, ref, true),
-                  ),
-                ),
-              ])
+              const StaffNote(
+                text: 'مراجعة إثبات الدفع من شاشة الموظف · هنا للعرض بس.',
+              )
             else
               StaffNote(
                 kind: p['state'] == 'approved'

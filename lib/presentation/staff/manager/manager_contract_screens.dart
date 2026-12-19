@@ -246,41 +246,6 @@ class ManagerContractScreen extends ConsumerWidget {
                     ),
                   ),
                 ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: StaffButton(
-                    label: 'سجّل العربون',
-                    onPressed: () async {
-                      final pays = (m['payments'] as List?) ?? const [];
-                      final dep = pays.cast<Map>().firstWhere(
-                        (p) =>
-                            p['kind'] == 'deposit' &&
-                            p['state'] != 'paid' &&
-                            p['state'] != 'cancelled',
-                        orElse: () => const {},
-                      );
-                      if (dep.isEmpty) {
-                        staffToast(context, 'العربون مسجل مدفوع بالفعل',
-                            kind: StaffToastKind.info);
-                        return;
-                      }
-                      try {
-                        await staffMarkPaymentPaid(
-                            paymentId: '${dep['id']}',
-                            method: 'cash_at_workshop',
-                          );
-                        ref.invalidate(managerOrderProvider(orderId));
-                        if (context.mounted) {
-                          staffToastOk(context, 'اتسجل العربون كمدفوع');
-                        }
-                      } catch (e) {
-                        if (context.mounted) {
-                          staffToastError(context, e);
-                        }
-                      }
-                    },
-                  ),
-                ),
               ]),
         ];
       },

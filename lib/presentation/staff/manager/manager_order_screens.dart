@@ -103,20 +103,6 @@ class ManagerOrderDetailScreen extends ConsumerWidget {
             StaffButtonRow(children: [
               Expanded(
                 child: StaffButton(
-                  label: 'تغيير الحالة',
-                  kind: StaffButtonKind.secondary,
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) => ManagerStatusChangeScreen(
-                          orderId: orderId,
-                          currentStatus: o['status']?.toString() ?? ''),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: StaffButton(
                   label: 'عرض سعر',
                   onPressed: () => Navigator.of(context).push(
                     MaterialPageRoute(

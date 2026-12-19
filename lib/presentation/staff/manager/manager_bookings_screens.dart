@@ -283,35 +283,9 @@ class ManagerBookingDetailScreen extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: 16),
-            if (pending)
-              StaffButton(
-                label: 'تأكيد الحجز',
-                onPressed: () async {
-                  try {
-                    await staffConfirmBooking(bookingId: bookingId, confirm: true);
-                    ref.invalidate(managerBookingsProvider);
-                  } catch (e) {
-                    if (context.mounted) {
-                      staffToast(context, 'فشل: ${staffErrorMessage(e)}', kind: StaffToastKind.error);
-                    }
-                  }
-                },
-              )
-            else if (b['status'] == 'confirmed')
-              StaffButton(
-                label: 'ألغِ الحجز',
-                kind: StaffButtonKind.destructive,
-                onPressed: () async {
-                  try {
-                    await staffConfirmBooking(bookingId: bookingId, confirm: false);
-                    ref.invalidate(managerBookingsProvider);
-                  } catch (e) {
-                    if (context.mounted) {
-                      staffToast(context, 'فشل: ${staffErrorMessage(e)}', kind: StaffToastKind.error);
-                    }
-                  }
-                },
-              ),
+            const StaffNote(
+              text: 'تأكيد الحجوزات وإلغاؤها من شاشة الموظف · هنا للعرض بس.',
+            ),
         ];
       },
     );

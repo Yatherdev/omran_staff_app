@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/formatters.dart';
+import '../manager/manager_order_actions_screens.dart';
 import '../staff_async.dart';
 import '../staff_controls.dart';
 import '../staff_data_display.dart';
@@ -253,6 +254,19 @@ class EmployeeOrderHubScreen extends ConsumerWidget {
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute(
                   builder: (_) => EmployeeQuoteBuilderScreen(orderId: orderId),
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            StaffButton(
+              label: 'تغيير حالة الطلب',
+              kind: StaffButtonKind.secondary,
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => ManagerStatusChangeScreen(
+                    orderId: orderId,
+                    currentStatus: o.status,
+                  ),
                 ),
               ),
             ),
