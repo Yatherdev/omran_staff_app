@@ -21,7 +21,6 @@ class ManagerUnpaidDeliveriesScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final dels = ref.watch(managerDeliveriesProvider);
-    final list0 = dels.valueOrNull ?? const <Map<String, dynamic>>[];
     return StaffAsyncScaffold<List<Map<String, dynamic>>>(
       value: dels,
       title: 'طلبات فيها باقي',

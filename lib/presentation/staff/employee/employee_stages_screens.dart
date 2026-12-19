@@ -84,8 +84,11 @@ class EmployeeDeliveryScreen extends ConsumerWidget {
         final remaining = (o?.total ?? 0) - paid;
         final d = f.delivery;
         if (d != null) {
-          final outstanding =
+          // العمود بيتكتب وقت طلب المراجعة، فقبل كده بنحسب الباقي من الدفعات.
+          final recorded =
               (d['outstanding_amount_egp'] as num?)?.toDouble() ?? 0;
+          final outstanding =
+              recorded > 0 ? recorded : (remaining > 0 ? remaining : 0.0);
           return [
             const StaffNote(
               text: 'التسليم اتسجل — العميل شاف الطلب مقفول.',
@@ -241,13 +244,18 @@ class _UnpaidDeliveryReviewState extends ConsumerState<_UnpaidDeliveryReview> {
       );
     }
 
-    if (notes != null && notes.trim().isNotEmpty) {
+    if (d['reviewed_by'] != null) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           StaffCard(
             title: 'ملاحظات المدير',
-            child: Text(notes, style: StaffText.of(context).cardBody),
+            child: Text(
+              notes == null || notes.trim().isEmpty
+                  ? 'راجع من غير ملاحظات.'
+                  : notes,
+              style: StaffText.of(context).cardBody,
+            ),
           ),
           const SizedBox(height: 12),
           StaffButtonRow(children: [

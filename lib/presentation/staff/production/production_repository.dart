@@ -142,20 +142,27 @@ final productionOrderProvider =
       .eq('id', id)
       .single().timeout(const Duration(seconds: 20));
 
-  final results = await Future.wait([
+  // بنود كل عروض الطلب (عرض لكل أوضة)، مش عرض واحد.
+  final quoteRows = await client
+      .from('quotes')
+      .select('current_version_id')
+      .eq('request_id', id)
+      .timeout(const Duration(seconds: 20));
+  final versionIds = [
+    for (final q in quoteRows as List)
+      if ((q as Map)['current_version_id'] != null)
+        (q as Map)['current_version_id'] as String,
+  ];
+
+  final results = await Future.wait<dynamic>([
     client.from('categories').select('id, name_ar').eq('id',
         req['category_id'] ?? ''),
-    client.from('quote_items')
-        .select('id, title, qty, unit, unit_price')
-        .eq('version_id',
-            (await client
-                    .from('quotes')
-                    .select('current_version_id')
-                    .eq('request_id', id)
-                    .order('created_at', ascending: false)
-                    .limit(1)
-                    .maybeSingle())?['current_version_id'] ??
-                ''),
+    versionIds.isEmpty
+        ? Future.value(const <dynamic>[])
+        : client
+            .from('quote_items')
+            .select('id, title, qty, unit, unit_price')
+            .inFilter('version_id', versionIds),
     client.from('request_photos').select('id').eq('request_id', id),
     client.from('order_stages')
         .select('id, stage_key, happened_on, note_ar, created_by, created_at')

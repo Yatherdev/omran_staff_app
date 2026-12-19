@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/formatters.dart';
 import '../../../core/theme/theme.dart';
 import '../staff_async.dart';
 import '../staff_controls.dart';
@@ -141,7 +142,7 @@ class ProductionOrderScreen extends ConsumerWidget {
                     value: _sizeText(o)),
                 StaffKeyValue(
                     label: 'التسليم في العقد',
-                    value: c?['delivery_date']?.toString() ?? '—'),
+                    value: formatDateArOr(c?['delivery_date']?.toString())),
               ],
             ),
             const SizedBox(height: 12),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/formatters.dart';
 import '../../../core/theme/theme.dart';
 import '../staff_async.dart';
 import '../staff_controls.dart';
@@ -58,7 +59,7 @@ class ProductionNotificationsScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        n['created_at']?.toString() ?? '',
+                        formatDateAr(n['created_at']?.toString()),
                         style: StaffText.of(context).timelineTime,
                       ),
                     ],
@@ -141,7 +142,7 @@ class _ProductionOfflineScreenState
                   title: Text(_jobs[i]['label']?.toString() ?? '',
                       style: StaffText.of(context).cardTitle),
                   subtitle: Text(
-                    'اتسجّل ${_jobs[i]['created_at']?.toString().substring(0, 16) ?? ''}',
+                    'اتسجّل ${formatDateAr(_jobs[i]['created_at']?.toString())}',
                     style: StaffText.of(context).cardKey,
                   ),
                   trailing: IconButton(

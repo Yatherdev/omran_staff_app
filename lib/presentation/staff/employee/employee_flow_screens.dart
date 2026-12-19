@@ -159,6 +159,11 @@ class EmployeePaymentsScreen extends ConsumerWidget {
         final proofByPayment = {
           for (final pr in f.proofs) pr['payment_id']: pr,
         };
+        final deposits = f.payments.where((p) =>
+            p['kind'] == 'deposit' &&
+            p['state'] != 'paid' &&
+            p['state'] != 'cancelled');
+        final deposit = deposits.isEmpty ? null : deposits.first;
         return [
           for (final p in f.payments)
               Padding(
@@ -215,6 +220,28 @@ class EmployeePaymentsScreen extends ConsumerWidget {
                         ),
                     ],
                   ),
+                ),
+              ),
+            if (deposit != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: StaffButton(
+                  label: 'سجّل العربون مدفوع كاش',
+                  kind: StaffButtonKind.secondary,
+                  onPressed: () async {
+                    try {
+                      await staffMarkPaymentPaid(
+                        paymentId: deposit['id'].toString(),
+                        method: 'cash_at_workshop',
+                      );
+                      ref.invalidate(orderFlowProvider(orderId));
+                      if (context.mounted) {
+                        staffToastOk(context, 'اتسجل العربون مدفوع');
+                      }
+                    } catch (e) {
+                      if (context.mounted) staffToastError(context, e);
+                    }
+                  },
                 ),
               ),
             StaffKeyValueCard(

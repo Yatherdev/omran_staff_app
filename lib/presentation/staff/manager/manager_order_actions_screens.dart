@@ -15,9 +15,15 @@ import '../staff_toast.dart';
 /// M-13 طلب · التفاصيل
 class ManagerStatusChangeScreen extends ConsumerStatefulWidget {
   const ManagerStatusChangeScreen(
-      {super.key, required this.orderId, required this.currentStatus});
+      {super.key,
+      required this.orderId,
+      required this.currentStatus,
+      this.blockedTargets = const <String>{}});
   final String orderId;
   final String currentStatus;
+
+  /// حالات مش مسموح تغييرها من الشاشة دي (التسليم بيتسجل من شاشة التسليم).
+  final Set<String> blockedTargets;
 
   @override
   ConsumerState<ManagerStatusChangeScreen> createState() =>
@@ -53,7 +59,9 @@ class _ManagerStatusChangeScreenState
 
   @override
   Widget build(BuildContext context) {
-    final options = _allowed[widget.currentStatus] ?? const <String>[];
+    final options = (_allowed[widget.currentStatus] ?? const <String>[])
+        .where((s) => !widget.blockedTargets.contains(s))
+        .toList();
     final d = ref.watch(managerOrderProvider(widget.orderId));
     final m0 = d.valueOrNull ?? const {};
     final o0 = m0['order'] as Map? ?? const {};
@@ -210,7 +218,8 @@ class ManagerQuoteDetailScreen extends ConsumerWidget {
         if (v == null || v.isEmpty) {
           return const [StaffEmptyState(title: 'مفيش عرض سعر للطلب ده')];
         }
-        final total = (v['total'] as num?)?.toDouble() ?? 0;
+        final total = (m['quote_total'] as num?)?.toDouble() ??
+            ((v['total'] as num?)?.toDouble() ?? 0);
         final deposit = total * 0.4;
         return [
             StaffKeyValueCard(

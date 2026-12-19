@@ -24,6 +24,12 @@ String formatDateAr(String? iso) {
   return _arDigits('${d.day} ${months[d.month - 1]} ${d.year}');
 }
 
+/// ISO -> «٥ ديسمبر ٢٠٢٦» أو شرطة لو مفيش تاريخ.
+String formatDateArOr(String? iso, [String fallback = '—']) {
+  final d = formatDateAr(iso);
+  return d.isEmpty ? fallback : d;
+}
+
 /// ISO -> «٣:٤٠ م»
 String formatTimeAr(String? iso) {
   if (iso == null || iso.isEmpty) return '';

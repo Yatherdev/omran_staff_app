@@ -3,7 +3,9 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:http/http.dart' as http;
 
+import '../../../core/formatters.dart';
 import '../../../core/theme/theme.dart';
 import '../staff_async.dart';
 import '../staff_controls.dart';
@@ -22,9 +24,7 @@ import '../staff_toast.dart';
 /// الشبكة بس هي اللي بتوقف الكتابة وتستحق الطابور. أي رفض من السيرفر
 /// (صلاحية، بيانات، تكرار) بيظهر للموظف فورًا.
 bool _isOffline(Object e) =>
-    e is SocketException ||
-    e is TimeoutException ||
-    e.runtimeType.toString() == 'ClientException';
+    e is SocketException || e is TimeoutException || e is http.ClientException;
 
 class ProductionRecordStageScreen extends ConsumerStatefulWidget {
   const ProductionRecordStageScreen({
@@ -239,7 +239,7 @@ class _ProductionDelayScreenState
               rows: [
                 StaffKeyValue(
                     label: 'التسليم في العقد',
-                    value: c?['delivery_date']?.toString() ?? '—'),
+                    value: formatDateArOr(c?['delivery_date']?.toString())),
               ],
             ),
             const SizedBox(height: 12),

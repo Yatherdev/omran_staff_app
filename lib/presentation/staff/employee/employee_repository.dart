@@ -164,14 +164,19 @@ final employeeOrdersProvider = FutureProvider<List<EmployeeOrder>>((ref) async {
   final cats = {for (final c in results[1]) (c as Map)['id']: c};
   final quotes = results[2];
   final versions = results[3];
-  final quoteByRequest = <String, Map<String, dynamic>>{};
+  // الطلب ممكن يكون فيه عرض لكل أوضة، فالإجمالي مجموع نسخ العروض كلها.
+  final totalByRequest = <String, double>{};
   for (final q in quotes) {
     final m = q as Map;
     final cur = versions.firstWhere(
       (v) => (v as Map)['id'] == m['current_version_id'],
       orElse: () => const {},
     );
-    if (cur.isNotEmpty) quoteByRequest[m['request_id'] as String] = cur;
+    final total = (cur['total'] as num?)?.toDouble();
+    if (total != null) {
+      totalByRequest[m['request_id'] as String] =
+          (totalByRequest[m['request_id']] ?? 0) + total;
+    }
   }
   final paidByReq = <String, double>{};
   for (final p in results[4]) {
@@ -216,8 +221,7 @@ final employeeOrdersProvider = FutureProvider<List<EmployeeOrder>>((ref) async {
     final cust = custId == null ? null : profiles[custId];
     final catId = m['category_id'];
     final cat = catId == null ? null : cats[catId];
-    final q = quoteByRequest[id];
-    final total = (q?['total'] as num?)?.toDouble() ?? 0;
+    final total = totalByRequest[id] ?? 0;
     final due = deliveryByReq[id];
     final late = due != null &&
         due.isBefore(now) &&

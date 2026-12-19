@@ -138,7 +138,7 @@ class _EmployeeQuoteEditorScreenState
                 title: Text('${m['code']} · ${m['name_ar']}',
                     style: StaffText.of(context).cardBody),
                 subtitle: Text(
-                  'لوح ${formatEgpAr((m['board_price_egp'] as num?)?.toDouble() ?? 0)} · ${m['unit'] ?? ''}',
+                  'لوح ${formatEgpAr((m['board_price'] as num?)?.toDouble() ?? 0)} · ${m['price_unit'] ?? ''}',
                   style: StaffText.of(context).sheetKey,
                 ),
                 onTap: () => Navigator.of(ctx).pop(m),
@@ -153,7 +153,7 @@ class _EmployeeQuoteEditorScreenState
         kind: 'material',
         title: '${picked['code']} · ${picked['name_ar']}',
         qty: 1,
-        unitPrice: (picked['board_price_egp'] as num?)?.toDouble(),
+        unitPrice: (picked['board_price'] as num?)?.toDouble(),
       ));
     });
   }
