@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart'
     show AuthException, FunctionException, FunctionsHttpException;
 
+import '../../core/staff_error_codes.dart';
 import '../../core/theme/theme.dart';
 
 // ---------------------------------------------------------------------------
@@ -62,6 +63,13 @@ String staffErrorMessage(Object error) {
     final dyn = error as dynamic;
     final code = (dyn.code ?? '').toString();
     final msg = (dyn.message ?? '').toString();
+    // أكواد المشروع الأول — نفس كلام تطبيق العميل بالحرف.
+    final exact = kStaffErrorCodes[msg.trim()] ??
+        kStaffErrorCodes[msg.trim().split('\n').first.trim()];
+    if (exact != null) return exact;
+    for (final entry in kStaffErrorCodes.entries) {
+      if (msg.contains(entry.key)) return entry.value;
+    }
     if (code == '23505' || msg.contains('duplicate')) {
       return 'البيانات دي موجودة قبل كده';
     }

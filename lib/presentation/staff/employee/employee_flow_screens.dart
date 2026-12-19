@@ -45,27 +45,57 @@ class EmployeeContractScreen extends ConsumerWidget {
           percent: f.depositPercent.toDouble(),
           total: _total,
         );
+        // المقدم اللي لسه متدفعش — لو مفيش عقد، ده اللي واقف في الطريق.
+        final depositDue = c == null
+            ? f.payments
+                .where((p) =>
+                    p['kind'] == 'deposit' &&
+                    p['state'] != 'paid' &&
+                    p['state'] != 'cancelled')
+                .fold<double>(
+                    0,
+                    (sum, p) =>
+                        sum + ((p['amount_egp'] as num?)?.toDouble() ?? 0))
+            : 0.0;
         return [
           if (c == null)
               StaffCard(
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Text('لسه مفيش عقد — اعمله من عرض السعر المقبول',
-                        style: TextStyle(fontFamily: 'IBMPlexSansArabic')),
+                    if (depositDue > 0) ...[
+                      // العقد مش بيتعمل غير بعد ما المقدم يتسجل.
+                      const StaffNote(
+                        text: 'مستني دفع المقدم — العقد بيتعمل بعد ما '
+                            'الدفعة الأولى تتسجل مدفوعة.',
+                        kind: StaffNoteKind.amber,
+                      ),
+                      const SizedBox(height: 8),
+                      StaffKeyValueCard(rows: [
+                        StaffKeyValue(
+                            label: 'المقدم المطلوب',
+                            value: staffMoneyAr(depositDue)),
+                      ]),
+                      const SizedBox(height: 8),
+                    ] else
+                      const Text('لسه مفيش عقد — اعمله من عرض السعر المقبول',
+                          style: TextStyle(fontFamily: 'IBMPlexSansArabic')),
                     const SizedBox(height: 12),
                     StaffButton(
                       label: 'اعمل العقد',
-                      onPressed: () async {
-                        try {
-                          await staffIssueOrderContract(orderId);
-                          ref.invalidate(orderFlowProvider(orderId));
-                          if (context.mounted) {
-                            staffToastOk(context, 'العقد اتعمل');
-                          }
-                        } catch (e) {
-                          if (context.mounted) staffToastError(context, e);
-                        }
-                      },
+                      onPressed: depositDue > 0
+                          ? null
+                          : () async {
+                              try {
+                                await staffIssueOrderContract(orderId);
+                                ref.invalidate(orderFlowProvider(orderId));
+                                if (context.mounted) {
+                                  staffToastOk(context, 'العقد اتعمل');
+                                }
+                              } catch (e) {
+                                if (context.mounted) staffToastError(context, e);
+                              }
+                            },
                     ),
                   ],
                 ),

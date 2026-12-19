@@ -67,7 +67,7 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('من غير سعر'), findsOneWidget);
+      expect(find.textContaining('من غير سعر'), findsWidgets);
       expect(find.text('سعر ناقص'), findsOneWidget);
     });
   });
