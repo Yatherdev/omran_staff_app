@@ -56,6 +56,7 @@ final staffOrdersTickProvider = _channelTick('staff-orders-tick', const [
   'order_stages',
   'order_reviews',
   'order_review_notes',
+  'order_review_note_replies',
   'order_change_requests',
   'deliveries',
   'bookings',

@@ -152,6 +152,8 @@ String _taskTypeAr(String? t) => switch (t) {
       'quote_declined' => 'العميل رفض العرض',
       'request_cancelled' => 'العميل لغى الطلب',
       'new_photos' => 'صور جديدة من العميل',
+      'review_reply' => 'رد العميل على ملاحظتك',
+      'review_reply_received' => 'رد العميل على ملاحظتك',
       _ => 'مهمة',
     };
 
