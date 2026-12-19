@@ -82,6 +82,7 @@ const Map<String, String> kStaffErrorCodes = <String, String>{
   'bad_topic': 'الموضوع ده مش متاح.',
   'bad_decision': 'القرار ده مش متاح.',
   'bad_deposit_percent': 'نسبة المقدم مش مظبوطة.',
+  'one_room_per_request': 'الطلب الواحد بياخد أوضة واحدة. ابدأ طلب جديد للأوضة التانية.',
   'warranty_months_out_of_range': 'مدة الضمان لازم تكون من ٦ شهور لـ٥ سنين.',
   'note_required': 'لازم تكتب ملاحظة.',
   'body_required': 'لازم تكتب رسالة.',
