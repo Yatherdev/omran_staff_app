@@ -327,6 +327,14 @@ final managerOrderProvider =
         .select('sort, category_id, categories(name_ar)')
         .eq('request_id', id)
         .order('sort'),
+    client.from('deliveries')
+        .select('''
+          id, delivered_at, warranty_start, warranty_months, rating, review,
+          outstanding_amount_egp, reviewed_by, review_notes, review_requested_at,
+          decision, decided_by, decision_reason
+        ''')
+        .eq('request_id', id)
+        .maybeSingle(),
   ]);
 
   final catList = results[0] as List? ?? const [];
@@ -355,6 +363,7 @@ final managerOrderProvider =
   final review = results[8];
   final fieldValues = results[9] as List;
   final rooms = results[10] as List;
+  final delivery = results[11];
 
   List<String> strList(dynamic v) => [
         if (v is List)
@@ -380,6 +389,7 @@ final managerOrderProvider =
     'contract': contract,
     'booking': booking,
     'review': review,
+    'delivery': delivery,
     'field_groups': buildRequestFieldGroups(fieldValues, rooms),
     'journey': {
       'level': req['level'],

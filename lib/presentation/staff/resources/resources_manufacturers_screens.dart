@@ -120,6 +120,11 @@ class ResourcesManufacturerScreen extends ConsumerWidget {
                 StaffKeyValue(
                     label: 'سنة الكتالوج',
                     value: mfr['catalog_year']?.toString() ?? '—'),
+                StaffKeyValue(
+                    label: 'الحالة',
+                    value: mfr['is_active'] == false
+                        ? 'موقوف — مش ظاهر للعميل'
+                        : 'شغّال'),
               ],
             ),
             const SizedBox(height: 12),
