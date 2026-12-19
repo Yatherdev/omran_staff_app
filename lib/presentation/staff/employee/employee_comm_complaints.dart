@@ -159,6 +159,7 @@ class EmployeeCustomerScreen extends ConsumerWidget {
       title: 'العميل',
       subtitle: o?.customerName ?? '',
       loadingRows: 3,
+      onRetry: () => ref.invalidate(employeeOrderDetailProvider(orderId)),
       children: (d) => [
           StaffKeyValueCard(
             title: 'العميل',

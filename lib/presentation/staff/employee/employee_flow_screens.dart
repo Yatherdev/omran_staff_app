@@ -30,6 +30,7 @@ class EmployeeContractScreen extends ConsumerWidget {
       title: 'العقد',
       loadingRows: 4,
       onClose: staffClose(context),
+      onRetry: () => ref.invalidate(orderFlowProvider(orderId)),
       subtitleOf: (f) =>
           f.contract?['contract_number']?.toString() ?? o?.orderNumber ?? '',
       children: (f) {
@@ -82,16 +83,18 @@ class EmployeeContractScreen extends ConsumerWidget {
                       value: signed ? 'موقّع' : 'بانتظار توقيع العميل'),
                   StaffKeyValue(
                       label: 'القيمة',
-                      value: staffMoneyAr(orderTotal(
-                          contract: c,
-                          quotesTotal: o?.total.toDouble() ?? 0))),
+                      value: o == null && c == null
+                          ? '—'
+                          : staffMoneyAr(_total)),
                   StaffKeyValue(
                     label: 'المقدمة',
-                    value: staffMoneyAr(_deposit),
+                    value: o == null && c == null ? '—' : staffMoneyAr(_deposit),
                   ),
                   StaffKeyValue(
                     label: 'الباقي',
-                    value: staffMoneyAr(_total - _deposit),
+                    value: o == null && c == null
+                        ? '—'
+                        : staffMoneyAr(_total - _deposit),
                   ),
                   StaffKeyValue(label: 'الضمان', value: warrantyMonthsAr(detail?.warrantyMonths)),
                 ],

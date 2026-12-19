@@ -26,6 +26,7 @@ class EmployeeStagesScreen extends ConsumerWidget {
       title: 'مراحل التصنيع',
       loadingRows: 4,
       onClose: staffClose(context),
+      onRetry: () => ref.invalidate(employeeOrderDetailProvider(orderId)),
       subtitleOf: (detail) => detail.order.orderNumber,
       children: (detail) {
         return [
