@@ -145,6 +145,9 @@ String _taskTypeAr(String? t) => switch (t) {
       'change_answered' => 'رد على تعديل',
       'delivery_done' => 'تسليم',
       'quote_accepted' => 'العميل قبل العرض',
+      'quote_declined' => 'العميل رفض العرض',
+      'request_cancelled' => 'العميل لغى الطلب',
+      'new_photos' => 'صور جديدة من العميل',
       _ => 'مهمة',
     };
 
@@ -204,7 +207,8 @@ class EmployeeTasksScreen extends ConsumerWidget {
                       ),
                       if (t['due_at'] != null) ...[
                         const SizedBox(height: 4),
-                        Text('مستحقة: ${t['due_at']}',
+                        Text(
+                            'مستحقة: ${formatDateAr(t['due_at']?.toString())}',
                             style: StaffText.of(context).timelineTime),
                       ],
                       const SizedBox(height: 8),

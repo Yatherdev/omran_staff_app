@@ -5,6 +5,7 @@ import '../staff_async.dart';
 import '../staff_controls.dart';
 import '../staff_data_display.dart';
 import '../staff_overlays.dart';
+import '../staff_photo_gallery.dart';
 import '../staff_labels.dart';
 import 'employee_repository.dart';
 
@@ -106,6 +107,17 @@ class EmployeeDeliveryScreen extends ConsumerWidget {
                       label: 'تقييم العميل', value: '★ ${d['rating']}'),
               ],
             ),
+            if ((d['signature_path'] as String?)?.isNotEmpty ?? false) ...[
+              const SizedBox(height: 8),
+              const StaffSectionHeader(title: 'توقيع العميل'),
+              const SizedBox(height: 8),
+              StaffRemotePhotoGrid(
+                bucket: 'request-media',
+                paths: [d['signature_path'] as String],
+                captions: const ['توقيع العميل على التسليم'],
+                crossAxisCount: 2,
+              ),
+            ],
             if (d['review'] != null) ...[
               const SizedBox(height: 8),
               StaffNote(text: '«${d['review']}»'),
@@ -127,9 +139,9 @@ class EmployeeDeliveryScreen extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: 8),
-            const StaffCard(
-              title: 'التوقيع والصور',
-              child: StaffPhotoGrid(itemCount: 3, crossAxisCount: 3),
+            const StaffNote(
+              text: 'التوقيع على التسليم بيوصل من تطبيق العميل، '
+                  'وبيظهر هنا أول ما يسجّله.',
             ),
             const SizedBox(height: 16),
             StaffKeyValueCard(
