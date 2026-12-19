@@ -9,14 +9,16 @@ import 'staff_metrics.dart';
 import 'staff_overlays.dart';
 
 /// Signed URL لملف واحد في الستوريج، متخزّن في الكاش بمفتاح (bucket|path).
-final staffSignedUrlProvider = FutureProvider.family<String, String>(
+/// اللينك بيتجاب وقت العرض وبيتقفل مع الشاشة — مفيش لينك منتهي متخزّن.
+final staffSignedUrlProvider =
+    FutureProvider.autoDispose.family<String, String>(
   (ref, key) async {
     final sep = key.indexOf('|');
     final bucket = key.substring(0, sep);
     final path = key.substring(sep + 1);
     return Supabase.instance.client.storage
         .from(bucket)
-        .createSignedUrl(path, 3600)
+        .createSignedUrl(path, 600)
         .timeout(const Duration(seconds: 20));
   },
 );
