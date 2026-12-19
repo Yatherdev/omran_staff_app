@@ -353,8 +353,7 @@ class _ManagerStaffDetailScreenState
                     label: 'الحالة', value: active ? 'نشط' : 'موقوف'),
                 StaffKeyValue(
                     label: 'اتضاف',
-                    value: (m['created_at']?.toString() ?? '')
-                        .substring(0, 10)),
+                    value: formatDateArOr(m['created_at']?.toString())),
               ],
             ),
             const SizedBox(height: 8),
