@@ -121,4 +121,85 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   });
+
+  group('فتح العرض الساري', () {
+    QuoteSummary q(String id) => QuoteSummary(
+          quoteId: id,
+          roomName: 'الصالة',
+          status: 'sent',
+          offerNumber: 'OF-1',
+          total: 1000,
+          versionId: 'v-$id',
+        );
+
+    test('عرض واحد بيتفتح هو، وأكتر من واحد بيفتح القايمة', () {
+      expect(quoteToOpen([]), isNull);
+      expect(quoteToOpen([q('q1')]), 'q1');
+      expect(quoteToOpen([q('q1'), q('q2')]), isNull);
+    });
+
+    testWidgets('الزرار بيفتح المحرر على العرض الساري', (tester) async {
+      await tester.pumpWidget(ProviderScope(
+        overrides: [
+          quoteBuilderProvider('o1').overrideWith((ref) async => QuoteBuilderData(
+                requestId: 'o1',
+                orderNumber: 'OM-1',
+                customerName: 'منى',
+                rooms: const [],
+                quotes: [q('q1')],
+              )),
+          quoteDraftProvider('q1').overrideWith((ref) async => QuoteDraftData(
+                quoteId: 'q1',
+                roomName: 'الصالة',
+                versionId: 'v1',
+                status: 'draft',
+                offerNumber: '',
+                items: const [],
+                materials: const [],
+                paymentTerms: '',
+                warrantyTerms: '',
+                executionPeriod: '',
+                exclusions: '',
+                pricingConfidence: 'confirmed',
+                depositPercent: 40,
+                validUntil: '',
+                total: 0,
+              )),
+        ],
+        child: MaterialApp(
+          theme: buildStaffTheme(
+              const Sizes(width: 412, height: 2000, scale: 1, textScale: 1)),
+          home: const Directionality(
+            textDirection: TextDirection.rtl,
+            child: _OpenQuoteProbe(),
+          ),
+        ),
+      ));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('افتح'));
+      await tester.pumpAndSettle();
+
+      final screen = tester.widget<EmployeeQuoteBuilderScreen>(
+          find.byType(EmployeeQuoteBuilderScreen));
+      expect(screen.quoteId, 'q1');
+      expect(tester.takeException(), isNull);
+    });
+  });
+}
+
+class _OpenQuoteProbe extends ConsumerWidget {
+  const _OpenQuoteProbe();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Scaffold(
+      body: Center(
+        child: TextButton(
+          onPressed: () => openOrderCurrentQuote(context, ref, 'o1'),
+          child: const Text('افتح'),
+        ),
+      ),
+    );
+  }
 }

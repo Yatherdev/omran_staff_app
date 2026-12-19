@@ -104,13 +104,13 @@ class _CustomerLine extends StatelessWidget {
 }
 
 /// شريط سفلي ثابت: «تعديل المواصفات» ثانوي + «عرض سعر الوحدة» أساسي.
-class _UnitBottomBar extends StatelessWidget {
+class _UnitBottomBar extends ConsumerWidget {
   const _UnitBottomBar({required this.orderId});
 
   final String orderId;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Container(
       decoration: const BoxDecoration(
         color: AppColors.staffCard,
@@ -134,11 +134,7 @@ class _UnitBottomBar extends StatelessWidget {
                 label: 'عرض سعر الوحدة',
                 icon: Icons.receipt_long,
                 kind: StaffButtonKind.primary,
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => EmployeeQuoteEditorScreen(orderId: orderId),
-                  ),
-                ),
+                onPressed: () => openOrderCurrentQuote(context, ref, orderId),
               ),
             ],
           ),

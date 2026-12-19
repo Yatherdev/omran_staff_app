@@ -20,7 +20,7 @@ import '../staff_overlays.dart';
 import '../staff_photo_gallery.dart';
 import '../staff_scaffold.dart';
 import '../staff_toast.dart';
-import 'employee_quote_editor_screens.dart';
+import 'employee_quote_builder_screens.dart';
 import 'employee_unit_screen.dart';
 import 'employee_repository.dart';
 import 'employee_review_screens.dart';
@@ -91,13 +91,16 @@ String? _primaryLabel(String status) => switch (status) {
       _ => null,
     };
 
+/// الحالات اللي زرارها الأساسي بيفتح عرض السعر الساري.
+const _quoteStatuses = {
+  'awaiting_customer',
+  'quoted',
+  'negotiating',
+  'verification_requested',
+};
+
 Widget? _primaryTarget(String status, String orderId) => switch (status) {
       'submitted' || 'in_review' => EmployeePreviewScreen(orderId: orderId),
-      'awaiting_customer' ||
-      'quoted' ||
-      'negotiating' ||
-      'verification_requested' =>
-        EmployeeQuoteEditorScreen(orderId: orderId),
       'awaiting_contract' || 'contracted' || 'in_production' =>
         EmployeeStagesScreen(orderId: orderId),
       'ready_for_delivery' => EmployeeDeliveryScreen(orderId: orderId),

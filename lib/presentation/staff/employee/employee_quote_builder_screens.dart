@@ -35,6 +35,35 @@ part 'employee_quote_builder_cards.dart';
 
 // --- the screen ----------------------------------------------------------
 
+/// العرض اللي بيتفتح من بره المحرر: عرض واحد للطلب → هو، وأكتر من عرض →
+/// قايمة العروض عشان الموظف يختار الوحدة. مفيش عروض → شاشة عرض جديد.
+String? quoteToOpen(List<QuoteSummary> quotes) =>
+    quotes.length == 1 ? quotes.first.quoteId : null;
+
+/// يفتح العرض الساري للطلب من أي شاشة تانية (تفاصيل الطلب، شريط الوحدة).
+Future<void> openOrderCurrentQuote(
+  BuildContext context,
+  WidgetRef ref,
+  String orderId,
+) async {
+  var data = ref.read(quoteBuilderProvider(orderId)).valueOrNull;
+  if (data == null) {
+    try {
+      data = await ref.read(quoteBuilderProvider(orderId).future);
+    } catch (_) {
+      data = null;
+    }
+  }
+  if (!context.mounted) return;
+  final quoteId = quoteToOpen(data?.quotes ?? const <QuoteSummary>[]);
+  await Navigator.of(context).push(MaterialPageRoute<void>(
+    builder: (_) => EmployeeQuoteBuilderScreen(
+      orderId: orderId,
+      quoteId: quoteId,
+    ),
+  ));
+}
+
 class EmployeeQuoteBuilderScreen extends ConsumerWidget {
   const EmployeeQuoteBuilderScreen({
     super.key,

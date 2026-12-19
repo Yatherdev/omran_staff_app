@@ -4,7 +4,7 @@ part of 'employee_order_detail_screen.dart';
 // شريط الفلوس + الأزرار الثابتة تحت
 // ---------------------------------------------------------------------------
 
-class _OrderBottomBar extends StatelessWidget {
+class _OrderBottomBar extends ConsumerWidget {
   const _OrderBottomBar({
     required this.orderId,
     required this.data,
@@ -16,9 +16,10 @@ class _OrderBottomBar extends StatelessWidget {
   final VoidCallback onReject;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final label = _primaryLabel(data.status);
     final target = _primaryTarget(data.status, orderId);
+    final opensQuote = _quoteStatuses.contains(data.status);
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -32,7 +33,7 @@ class _OrderBottomBar extends StatelessWidget {
           ),
           child: _MoneyBar(data: data, phase: _phaseOf(data)),
         ),
-        if (label != null && target != null)
+        if (label != null && (opensQuote || target != null))
           Container(
             decoration: const BoxDecoration(
               color: AppColors.staffCard,
@@ -51,9 +52,11 @@ class _OrderBottomBar extends StatelessWidget {
                     ),
                     _AccentButton(
                       label: label,
-                      onPressed: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(builder: (_) => target),
-                      ),
+                      onPressed: opensQuote
+                          ? () => openOrderCurrentQuote(context, ref, orderId)
+                          : () => Navigator.of(context).push(
+                                MaterialPageRoute<void>(builder: (_) => target!),
+                              ),
                     ),
                   ],
                 ),
