@@ -7,6 +7,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/formatters.dart';
 import '../../../data/auth_repository.dart';
 import '../staff_journey_v2.dart';
+import '../staff_money_rules.dart';
 import '../staff_labels.dart';
 import '../staff_realtime.dart';
 
@@ -165,19 +166,17 @@ final employeeOrdersProvider = FutureProvider<List<EmployeeOrder>>((ref) async {
   final quotes = results[2];
   final versions = results[3];
   // الطلب ممكن يكون فيه عرض لكل أوضة، فالإجمالي مجموع نسخ العروض كلها.
-  final totalByRequest = <String, double>{};
+  final quotesByRequest = <String, List>{};
   for (final q in quotes) {
     final m = q as Map;
-    final cur = versions.firstWhere(
-      (v) => (v as Map)['id'] == m['current_version_id'],
-      orElse: () => const {},
-    );
-    final total = (cur['total'] as num?)?.toDouble();
-    if (total != null) {
-      totalByRequest[m['request_id'] as String] =
-          (totalByRequest[m['request_id']] ?? 0) + total;
-    }
+    quotesByRequest
+        .putIfAbsent(m['request_id'] as String, () => [])
+        .add(m);
   }
+  final totalByRequest = <String, double>{
+    for (final e in quotesByRequest.entries)
+      e.key: sumCurrentVersionTotals(e.value, versions),
+  };
   final paidByReq = <String, double>{};
   for (final p in results[4]) {
     final m = p as Map;
