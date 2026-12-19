@@ -80,20 +80,7 @@ class ManagerProofScreen extends ConsumerWidget {
     );
   }
 
-  Future<void> _review(BuildContext context, WidgetRef ref, bool approve) async {
-    try {
-      await staffReviewPaymentProof(
-        proofId: proofId,
-        approve: approve,
-      );
-      ref.invalidate(managerProofsProvider);
-      ref.invalidate(managerPaymentsProvider);
-    } catch (e) {
-      if (context.mounted) {
-        staffToast(context, 'فشل: ${staffErrorMessage(e)}', kind: StaffToastKind.error);
-      }
-    }
-  }
+
 
 }
 
