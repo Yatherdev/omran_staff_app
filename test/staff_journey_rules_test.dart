@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:omran_staff/core/formatters.dart';
 import 'package:omran_staff/presentation/staff/employee/employee_stages_screens.dart';
+import 'package:omran_staff/presentation/staff/staff_money_rules.dart';
 import 'package:omran_staff/presentation/staff/staff_offline_queue.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -77,6 +78,47 @@ void main() {
     test('مفيش باقي ولا مسجّل بيرجع صفر مش سالب', () {
       expect(deliveryOutstanding(recorded: 0, remaining: -500), 0);
       expect(deliveryOutstanding(recorded: 0, remaining: 0), 0);
+    });
+  });
+
+  group('المقدمة وإجمالي الطلب من مصدرهم', () {
+    test('دفعة العربون الفعلية هي المقدمة', () {
+      expect(
+        depositAmount(payments: [
+          {'kind': 'deposit', 'amount_egp': 3500, 'state': 'paid'},
+          {'kind': 'balance', 'amount_egp': 9000, 'state': 'due'},
+        ], percent: 40, total: 12000),
+        3500,
+      );
+    });
+
+    test('من غير دفعات: مقدم العقد', () {
+      expect(
+        depositAmount(
+            payments: const [], contract: {'deposit_egp': 4800}, percent: 40, total: 12000),
+        4800,
+      );
+    });
+
+    test('من غير دفعات ولا عقد: النسبة احتياطي', () {
+      expect(depositAmount(payments: const [], percent: 40, total: 10000), 4000);
+    });
+
+    test('العربون الملغي مش بيتحسب', () {
+      expect(
+        depositAmount(payments: [
+          {'kind': 'deposit', 'amount_egp': 3500, 'state': 'cancelled'},
+        ], percent: 40, total: 10000),
+        4000,
+      );
+    });
+
+    test('الإجمالي من العقد لو موجود', () {
+      expect(
+        orderTotal(contract: {'total_egp': 21000}, quotesTotal: 19000),
+        21000,
+      );
+      expect(orderTotal(quotesTotal: 19000), 19000);
     });
   });
 

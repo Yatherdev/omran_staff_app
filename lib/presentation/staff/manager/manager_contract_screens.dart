@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/formatters.dart';
 import '../../../core/theme/theme.dart';
 import '../staff_async.dart';
+import '../staff_money_rules.dart';
 import '../staff_controls.dart';
 import '../staff_data_display.dart';
 import '../staff_overlays.dart';
@@ -43,8 +44,24 @@ class ManagerReviewScreen extends ConsumerWidget {
                 StaffKeyValue(label: 'العرض', value: formatEgpAr(total)),
                 StaffKeyValue(
                     label: 'العربون',
-                    value:
-                        '${formatEgpAr(total * 0.4)} · ٪٤٠ من الإعدادات'),
+                    value: depositAmount(
+                            payments: const [],
+                            contract: m['contract'] as Map?,
+                            percent:
+                                (v['deposit_percent'] as num?)?.toInt() == null
+                                    ? null
+                                    : (v['deposit_percent'] as num).toDouble(),
+                            total: total) ==
+                            0
+                        ? '—'
+                        : formatEgpAr(depositAmount(
+                            payments: const [],
+                            contract: m['contract'] as Map?,
+                            percent:
+                                (v['deposit_percent'] as num?)?.toInt() == null
+                                    ? null
+                                    : (v['deposit_percent'] as num).toDouble(),
+                            total: total))),
                 StaffKeyValue(
                     label: 'موعد الزيارة',
                     value: (m['booking'] as Map?)?['scheduled_at']

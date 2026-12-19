@@ -30,3 +30,30 @@ double unpaidTotal(List payments) {
   }
   return sum;
 }
+
+/// المقدمة: دفعة العربون الفعلية، وإلا المقدم المسجّل على العقد، وإلا حساب
+/// النسبة على الإجمالي (احتياطي لطلب لسه من غير دفعات).
+double depositAmount({
+  required List payments,
+  Map? contract,
+  double? percent,
+  double total = 0,
+}) {
+  for (final p in payments) {
+    if (p is! Map) continue;
+    if (p['kind']?.toString() != 'deposit') continue;
+    if (p['state']?.toString() == 'cancelled') continue;
+    final amount = (p['amount_egp'] as num?)?.toDouble();
+    if (amount != null) return amount;
+  }
+  final fromContract = (contract?['deposit_egp'] as num?)?.toDouble();
+  if (fromContract != null) return fromContract;
+  if (percent != null) return total * percent / 100;
+  return 0;
+}
+
+/// إجمالي الطلب: العقد لو اتكتب، وإلا مجموع نسخ العروض.
+double orderTotal({Map? contract, required double quotesTotal}) {
+  final contracted = (contract?['total_egp'] as num?)?.toDouble();
+  return contracted ?? quotesTotal;
+}

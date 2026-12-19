@@ -131,7 +131,7 @@ final employeeOrdersProvider = FutureProvider<List<EmployeeOrder>>((ref) async {
         .select('request_id, amount_egp, state')
         .inFilter('request_id', ids),
     client.from('order_contracts')
-        .select('request_id, delivery_date')
+        .select('request_id, delivery_date, total_egp, deposit_egp')
         .inFilter('request_id', ids),
     client.from('conversations')
         .select('id, request_id')
@@ -191,6 +191,10 @@ final employeeOrdersProvider = FutureProvider<List<EmployeeOrder>>((ref) async {
       (c as Map)['request_id'] as String:
           DateTime.tryParse('${(c)['delivery_date']}'),
   };
+  final contractByReq = {
+    for (final c in results[5] as List)
+      (c as Map)['request_id'] as String: Map<String, dynamic>.from(c as Map),
+  };
   final convByReq = {
     for (final c in results[6]) (c as Map)['request_id']: (c)['id'],
   };
@@ -220,7 +224,9 @@ final employeeOrdersProvider = FutureProvider<List<EmployeeOrder>>((ref) async {
     final cust = custId == null ? null : profiles[custId];
     final catId = m['category_id'];
     final cat = catId == null ? null : cats[catId];
-    final total = totalByRequest[id] ?? 0;
+    // العقد بيحدد الرقم بعد التعاقد، والعروض قبله.
+    final total = orderTotal(
+        contract: contractByReq[id], quotesTotal: totalByRequest[id] ?? 0);
     final due = deliveryByReq[id];
     final late = due != null &&
         due.isBefore(now) &&
