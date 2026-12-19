@@ -89,7 +89,7 @@ final managerDashboardProvider =
 
   final custIds = [
     for (final r in recent)
-      if ((r as Map)['customer_id'] != null) (r as Map)['customer_id'] as String
+      if ((r as Map)['customer_id'] != null) (r)['customer_id'] as String
   ];
   final profiles = custIds.isEmpty
       ? <dynamic>[]
@@ -98,7 +98,7 @@ final managerDashboardProvider =
           .select('id, full_name')
           .inFilter('id', custIds).timeout(const Duration(seconds: 20));
   final nameOf = {
-    for (final p in profiles as List) (p as Map)['id']: p['full_name']
+    for (final p in profiles) (p as Map)['id']: p['full_name']
   };
 
   return {
@@ -109,7 +109,7 @@ final managerDashboardProvider =
       for (final r in recent)
         {
           ...Map<String, dynamic>.from(r as Map),
-          'customer_name': nameOf[(r as Map)['customer_id']],
+          'customer_name': nameOf[(r)['customer_id']],
         }
     ],
   };
@@ -203,7 +203,7 @@ final managerOrdersProvider = FutureProvider<List<EmployeeOrder>>((ref) async {
   final deliveryByReq = {
     for (final c in results[5] as List)
       (c as Map)['request_id']: DateTime.tryParse(
-          (c as Map)['delivery_date']?.toString() ?? '')
+          (c)['delivery_date']?.toString() ?? '')
   };
 
   final out = <EmployeeOrder>[];
@@ -400,7 +400,7 @@ final managerQuotesProvider =
       .inFilter('id', reqIds).timeout(const Duration(seconds: 20));
   final custIds = [
     for (final r in reqs as List)
-      if ((r as Map)['customer_id'] != null) (r as Map)['customer_id'] as String
+      if ((r as Map)['customer_id'] != null) (r)['customer_id'] as String
   ];
   final profiles = custIds.isEmpty
       ? <dynamic>[]
@@ -409,7 +409,7 @@ final managerQuotesProvider =
           .select('id, full_name')
           .inFilter('id', custIds).timeout(const Duration(seconds: 20));
   final nameOf = {
-    for (final p in profiles as List) (p as Map)['id']: p['full_name']
+    for (final p in profiles) (p as Map)['id']: p['full_name']
   };
   final reqOf = {for (final r in reqs as List) (r as Map)['id']: r};
   final verOf = {for (final v in vers as List) (v as Map)['quote_id']: v};
@@ -420,8 +420,8 @@ final managerQuotesProvider =
         ...Map<String, dynamic>.from(q as Map),
         'version': verOf[q['id']],
         'order_number':
-            (reqOf[q['request_id']] as Map?)?['order_number'],
-        'customer_name': nameOf[(reqOf[q['request_id']] as Map?)?['customer_id']],
+            (reqOf[q['request_id']])?['order_number'],
+        'customer_name': nameOf[(reqOf[q['request_id']])?['customer_id']],
       }
   ];
 });

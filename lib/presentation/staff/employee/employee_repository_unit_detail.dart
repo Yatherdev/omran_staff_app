@@ -82,7 +82,7 @@ final employeeUnitProvider =
 
   Map<String, dynamic>? room;
   var firstRoomId = '';
-  for (final row in roomRows as List) {
+  for (final row in roomRows) {
     final r = Map<String, dynamic>.from(row as Map);
     if (firstRoomId.isEmpty) firstRoomId = r['id'] as String;
     if (r['id'] == unitRef.unitId) room = r;

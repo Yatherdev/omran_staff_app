@@ -29,7 +29,7 @@ final managerCustomersProvider =
           .inFilter('customer_id', custIds)
           .eq('draft', false).timeout(const Duration(seconds: 20));
   final countOf = <String, int>{};
-  for (final r in reqs as List) {
+  for (final r in reqs) {
     final cid = (r as Map)['customer_id'] as String;
     countOf[cid] = (countOf[cid] ?? 0) + 1;
   }
@@ -61,12 +61,12 @@ final managerStaffProvider =
     client.from('staff_roles').select('staff_id, role'),
   ]);
   final profilesOf = <String, Map<String, dynamic>>{
-    for (final p in results[0] as List)
-      (p as Map)['id'] as String: Map<String, dynamic>.from(p as Map),
+    for (final p in results[0])
+      (p as Map)['id'] as String: Map<String, dynamic>.from(p),
   };
   final nameOf = {for (final e in profilesOf.entries) e.key: e.value['full_name']};
   final rolesOf = <String, List<String>>{};
-  for (final r in results[1] as List) {
+  for (final r in results[1]) {
     final m = r as Map;
     rolesOf.putIfAbsent(m['staff_id'] as String, () => []).add(m['role'] as String);
   }
@@ -89,7 +89,7 @@ final appConfigProvider =
   final rows = await Supabase.instance.client
       .from('app_config')
       .select('key, value').timeout(const Duration(seconds: 20));
-  return {for (final r in rows as List) (r as Map)['key']: (r as Map)['value']};
+  return {for (final r in rows as List) (r as Map)['key']: (r)['value']};
 });
 
 /// M-55: كتابة قيم app_config.
@@ -124,7 +124,7 @@ final auditLogProvider =
         .limit(100).timeout(const Duration(seconds: 20));
     final actors = [
       for (final r in rows as List)
-        if ((r as Map)['actor_id'] != null) (r as Map)['actor_id'] as String
+        if ((r as Map)['actor_id'] != null) (r)['actor_id'] as String
     ];
     final profiles = actors.isEmpty
         ? <dynamic>[]
@@ -133,13 +133,13 @@ final auditLogProvider =
             .select('id, full_name')
             .inFilter('id', actors).timeout(const Duration(seconds: 20));
     final nameOf = {
-      for (final p in profiles as List) (p as Map)['id']: p['full_name']
+      for (final p in profiles) (p as Map)['id']: p['full_name']
     };
     return [
       for (final r in rows as List)
         {
           ...Map<String, dynamic>.from(r as Map),
-          'actor_name': nameOf[(r as Map)['actor_id']],
+          'actor_name': nameOf[(r)['actor_id']],
         }
     ];
   } catch (_) {

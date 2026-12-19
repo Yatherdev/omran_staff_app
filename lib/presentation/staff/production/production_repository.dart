@@ -78,7 +78,7 @@ final productionOrdersProvider =
           .from('categories')
           .select('id, name_ar')
           .inFilter('id', catOfReq.values.whereType<String>().toList()).timeout(const Duration(seconds: 20));
-  final catName = {for (final c in cats as List) (c as Map)['id']: c['name_ar']};
+  final catName = {for (final c in cats) (c as Map)['id']: c['name_ar']};
   final stageNames = {
     for (final d in results[3] as List) (d as Map)['key']: d['name_ar']
   };
@@ -89,7 +89,7 @@ final productionOrdersProvider =
   }
   final delOf = {
     for (final c in results[4] as List)
-      (c as Map)['request_id']: (c as Map)['delivery_date']?.toString()
+      (c as Map)['request_id']: (c)['delivery_date']?.toString()
   };
 
   final out = <ProductionOrder>[];
@@ -182,7 +182,7 @@ final productionOrderProvider =
   final stages = results[3] as List;
   final stageIds = [
     for (final s in stages)
-      if ((s as Map)['id'] != null) (s as Map)['id'] as String,
+      if ((s as Map)['id'] != null) (s)['id'] as String,
   ];
   final photos = stageIds.isEmpty
       ? const <Map<String, dynamic>>[]
