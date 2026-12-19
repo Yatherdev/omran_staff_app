@@ -9,6 +9,7 @@ import 'staff_data_display.dart';
 import 'staff_feedback.dart';
 import 'staff_journey_v2.dart';
 import 'staff_labels.dart';
+import 'staff_money_rules.dart';
 
 /// الطلب زي ما العميل شايفه.
 ///
@@ -75,12 +76,7 @@ class CustomerOrderViewScreen extends ConsumerWidget {
         final total = (m['quote_total'] as num?)?.toDouble() ?? 0;
         final paid = (m['paid'] as num?)?.toDouble() ?? 0;
         final remaining = total - paid;
-        final dueNow = [
-          for (final p in payments)
-            if ((p as Map)['state'] != 'paid' && p['state'] != 'cancelled') p,
-        ];
-        final dueTotal = dueNow.fold<double>(
-            0, (s, p) => s + ((p['amount_egp'] as num?)?.toDouble() ?? 0));
+        final dueTotal = unpaidTotal(payments);
 
         return [
           // السطر العلوي: رقم الطلب وحالته.

@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../data/auth_repository.dart';
 import '../employee/employee_repository.dart';
 import '../staff_journey_v2.dart';
+import '../staff_money_rules.dart';
 import '../staff_realtime.dart';
 
 part 'manager_repository_money.dart';
@@ -346,13 +347,7 @@ final managerOrderProvider =
       (v) => (v as Map)['id'] == quote?['current_version_id'],
       orElse: () => const {});
   // إجمالي الطلب = مجموع نسخ العروض الحالية لكل الأوض.
-  var quoteTotal = 0.0;
-  for (final q in quoteList) {
-    final v = versions.firstWhere(
-        (x) => (x as Map)['id'] == (q as Map)['current_version_id'],
-        orElse: () => const {});
-    quoteTotal += (v['total'] as num?)?.toDouble() ?? 0;
-  }
+  final quoteTotal = sumCurrentVersionTotals(quoteList, versions);
   final paid = (results[3] as List)
       .where((p) => (p as Map)['state'] == 'paid')
       .fold<double>(0, (s, p) => s + ((p['amount_egp'] as num?)?.toDouble() ?? 0));
