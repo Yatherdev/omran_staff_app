@@ -14,6 +14,7 @@ import '../staff_toast.dart';
 import 'employee_flow_screens.dart';
 import 'employee_orders_screen.dart' show EmployeeOrderCard;
 import 'employee_quote_builder_screens.dart';
+import 'employee_review_replies_screen.dart';
 import 'employee_review_screens.dart';
 import 'employee_stages_screens.dart';
 import 'employee_repository.dart';
@@ -277,6 +278,16 @@ class EmployeeOrderHubScreen extends ConsumerWidget {
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute(
                   builder: (_) => CustomerOrderViewScreen(orderId: orderId),
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            StaffButton(
+              label: 'ردود العميل على المراجعة',
+              kind: StaffButtonKind.secondary,
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => StaffReviewRepliesScreen(orderId: orderId),
                 ),
               ),
             ),
