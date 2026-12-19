@@ -1,6 +1,6 @@
 # Handover — Omran staff app
 
-Written 19 December 2026 against `main` (`e7434a0`). Everything below was read out of the code and the
+Written 19 December 2026 against `main` (`d5b13bb`). Everything below was read out of the code and the
 migrations, not from memory. When this document and the code disagree, the code wins.
 
 `README.md` is the long tour (screens, security model, backend contract). This file is the short one:
