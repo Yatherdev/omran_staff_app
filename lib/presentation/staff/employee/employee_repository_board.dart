@@ -194,6 +194,16 @@ final employeeOrdersBoardProvider =
     if (customerId is String && customerId.isNotEmpty) customerIds.add(customerId);
   }
 
+  // نسخ العروض بتتقرا لعروض الطلبات المعروضة بس.
+  final quoteRows = await client
+      .from('quotes')
+      .select('id, request_id, current_version_id')
+      .inFilter('request_id', ids)
+      .timeout(const Duration(seconds: 20));
+  final quoteIds = [
+    for (final q in quoteRows as List) (q as Map)['id'] as String,
+  ];
+
   final results = await Future.wait([
     customerIds.isEmpty
         ? Future.value(const <Map<String, dynamic>>[])
@@ -202,11 +212,13 @@ final employeeOrdersBoardProvider =
             .select('id, full_name')
             .inFilter('id', customerIds),
     client.from('categories').select('id, name_ar'),
-    client
-        .from('quotes')
-        .select('id, request_id, current_version_id')
-        .inFilter('request_id', ids),
-    client.from('quote_versions').select('id, quote_id, total'),
+    Future.value(quoteRows),
+    quoteIds.isEmpty
+        ? Future.value(const <dynamic>[])
+        : client
+            .from('quote_versions')
+            .select('id, quote_id, total')
+            .inFilter('quote_id', quoteIds),
     client
         .from('order_payments')
         .select('request_id, amount_egp, state')

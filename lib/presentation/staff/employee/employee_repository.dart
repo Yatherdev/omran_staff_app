@@ -104,16 +104,28 @@ final employeeOrdersProvider = FutureProvider<List<EmployeeOrder>>((ref) async {
       if (c is String && c.isNotEmpty) c,
   ];
 
+  // نسخ العروض بتتقرا لعروض الطلبات المعروضة بس.
+  final quoteRows = await client
+      .from('quotes')
+      .select('id, request_id, current_version_id')
+      .inFilter('request_id', ids)
+      .timeout(const Duration(seconds: 20));
+  final quoteIds = [
+    for (final q in quoteRows as List) (q as Map)['id'] as String,
+  ];
+
   final results = await Future.wait([
     custIds.isEmpty
         ? Future.value(const <Map<String, dynamic>>[])
         : client.from('profiles').select('id, full_name, area').inFilter('id', custIds),
     client.from('categories').select('id, name_ar'),
-    client
-        .from('quotes')
-        .select('id, request_id, current_version_id')
-        .inFilter('request_id', ids),
-    client.from('quote_versions').select('id, quote_id, status, total'),
+    Future.value(quoteRows),
+    quoteIds.isEmpty
+        ? Future.value(const <dynamic>[])
+        : client
+            .from('quote_versions')
+            .select('id, quote_id, status, total')
+            .inFilter('quote_id', quoteIds),
     client.from('order_payments')
         .select('request_id, amount_egp, state')
         .inFilter('request_id', ids),
