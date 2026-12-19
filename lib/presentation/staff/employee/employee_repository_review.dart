@@ -144,6 +144,7 @@ final employeeMaterialsProvider = FutureProvider<List<Map<String, dynamic>>>((re
   final rows = await client
       .from('material_colors')
       .select('id, code, name_ar, manufacturer_id, board_price, price_unit')
+      .eq('is_active', true)
       .order('code').timeout(const Duration(seconds: 20));
   return [for (final r in rows as List) Map<String, dynamic>.from(r as Map)];
 });
