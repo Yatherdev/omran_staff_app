@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -16,6 +19,13 @@ import '../staff_toast.dart';
 // ---------------------------------------------------------------------------
 // P-04/05 تسجيل مرحلة + صور
 // ---------------------------------------------------------------------------
+
+/// الشبكة بس هي اللي بتوقف الكتابة وتستحق الطابور. أي رفض من السيرفر
+/// (صلاحية، بيانات، تكرار) بيظهر للموظف فورًا.
+bool _isOffline(Object e) =>
+    e is SocketException ||
+    e is TimeoutException ||
+    e.runtimeType.toString() == 'ClientException';
 
 class ProductionRecordStageScreen extends ConsumerStatefulWidget {
   const ProductionRecordStageScreen({
@@ -87,7 +97,7 @@ class _ProductionRecordStageScreenState
     } catch (e) {
       // Offline or transport failure → park the job in the local queue
       // (P-12); server-side errors (PostgrestException) surface directly.
-      if (e is! PostgrestException && mounted) {
+      if (_isOffline(e) && mounted) {
         await StaffOfflineQueue.enqueue(
           rpc: 'create_order_stage',
           params: params,
