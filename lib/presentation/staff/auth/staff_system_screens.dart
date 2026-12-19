@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -9,12 +11,42 @@ import '../staff_controls.dart';
 import '../staff_data_display.dart';
 import '../staff_toast.dart';
 
+/// نص شاشة الصيانة من الإعدادات، أو null لو التطبيق شغال عادي.
+final staffMaintenanceProvider = FutureProvider<String?>((ref) async {
+  try {
+    final rows = await Supabase.instance.client
+        .from('app_config')
+        .select('key, value')
+        .inFilter('key', ['maintenance_mode', 'maintenance_message_ar'])
+        .timeout(const Duration(seconds: 10));
+    var down = false;
+    var message = '';
+    for (final row in rows as List) {
+      final m = row as Map;
+      final value = m['value']?.toString().replaceAll('"', '').trim() ?? '';
+      if (m['key'] == 'maintenance_mode') {
+        down = value == 'true' || value == '1';
+      } else if (m['key'] == 'maintenance_message_ar') {
+        message = value;
+      }
+    }
+    if (!down) return null;
+    return message.isEmpty
+        ? 'بنحدّث النظام دلوقتي. جرّب تاني بعد شوية، والشغل المحفوظ مش هيتأثر.'
+        : message;
+  } catch (_) {
+    return null;
+  }
+});
+
 /// M-06 maintenance screen.
-class StaffMaintenanceScreen extends StatelessWidget {
+class StaffMaintenanceScreen extends ConsumerWidget {
   const StaffMaintenanceScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final message = ref.watch(staffMaintenanceProvider).valueOrNull ??
+        'بنحدّث النظام دلوقتي. جرّب تاني بعد شوية، والشغل المحفوظ مش هيتأثر.';
     return StaffScaffold(
       appBar: const StaffAppBar(title: 'الصيانة', onClose: staffNoop),
       body: StaffBody(
@@ -33,7 +65,7 @@ class StaffMaintenanceScreen extends StatelessWidget {
             SizedBox(height: 10),
             Center(
               child: Text(
-                'بنحدّث النظام دلوقتي. جرّب تاني بعد شوية، والشغل المحفوظ مش هيتأثر.',
+                message,
                 textAlign: TextAlign.center,
                 style: TextStyle(
                     fontFamily: 'IBMPlexSansArabic',
@@ -45,14 +77,6 @@ class StaffMaintenanceScreen extends StatelessWidget {
             StaffButton(
               label: 'حدّث الصفحة',
               onPressed: () => context.go('/home'),
-            ),
-            SizedBox(height: 24),
-            Center(
-              child: Text('آخر تحديث ٩:٢٠ · الإصدار ٢٫١',
-                  style: TextStyle(
-                      fontFamily: 'IBMPlexSansArabic',
-                      fontSize: context.sizes.f(11.5),
-                      color: AppColors.staffLabel)),
             ),
           ],
         )],

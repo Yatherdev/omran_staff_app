@@ -211,6 +211,19 @@ Future<bool?> _trySession(Ref ref) async {
   }
 }
 
+/// True when the settings switch the app to maintenance. A failed read
+/// never blocks the staff from working.
+Future<bool> _inMaintenance(Ref ref) async {
+  try {
+    final message = await ref
+        .read(staffMaintenanceProvider.future)
+        .timeout(const Duration(seconds: 6));
+    return message != null;
+  } catch (_) {
+    return false;
+  }
+}
+
 /// GoRouter for the staff app: auth gate on my_app_kind + staff_members.
 final staffRouterProvider = Provider<GoRouter>((ref) {
   final authRepo = ref.watch(authRepositoryProvider);
@@ -236,6 +249,7 @@ final staffRouterProvider = Provider<GoRouter>((ref) {
           loc == '/force-update' ||
           loc == '/gallery';
 
+      if (!publicScreens && await _inMaintenance(ref)) return '/maintenance';
       if (!loggedIn && !onAuth && !publicScreens) return '/auth/login';
       if (loggedIn && onAuth) {
         final session = await _trySession(ref);
