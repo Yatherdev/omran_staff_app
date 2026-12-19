@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 
 import '../../../core/formatters.dart';
 import '../../../core/theme/theme.dart';
+import '../auth/staff_session.dart';
 import '../staff_async.dart';
 import '../staff_controls.dart';
 import '../staff_data_display.dart';
@@ -118,6 +119,9 @@ class _ProductionRecordStageScreenState
 
   @override
   Widget build(BuildContext context) {
+    // نشر المرحلة مفتاحه publish_stage_photos، والقفل fail-closed.
+    final canPublish =
+        staffSessionNow(ref)?.can('publish_stage_photos') ?? false;
     return StaffScaffold(
       appBar: StaffAppBar(
         title: 'تسجيل مرحلة',
@@ -168,11 +172,19 @@ class _ProductionRecordStageScreenState
               'راجع الصور قبل الإرسال · المرحلة والصور هيوصلوا للعميل، والمدير بيوصله إشعار.',
         ),
         const SizedBox(height: 16),
+        if (!canPublish) ...[
+          const StaffNote(
+            text: 'نشر المراحل والصور مش من صلاحياتك — كلّم المدير لو ده شغلك.',
+          ),
+          const SizedBox(height: 8),
+        ],
         StaffButtonRow(children: [
           Expanded(
             child: StaffButton(
               label: 'ابعت المرحلة',
-              onPressed: _busy || _note.text.trim().isEmpty ? null : _submit,
+              onPressed: !canPublish || _busy || _note.text.trim().isEmpty
+                  ? null
+                  : _submit,
             ),
           ),
           const SizedBox(width: 8),
