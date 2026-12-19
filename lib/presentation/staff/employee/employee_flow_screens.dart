@@ -45,18 +45,22 @@ class EmployeeContractScreen extends ConsumerWidget {
           percent: f.depositPercent.toDouble(),
           total: _total,
         );
-        // المقدم اللي لسه متدفعش — لو مفيش عقد، ده اللي واقف في الطريق.
-        final depositDue = c == null
-            ? f.payments
-                .where((p) =>
-                    p['kind'] == 'deposit' &&
-                    p['state'] != 'paid' &&
-                    p['state'] != 'cancelled')
-                .fold<double>(
-                    0,
-                    (sum, p) =>
-                        sum + ((p['amount_egp'] as num?)?.toDouble() ?? 0))
-            : 0.0;
+        // المطلوب ناقص المدفوع، ولو مفيش صف مقدم خالص يبقى لسه مستني.
+        final depositRows = [
+          for (final p in f.payments)
+            if (p['kind'] == 'deposit') p,
+        ];
+        final depositCancelled = depositRows.isNotEmpty &&
+            depositRows.every((p) => p['state'] == 'cancelled');
+        final depositPaid = depositRows
+            .where((p) => p['state'] == 'paid')
+            .fold<double>(
+                0, (s, p) => s + ((p['amount_egp'] as num?)?.toDouble() ?? 0));
+        final depositRequired = depositRows.isEmpty
+            ? _deposit
+            : depositRows.fold<double>(
+                0, (s, p) => s + ((p['amount_egp'] as num?)?.toDouble() ?? 0));
+        final depositDue = c == null ? depositRequired - depositPaid : 0.0;
         return [
           if (c == null)
               StaffCard(
@@ -65,15 +69,27 @@ class EmployeeContractScreen extends ConsumerWidget {
                   children: [
                     if (depositDue > 0) ...[
                       // العقد مش بيتعمل غير بعد ما المقدم يتسجل.
-                      const StaffNote(
-                        text: 'مستني دفع المقدم — العقد بيتعمل بعد ما '
-                            'الدفعة الأولى تتسجل مدفوعة.',
+                      StaffNote(
+                        text: depositCancelled
+                            ? 'المقدم ملغي — رجّعه من الدفعات الأول، '
+                                'وبعده العقد بيتعمل.'
+                            : (depositRows.isEmpty
+                                ? 'مفيش دفعة مقدم على الطلب لسه — '
+                                    'لازم تتولد من اعتماد العرض الأول.'
+                                : 'مستني دفع المقدم — العقد بيتعمل بعد ما '
+                                    'الدفعة الأولى تتسجل مدفوعة.'),
                         kind: StaffNoteKind.amber,
                       ),
                       const SizedBox(height: 8),
                       StaffKeyValueCard(rows: [
                         StaffKeyValue(
                             label: 'المقدم المطلوب',
+                            value: staffMoneyAr(depositRequired)),
+                        StaffKeyValue(
+                            label: 'المدفوع',
+                            value: staffMoneyAr(depositPaid)),
+                        StaffKeyValue(
+                            label: 'الباقي من المقدم',
                             value: staffMoneyAr(depositDue)),
                       ]),
                       const SizedBox(height: 8),

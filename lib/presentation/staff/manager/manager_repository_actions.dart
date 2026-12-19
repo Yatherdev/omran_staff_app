@@ -96,17 +96,6 @@ Future<void> managerInsertRefund({
       }).timeout(const Duration(seconds: 20));
 }
 
-/// يعلّم دفعة كمدفوعة («staff_mark_payment_paid»).
-Future<void> staffMarkPaymentPaid({
-  required String paymentId,
-  required String method,
-}) {
-  return Supabase.instance.client.rpc('staff_mark_payment_paid', params: {
-    'p_payment_id': paymentId,
-    'p_method': method,
-  });
-}
-
 /// يأكّد أو يلغي حجز («staff_confirm_booking»).
 Future<void> staffConfirmBooking({
   required String bookingId,

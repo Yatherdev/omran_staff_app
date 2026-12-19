@@ -162,9 +162,21 @@ class EmployeeDeliveryScreen extends ConsumerWidget {
               ),
             ],
             const SizedBox(height: 24),
+            if (detail?.warrantyMonths != null &&
+                (detail!.warrantyMonths! < 6 || detail.warrantyMonths! > 60)) ...[
+              const StaffNote(
+                text: 'مدة الضمان لازم تكون من ٦ شهور لـ٥ سنين — '
+                    'ظبّطها في العرض الأول قبل تسجيل التسليم.',
+                kind: StaffNoteKind.amber,
+              ),
+              const SizedBox(height: 8),
+            ],
             StaffButton(
               label: 'سجّل التسليم',
-              onPressed: () async {
+              onPressed: detail?.warrantyMonths != null &&
+                      (detail!.warrantyMonths! < 6 || detail.warrantyMonths! > 60)
+                  ? null
+                  : () async {
                 try {
                   await staffRecordDelivery(
                     orderId,

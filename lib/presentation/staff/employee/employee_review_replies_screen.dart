@@ -51,11 +51,16 @@ class StaffReviewReplies {
     required this.notes,
     required this.round,
     required this.reviewedAt,
+    required this.isReviewer,
   });
 
   final List<StaffReviewNote> notes;
   final int round;
   final String? reviewedAt;
+
+  /// اللي فاتح الشاشة هو اللي كتب المراجعة؟ الردود متاحة له بس، فأي شاشة
+  /// لغيره متقولش «مفيش رد» وهي مش شايفة الردود.
+  final bool isReviewer;
 
   int get withReply => notes.where((n) => n.hasReply).length;
   int get newReplies => notes.where((n) => n.isNew).length;
@@ -86,12 +91,16 @@ final staffReviewRepliesProvider =
       .limit(1)
       .timeout(wait);
   if ((reviews as List).isEmpty) {
-    return const StaffReviewReplies(notes: [], round: 0, reviewedAt: null);
+    return const StaffReviewReplies(
+        notes: [], round: 0, reviewedAt: null, isReviewer: false);
   }
   final review = reviews.first as Map;
   final round = (review['round'] as num?)?.toInt() ?? 1;
   final reviewedAt = review['reviewed_at']?.toString();
   final reviewId = review['id'] as String;
+  final reviewerId = review['reviewer_id']?.toString();
+  final me = Supabase.instance.client.auth.currentUser?.id;
+  final isReviewer = reviewerId != null && me != null && reviewerId == me;
 
   final notes = await client
       .from('order_review_notes')
@@ -101,7 +110,10 @@ final staffReviewRepliesProvider =
       .timeout(wait);
   if ((notes as List).isEmpty) {
     return StaffReviewReplies(
-        notes: const [], round: round, reviewedAt: reviewedAt);
+        notes: const [],
+        round: round,
+        reviewedAt: reviewedAt,
+        isReviewer: isReviewer);
   }
 
   final noteIds = [for (final n in notes) (n as Map)['id'] as String];
@@ -110,11 +122,14 @@ final staffReviewRepliesProvider =
       if ((n as Map)['room_id'] != null) n['room_id'] as String,
   ];
 
-  final replies = await client
-      .from('order_review_note_replies')
-      .select('note_id, body_ar, state, sent_at, staff_seen_at')
-      .inFilter('note_id', noteIds)
-      .timeout(wait);
+  // لو مش صاحب المراجعة، السياسة مش هترجع ردود — مش هنعتبر ده «مفيش رد».
+  final replies = isReviewer
+      ? await client
+          .from('order_review_note_replies')
+          .select('note_id, body_ar, state, sent_at, staff_seen_at')
+          .inFilter('note_id', noteIds)
+          .timeout(wait)
+      : const <dynamic>[];
 
   // اسم الأوضة من تصنيفها؛ أعمدة request_rooms المسموحة للستاف بتكفي.
   final roomName = <String, String>{};
@@ -140,6 +155,7 @@ final staffReviewRepliesProvider =
   return StaffReviewReplies(
     round: round,
     reviewedAt: reviewedAt,
+    isReviewer: isReviewer,
     notes: [
       for (final n in notes)
         () {
@@ -187,7 +203,16 @@ class StaffReviewRepliesScreen extends ConsumerWidget {
         }
         final rooms = m.byRoom;
         return [
-          StaffKpiStrip(items: [
+          if (!m.isReviewer) ...[
+            const StaffNote(
+              text: 'الردود دي متاحة للفني اللي كتب المراجعة بس. '
+                  'لو محتاج تشوف رد العميل، كلّم الفني صاحب المراجعة.',
+              kind: StaffNoteKind.amber,
+            ),
+            const SizedBox(height: 12),
+          ],
+          if (m.isReviewer)
+            StaffKpiStrip(items: [
             StaffKpi(
                 label: 'ملاحظات',
                 value: formatNumberAr(m.notes.length)),
@@ -225,14 +250,18 @@ class StaffReviewRepliesScreen extends ConsumerWidget {
                                 style: StaffText.of(context).cardBody),
                           ),
                           StaffStatusChip(
-                            label: n.isNew
-                                ? 'جديد'
-                                : (n.hasReply ? 'عليه رد' : 'مفيش رد'),
-                            tone: n.isNew
-                                ? StaffChipTone.accent
-                                : (n.hasReply
-                                    ? StaffChipTone.green
-                                    : StaffChipTone.amber),
+                            label: !m.isReviewer
+                                ? 'متاح للفني'
+                                : n.isNew
+                                    ? 'جديد'
+                                    : (n.hasReply ? 'عليه رد' : 'مفيش رد'),
+                            tone: !m.isReviewer
+                                ? StaffChipTone.neutral
+                                : n.isNew
+                                    ? StaffChipTone.accent
+                                    : (n.hasReply
+                                        ? StaffChipTone.green
+                                        : StaffChipTone.amber),
                           ),
                         ],
                       ),
@@ -259,7 +288,10 @@ class StaffReviewRepliesScreen extends ConsumerWidget {
                           ),
                         ],
                       ] else
-                        Text('العميل ماردش على الملاحظة دي لحد دلوقتي.',
+                        Text(
+                            m.isReviewer
+                                ? 'العميل ماردش على الملاحظة دي لحد دلوقتي.'
+                                : 'الردود بتظهر للفني اللي كتب المراجعة.',
                             style: StaffText.of(context).cardKey),
                     ],
                   ),

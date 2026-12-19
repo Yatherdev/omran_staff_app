@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'staff_feedback.dart';
 import 'staff_scaffold.dart';
+import 'staff_toast.dart';
 
 /// Shared async-state wrapper — kills the ~70 copies of the
 /// `value.when(loading/error/data)` → StaffScaffold boilerplate.
@@ -91,7 +92,8 @@ class StaffAsyncScaffold<T> extends StatelessWidget {
       error: (e, _) => scaffold(
         StaffBody(children: [
           StaffErrorState(
-            message: errorMessage,
+            // رسالة الخريطة العربية، مش «حصل خطأ» ثابت.
+            message: staffErrorMessage(e),
             onRetry: onRetry ?? staffNoop,
           ),
         ]),
@@ -141,7 +143,7 @@ class StaffAsyncBody<T> extends StatelessWidget {
       ),
       error: (e, _) => StaffBody(children: [
         StaffErrorState(
-          message: errorMessage,
+          message: staffErrorMessage(e),
           onRetry: onRetry ?? staffNoop,
         ),
       ]),
