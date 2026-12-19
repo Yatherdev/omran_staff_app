@@ -103,7 +103,7 @@ class EmployeeVerificationScreen extends ConsumerWidget {
                     if (v.createdAt != null) ...[
                       const SizedBox(height: 4),
                       Text(
-                        'منذ ${v.createdAt!.toLocal().toString().substring(0, 16)}',
+                        'منذ ${formatDateAr(v.createdAt!.toIso8601String())} · ${formatTimeAr(v.createdAt!.toIso8601String())}',
                         style: StaffText.of(context).timelineTime,
                       ),
                     ],
