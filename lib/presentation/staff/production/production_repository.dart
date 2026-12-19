@@ -148,8 +148,14 @@ final productionOrderProvider =
     client.from('quote_items')
         .select('id, title, qty, unit, unit_price')
         .eq('version_id',
-            (await client.from('quotes').select('current_version_id')
-                    .eq('request_id', id).maybeSingle())?['current_version_id'] ?? ''),
+            (await client
+                    .from('quotes')
+                    .select('current_version_id')
+                    .eq('request_id', id)
+                    .order('created_at', ascending: false)
+                    .limit(1)
+                    .maybeSingle())?['current_version_id'] ??
+                ''),
     client.from('request_photos').select('id').eq('request_id', id),
     client.from('order_stages')
         .select('id, stage_key, happened_on, note_ar, created_by, created_at')

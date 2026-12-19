@@ -97,7 +97,7 @@ class EmployeeVerificationScreen extends ConsumerWidget {
                     const SizedBox(height: 6),
                     Text(
                       'طلبها: ${v.requestedBy} · إصدار ${v.versionNo} · '
-                      '${formatEgpAr(v.total)} ج.م',
+                      '${formatEgpAr(v.total)}',
                       style: StaffText.of(context).cardBody,
                     ),
                     if (v.createdAt != null) ...[

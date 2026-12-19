@@ -275,7 +275,14 @@ final managerOrderProvider =
         req['category_id'] ?? ''),
     client.from('quotes').select('id, current_version_id').eq('request_id', id),
     client.from('quote_versions').select('id, status, total, valid_until')
-        .eq('quote_id', (await client.from('quotes').select('id').eq('request_id', id).maybeSingle())?['id'] ?? ''),
+        .eq('quote_id', (await client
+                .from('quotes')
+                .select('id')
+                .eq('request_id', id)
+                .order('created_at', ascending: false)
+                .limit(1)
+                .maybeSingle())?['id'] ??
+            ''),
     client.from('order_payments')
         .select('id, request_id, kind, amount_egp, method, state, paid_at')
         .inFilter('request_id', ids),
