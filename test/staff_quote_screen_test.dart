@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:omran_staff/core/theme/theme.dart';
+import 'package:omran_staff/core/formatters.dart';
+import 'package:omran_staff/presentation/staff/employee/employee_quote_builder_screens.dart';
 import 'package:omran_staff/presentation/staff/employee/employee_quote_editor_screens.dart';
 import 'package:omran_staff/presentation/staff/employee/employee_repository.dart';
 
@@ -69,6 +71,54 @@ void main() {
 
       expect(find.textContaining('من غير سعر'), findsWidgets);
       expect(find.text('سعر ناقص'), findsOneWidget);
+    });
+  });
+
+  group('صلاحية العرض', () {
+    test('تاريخ الداتابيز بيتكتب سنة-شهر-يوم', () {
+      expect(isoDateOnly(DateTime(2027, 1, 5)), '2027-01-05');
+      expect(isoDateOnly(DateTime(2027, 12, 31)), '2027-12-31');
+    });
+
+    testWidgets('المحرر بيعرض «صالح حتى» بالتاريخ المحفوظ', (tester) async {
+      final draft = QuoteDraftData(
+        quoteId: 'q1',
+        roomName: 'الصالة',
+        versionId: 'v1',
+        status: 'draft',
+        offerNumber: 'OF-1',
+        items: const [],
+        materials: const [],
+        paymentTerms: '٤٠ / ٦٠',
+        warrantyTerms: '٥ سنوات',
+        executionPeriod: '٤٥ يوم',
+        exclusions: '',
+        pricingConfidence: 'confirmed',
+        depositPercent: 40,
+        validUntil: '2027-01-15',
+        total: 0,
+      );
+      await tester.pumpWidget(ProviderScope(
+        overrides: [
+          quoteDraftProvider('q1').overrideWith((ref) async => draft),
+        ],
+        child: MaterialApp(
+          theme: buildStaffTheme(
+              const Sizes(width: 412, height: 2400, scale: 1, textScale: 1)),
+          home: const MediaQuery(
+            data: MediaQueryData(size: Size(412, 2400)),
+            child: Directionality(
+              textDirection: TextDirection.rtl,
+              child: EmployeeQuoteBuilderScreen(orderId: 'o1', quoteId: 'q1'),
+            ),
+          ),
+        ),
+      ));
+      await tester.pumpAndSettle();
+
+      expect(find.text('صالح حتى'), findsOneWidget);
+      expect(find.text('2027-01-15'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
   });
 }

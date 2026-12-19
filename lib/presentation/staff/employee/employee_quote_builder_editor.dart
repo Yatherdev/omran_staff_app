@@ -18,6 +18,7 @@ class _QuoteEditorState extends ConsumerState<_QuoteEditor> {
   final _payments = TextEditingController();
   final _exclusions = TextEditingController();
   final _deposit = TextEditingController();
+  final _validUntil = TextEditingController();
 
   String? _confidence;
   String _roomName = '';
@@ -49,6 +50,7 @@ class _QuoteEditorState extends ConsumerState<_QuoteEditor> {
     _payments.dispose();
     _exclusions.dispose();
     _deposit.dispose();
+    _validUntil.dispose();
     super.dispose();
   }
 
@@ -67,6 +69,7 @@ class _QuoteEditorState extends ConsumerState<_QuoteEditor> {
         _payments.text = d.paymentTerms;
         _exclusions.text = d.exclusions;
         _deposit.text = d.depositPercent == null ? '' : '${d.depositPercent}';
+        _validUntil.text = d.validUntil;
         for (final i in _items) {
           i.dispose();
         }
@@ -175,6 +178,8 @@ class _QuoteEditorState extends ConsumerState<_QuoteEditor> {
             const SizedBox(height: 8),
             _textField(_deposit, 'نسبة المقدم ٪', 'اتركها فاضية لنسبة الإعدادات',
                 number: true),
+            const SizedBox(height: 8),
+            _validUntilField(),
             const SizedBox(height: 16),
             const StaffSectionHeader(title: 'نوع التسعير'),
             const SizedBox(height: 8),
@@ -253,6 +258,37 @@ class _QuoteEditorState extends ConsumerState<_QuoteEditor> {
     );
   }
 
+  /// «صالح حتى» — التاريخ اللي العرض بيقف عنده، بيتحفظ على نسخة العرض.
+  Widget _validUntilField() {
+    final v = _validUntil.text.trim();
+    return TextField(
+      controller: _validUntil,
+      readOnly: true,
+      enabled: _editable,
+      onTap: _editable ? _pickValidUntil : null,
+      style: StaffText.of(context).cardBody,
+      decoration: InputDecoration(
+        labelText: 'صالح حتى',
+        hintText: 'اختار تاريخ',
+        suffixText: v.isEmpty ? null : formatDateArOr(v),
+      ),
+    );
+  }
+
+  Future<void> _pickValidUntil() async {
+    final now = DateTime.now();
+    final current = DateTime.tryParse(_validUntil.text.trim());
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: current ?? now.add(const Duration(days: 14)),
+      firstDate: now,
+      lastDate: now.add(const Duration(days: 365)),
+    );
+    if (picked != null) {
+      setState(() => _validUntil.text = isoDateOnly(picked));
+    }
+  }
+
   List<Map<String, dynamic>> _itemsPayload() => [
         for (final i in _items)
           if (i.title.text.trim().isNotEmpty)
@@ -294,6 +330,8 @@ class _QuoteEditorState extends ConsumerState<_QuoteEditor> {
         exclusions: _exclusions.text.trim(),
         pricingConfidence: _confidence,
         depositPercent: int.tryParse(_deposit.text.trim()),
+        validUntil:
+            _validUntil.text.trim().isEmpty ? null : _validUntil.text.trim(),
       );
 
       if (send) {

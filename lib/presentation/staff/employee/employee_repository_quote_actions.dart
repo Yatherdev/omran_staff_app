@@ -33,6 +33,7 @@ Future<String> staffSaveQuote({
   required String exclusions,
   String? pricingConfidence,
   int? depositPercent,
+  String? validUntil,
 }) async {
   final versionId = await Supabase.instance.client
       .rpc<dynamic>('staff_save_quote', params: {
@@ -47,6 +48,7 @@ Future<String> staffSaveQuote({
         'p_exclusions': exclusions,
         'p_pricing_confidence': pricingConfidence,
         'p_deposit_percent': depositPercent,
+        'p_valid_until': validUntil,
       })
       .timeout(const Duration(seconds: 25));
   return versionId as String;

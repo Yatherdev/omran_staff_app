@@ -69,6 +69,7 @@ class QuoteDraftData {
     required this.exclusions,
     required this.pricingConfidence,
     required this.depositPercent,
+    required this.validUntil,
     required this.total,
   });
 
@@ -85,6 +86,9 @@ class QuoteDraftData {
   final String exclusions;
   final String? pricingConfidence;
   final int? depositPercent;
+
+  /// `quote_versions.valid_until` بصيغة `yyyy-mm-dd`، فاضي لو مش متحدد.
+  final String validUntil;
   final double total;
 
   bool get isEditable => versionId == null || status == 'draft';
@@ -216,7 +220,7 @@ final quoteDraftProvider =
         .from('quote_versions')
         .select('id, status, offer_number, total, payment_terms, '
             'warranty_terms, execution_period, exclusions_ar, '
-            'pricing_confidence, deposit_percent')
+            'pricing_confidence, deposit_percent, valid_until')
         .eq('id', versionId)
         .maybeSingle()
         .timeout(const Duration(seconds: 20));
@@ -273,6 +277,7 @@ final quoteDraftProvider =
     exclusions: v?['exclusions_ar'] as String? ?? '',
     pricingConfidence: v?['pricing_confidence'] as String?,
     depositPercent: (v?['deposit_percent'] as num?)?.toInt(),
+    validUntil: v?['valid_until']?.toString() ?? '',
     total: (v?['total'] as num?)?.toDouble() ?? 0,
   );
 });

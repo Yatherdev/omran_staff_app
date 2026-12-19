@@ -42,6 +42,12 @@ String formatTimeAr(String? iso) {
 
 String formatCountAr(num? n) => n == null ? '' : _arDigits('$n');
 
+/// تاريخ من غير وقت بصيغة الداتابيز `yyyy-mm-dd`.
+String isoDateOnly(DateTime d) =>
+    '${d.year.toString().padLeft(4, '0')}-'
+    '${d.month.toString().padLeft(2, '0')}-'
+    '${d.day.toString().padLeft(2, '0')}';
+
 /// Western digits + thousands separator + ج.م
 String formatEgp(num? amount) {
   if (amount == null) return '';
