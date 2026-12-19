@@ -11,9 +11,11 @@ Future<void> adminCreateStaff({
   required String fullName,
   required String role,
   String? employeeCode,
+  String? username,
 }) {
   return Supabase.instance.client
       .rpc('admin_create_staff', params: {
+        'p_username': username,
         'p_email': email,
         'p_password': password,
         'p_full_name': fullName,
@@ -32,10 +34,12 @@ Future<void> adminUpdateStaff({
   required String employeeCode,
   String? phone,
   List<String>? roles,
+  String? username,
 }) {
   return Supabase.instance.client
       .rpc('admin_update_staff', params: {
         'p_profile_id': profileId,
+        'p_username': username,
         'p_full_name': fullName,
         'p_email': email,
         'p_password': password,

@@ -27,6 +27,7 @@ class ManagerCreateStaffScreen extends ConsumerStatefulWidget {
 class _ManagerCreateStaffScreenState
     extends ConsumerState<ManagerCreateStaffScreen> {
   final _name = TextEditingController();
+  final _username = TextEditingController();
   final _email = TextEditingController();
   final _password = TextEditingController();
   final _code = TextEditingController();
@@ -47,6 +48,7 @@ class _ManagerCreateStaffScreenState
   @override
   void dispose() {
     _name.dispose();
+    _username.dispose();
     _email.dispose();
     _password.dispose();
     _code.dispose();
@@ -54,10 +56,16 @@ class _ManagerCreateStaffScreenState
   }
 
   Future<void> _create() async {
+    final username = _username.text.trim().toLowerCase();
     if (_name.text.trim().isEmpty ||
-        _email.text.trim().isEmpty ||
+        username.isEmpty ||
         _password.text.length < 8) {
-      staffToast(context, 'الاسم والبريد وكلمة سر (٨+) لازمين',
+      staffToast(context, 'الاسم واسم المستخدم وكلمة سر (٨+) لازمين',
+          kind: StaffToastKind.error);
+      return;
+    }
+    if (!staffUsernameValid(username)) {
+      staffToast(context, 'اسم المستخدم: حروف إنجليزي وأرقام و . _ - من ٣ لـ٣٢',
           kind: StaffToastKind.error);
       return;
     }
@@ -67,6 +75,7 @@ class _ManagerCreateStaffScreenState
       // replaces the undeployed create-staff edge function.
       await adminCreateStaff(
             email: _email.text.trim(),
+            username: username,
             password: _password.text,
             fullName: _name.text.trim(),
             role: _role,
@@ -79,7 +88,7 @@ class _ManagerCreateStaffScreenState
         Navigator.of(context).pop();
       }
     } catch (e) {
-      if (mounted) staffToastError(context, e);
+      if (mounted) _staffAccountError(context, e);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -102,6 +111,13 @@ class _ManagerCreateStaffScreenState
               TextField(
                 controller: _name,
                 decoration: const InputDecoration(hintText: 'الاسم بالكامل'),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: _username,
+                decoration: const InputDecoration(
+                  hintText: 'اسم المستخدم · اللي بيدخل بيه',
+                ),
               ),
               const SizedBox(height: 8),
               TextField(
@@ -157,7 +173,7 @@ class _ManagerCreateStaffScreenState
         const SizedBox(height: 8),
         const StaffNote(
           text:
-              'الحساب بيتعمل مؤكد على طول (مش محتاج تفعيل) · الموظف بيسجل دخول بنفس بريده وكلمة السر.',
+              'الحساب بيتعمل مؤكد على طول (مش محتاج تفعيل) · الموظف بيسجل دخول باسم المستخدم وكلمة السر.',
         ),
         const SizedBox(height: 16),
         StaffButtonRow(children: [
@@ -198,6 +214,7 @@ class ManagerStaffDetailScreen extends ConsumerStatefulWidget {
 class _ManagerStaffDetailScreenState
     extends ConsumerState<ManagerStaffDetailScreen> {
   final _name = TextEditingController();
+  final _username = TextEditingController();
   final _email = TextEditingController();
   final _password = TextEditingController();
   final _phone = TextEditingController();
@@ -223,6 +240,7 @@ class _ManagerStaffDetailScreenState
   @override
   void dispose() {
     _name.dispose();
+    _username.dispose();
     _email.dispose();
     _password.dispose();
     _phone.dispose();
@@ -234,6 +252,7 @@ class _ManagerStaffDetailScreenState
     if (_loaded) return;
     _loaded = true;
     _name.text = m['name']?.toString() ?? '';
+    _username.text = m['username']?.toString() ?? '';
     _email.text = m['email']?.toString() ?? '';
     _phone.text = m['phone']?.toString() ?? '';
     _code.text = m['employee_code']?.toString() ?? '';
@@ -277,9 +296,17 @@ class _ManagerStaffDetailScreenState
             !_roles.containsAll(_originalRoles);
     setState(() => _saving = true);
     try {
+      final username = _username.text.trim().toLowerCase();
+      if (username.isNotEmpty && !staffUsernameValid(username)) {
+        staffToast(context, 'اسم المستخدم: حروف إنجليزي وأرقام و . _ - من ٣ لـ٣٢',
+            kind: StaffToastKind.error);
+        setState(() => _saving = false);
+        return;
+      }
       await adminUpdateStaff(
             profileId: widget.profileId,
             fullName: _name.text.trim(),
+            username: username,
             email: _email.text.trim().isEmpty
                 ? null
                 : _email.text.trim(),
@@ -295,7 +322,7 @@ class _ManagerStaffDetailScreenState
         setState(() => _editing = false);
       }
     } catch (e) {
-      if (mounted) staffToastError(context, e);
+      if (mounted) _staffAccountError(context, e);
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -335,6 +362,9 @@ class _ManagerStaffDetailScreenState
               rows: [
                 StaffKeyValue(
                     label: 'الاسم', value: m['name']?.toString() ?? '—'),
+                StaffKeyValue(
+                    label: 'اسم المستخدم',
+                    value: m['username']?.toString() ?? '—'),
                 StaffKeyValue(
                     label: 'البريد',
                     value: m['email']?.toString() ?? '—'),
@@ -391,6 +421,13 @@ class _ManagerStaffDetailScreenState
                     controller: _name,
                     decoration:
                         const InputDecoration(hintText: 'الاسم بالكامل'),
+                  ),
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: _username,
+                    decoration: const InputDecoration(
+                      hintText: 'اسم المستخدم · سيبها فاضية لو مش عايز تغيّرها',
+                    ),
                   ),
                   const SizedBox(height: 8),
                   TextField(
@@ -600,4 +637,28 @@ class _ResetRequestBlock extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// اسم المستخدم: حروف إنجليزي وأرقام و . _ - من ٣ لـ٣٢ — نفس قيد القاعدة.
+bool staffUsernameValid(String v) =>
+    RegExp(r'^[a-z0-9._-]{3,32}$').hasMatch(v.trim().toLowerCase());
+
+/// أخطاء حساب الموظف: التكرار والصيغة ليهم كلام أوضح من الرسالة العامة.
+void _staffAccountError(BuildContext context, Object e) {
+  if (e.runtimeType.toString() == 'PostgrestException') {
+    final dyn = e as dynamic;
+    final code = (dyn.code ?? '').toString();
+    final msg = (dyn.message ?? '').toString().toLowerCase();
+    if (code == '23505' || (msg.contains('username') && msg.contains('exist'))) {
+      staffToast(context, 'اسم المستخدم أو البريد محجوز — جرّب غيره',
+          kind: StaffToastKind.error);
+      return;
+    }
+    if (code == '22023') {
+      staffToast(context, 'اسم المستخدم: حروف إنجليزي وأرقام و . _ - من ٣ لـ٣٢',
+          kind: StaffToastKind.error);
+      return;
+    }
+  }
+  staffToastError(context, e);
 }

@@ -47,7 +47,7 @@ final managerStaffProvider =
   final client = Supabase.instance.client;
   final rows = await client
       .from('staff_members')
-      .select('profile_id, is_active, employee_code, created_at')
+      .select('profile_id, is_active, employee_code, username, created_at')
       .order('created_at').timeout(const Duration(seconds: 20));
   final members = [for (final r in rows as List) Map<String, dynamic>.from(r as Map)];
   final profIds = [for (final m in members) m['profile_id'] as String];

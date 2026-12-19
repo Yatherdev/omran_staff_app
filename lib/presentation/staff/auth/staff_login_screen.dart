@@ -24,7 +24,7 @@ class StaffLoginScreen extends ConsumerStatefulWidget {
 }
 
 class _StaffLoginScreenState extends ConsumerState<StaffLoginScreen> {
-  final _email = TextEditingController();
+  final _identifier = TextEditingController();
   final _password = TextEditingController();
   bool _busy = false;
   String? _error;
@@ -67,14 +67,16 @@ class _StaffLoginScreenState extends ConsumerState<StaffLoginScreen> {
   /// «نسيت الرقم السري؟» — RPC بتسجّل الطلب من غير جلسة وبترجّع
   /// نفس الرد دايماً عشان محدش يعرف مين موظف ومين لأ.
   Future<void> _requestReset() async {
-    final email = _email.text.trim();
-    if (email.isEmpty) {
-      staffToast(context, 'اكتب بريدك الوظيفي الأول',
+    final identifier = _identifier.text.trim();
+    if (identifier.isEmpty) {
+      staffToast(context, 'اكتب اسم المستخدم الأول',
           kind: StaffToastKind.error);
       return;
     }
     try {
-      await requestPasswordResetByEmail(email);
+      final email =
+          await ref.read(authRepositoryProvider).staffLoginEmailFor(identifier);
+      if (email != null) await requestPasswordResetByEmail(email);
       if (mounted) {
         staffToast(
           context,
@@ -92,7 +94,7 @@ class _StaffLoginScreenState extends ConsumerState<StaffLoginScreen> {
 
   @override
   void dispose() {
-    _email.dispose();
+    _identifier.dispose();
     _password.dispose();
     super.dispose();
   }
@@ -103,9 +105,24 @@ class _StaffLoginScreenState extends ConsumerState<StaffLoginScreen> {
       _error = null;
     });
     try {
-      await ref
-          .read(authRepositoryProvider)
-          .signInWithEmail(_email.text.trim(), _password.text)
+      final auth = ref.read(authRepositoryProvider);
+      final email = await auth
+          .staffLoginEmailFor(_identifier.text)
+          .timeout(const Duration(seconds: 20));
+      if (email == null) {
+        // نفس الرسالة للاسم المش موجود وللحساب الموقوف: مفيش تفريق.
+        if (mounted) {
+          const msg = 'اسم المستخدم أو كلمة السر غلط';
+          setState(() {
+            _error = msg;
+            _busy = false;
+          });
+          staffToast(context, msg, kind: StaffToastKind.error);
+        }
+        return;
+      }
+      await auth
+          .signInWithEmail(email, _password.text)
           .timeout(const Duration(seconds: 20));
       // Gate check: the provider auto-rebuilds on the auth change, but
       // an invalidate mid-flight can orphan the .future — retry once,
@@ -156,7 +173,7 @@ class _StaffLoginScreenState extends ConsumerState<StaffLoginScreen> {
               ? 'السيرفر مش بيرد — جرّب بعد شوية'
               : 'مفيش اتصال بالإنترنت — اتأكد من الشبكة وجرّب تاني')
           : raw.contains('invalid login') || raw.contains('invalid_credentials')
-              ? 'البريد أو كلمة المرور غلط'
+              ? 'اسم المستخدم أو كلمة السر غلط'
               : raw.contains('email not confirmed')
                   ? 'الإيميل مش متأكد — كلّم المدير'
                   : 'حصل خطأ في الدخول — جرّب تاني';
@@ -191,16 +208,15 @@ class _StaffLoginScreenState extends ConsumerState<StaffLoginScreen> {
             if (!_customerRejected) ...[
               const SizedBox(height: 8),
               Text(
-                'ع عمران · تطبيق الموظفين\nادخل ببريدك الوظيفي',
+                'ع عمران · تطبيق الموظفين\nادخل باسم المستخدم اللي المدير ادّاه لك',
                 style: StaffText.of(context).cardBody.copyWith(color: AppColors.heading),
               ),
               const SizedBox(height: 24),
               StaffAuthCard(
                 children: [
                   StaffAuthField(
-                    label: 'البريد الوظيفي',
-                    controller: _email,
-                    keyboardType: TextInputType.emailAddress,
+                    label: 'اسم المستخدم',
+                    controller: _identifier,
                   ),
                   const SizedBox(height: 12),
                   StaffAuthField(
@@ -276,9 +292,8 @@ class _StaffLoginScreenState extends ConsumerState<StaffLoginScreen> {
                   ],
                   const SizedBox(height: 16),
                   StaffAuthField(
-                    label: 'البريد الوظيفي',
-                    controller: _email,
-                    keyboardType: TextInputType.emailAddress,
+                    label: 'اسم المستخدم',
+                    controller: _identifier,
                   ),
                   const SizedBox(height: 12),
                   StaffAuthField(

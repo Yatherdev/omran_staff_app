@@ -27,6 +27,22 @@ class AuthRepository {
   Future<AuthResponse> signInWithEmail(String email, String password) =>
       _client.auth.signInWithPassword(email: email, password: password);
 
+  /// اللي الموظف بيكتبه في خانة الدخول → الإيميل اللي الحساب متسجل بيه.
+  ///
+  /// فيه `@` يعني إيميل (المالك والحسابات القديمة) وبنرجّعه زي ما هو. غير كده
+  /// بنسأل `staff_login_email`، وهي بترجّع null للاسم المش موجود **وللحساب
+  /// الموقوف** بنفس الرد، فالشاشة بتقول رسالة واحدة في الحالتين.
+  Future<String?> staffLoginEmailFor(String identifier) async {
+    final value = identifier.trim();
+    if (value.isEmpty) return null;
+    if (value.contains('@')) return value;
+    final res = await _client
+        .rpc<dynamic>('staff_login_email', params: {'p_username': value})
+        .timeout(const Duration(seconds: 20));
+    final email = (res?.toString() ?? '').trim();
+    return email.isEmpty ? null : email;
+  }
+
   /// Deep link the email confirmation redirects back into the app.
   /// Must be whitelisted in Supabase -> Authentication -> URL Configuration.
   static const String emailRedirectTo = 'omran://auth-callback';
