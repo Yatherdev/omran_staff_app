@@ -379,7 +379,7 @@ class _ProductionRemakeScreenState
         final recorded = [
           for (final def in defs)
             if (stageByKey.containsKey((def as Map)['key']))
-              (def as Map)['key'] as String
+              (def)['key'] as String
         ];
         return [
           const StaffNote(

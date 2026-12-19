@@ -169,7 +169,7 @@ final managerQuoteMarginsProvider =
       .timeout(wait);
   final versionOf = {
     for (final q in quotes as List)
-      (q as Map)['id'] as String: (q as Map)['current_version_id'] as String,
+      (q as Map)['id'] as String: (q)['current_version_id'] as String,
   };
   final out = <String, double?>{for (final id in versionOf.keys) id: null};
   if (versionOf.isEmpty) return out;
@@ -189,7 +189,7 @@ final managerQuoteMarginsProvider =
   final costOf = {
     for (final c in costs as List)
       (c as Map)['item_id'] as String:
-          ((c as Map)['unit_cost'] as num?)?.toDouble() ?? 0,
+          ((c)['unit_cost'] as num?)?.toDouble() ?? 0,
   };
 
   final sellByVersion = <String, double>{};
@@ -352,7 +352,7 @@ final managerWorkingHoursProvider =
     for (final r in rows as List)
       {
         ...Map<String, dynamic>.from(r as Map),
-        'day_ar': days[((r as Map)['weekday'] as num?)?.toInt() ?? 0 % 7],
+        'day_ar': days[((r)['weekday'] as num?)?.toInt() ?? 0 % 7],
       }
   ];
 });

@@ -97,7 +97,7 @@ final employeeOrdersProvider = FutureProvider<List<EmployeeOrder>>((ref) async {
       .select('id, customer_id')
       .inFilter('id', ids).timeout(const Duration(seconds: 20));
   final custOf = {
-    for (final r in custRows as List) (r as Map)['id']: (r as Map)['customer_id'],
+    for (final r in custRows as List) (r as Map)['id']: (r)['customer_id'],
   };
   final custIds = [
     for (final c in custOf.values)
@@ -173,10 +173,10 @@ final employeeOrdersProvider = FutureProvider<List<EmployeeOrder>>((ref) async {
   final deliveryByReq = {
     for (final c in results[5] as List)
       (c as Map)['request_id'] as String:
-          DateTime.tryParse('${(c as Map)['delivery_date']}'),
+          DateTime.tryParse('${(c)['delivery_date']}'),
   };
   final convByReq = {
-    for (final c in results[6] as List) (c as Map)['request_id']: (c as Map)['id'],
+    for (final c in results[6] as List) (c as Map)['request_id']: (c)['id'],
   };
   final lastMsgByConv = <String, Map<String, dynamic>>{};
   for (final mm in msgRows) {
@@ -185,7 +185,7 @@ final employeeOrdersProvider = FutureProvider<List<EmployeeOrder>>((ref) async {
   final stageByReq = <String, String>{};
   final stageNames = {
     for (final d in results[8] as List)
-      (d as Map)['key']: (d as Map)['name_ar'],
+      (d as Map)['key']: (d)['name_ar'],
   };
   for (final s in results[7] as List) {
     final m = s as Map;
@@ -201,9 +201,9 @@ final employeeOrdersProvider = FutureProvider<List<EmployeeOrder>>((ref) async {
     final m = r as Map<String, dynamic>;
     final id = m['id'] as String;
     final custId = custOf[id];
-    final cust = custId == null ? null : profiles[custId] as Map?;
+    final cust = custId == null ? null : profiles[custId];
     final catId = m['category_id'];
-    final cat = catId == null ? null : cats[catId] as Map?;
+    final cat = catId == null ? null : cats[catId];
     final q = quoteByRequest[id];
     final total = (q?['total'] as num?)?.toDouble() ?? 0;
     final due = deliveryByReq[id];
@@ -489,7 +489,7 @@ final employeeOrderDetailProvider =
       for (final d in defs as List)
         (
           names[(d as Map)['key']] as String? ?? '',
-          done.contains((d as Map)['key']) ? 'done' : 'pending',
+          done.contains((d)['key']) ? 'done' : 'pending',
         ),
     ],
   );

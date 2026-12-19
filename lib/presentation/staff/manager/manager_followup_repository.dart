@@ -100,7 +100,7 @@ final managerBookingsProvider =
           .from('profiles')
           .select('id, full_name, phone')
           .inFilter('id', custIds).timeout(const Duration(seconds: 20));
-  final nameOf = {for (final p in profiles as List) (p as Map)['id']: p};
+  final nameOf = {for (final p in profiles) (p as Map)['id']: p};
   final reqIds = [
     for (final b in bookings)
       if (b['request_id'] != null) b['request_id'] as String
@@ -111,13 +111,13 @@ final managerBookingsProvider =
           .from('requests')
           .select('id, order_number')
           .inFilter('id', reqIds).timeout(const Duration(seconds: 20));
-  final numOf = {for (final r in reqs as List) (r as Map)['id']: r['order_number']};
+  final numOf = {for (final r in reqs) (r as Map)['id']: r['order_number']};
   return [
     for (final b in bookings)
       {
         ...b,
-        'customer_name': (nameOf[b['customer_id']] as Map?)?['full_name'],
-        'phone': (nameOf[b['customer_id']] as Map?)?['phone'],
+        'customer_name': (nameOf[b['customer_id']])?['full_name'],
+        'phone': (nameOf[b['customer_id']])?['phone'],
         'order_number': numOf[b['request_id']],
       }
   ];
@@ -148,8 +148,8 @@ final managerConversationsProvider =
         ? Future.value(<dynamic>[])
         : client.from('profiles').select('id, full_name').inFilter('id', custIds),
   ]);
-  final numOf = {for (final r in results[0] as List) (r as Map)['id']: r['order_number']};
-  final nameOf = {for (final p in results[1] as List) (p as Map)['id']: p['full_name']};
+  final numOf = {for (final r in results[0]) (r as Map)['id']: r['order_number']};
+  final nameOf = {for (final p in results[1]) (p as Map)['id']: p['full_name']};
   return [
     for (final c in list)
       {
@@ -191,10 +191,10 @@ final managerDeliveriesProvider =
             .select('request_id, amount_egp, state')
             .inFilter('request_id', reqIds),
   ]);
-  final numOf = {for (final r in results[0] as List) (r as Map)['id']: r['order_number']};
-  final nameOf = {for (final p in results[1] as List) (p as Map)['id']: p['full_name']};
+  final numOf = {for (final r in results[0]) (r as Map)['id']: r['order_number']};
+  final nameOf = {for (final p in results[1]) (p as Map)['id']: p['full_name']};
   final paidOf = <String, double>{};
-  for (final p in results[2] as List) {
+  for (final p in results[2]) {
     final m = p as Map;
     if (m['state'] == 'paid') {
       paidOf[m['request_id'] as String] =
