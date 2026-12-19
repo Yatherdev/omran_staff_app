@@ -1,0 +1,31 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  flutter:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # النسخة مثبتة عمدًا: analyze ونتايج التست بيتغيروا مع كل نسخة Flutter،
+      # والبوابة لازم تكون قابلة للتكرار. 3.50.3 هي النسخة اللي اتشغّلت
+      # عليها البوابة دي آخر مرة (Dart 3.9+، وpubspec بيطلب ^3.9.2).
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.3
+          channel: stable
+          cache: true
+      - name: Install dependencies
+        run: flutter pub get
+      # مفيش خطوة build هنا عن قصد: بناء الـrelease محتاج keystore وAndroid SDK،
+      # والبوابة دي وظيفتها تمنع كود غلط مش تنتج حزمة.
+      # الريبو فيه ١٠٧ ملاحظة قديمة (١٧ warning و٩٠ info: material deprecated
+      # وcasts في كود قديم) وصفر أخطاء. الخطوة بتفشل على الأخطاء بس، وإلا
+      # البوابة هتفضل حمرا على دين قديم مش على كود جديد.
+      - name: Analyze
+        run: flutter analyze --no-fatal-warnings --no-fatal-infos
+      - name: Test
+        run: flutter test
