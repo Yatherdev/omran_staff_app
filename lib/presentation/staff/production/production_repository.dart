@@ -161,7 +161,6 @@ final productionOrderProvider =
         .select('id, stage_key, happened_on, note_ar, created_by, created_at')
         .eq('request_id', id)
         .order('created_at'),
-    client.from('order_stage_photos').select('id, stage_id, storage_path'),
     client.from('production_stage_defs').select('key, name_ar, position').order('position'),
     client.from('order_contracts')
         .select('contract_number, delivery_date, total_egp, deposit_egp, balance_egp, signed_at')
@@ -181,8 +180,21 @@ final productionOrderProvider =
   final catList = results[0] as List? ?? const [];
   final cat = catList.isEmpty ? null : catList.first;
   final stages = results[3] as List;
-  final photos = results[4] as List;
-  final defs = results[5] as List;
+  final stageIds = [
+    for (final s in stages)
+      if ((s as Map)['id'] != null) (s as Map)['id'] as String,
+  ];
+  final photos = stageIds.isEmpty
+      ? const <Map<String, dynamic>>[]
+      : [
+          for (final p in await client
+              .from('order_stage_photos')
+              .select('id, stage_id, storage_path')
+              .inFilter('stage_id', stageIds)
+              .timeout(const Duration(seconds: 20)) as List)
+            Map<String, dynamic>.from(p as Map),
+        ];
+  final defs = results[4] as List;
   final stageNames = {
     for (final d in defs) (d as Map)['key']: d['name_ar']
   };
@@ -198,10 +210,10 @@ final productionOrderProvider =
     });
   }
   final stageByKey = {for (final s in stages) (s as Map)['stage_key']: s};
-  final paid = (results[7] as List)
+  final paid = (results[6] as List)
       .where((p) => (p as Map)['state'] == 'paid')
       .fold<double>(0, (s, p) => s + ((p['amount_egp'] as num?)?.toDouble() ?? 0));
-  final meList = results[9] as List? ?? const [];
+  final meList = results[8] as List? ?? const [];
   final me = meList.isEmpty ? null : meList.first;
 
   final profile = req['profiles'] as Map<String, dynamic>?;
@@ -219,10 +231,10 @@ final productionOrderProvider =
     'stage_by_key': stageByKey,
     'photo_count_by_stage': photoCountByStage,
     'stage_photos': stagePhotos,
-    'contract': results[6],
-    'payments': results[7],
+    'contract': results[5],
+    'payments': results[6],
     'paid': paid,
-    'delivery': results[8],
+    'delivery': results[7],
     'me': me?['full_name'],
   };
 });

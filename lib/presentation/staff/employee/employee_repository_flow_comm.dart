@@ -27,13 +27,12 @@ final orderFlowProvider =
   final results = await Future.wait<dynamic>([
     client.from('order_contracts').select().eq('request_id', orderId).maybeSingle(),
     client.from('order_payments').select().eq('request_id', orderId),
-    client.from('payment_proofs').select().order('created_at', ascending: false),
     client.from('deliveries').select().eq('request_id', orderId).maybeSingle(),
     client.from('app_config').select('value').eq('key', 'payment_deposit_percent').maybeSingle(),
   ]);
   var deposit = 40;
   try {
-    final v = results[4];
+    final v = results[3];
     if (v is Map && v['value'] != null) {
       deposit = int.tryParse(v['value'].toString().replaceAll('"', '')) ?? 40;
     }
@@ -56,7 +55,7 @@ final orderFlowProvider =
     contract: results[0] as Map<String, dynamic>?,
     payments: [for (final p in results[1] as List) Map<String, dynamic>.from(p as Map)],
     proofs: proofs,
-    delivery: results[3] as Map<String, dynamic>?,
+    delivery: results[2] as Map<String, dynamic>?,
     depositPercent: deposit,
   );
 });
