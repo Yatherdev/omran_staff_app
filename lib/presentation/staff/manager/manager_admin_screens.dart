@@ -264,7 +264,7 @@ class ManagerAuditScreen extends ConsumerWidget {
               rows: [
                 for (final l in list)
                   [
-                    staffCellText(context, l['created_at']?.toString() ?? '—'),
+                    staffCellText(context, formatDateArOr(l['created_at']?.toString())),
                     staffCellText(context, 
                         '${l['actor_name'] ?? 'النظام'} · ${l['action'] ?? ''}'),
                     staffCellText(context, l['table_name']?.toString() ?? '—'),

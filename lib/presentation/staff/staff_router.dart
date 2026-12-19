@@ -216,7 +216,7 @@ Future<bool?> _trySession(Ref ref) async {
 Future<bool> _inMaintenance(Ref ref) async {
   try {
     final message = await ref
-        .read(staffMaintenanceProvider.future)
+        .refresh(staffMaintenanceProvider.future)
         .timeout(const Duration(seconds: 6));
     return message != null;
   } catch (_) {
@@ -326,7 +326,7 @@ class _EmployeeMoreHub extends StatelessWidget {
         StaffHubItem(
           label: 'الحجوزات',
           subtitle: 'المعاينات والقياسات المستنية تأكيد',
-          screen: const ManagerBookingsScreen(),
+          screen: const ManagerBookingsScreen(readOnly: false),
         ),
         StaffHubItem(
           label: 'المحادثات',

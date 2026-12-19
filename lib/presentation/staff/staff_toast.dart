@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:ui';
 
+import 'package:http/http.dart' as http;
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart'
     show AuthException, FunctionException, FunctionsHttpException;
@@ -52,7 +53,7 @@ String staffErrorMessage(Object error) {
   if (error is SocketException ||
       error is HandshakeException ||
       error is TlsException ||
-      error.runtimeType.toString() == 'ClientException') {
+      error is http.ClientException) {
     return 'مفيش اتصال بالإنترنت — اتأكد من الشبكة وحاول تاني';
   }
   // PostgrestException comes from the transitive postgrest package —

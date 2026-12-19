@@ -169,30 +169,34 @@ final employeeOrderUnitsProvider =
   }
   final contract = rows[6] as Map<String, dynamic>?;
 
-  // عرض السعر الحالي: الإجمالي + بنود كل وحدة.
-  final quote = await client
+  // عرض لكل وحدة: الإجمالي مجموع نسخ كل العروض، والبنود لكل الوحدات.
+  final quoteRows = await client
       .from('quotes')
       .select('current_version_id')
       .eq('request_id', orderId)
-      .order('created_at', ascending: false)
-      .limit(1)
-      .maybeSingle()
       .timeout(const Duration(seconds: 20));
+  final versionIds = [
+    for (final q in quoteRows as List)
+      if ((q as Map)['current_version_id'] != null)
+        (q as Map)['current_version_id'] as String,
+  ];
   double? quoteTotal;
   final priceByRoom = <String, double>{};
-  final versionId = quote?['current_version_id'] as String?;
-  if (versionId != null) {
-    final version = await client
+  if (versionIds.isNotEmpty) {
+    final versions = await client
         .from('quote_versions')
         .select('total')
-        .eq('id', versionId)
-        .maybeSingle()
+        .inFilter('id', versionIds)
         .timeout(const Duration(seconds: 20));
-    quoteTotal = (version?['total'] as num?)?.toDouble();
+    var sum = 0.0;
+    for (final v in versions as List) {
+      sum += ((v as Map)['total'] as num?)?.toDouble() ?? 0;
+    }
+    quoteTotal = sum > 0 ? sum : null;
     final items = await client
         .from('quote_items')
         .select('room_id, line_total')
-        .eq('version_id', versionId)
+        .inFilter('version_id', versionIds)
         .timeout(const Duration(seconds: 20));
     for (final item in items as List) {
       final line = item as Map;

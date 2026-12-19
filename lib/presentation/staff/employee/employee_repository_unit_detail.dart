@@ -194,18 +194,22 @@ final employeeUnitProvider =
   final status = req['status'] as String? ?? '';
   double? unitTotal;
   if (_quoteAgreed(status)) {
-    final quote = await client
+    final quoteRows = await client
         .from('quotes')
         .select('current_version_id')
         .eq('request_id', unitRef.orderId)
-        .maybeSingle()
+        .order('created_at')
         .timeout(wait);
-    final versionId = quote?['current_version_id'] as String?;
-    if (versionId != null) {
+    final versionIds = [
+      for (final q in quoteRows as List)
+        if ((q as Map)['current_version_id'] != null)
+          (q as Map)['current_version_id'] as String,
+    ];
+    if (versionIds.isNotEmpty) {
       final itemRows = await client
           .from('quote_items')
           .select('room_id, line_total')
-          .eq('version_id', versionId)
+          .inFilter('version_id', versionIds)
           .timeout(wait);
       var sum = 0.0;
       for (final row in itemRows as List) {

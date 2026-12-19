@@ -40,6 +40,9 @@ class StaffOfflineQueue {
     required String label,
   }) async {
     final jobs = await _read();
+    // نفس العملية بنفس المدخلات مش بتتكرر في الطابور.
+    final key = jsonEncode(params);
+    jobs.removeWhere((j) => j['rpc'] == rpc && jsonEncode(j['params']) == key);
     jobs.add({
       'rpc': rpc,
       'params': params,
@@ -55,7 +58,20 @@ class StaffOfflineQueue {
 
   /// Replay every pending job. Returns (succeeded, failed).
   /// Failed jobs stay in the queue; successful ones are removed.
+  static bool _flushing = false;
+
   static Future<(int, int)> flush() async {
+    // مفيش تشغيل متزامن مرتين للطابور، عشان مايحصلش تكرار.
+    if (_flushing) return (0, 0);
+    _flushing = true;
+    try {
+      return await _drain();
+    } finally {
+      _flushing = false;
+    }
+  }
+
+  static Future<(int, int)> _drain() async {
     final jobs = await _read();
     if (jobs.isEmpty) return (0, 0);
     final client = Supabase.instance.client;

@@ -269,19 +269,25 @@ final managerOrderProvider =
       .single().timeout(const Duration(seconds: 20));
 
   final ids = [id];
-  final results = await Future.wait([
+  // الطلب ممكن يكون فيه عرض لكل أوضة.
+  final quoteRows = await client
+      .from('quotes')
+      .select('id, current_version_id')
+      .eq('request_id', id)
+      .timeout(const Duration(seconds: 20));
+  final quoteIds = [
+    for (final q in quoteRows as List) (q as Map)['id'] as String,
+  ];
+  final results = await Future.wait<dynamic>([
     client.from('categories').select('id, name_ar').eq('id',
         req['category_id'] ?? ''),
-    client.from('quotes').select('id, current_version_id').eq('request_id', id),
-    client.from('quote_versions').select('id, status, total, valid_until')
-        .eq('quote_id', (await client
-                .from('quotes')
-                .select('id')
-                .eq('request_id', id)
-                .order('created_at', ascending: false)
-                .limit(1)
-                .maybeSingle())?['id'] ??
-            ''),
+    Future.value(quoteRows),
+    quoteIds.isEmpty
+        ? Future.value(const <dynamic>[])
+        : client
+            .from('quote_versions')
+            .select('id, status, total, valid_until')
+            .inFilter('quote_id', quoteIds),
     client.from('order_payments')
         .select('id, request_id, kind, amount_egp, method, state, paid_at')
         .inFilter('request_id', ids),
@@ -330,6 +336,14 @@ final managerOrderProvider =
   final curVer = versions.firstWhere(
       (v) => (v as Map)['id'] == quote?['current_version_id'],
       orElse: () => const {});
+  // إجمالي الطلب = مجموع نسخ العروض الحالية لكل الأوض.
+  var quoteTotal = 0.0;
+  for (final q in quoteList) {
+    final v = versions.firstWhere(
+        (x) => (x as Map)['id'] == (q as Map)['current_version_id'],
+        orElse: () => const {});
+    quoteTotal += (v['total'] as num?)?.toDouble() ?? 0;
+  }
   final paid = (results[3] as List)
       .where((p) => (p as Map)['state'] == 'paid')
       .fold<double>(0, (s, p) => s + ((p['amount_egp'] as num?)?.toDouble() ?? 0));
@@ -357,6 +371,7 @@ final managerOrderProvider =
     'quote': quote,
     'version': curVer,
     'versions': versions,
+    'quote_total': quoteTotal,
     'paid': paid,
     'payments': results[3],
     'photos': photos,

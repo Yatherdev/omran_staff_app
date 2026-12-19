@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/formatters.dart';
 import '../../../core/theme/theme.dart';
 import '../staff_async.dart';
 import '../staff_controls.dart';
 import '../staff_data_display.dart';
 import '../staff_feedback.dart';
 import '../staff_labels.dart';
+import '../staff_toast.dart';
 import 'manager_followup_repository.dart';
 import 'manager_repository.dart';
 
@@ -15,8 +17,15 @@ import 'manager_repository.dart';
 // ---------------------------------------------------------------------------
 
 class ManagerBookingsScreen extends ConsumerStatefulWidget {
-  const ManagerBookingsScreen({super.key, this.calendar = false});
+  const ManagerBookingsScreen({
+    super.key,
+    this.calendar = false,
+    this.readOnly = true,
+  });
   final bool calendar;
+
+  /// المدير بيقرا بس؛ الموظف هو اللي بيأكد ويلغي.
+  final bool readOnly;
 
   @override
   ConsumerState<ManagerBookingsScreen> createState() =>
@@ -97,7 +106,7 @@ class _ManagerBookingsScreenState
               rows: [
                 for (final b in list)
                   [
-                    staffCellText(context, b['scheduled_at']?.toString() ?? '—'),
+                    staffCellText(context, formatDateArOr(b['scheduled_at']?.toString())),
                     staffCellName(context, 
                         '${bookingKindAr(b['kind']?.toString())} · ${b['customer_name'] ?? ''}',
                         secondary: b['order_number']?.toString()),
@@ -107,6 +116,7 @@ class _ManagerBookingsScreenState
               onRowTap: (i) => Navigator.of(context).push(
                 MaterialPageRoute(
                   builder: (_) => ManagerBookingDetailScreen(
+                    readOnly: widget.readOnly,
                       bookingId: list[i]['id'].toString()),
                 ),
               ),
@@ -238,7 +248,13 @@ class _ManagerBookingsScreenState
 
 /// M-39 حجز · التفاصيل
 class ManagerBookingDetailScreen extends ConsumerWidget {
-  const ManagerBookingDetailScreen({super.key, required this.bookingId});
+  const ManagerBookingDetailScreen({
+    super.key,
+    required this.bookingId,
+    this.readOnly = true,
+  });
+
+  final bool readOnly;
   final String bookingId;
 
   @override
@@ -250,7 +266,7 @@ class ManagerBookingDetailScreen extends ConsumerWidget {
     return StaffAsyncScaffold<List<Map<String, dynamic>>>(
       value: bookings,
       title: 'حجز · التفاصيل',
-      subtitle: b0['scheduled_at']?.toString() ?? '',
+      subtitle: formatDateAr(b0['scheduled_at']?.toString()),
       loadingRows: 3,
       children: (list) {
         final b = list.firstWhere((x) => x['id'] == bookingId,
@@ -271,7 +287,8 @@ class ManagerBookingDetailScreen extends ConsumerWidget {
                     value:
                         '${b['customer_name'] ?? ''} · ${b['phone'] ?? ''}'),
                 StaffKeyValue(
-                    label: 'الموعد', value: b['scheduled_at']?.toString() ?? '—'),
+                    label: 'الموعد',
+                    value: formatDateArOr(b['scheduled_at']?.toString())),
                 StaffKeyValue(
                     label: 'الحالة',
                     value: bookingStatusAr(
@@ -281,9 +298,43 @@ class ManagerBookingDetailScreen extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: 16),
-            const StaffNote(
-              text: 'تأكيد الحجوزات وإلغاؤها من شاشة الموظف · هنا للعرض بس.',
-            ),
+            if (readOnly)
+              const StaffNote(
+                text: 'تأكيد الحجوزات وإلغاؤها من شاشة الموظف · هنا للعرض بس.',
+              )
+            else if (b['status'] == 'requested')
+              StaffButton(
+                label: 'تأكيد الحجز',
+                onPressed: () async {
+                  try {
+                    await staffConfirmBooking(
+                        bookingId: bookingId, confirm: true);
+                    ref.invalidate(managerBookingsProvider);
+                  } catch (e) {
+                    if (context.mounted) {
+                      staffToast(context, 'فشل: ${staffErrorMessage(e)}',
+                          kind: StaffToastKind.error);
+                    }
+                  }
+                },
+              )
+            else if (b['status'] == 'confirmed')
+              StaffButton(
+                label: 'ألغِ الحجز',
+                kind: StaffButtonKind.destructive,
+                onPressed: () async {
+                  try {
+                    await staffConfirmBooking(
+                        bookingId: bookingId, confirm: false);
+                    ref.invalidate(managerBookingsProvider);
+                  } catch (e) {
+                    if (context.mounted) {
+                      staffToast(context, 'فشل: ${staffErrorMessage(e)}',
+                          kind: StaffToastKind.error);
+                    }
+                  }
+                },
+              ),
         ];
       },
     );

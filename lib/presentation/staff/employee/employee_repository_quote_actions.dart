@@ -189,3 +189,14 @@ Future<void> staffRecordDelivery(String requestId, {int? warrantyMonths}) {
     'p_warranty_months': warrantyMonths,
   });
 }
+
+/// يسجّل دفعة مدفوعة كاش في الشركة («staff_mark_payment_paid»).
+Future<void> staffMarkPaymentPaid({
+  required String paymentId,
+  required String method,
+}) {
+  return Supabase.instance.client.rpc('staff_mark_payment_paid', params: {
+    'p_payment_id': paymentId,
+    'p_method': method,
+  }).timeout(const Duration(seconds: 20));
+}

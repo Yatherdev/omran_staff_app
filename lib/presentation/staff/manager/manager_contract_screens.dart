@@ -103,10 +103,10 @@ class ManagerContractScreen extends ConsumerWidget {
       children: (m) {
         final c = m['contract'] as Map?;
         final o = m['order'] as Map;
-        final v = m['version'] as Map? ?? const {};
-        final total = (v['total'] as num?)?.toDouble() ??
-            ((c?['total_egp'] as num?)?.toDouble() ?? 0);
-        final deposit = total * 0.4;
+        final total = (c?['total_egp'] as num?)?.toDouble() ??
+            ((m['quote_total'] as num?)?.toDouble() ?? 0);
+        final deposit = (c?['deposit_egp'] as num?)?.toDouble() ??
+            total * 0.4;
         final warranty =
             (o['warranty_months'] as num?)?.toInt() ??
                 (c?['warranty_months'] as num?)?.toInt();
@@ -129,7 +129,7 @@ class ManagerContractScreen extends ConsumerWidget {
                         : '—'),
                 StaffKeyValue(
                     label: 'موعد التسليم',
-                    value: c?['delivery_date']?.toString() ?? '—'),
+                    value: formatDateArOr(c?['delivery_date']?.toString())),
               ],
             ),
             const SizedBox(height: 12),
@@ -217,7 +217,7 @@ class ManagerContractScreen extends ConsumerWidget {
                                     : '—'),
                             StaffSheetKV(
                                 key: 'التسليم',
-                                value: c?['delivery_date']?.toString() ?? '—'),
+                                value: formatDateArOr(c?['delivery_date']?.toString())),
                             StaffSheetKV(
                                 key: 'الضمان',
                                 value: warranty == null
