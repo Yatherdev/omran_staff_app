@@ -374,199 +374,224 @@ class EmployeeQuotePreviewScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final q = ref.watch(employeeQuoteProvider(orderId));
+    final doc = ref.watch(staffQuoteDocProvider(orderId));
+    final draft = ref.watch(employeeQuoteProvider(orderId)).valueOrNull;
     final d = ref.watch(employeeOrderDetailProvider(orderId)).valueOrNull;
     final o = d?.order;
-    return StaffAsyncScaffold<QuoteDraft>(
-      value: q,
+    return StaffAsyncScaffold<Map<String, dynamic>>(
+      value: doc,
       title: 'عرض السعر قبل الإرسال',
       loadingRows: 5,
       onClose: staffClose(context),
-      subtitleOf: (draft) => o?.orderNumber ?? '',
-      children: (draft) {
-        final total = draft.items.fold<double>(
-            0,
-            (s, i) =>
-                s +
-                ((i['qty'] as num?)?.toDouble() ?? 1) *
-                    ((i['unit_price'] as num?)?.toDouble() ?? 0));
-        // المقدم من العرض نفسه لو مسجّل، وإلا حساب النسبة.
-        final deposit =
-            draft.depositEgp ?? total * draft.depositPercent / 100;
-        final remaining = total - deposit;
-        final warrantyLabel = draft.warrantyMonths == null
-            ? '—'
-            : warrantyMonthsAr(draft.warrantyMonths!);
+      subtitleOf: (m) => (m['offer_number']?.toString().isNotEmpty ?? false)
+          ? m['offer_number'].toString()
+          : (o?.orderNumber ?? ''),
+      children: (m) {
+        final items = (m['items'] as List? ?? const []);
+        final materials = (m['materials'] as List? ?? const []);
+        final company = (m['company'] as Map?) ?? const {};
+        final confidence = switch (m['pricing_confidence']?.toString()) {
+          'confirmed' => 'تسعير مؤكد',
+          'estimate' => 'تسعير تقديري',
+          _ => '—',
+        };
+        String text(String key) {
+          final v = m[key]?.toString().trim() ?? '';
+          return v.isEmpty ? '—' : v;
+        }
+
+        double? numOf(String key) => (m[key] as num?)?.toDouble();
+        String dateOf(String key) =>
+            formatDateArOr(text(key) == '—' ? null : text(key));
+
         return [
           StaffKeyValueCard(
-              title: '',
-              rows: [
-                StaffKeyValue(
-                    label: 'الإجمالي',
-                    value: '${formatEgpAr(total)}',
-                    bold: true),
-                StaffKeyValue(
-                  label: 'المقدمة',
-                  value: draft.depositEgp != null
-                      ? '${formatEgpAr(deposit)} · ٪${draft.depositPercent}'
-                      : '${formatEgpAr(deposit)} · ٪${draft.depositPercent} من الإعدادات',
-                ),
-                StaffKeyValue(
-                    label: 'الباقي',
-                    value: '${formatEgpAr(remaining)} · عند التسليم'),
-                StaffKeyValue(label: 'الضمان', value: warrantyLabel),
-              ],
-            ),
-            const SizedBox(height: 16),
-            StaffTable(
-              columns: const [
-                StaffTableColumn(header: 'البند', flex: 3),
-                StaffTableColumn(header: 'الكمية', flex: 1),
-                StaffTableColumn(header: 'السعر', flex: 1),
-                StaffTableColumn(header: 'الإجمالي', flex: 1),
-              ],
-              rows: [
-                for (final i in draft.items)
-                  [
-                    Text(i['title'] as String? ?? '',
-                        style: StaffText.of(context).tableBody),
-                    Text('${i['qty'] ?? 1}', style: StaffText.of(context).tableBody),
-                    StaffLtrText(
-                        formatEgpAr(
-                            (i['unit_price'] as num?)?.toDouble() ?? 0),
-                        style: StaffText.of(context).tableAmount),
-                    StaffLtrText(
-                        formatEgpAr(
-                            ((i['qty'] as num?)?.toDouble() ?? 1) *
-                                ((i['unit_price'] as num?)?.toDouble() ?? 0)),
-                        style: StaffText.of(context).tableAmount),
-                  ],
-              ],
-            ),
+            title: 'العرض',
+            rows: [
+              StaffKeyValue(label: 'رقم العرض', value: text('offer_number')),
+              StaffKeyValue(label: 'الأوضة', value: text('room_name')),
+              StaffKeyValue(label: 'العميل', value: text('client_name')),
+              StaffKeyValue(label: 'التليفون', value: text('client_phone')),
+              StaffKeyValue(label: 'العنوان', value: text('address')),
+              StaffKeyValue(label: 'اتعمل في', value: dateOf('issued_at')),
+              StaffKeyValue(label: 'صالح لحد', value: dateOf('valid_until')),
+              StaffKeyValue(label: 'الحالة', value: text('version_status')),
+            ],
+          ),
+          const SizedBox(height: 8),
+          StaffTable(
+            columns: const [
+              StaffTableColumn(header: 'البند', flex: 3),
+              StaffTableColumn(header: 'الكمية', flex: 1),
+              StaffTableColumn(header: 'الوحدة', flex: 1),
+              StaffTableColumn(header: 'الإجمالي', flex: 1),
+            ],
+            rows: [
+              for (final i in items)
+                [
+                  Text(
+                    [
+                      (i as Map)['title']?.toString() ?? '',
+                      if ((i['basis_line']?.toString() ?? '').isNotEmpty)
+                        i['basis_line'].toString(),
+                    ].join(' · '),
+                    style: StaffText.of(context).tableBody,
+                  ),
+                  Text('${i['quantity'] ?? ''}',
+                      style: StaffText.of(context).tableBody),
+                  Text(i['unit']?.toString() ?? '—',
+                      style: StaffText.of(context).tableBody),
+                  StaffLtrText(
+                      formatEgpAr((i['line_total'] as num?)?.toDouble()),
+                      style: StaffText.of(context).tableAmount),
+                ],
+            ],
+          ),
+          if (materials.isNotEmpty) ...[
             const SizedBox(height: 8),
-            const StaffNote(text: 'عرض سعر مسودة'),
-            if (draft.items.any((i) => (i['id'] as String?) != null)) ...[
-              const SizedBox(height: 16),
-              const StaffSectionHeader(title: 'فحص البنود'),
-              const SizedBox(height: 8),
-              for (final i in draft.items)
-                if ((i['id'] as String?) != null)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: StaffCard(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(i['title'] as String? ?? '',
-                              style: StaffText.of(context).cardTitle),
-                          const SizedBox(height: 4),
-                          Text(
-                            'الإتاحة: ${_availabilityAr(i['availability_status'] as String?)}'
-                            ' · الجدوى: ${_feasibilityAr(i['feasibility_status'] as String?)}',
-                            style: StaffText.of(context).cardKey,
+            StaffKeyValueCard(
+              title: 'الخامات',
+              rows: [
+                for (final mat in materials)
+                  StaffKeyValue(
+                    label: (mat as Map)['code']?.toString() ?? '',
+                    value: '${mat['name'] ?? ''} · ${mat['kind'] ?? ''}',
+                  ),
+              ],
+            ),
+          ],
+          const SizedBox(height: 8),
+          StaffKeyValueCard(
+            title: 'الإجماليات',
+            rows: [
+              StaffKeyValue(
+                  label: 'البنود', value: formatEgpAr(numOf('subtotal'))),
+              StaffKeyValue(
+                  label: 'النقل', value: formatEgpAr(numOf('transport'))),
+              StaffKeyValue(
+                  label: 'التركيب', value: formatEgpAr(numOf('installation'))),
+              StaffKeyValue(
+                  label: 'الإجمالي',
+                  value: formatEgpAr(numOf('total')),
+                  bold: true),
+              StaffKeyValue(
+                label: 'المقدم',
+                value: numOf('deposit_egp') == null
+                    ? '—'
+                    : '${formatEgpAr(numOf('deposit_egp'))}${m['deposit_percent'] != null ? ' · ٪${m['deposit_percent']}' : ''}',
+              ),
+              StaffKeyValue(
+                  label: 'الباقي', value: formatEgpAr(numOf('balance_egp'))),
+              if (numOf('pay_first_egp') != null)
+                StaffKeyValue(
+                  label: 'الدفعات',
+                  value:
+                      '${formatEgpAr(numOf('pay_first_egp'))} / ${formatEgpAr(numOf('pay_making_egp'))} / ${formatEgpAr(numOf('pay_delivery_egp'))}',
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          StaffKeyValueCard(
+            title: 'الشروط',
+            rows: [
+              StaffKeyValue(
+                  label: 'مدة التنفيذ', value: text('execution_period')),
+              StaffKeyValue(label: 'الضمان', value: text('warranty_terms')),
+              StaffKeyValue(label: 'الدفع', value: text('terms_ar')),
+              StaffKeyValue(label: 'غير مشمول', value: text('exclusions')),
+              StaffKeyValue(label: 'الضريبة', value: text('vat_note')),
+              StaffKeyValue(label: 'درجة التسعير', value: confidence),
+            ],
+          ),
+          if (company.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            StaffKeyValueCard(
+              title: 'الشركة',
+              rows: [
+                StaffKeyValue(
+                    label: 'الاسم', value: company['name']?.toString() ?? '—'),
+                StaffKeyValue(
+                    label: 'العنوان',
+                    value: company['address']?.toString() ?? '—'),
+                StaffKeyValue(
+                    label: 'التليفونات',
+                    value:
+                        '${company['phone1'] ?? ''} · ${company['phone2'] ?? ''}'),
+              ],
+            ),
+          ],
+          const SizedBox(height: 8),
+          const StaffNote(
+            text:
+                'ده نفس مستند العرض اللي العميل بيقراه بالحرف — نفس الدالة ونفس الحقول.',
+          ),
+          if (draft != null &&
+              draft.items.any((i) => (i['id'] as String?) != null)) ...[
+            const SizedBox(height: 16),
+            const StaffSectionHeader(title: 'فحص البنود · للستاف'),
+            const SizedBox(height: 8),
+            for (final i in draft.items)
+              if ((i['id'] as String?) != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: StaffCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(i['title'] as String? ?? '',
+                            style: StaffText.of(context).cardTitle),
+                        const SizedBox(height: 4),
+                        Text(
+                          'الإتاحة: ${_availabilityAr(i['availability_status'] as String?)}'
+                          ' · الجدوى: ${_feasibilityAr(i['feasibility_status'] as String?)}',
+                          style: StaffText.of(context).cardKey,
+                        ),
+                        const SizedBox(height: 8),
+                        StaffButtonRow(children: [
+                          Expanded(
+                            child: StaffButton(
+                              label: 'متاح',
+                              kind: StaffButtonKind.secondary,
+                              onPressed: () => _setCheck(context, ref,
+                                  i['id'] as String, 'availability',
+                                  'available_in_stock'),
+                            ),
                           ),
-                          const SizedBox(height: 8),
-                          StaffButtonRow(children: [
-                            Expanded(
-                              child: StaffButton(
-                                label: 'متاح',
-                                kind: StaffButtonKind.secondary,
-                                onPressed: () => _setCheck(
-                                  context,
-                                  ref,
-                                  i['id'] as String,
-                                  'availability',
-                                  'available_in_stock',
-                                ),
-                              ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: StaffButton(
+                              label: 'مش متاح',
+                              kind: StaffButtonKind.tertiary,
+                              onPressed: () => _setCheck(context, ref,
+                                  i['id'] as String, 'availability', 'unavailable'),
                             ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: StaffButton(
-                                label: 'مش متاح',
-                                kind: StaffButtonKind.tertiary,
-                                onPressed: () => _setCheck(
-                                  context,
-                                  ref,
-                                  i['id'] as String,
-                                  'availability',
-                                  'unavailable',
-                                ),
-                              ),
+                          ),
+                        ]),
+                        const SizedBox(height: 8),
+                        StaffButtonRow(children: [
+                          Expanded(
+                            child: StaffButton(
+                              label: 'ممكن تنفيذه',
+                              kind: StaffButtonKind.secondary,
+                              onPressed: () => _setCheck(context, ref,
+                                  i['id'] as String, 'feasibility', 'feasible'),
                             ),
-                          ]),
-                          const SizedBox(height: 8),
-                          StaffButtonRow(children: [
-                            Expanded(
-                              child: StaffButton(
-                                label: 'ممكن تنفيذه',
-                                kind: StaffButtonKind.secondary,
-                                onPressed: () => _setCheck(
-                                  context,
-                                  ref,
-                                  i['id'] as String,
-                                  'feasibility',
-                                  'feasible',
-                                ),
-                              ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: StaffButton(
+                              label: 'مش ممكن',
+                              kind: StaffButtonKind.tertiary,
+                              onPressed: () => _setCheck(context, ref,
+                                  i['id'] as String, 'feasibility', 'not_feasible'),
                             ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: StaffButton(
-                                label: 'مش ممكن',
-                                kind: StaffButtonKind.tertiary,
-                                onPressed: () => _setCheck(
-                                  context,
-                                  ref,
-                                  i['id'] as String,
-                                  'feasibility',
-                                  'not_feasible_current_capabilities',
-                                ),
-                              ),
-                            ),
-                          ]),
-                        ],
-                      ),
+                          ),
+                        ]),
+                      ],
                     ),
                   ),
-            ],
-            const SizedBox(height: 24),
-            StaffButton(
-              label: 'ابعت للعميل',
-              onPressed: draft.versionId == null
-                  ? null
-                  : () async {
-                      try {
-                        await staffSendQuote(draft.versionId!);
-                        ref.invalidate(employeeQuoteProvider(orderId));
-                        ref.invalidate(employeeOrderDetailProvider(orderId));
-                        ref.invalidate(employeeOrdersProvider);
-                        if (context.mounted) {
-                          Navigator.of(context).pushReplacement(
-                              MaterialPageRoute(
-                                  builder: (_) => EmployeeQuoteSentScreen(
-                                      orderId: orderId)));
-                        }
-                      } catch (e) {
-                        if (context.mounted) {
-                          staffToast(context, staffErrorMessage(e),
-                              kind: StaffToastKind.error);
-                        }
-                      }
-                    },
-            ),
-            const SizedBox(height: 8),
-            Center(
-              child: StaffButton(
-                label: 'تعديل البنود',
-                kind: StaffButtonKind.tertiary,
-                expand: false,
-                onPressed: () => Navigator.of(context).push(MaterialPageRoute(
-                  builder: (_) =>
-                      EmployeeQuoteEditorScreen(orderId: orderId),
-                )),
-              ),
-            ),
+                ),
+          ],
         ];
       },
     );
@@ -592,12 +617,7 @@ class EmployeeQuotePreviewScreen extends ConsumerWidget {
       }
     }
   }
-
 }
-
-// ---------------------------------------------------------------------------
-// E-12 عرض السعر اتبعت
-// ---------------------------------------------------------------------------
 
 class EmployeeQuoteSentScreen extends ConsumerWidget {
   const EmployeeQuoteSentScreen({super.key, required this.orderId});
