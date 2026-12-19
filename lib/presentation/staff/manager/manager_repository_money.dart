@@ -159,47 +159,61 @@ final managerQuoteMarginsProvider =
   ref.watch(authStateProvider);
   ref.watch(staffDbTickProvider);
   final client = Supabase.instance.client;
+  const wait = Duration(seconds: 20);
+
+  // العروض اللي ليها نسخة حالية، وبعدها بنود كل النسخ وتكاليفها في قراءتين.
   final quotes = await client
       .from('quotes')
-      .select('id, request_id, current_version_id')
-      .not('current_version_id', 'is', null).timeout(const Duration(seconds: 20));
-  final out = <String, double?>{};
-  for (final q in quotes as List) {
-    final m = q as Map;
-    final vid = m['current_version_id'] as String?;
-    if (vid == null) continue;
-    try {
-      final items = await client
-          .from('quote_items')
-          .select('id, qty, line_total')
-          .eq('version_id', vid).timeout(const Duration(seconds: 20));
-      if ((items as List).isEmpty) continue;
-      final ids = [for (final i in items) (i as Map)['id'] as String];
-      final costs = await client
-          .from('quote_item_costs')
-          .select('item_id, unit_cost')
-          .inFilter('item_id', ids).timeout(const Duration(seconds: 20));
-      final costOf = {
-        for (final c in costs as List)
-          (c as Map)['item_id'] as String:
-              ((c as Map)['unit_cost'] as num?)?.toDouble() ?? 0,
-      };
-      var sell = 0.0, cost = 0.0;
-      var hasCost = false;
-      for (final i in items) {
-        final im = i as Map;
-        sell += (im['line_total'] as num?)?.toDouble() ?? 0;
-        final cid = im['id'] as String;
-        if (costOf.containsKey(cid)) {
-          hasCost = true;
-          cost += costOf[cid]! * ((im['qty'] as num?)?.toDouble() ?? 1);
-        }
-      }
-      out[m['id'] as String] =
-          hasCost && sell > 0 ? ((sell - cost) / sell) * 100 : null;
-    } catch (_) {
-      out[m['id'] as String] = null;
+      .select('id, current_version_id')
+      .not('current_version_id', 'is', null)
+      .timeout(wait);
+  final versionOf = {
+    for (final q in quotes as List)
+      (q as Map)['id'] as String: (q as Map)['current_version_id'] as String,
+  };
+  final out = <String, double?>{for (final id in versionOf.keys) id: null};
+  if (versionOf.isEmpty) return out;
+
+  final items = await client
+      .from('quote_items')
+      .select('id, version_id, qty, line_total')
+      .inFilter('version_id', versionOf.values.toList())
+      .timeout(wait);
+  if ((items as List).isEmpty) return out;
+  final itemIds = [for (final i in items) (i as Map)['id'] as String];
+  final costs = await client
+      .from('quote_item_costs')
+      .select('item_id, unit_cost')
+      .inFilter('item_id', itemIds)
+      .timeout(wait);
+  final costOf = {
+    for (final c in costs as List)
+      (c as Map)['item_id'] as String:
+          ((c as Map)['unit_cost'] as num?)?.toDouble() ?? 0,
+  };
+
+  final sellByVersion = <String, double>{};
+  final costByVersion = <String, double>{};
+  final hasCostByVersion = <String, bool>{};
+  for (final i in items) {
+    final im = i as Map;
+    final vid = im['version_id'] as String;
+    final line = (im['line_total'] as num?)?.toDouble() ?? 0;
+    sellByVersion[vid] = (sellByVersion[vid] ?? 0) + line;
+    final cid = im['id'] as String;
+    if (costOf.containsKey(cid)) {
+      hasCostByVersion[vid] = true;
+      costByVersion[vid] = (costByVersion[vid] ?? 0) +
+          costOf[cid]! * ((im['qty'] as num?)?.toDouble() ?? 1);
     }
+  }
+  for (final entry in versionOf.entries) {
+    final vid = entry.value;
+    final sell = sellByVersion[vid] ?? 0;
+    final cost = costByVersion[vid] ?? 0;
+    out[entry.key] = hasCostByVersion[vid] == true && sell > 0
+        ? ((sell - cost) / sell) * 100
+        : null;
   }
   return out;
 });
