@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../data/auth_repository.dart';
@@ -7,6 +8,7 @@ import 'auth/staff_account_screen.dart';
 import 'auth/staff_login_screen.dart';
 import 'auth/staff_session.dart';
 import 'auth/staff_system_screens.dart';
+import 'manager/manager_more_repository.dart';
 import 'employee/employee_comm_screens.dart';
 import 'employee/employee_order_screens.dart';
 import 'employee/employee_orders_screen.dart';
@@ -224,6 +226,59 @@ Future<bool> _inMaintenance(Ref ref) async {
   }
 }
 
+/// نسخة التطبيق اللي شغالة دلوقتي — بتتقري مرة واحدة.
+final staffAppVersionProvider = FutureProvider<PackageInfo?>((ref) async {
+  try {
+    return await PackageInfo.fromPlatform();
+  } catch (_) {
+    return null;
+  }
+});
+
+/// مقارنة نسختين زي «1.4.2».
+int _compareVersions(String a, String b) {
+  final pa = a.split('.').map((x) => int.tryParse(x) ?? 0).toList();
+  final pb = b.split('.').map((x) => int.tryParse(x) ?? 0).toList();
+  for (var i = 0; i < 3; i++) {
+    final x = i < pa.length ? pa[i] : 0;
+    final y = i < pb.length ? pb[i] : 0;
+    if (x != y) return x.compareTo(y);
+  }
+  return 0;
+}
+
+/// True لو النسخة أقدم من الحد الأدنى في الإعدادات. أي فشل في القراءة أو
+/// مفتاح ناقص معناه «كمّل عادي» — مفيش قفل بالغلط.
+Future<bool> _inForceUpdate(Ref ref) async {
+  try {
+    final info = await ref
+        .read(staffAppVersionProvider.future)
+        .timeout(const Duration(seconds: 6));
+    if (info == null) return false;
+    final cfg = await ref
+        .read(appConfigProvider.future)
+        .timeout(const Duration(seconds: 6));
+    String valueOf(String key) {
+      final v = cfg[key];
+      if (v == null) return '';
+      if (v is Map) return (v['value'] ?? '').toString();
+      return v.toString();
+    }
+
+    final minBuild = int.tryParse(valueOf('min_staff_app_build').trim());
+    final build = int.tryParse(info.buildNumber.trim());
+    if (minBuild != null && build != null) return build < minBuild;
+
+    final minVersion = valueOf('min_staff_app_version').trim();
+    if (minVersion.isNotEmpty) {
+      return _compareVersions(info.version, minVersion) < 0;
+    }
+    return false;
+  } catch (_) {
+    return false;
+  }
+}
+
 /// GoRouter for the staff app: auth gate on my_app_kind + staff_members.
 final staffRouterProvider = Provider<GoRouter>((ref) {
   final authRepo = ref.watch(authRepositoryProvider);
@@ -249,6 +304,7 @@ final staffRouterProvider = Provider<GoRouter>((ref) {
           loc == '/force-update' ||
           loc == '/gallery';
 
+      if (!publicScreens && await _inForceUpdate(ref)) return '/force-update';
       if (!publicScreens && await _inMaintenance(ref)) return '/maintenance';
       if (!loggedIn && !onAuth && !publicScreens) return '/auth/login';
       if (loggedIn && onAuth) {
