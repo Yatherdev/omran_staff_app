@@ -75,7 +75,7 @@ final employeeQuoteProvider =
   // single row: read them all and prefer the accepted version.
   final quotes = await client
       .from('quotes')
-      .select('id, current_version_id, created_at, deposit_percent, deposit_egp')
+      .select('id, current_version_id, created_at')
       .eq('request_id', orderId)
       .order('created_at')
       .timeout(const Duration(seconds: 20));
@@ -97,6 +97,8 @@ final employeeQuoteProvider =
       if (s['status'] == 'accepted') vid = s['id'] as String;
     }
   }
+  int? quoteDepositPercent;
+  double? quoteDepositEgp;
   if (vid != null) {
     final v = await client
         .from('quote_versions')
@@ -107,6 +109,8 @@ final employeeQuoteProvider =
       versionId = v['id'] as String;
       status = v['status'] as String;
       validUntil = v['valid_until']?.toString() ?? '';
+      quoteDepositPercent = (v['deposit_percent'] as num?)?.toInt();
+      quoteDepositEgp = (v['deposit_egp'] as num?)?.toDouble();
     }
   }
   List<Map<String, dynamic>> items = const [];
@@ -119,15 +123,7 @@ final employeeQuoteProvider =
         .order('sort').timeout(const Duration(seconds: 20));
     items = [for (final r in rows as List) Map<String, dynamic>.from(r as Map)];
   }
-  // المقدم من صف العرض اللي بيتعرض، وapp_config احتياطي.
-  int? quoteDepositPercent;
-  double? quoteDepositEgp;
-  for (final q in quotes) {
-    if (q['current_version_id'] == versionId) {
-      quoteDepositPercent = (q['deposit_percent'] as num?)?.toInt();
-      quoteDepositEgp = (q['deposit_egp'] as num?)?.toDouble();
-    }
-  }
+  // المقدم مسجّل على نسخة العرض نفسها (quote_versions)، مش على العرض.
   final cfg = await client
       .from('app_config')
       .select('value')
