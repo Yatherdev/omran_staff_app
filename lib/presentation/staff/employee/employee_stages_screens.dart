@@ -7,8 +7,6 @@ import '../manager/manager_more_repository.dart';
 import '../staff_async.dart';
 import '../staff_controls.dart';
 import '../staff_data_display.dart';
-import '../staff_overlays.dart';
-import '../staff_photo_gallery.dart';
 import '../staff_labels.dart';
 import 'employee_repository.dart';
 
@@ -29,7 +27,6 @@ class EmployeeStagesScreen extends ConsumerWidget {
       onClose: staffClose(context),
       subtitleOf: (detail) => detail.order.orderNumber,
       children: (detail) {
-        final o = detail.order;
         return [
           StaffKeyValueCard(
             title: 'المراحل',

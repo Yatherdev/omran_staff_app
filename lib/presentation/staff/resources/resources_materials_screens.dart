@@ -64,7 +64,6 @@ class _ResourcesMaterialsScreenState
                       .contains(_search))
               .toList();
         }
-        final mfrs = d['manufacturers'] as List;
         return [
           Row(
               children: [

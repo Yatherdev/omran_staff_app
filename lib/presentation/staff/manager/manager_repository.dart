@@ -64,7 +64,6 @@ final managerDashboardProvider =
     quoteByRequest[m['request_id'] as String] =
         m['current_version_id']?.toString() ?? '';
   }
-  final openReqIds = [for (final r in allReq) (r as Map)['id'] as String];
   final verById = {for (final v in versions) (v as Map)['id']: v};
   for (final q in quotes) {
     final m = q as Map;

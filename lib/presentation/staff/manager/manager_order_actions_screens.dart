@@ -200,7 +200,6 @@ class ManagerQuoteDetailScreen extends ConsumerWidget {
     final d = ref.watch(managerOrderProvider(orderId));
     final m0 = d.valueOrNull ?? const {};
     final o0 = m0['order'] as Map? ?? const {};
-    final v0 = m0['version'] as Map?;
     return StaffAsyncScaffold<Map<String, dynamic>>(
       value: d,
       title: 'عرض سعر',
@@ -208,7 +207,6 @@ class ManagerQuoteDetailScreen extends ConsumerWidget {
       loadingRows: 4,
       children: (m) {
         final v = m['version'] as Map?;
-        final o = m['order'] as Map;
         if (v == null || v.isEmpty) {
           return const [StaffEmptyState(title: 'مفيش عرض سعر للطلب ده')];
         }

@@ -22,8 +22,6 @@ class ManagerReviewScreen extends ConsumerWidget {
     final d = ref.watch(managerOrderProvider(orderId));
     final m0 = d.valueOrNull ?? const {};
     final o0 = m0['order'] as Map? ?? const {};
-    final v0 = m0['version'] as Map? ?? const {};
-    final review0 = m0['review'] as Map?;
     return StaffAsyncScaffold<Map<String, dynamic>>(
       value: d,
       title: 'مراجعة الطلب',
