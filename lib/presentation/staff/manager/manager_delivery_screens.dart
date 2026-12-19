@@ -146,7 +146,8 @@ class _ManagerDeliveryReviewScreenState
                         '${formatEgpAr(paid + outstanding)} · مدفوع ${formatEgpAr(paid)}'),
                 StaffKeyValue(
                     label: 'ميعاد التسليم',
-                    value: d['delivered_at']?.toString() ?? '—'),
+                    value: formatDateAr(d['delivered_at']?.toString()),
+                  ),
               ],
             ),
             const SizedBox(height: 12),
@@ -252,7 +253,7 @@ class ManagerDeliveredScreen extends ConsumerWidget {
                   [
                     staffCellCode(context, d['order_number']?.toString() ?? '—'),
                     staffCellName(context, d['customer_name']?.toString() ?? '—'),
-                    staffCellText(context, d['delivered_at']?.toString() ?? '—'),
+                    staffCellText(context, formatDateAr(d['delivered_at']?.toString())),
                     staffCellText(context, 
                         d['rating'] != null ? '${d['rating']} من ٥' : '—'),
                   ],

@@ -166,7 +166,7 @@ class ManagerProofsLogScreen extends ConsumerWidget {
                   [
                     staffCellCode(context, p['order_number']?.toString() ?? '—'),
                     staffCellName(context, p['customer_name']?.toString() ?? '—'),
-                    staffCellText(context, p['created_at']?.toString() ?? '—'),
+                    staffCellText(context, formatDateAr(p['created_at']?.toString())),
                     StaffStatusChip(
                         label: p['state'] == 'approved'
                             ? 'مثبتة'

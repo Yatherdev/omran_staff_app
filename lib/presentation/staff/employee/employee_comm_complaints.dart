@@ -34,12 +34,12 @@ class EmployeeComplaintsScreen extends ConsumerWidget {
                             style: StaffText.of(context).tableCode),
                         const SizedBox(width: 8),
                         Expanded(
-                          child: Text(c['kind']?.toString() ?? '',
+                          child: Text(complaintKindAr(c['kind']?.toString()),
                               style: StaffText.of(context).tableName,
                               overflow: TextOverflow.ellipsis),
                         ),
                         StaffStatusChip(
-                          label: c['status']?.toString() ?? '',
+                          label: complaintStatusAr(c['status']?.toString()),
                           tone: c['status'] == 'open'
                               ? StaffChipTone.red
                               : c['status'] == 'resolved'
