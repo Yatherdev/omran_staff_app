@@ -71,6 +71,7 @@ class _RoomPicker extends ConsumerWidget {
       title: 'عرض سعر',
       loadingRows: 5,
       onClose: staffClose(context),
+      onRetry: () => ref.invalidate(quoteBuilderProvider(orderId)),
       subtitleOf: (d) => d.customerName.isEmpty
           ? d.orderNumber
           : '${d.orderNumber} · ${d.customerName}',
