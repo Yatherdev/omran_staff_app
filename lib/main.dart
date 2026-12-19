@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'core/env.dart';
 import 'core/theme/app_theme.dart' as token_theme;
 import 'core/theme/responsive.dart';
+import 'presentation/staff/staff_offline_queue.dart';
 import 'presentation/staff/staff_router.dart';
 
 /// Omran staff app — مدير / موظف / إنتاج / مسؤول الموارد.
@@ -19,7 +20,17 @@ Future<void> main() async {
       anonKey: Env.supabaseAnonKey,
     );
   }
+  WidgetsBinding.instance.addObserver(_PendingWrites());
   runApp(const ProviderScope(child: OmranStaffApp()));
+}
+
+/// Retries the writes parked while the device was offline, as soon as the
+/// app comes back to the foreground.
+class _PendingWrites extends WidgetsBindingObserver {
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) StaffOfflineQueue.flush();
+  }
 }
 
 class OmranStaffApp extends ConsumerWidget {
