@@ -165,12 +165,12 @@ class EmployeeOrderRow {
 }
 
 /// كل الطلبات (غير المسودة) في رحلة واحدة، وكل الأرقام اللي الكارت محتاجها.
-/// بيسمع authStateProvider و staffDbTickProvider زي باقي بروفايدرات الموظف،
+/// بيسمع authStateProvider و tick الطلبات زي باقي بروفايدرات الموظف،
 /// فالتحديث من التطبيق التاني أو من زميل بيوصل من غير refresh يدوي.
 final employeeOrdersBoardProvider =
     FutureProvider<List<EmployeeOrderRow>>((ref) async {
   ref.watch(authStateProvider);
-  ref.watch(staffDbTickProvider);
+  ref.watch(staffOrdersTickProvider);
 
   final client = Supabase.instance.client;
   final uid = client.auth.currentUser?.id;

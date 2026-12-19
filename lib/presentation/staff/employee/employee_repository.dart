@@ -69,7 +69,7 @@ class EmployeeOrder {
 
 final employeeOrdersProvider = FutureProvider<List<EmployeeOrder>>((ref) async {
   ref.watch(authStateProvider);
-  ref.watch(staffDbTickProvider);
+  ref.watch(staffOrdersTickProvider);
   final client = Supabase.instance.client;
   final uid = client.auth.currentUser?.id;
   if (uid == null) return const [];
@@ -359,7 +359,7 @@ class EmployeeOrderDetail {
 final employeeOrderDetailProvider =
     FutureProvider.family<EmployeeOrderDetail, String>((ref, id) async {
   ref.watch(authStateProvider);
-  ref.watch(staffDbTickProvider);
+  ref.watch(staffOrdersTickProvider);
   final client = Supabase.instance.client;
 
   final req = await client

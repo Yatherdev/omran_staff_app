@@ -11,7 +11,7 @@ import '../staff_realtime.dart';
 final resourcesCatalogProvider =
     FutureProvider<Map<String, dynamic>>((ref) async {
   ref.watch(authStateProvider);
-  ref.watch(staffDbTickProvider);
+  ref.watch(staffOrdersTickProvider);
   final client = Supabase.instance.client;
   final results = await Future.wait([
     client.from('manufacturers').select('id, name, kind, price_tier, catalog_year, logo_path'),
@@ -61,7 +61,7 @@ final resourcesCatalogProvider =
 final resourcesMaterialProvider =
     FutureProvider.family<Map<String, dynamic>, String>((ref, id) async {
   ref.watch(authStateProvider);
-  ref.watch(staffDbTickProvider);
+  ref.watch(staffOrdersTickProvider);
   final client = Supabase.instance.client;
   final color = await client
       .from('material_colors')
@@ -95,7 +95,7 @@ final resourcesMaterialProvider =
 final resourcesManufacturerProvider =
     FutureProvider.family<Map<String, dynamic>, String>((ref, id) async {
   ref.watch(authStateProvider);
-  ref.watch(staffDbTickProvider);
+  ref.watch(staffOrdersTickProvider);
   final client = Supabase.instance.client;
   final mfr = await client
       .from('manufacturers')

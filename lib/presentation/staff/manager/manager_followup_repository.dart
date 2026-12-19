@@ -127,7 +127,7 @@ final managerBookingsProvider =
 final managerConversationsProvider =
     FutureProvider<List<Map<String, dynamic>>>((ref) async {
   ref.watch(authStateProvider);
-  ref.watch(staffDbTickProvider);
+  ref.watch(staffOrdersTickProvider);
   final client = Supabase.instance.client;
   final convs = await client
       .from('conversations')

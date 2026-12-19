@@ -99,7 +99,7 @@ String _distinctJoin(Iterable<String> values) {
 final employeeOrderUnitsProvider =
     FutureProvider.family<OrderUnitsData, String>((ref, orderId) async {
   ref.watch(authStateProvider);
-  ref.watch(staffDbTickProvider);
+  ref.watch(staffOrdersTickProvider);
   final client = Supabase.instance.client;
 
   final rows = await Future.wait<dynamic>([

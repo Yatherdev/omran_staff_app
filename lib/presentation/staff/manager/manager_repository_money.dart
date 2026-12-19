@@ -8,7 +8,7 @@ part of 'manager_repository.dart';
 final managerPaymentsProvider =
     FutureProvider<List<Map<String, dynamic>>>((ref) async {
   ref.watch(authStateProvider);
-  ref.watch(staffDbTickProvider);
+  ref.watch(staffMoneyTickProvider);
   final client = Supabase.instance.client;
   final rows = await client
       .from('order_payments')
@@ -53,7 +53,7 @@ final managerPaymentsProvider =
 final managerProofsProvider =
     FutureProvider<List<Map<String, dynamic>>>((ref) async {
   ref.watch(authStateProvider);
-  ref.watch(staffDbTickProvider);
+  ref.watch(staffMoneyTickProvider);
   final client = Supabase.instance.client;
   final rows = await client
       .from('payment_proofs')
@@ -113,7 +113,7 @@ final managerProofsProvider =
 final managerRefundsProvider =
     FutureProvider<List<Map<String, dynamic>>>((ref) async {
   ref.watch(authStateProvider);
-  ref.watch(staffDbTickProvider);
+  ref.watch(staffMoneyTickProvider);
   final client = Supabase.instance.client;
   final rows = await client
       .from('order_refunds')
@@ -157,7 +157,7 @@ final managerRefundsProvider =
 final managerQuoteMarginsProvider =
     FutureProvider<Map<String, double?>>((ref) async {
   ref.watch(authStateProvider);
-  ref.watch(staffDbTickProvider);
+  ref.watch(staffOrdersTickProvider);
   final client = Supabase.instance.client;
   const wait = Duration(seconds: 20);
 
@@ -223,7 +223,7 @@ final quoteItemsProvider =
     FutureProvider.family<List<Map<String, dynamic>>, String>(
         (ref, versionId) async {
   ref.watch(authStateProvider);
-  ref.watch(staffDbTickProvider);
+  ref.watch(staffOrdersTickProvider);
   final client = Supabase.instance.client;
   final rows = await client
       .from('quote_items')
@@ -326,7 +326,7 @@ final managerSlotsProvider =
 final managerReportPaymentsProvider =
     FutureProvider<List<Map<String, dynamic>>>((ref) async {
   ref.watch(authStateProvider);
-  ref.watch(staffDbTickProvider);
+  ref.watch(staffMoneyTickProvider);
   final rows = await Supabase.instance.client
       .from('order_payments')
       .select('amount_egp, state, method, paid_at, created_at')
@@ -339,7 +339,7 @@ final managerReportPaymentsProvider =
 final managerWorkingHoursProvider =
     FutureProvider<List<Map<String, dynamic>>>((ref) async {
   ref.watch(authStateProvider);
-  ref.watch(staffDbTickProvider);
+  ref.watch(staffOrdersTickProvider);
   final rows = await Supabase.instance.client
       .from('workshop_working_hours')
       .select('*')

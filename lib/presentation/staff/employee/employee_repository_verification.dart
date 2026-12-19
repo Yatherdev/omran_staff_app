@@ -38,7 +38,7 @@ String? _nested(Map row, List<String> path) {
 
 final verificationsProvider =
     FutureProvider<List<VerificationItem>>((ref) async {
-  ref.watch(staffDbTickProvider);
+  ref.watch(staffOrdersTickProvider);
   final client = Supabase.instance.client;
   final rows = await client
       .from('verification_requests')

@@ -92,7 +92,7 @@ DateTime? _parsePinTime(String? raw) {
 final unitPinsProvider =
     FutureProvider.family<UnitPinsData, String>((ref, unitKey) async {
   ref.watch(authStateProvider);
-  ref.watch(staffDbTickProvider);
+  ref.watch(staffOrdersTickProvider);
 
   final sep = unitKey.indexOf('|');
   final orderId = unitKey.substring(0, sep);

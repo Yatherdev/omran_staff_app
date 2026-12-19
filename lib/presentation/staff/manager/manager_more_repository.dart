@@ -152,7 +152,7 @@ final auditLogProvider =
 /// طلبات إعادة تعيين الأرقام السرية المفتوحة — للمدير (RLS بيفلتر).
 final openResetRequestsProvider =
     FutureProvider<List<Map<String, dynamic>>>((ref) async {
-  ref.watch(staffDbTickProvider);
+  ref.watch(staffTeamTickProvider);
   final rows = await Supabase.instance.client
       .from('staff_password_reset_requests')
       .select('id, profile_id, created_at, reason')
@@ -167,7 +167,7 @@ final myOpenResetRequestProvider =
     FutureProvider<Map<String, dynamic>?>((ref) async {
   final session = await ref.watch(staffSessionProvider.future);
   if (session == null) return null;
-  ref.watch(staffDbTickProvider);
+  ref.watch(staffTeamTickProvider);
   final row = await Supabase.instance.client
       .from('staff_password_reset_requests')
       .select('id, created_at, reason')
