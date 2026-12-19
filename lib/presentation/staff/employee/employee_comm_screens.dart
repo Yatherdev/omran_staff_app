@@ -3,16 +3,19 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/formatters.dart';
 import '../../../data/auth_repository.dart';
 import '../../../core/theme/theme.dart';
+import '../../widgets/app_image.dart';
 import '../staff_async.dart';
 import '../staff_controls.dart';
 import '../staff_data_display.dart';
 import '../staff_feedback.dart';
 import '../staff_metrics.dart';
+import '../staff_photo_gallery.dart';
 import '../staff_scaffold.dart';
 import '../staff_toast.dart';
 import 'employee_order_screens.dart';
@@ -25,6 +28,66 @@ part 'employee_comm_notifications.dart';
 // ---------------------------------------------------------------------------
 // E-21 المحادثة
 // ---------------------------------------------------------------------------
+
+/// مرفق الرسالة: الصورة بتتعرض وبتتفتح بالحجم الكامل، والملف بيتفتح بره التطبيق.
+class _ChatAttachment extends ConsumerWidget {
+  const _ChatAttachment({required this.path, required this.kind});
+
+  final String path;
+  final String kind;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final url = ref.watch(
+      staffSignedUrlProvider(staffPhotoKey('chat-media', path)),
+    );
+    return url.when(
+      loading: () => const Padding(
+        padding: EdgeInsets.symmetric(vertical: 8),
+        child: SizedBox(
+          height: 18,
+          width: 18,
+          child: CircularProgressIndicator(strokeWidth: 2),
+        ),
+      ),
+      error: (_, __) => Text(
+        'مش قادرين نفتح المرفق',
+        style: StaffText.of(context).cardKey,
+      ),
+      data: (link) => kind == 'image'
+          ? Padding(
+              padding: const EdgeInsets.only(top: 6, bottom: 4),
+              child: GestureDetector(
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => StaffPhotoViewerScreen(
+                      paths: [path],
+                      bucket: 'chat-media',
+                      initialIndex: 0,
+                    ),
+                  ),
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: SizedBox(
+                    height: 160,
+                    width: 200,
+                    child: AppImage(url: link, memCacheWidth: 480),
+                  ),
+                ),
+              ),
+            )
+          : TextButton.icon(
+              onPressed: () => launchUrl(
+                Uri.parse(link),
+                mode: LaunchMode.externalApplication,
+              ),
+              icon: const Icon(Icons.attach_file, size: 16),
+              label: const Text('افتح الملف'),
+            ),
+    );
+  }
+}
 
 class EmployeeChatScreen extends ConsumerStatefulWidget {
   const EmployeeChatScreen({super.key, required this.orderId});
@@ -290,11 +353,9 @@ class _EmployeeChatScreenState extends ConsumerState<EmployeeChatScreen>
                                               color: AppColors
                                                   .staffAmberText)),
                                     if (m['media_path'] != null)
-                                      Text(
-                                        m['kind'] == 'image'
-                                            ? 'صورة مرفقة'
-                                            : 'ملف مرفق',
-                                        style: StaffText.of(context).cardKey,
+                                      _ChatAttachment(
+                                        path: m['media_path'].toString(),
+                                        kind: m['kind']?.toString() ?? 'file',
                                       ),
                                     if ((m['body']?.toString() ?? '')
                                         .trim()
