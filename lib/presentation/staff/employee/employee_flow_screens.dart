@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/theme.dart';
+import '../../../core/formatters.dart';
 import '../staff_async.dart';
 import '../staff_controls.dart';
 import '../staff_data_display.dart';
@@ -191,7 +192,8 @@ class EmployeePaymentsScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        '${p['method'] ?? ''} · ${p['paid_at'] ?? p['created_at'] ?? ''}',
+                        '${paymentMethodAr(p['method']?.toString())} · '
+                        '${formatDateAr((p['paid_at'] ?? p['created_at'])?.toString())}',
                         style: StaffText.of(context).cardKey,
                       ),
                       if (proofByPayment[p['id']] != null &&

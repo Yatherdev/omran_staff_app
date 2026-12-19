@@ -121,3 +121,22 @@ String warrantyMonthsAr(int? m) => switch (m) {
       60 => '٥ سنوات',
       _ => m == null ? '—' : '$m شهر',
     };
+/// complaints.status → Arabic.
+String complaintStatusAr(String? s) => switch (s) {
+      'open' => 'مفتوحة',
+      'in_progress' => 'قيد المعالجة',
+      'resolved' => 'اتحلّت',
+      'closed' => 'مقفولة',
+      _ => '—',
+    };
+
+/// complaints.kind → Arabic. Unknown kinds fall back to the stored text.
+String complaintKindAr(String? k) => switch (k) {
+      'quality' => 'جودة',
+      'delay' => 'تأخير',
+      'price' => 'سعر',
+      'delivery' => 'تسليم',
+      'installation' => 'تركيب',
+      'other' => 'أخرى',
+      _ => k ?? '—',
+    };

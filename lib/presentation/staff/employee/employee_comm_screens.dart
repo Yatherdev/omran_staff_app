@@ -14,6 +14,7 @@ import '../staff_async.dart';
 import '../staff_controls.dart';
 import '../staff_data_display.dart';
 import '../staff_feedback.dart';
+import '../staff_labels.dart';
 import '../staff_metrics.dart';
 import '../staff_photo_gallery.dart';
 import '../staff_scaffold.dart';

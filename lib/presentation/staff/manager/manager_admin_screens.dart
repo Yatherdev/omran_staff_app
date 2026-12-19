@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/formatters.dart';
 import '../staff_async.dart';
+import '../staff_labels.dart';
 import '../staff_controls.dart';
 import '../staff_data_display.dart';
 import '../staff_feedback.dart';
@@ -199,7 +200,7 @@ class ManagerReportsScreen extends ConsumerWidget {
               title: 'الطلبات حسب الحالة',
               rows: [
                 for (final e in byStatus.entries)
-                  StaffKeyValue(label: e.key, value: '${e.value}'),
+                  StaffKeyValue(label: requestStatusAr(e.key), value: '${e.value}'),
               ],
             ),
             const SizedBox(height: 12),
@@ -208,7 +209,7 @@ class ManagerReportsScreen extends ConsumerWidget {
               rows: [
                 for (final e in byMethod.entries)
                   StaffKeyValue(
-                      label: e.key, value: formatEgpAr(e.value)),
+                      label: paymentMethodAr(e.key), value: formatEgpAr(e.value)),
               ],
             ),
             const SizedBox(height: 12),
