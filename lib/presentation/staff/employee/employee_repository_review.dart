@@ -146,6 +146,22 @@ final employeeQuoteProvider =
   );
 });
 
+/// مستند العرض زي ما العميل بيشوفه بالحرف — نفس رد `get_quote` من خلال
+/// `staff_get_quote`، فمفيش نسخة تانية من المستند.
+final staffQuoteDocProvider =
+    FutureProvider.family<Map<String, dynamic>, String>((ref, orderId) async {
+  ref.watch(authStateProvider);
+  ref.watch(staffOrdersTickProvider);
+  final draft = await ref.watch(employeeQuoteProvider(orderId).future);
+  if (draft.versionId == null) return const {};
+  final raw = await Supabase.instance.client.rpc<dynamic>(
+    'staff_get_quote',
+    params: {'p_version_id': draft.versionId},
+  );
+  if (raw is! Map) return const {};
+  return Map<String, dynamic>.from(raw);
+});
+
 /// Materials picker data (material_colors — public read).
 final employeeMaterialsProvider = FutureProvider<List<Map<String, dynamic>>>((ref) async {
   ref.watch(authStateProvider);
