@@ -49,7 +49,8 @@ class _OrdersAppBar extends StatelessWidget implements PreferredSizeWidget {
               ],
             ),
           ),
-          StaffIconButton(icon: Icons.close, onTap: onClose),
+          StaffIconButton(
+              icon: Icons.close, onTap: onClose, semanticLabel: 'إغلاق'),
         ],
       ),
     );

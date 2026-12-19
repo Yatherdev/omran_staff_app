@@ -198,7 +198,7 @@ class ManagerOrderPhotosScreen extends ConsumerWidget {
     return StaffAsyncScaffold<Map<String, dynamic>>(
       value: d,
       title: 'صور الطلب',
-      subtitle: '${photos0.length} صور',
+      subtitle: '${formatNumberAr(photos0.length)} صور',
       loadingRows: 3,
       children: (m) {
         final photos = m['photos'] as List? ?? const [];

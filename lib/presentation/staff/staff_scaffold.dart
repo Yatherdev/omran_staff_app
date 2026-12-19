@@ -61,9 +61,13 @@ class StaffAppBar extends StatelessWidget implements PreferredSizeWidget {
       child: Row(
         children: [
           if (onClose != null)
-            StaffIconButton(icon: Icons.close, onTap: onClose!)
+            StaffIconButton(
+                icon: Icons.close, onTap: onClose!, semanticLabel: 'إغلاق')
           else if (onBack != null)
-            StaffIconButton(icon: Icons.arrow_back, onTap: onBack!),
+            StaffIconButton(
+                icon: Icons.arrow_back,
+                onTap: onBack!,
+                semanticLabel: 'رجوع'),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
@@ -104,12 +108,16 @@ class StaffIconButton extends StatelessWidget {
     required this.onTap,
     this.color = AppColors.staffOnAccent,
     this.fill,
+    this.semanticLabel,
   });
 
   final IconData icon;
   final VoidCallback onTap;
   final Color color;
   final Color? fill;
+
+  /// الاسم اللي قارئ الشاشة بيقوله — الزرار أيقونة بس.
+  final String? semanticLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -122,7 +130,11 @@ class StaffIconButton extends StatelessWidget {
         child: SizedBox(
           width: StaffMetrics.iconButtonSize,
           height: StaffMetrics.iconButtonSize,
-          child: Icon(icon, size: 18, color: color),
+          child: Semantics(
+            button: true,
+            label: semanticLabel,
+            child: Icon(icon, size: 18, color: color),
+          ),
         ),
       ),
     );

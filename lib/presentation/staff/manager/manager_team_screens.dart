@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/formatters.dart';
 import '../../../core/theme/theme.dart';
 import '../staff_async.dart';
 import '../staff_controls.dart';
@@ -48,7 +49,7 @@ class ManagerTeamScreen extends ConsumerWidget {
     return StaffAsyncScaffold<List<Map<String, dynamic>>>(
       value: staff,
       title: 'إدارة الفريق',
-      subtitle: '${list0.length} موظف',
+      subtitle: '${formatNumberAr(list0.length)} موظف',
       loadingRows: 5,
       onRetry: () => ref.invalidate(managerStaffProvider),
       children: (list) {
