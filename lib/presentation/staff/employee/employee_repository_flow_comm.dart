@@ -305,7 +305,7 @@ final employeeComplaintsProvider =
   final client = Supabase.instance.client;
   final rows = await client
       .from('complaints')
-      .select('id, kind, order_number, description, status, created_at, staff_note')
+      .select('id, kind, order_number, description, photo_paths, status, created_at, staff_note')
       .order('created_at', ascending: false)
       .limit(50).timeout(const Duration(seconds: 20));
   return [for (final r in rows as List) Map<String, dynamic>.from(r as Map)];

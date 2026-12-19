@@ -4,6 +4,16 @@ part of 'employee_comm_screens.dart';
 // E-22 / E-23 الشكاوى
 // ---------------------------------------------------------------------------
 
+/// مسارات صور الشكوى من `photo_paths` (jsonb مصفوفة نصوص).
+/// بيتجاهل أي قيمة مش نص أو فاضية، عشان صف قديم أو ناقص ما يكسرش الشاشة.
+List<String> complaintPhotoPaths(Object? raw) {
+  if (raw is! List) return const [];
+  return [
+    for (final p in raw)
+      if (p is String && p.trim().isNotEmpty) p.trim(),
+  ];
+}
+
 class EmployeeComplaintsScreen extends ConsumerWidget {
   const EmployeeComplaintsScreen({super.key});
 
@@ -53,6 +63,14 @@ class EmployeeComplaintsScreen extends ConsumerWidget {
                         style: StaffText.of(context).cardBody,
                         maxLines: 3,
                         overflow: TextOverflow.ellipsis),
+                    if (complaintPhotoPaths(c['photo_paths']).isNotEmpty) ...[
+                      const SizedBox(height: 10),
+                      StaffRemotePhotoGrid(
+                        paths: complaintPhotoPaths(c['photo_paths']),
+                        bucket: 'complaint-media',
+                        crossAxisCount: 3,
+                      ),
+                    ],
                     if ((c['staff_note'] as String?)?.isNotEmpty ?? false) ...[
                       const SizedBox(height: 6),
                       Text('ردّك: ${c['staff_note']}', style: StaffText.of(context).cardKey),
@@ -60,23 +78,18 @@ class EmployeeComplaintsScreen extends ConsumerWidget {
                     if (c['status'] != 'closed') ...[
                       const SizedBox(height: 10),
                       StaffButtonRow(children: [
-                        Expanded(
-                          child: StaffButton(
-                            label: 'قيد المعالجة',
-                            kind: StaffButtonKind.secondary,
-                            onPressed: c['status'] == 'in_progress'
-                                ? null
-                                : () =>
-                                    _updateComplaint(context, ref, c, 'in_progress'),
-                          ),
+                        StaffButton(
+                          label: 'قيد المعالجة',
+                          kind: StaffButtonKind.secondary,
+                          onPressed: c['status'] == 'in_progress'
+                              ? null
+                              : () =>
+                                  _updateComplaint(context, ref, c, 'in_progress'),
                         ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: StaffButton(
-                            label: 'اتحلّت',
-                            onPressed: () =>
-                                _updateComplaint(context, ref, c, 'resolved'),
-                          ),
+                        StaffButton(
+                          label: 'اتحلّت',
+                          onPressed: () =>
+                              _updateComplaint(context, ref, c, 'resolved'),
                         ),
                       ]),
                     ],
