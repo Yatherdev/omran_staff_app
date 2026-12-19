@@ -202,7 +202,10 @@ final employeeOrdersBoardProvider =
             .select('id, full_name')
             .inFilter('id', customerIds),
     client.from('categories').select('id, name_ar'),
-    client.from('quotes').select('id, request_id, current_version_id'),
+    client
+        .from('quotes')
+        .select('id, request_id, current_version_id')
+        .inFilter('request_id', ids),
     client.from('quote_versions').select('id, quote_id, total'),
     client
         .from('order_payments')
