@@ -3,8 +3,10 @@
 Written 19 December 2026 against `main` (`d5b13bb`). Everything below was read out of the code and the
 migrations, not from memory. When this document and the code disagree, the code wins.
 
-`README.md` is the long tour (screens, security model, backend contract). This file is the short one:
-how it is put together, how to run it, which database functions it leans on, and what is still open.
+`README.md` is the long tour (screens, security model, backend contract). `docs/BACKEND_CONTRACT.md` is
+the schema authority: when it and the migrations disagree, the migration wins and that file gets fixed
+(its header still calls the staff app "to be built" — it is built). This file is the short one: how it is
+put together, how to run it, which database functions it leans on, and what is still open.
 
 ---
 
