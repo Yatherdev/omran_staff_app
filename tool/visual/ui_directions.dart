@@ -1140,7 +1140,7 @@ class DirectionNumbers extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               SizedBox(
-                height: 156,
+                height: 184,
                 child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 // hero
                 Expanded(
@@ -1348,7 +1348,11 @@ class DirectionNumbers extends StatelessWidget {
           borderRadius: BorderRadius.circular(14),
           border: Border.all(color: AppColors.staffBorder),
         ),
-        child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+        child: Center(
+          child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
           Text(label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -1372,6 +1376,7 @@ class DirectionNumbers extends StatelessWidget {
                   fontSize: 11,
                   color: tone)),
         ]),
+        ),
     );
   }
 }
