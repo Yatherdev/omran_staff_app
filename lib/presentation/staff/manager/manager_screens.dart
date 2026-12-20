@@ -8,6 +8,7 @@ import '../staff_controls.dart';
 import '../staff_data_display.dart';
 import '../staff_feedback.dart';
 import '../staff_labels.dart';
+import '../staff_progressive.dart';
 import '../staff_scaffold.dart';
 import '../staff_toast.dart';
 import 'manager_order_screens.dart';
@@ -351,7 +352,10 @@ class _ManagerOrdersScreenState extends ConsumerState<ManagerOrdersScreen> {
       title: 'الطلبات',
       subtitle: 'كل الطلبات',
       loadingRows: 6,
-      onRetry: () => ref.invalidate(managerOrdersProvider),
+      onRetry: () {
+        ref.read(managerOrdersPageProvider.notifier).state = 1;
+        ref.invalidate(managerOrdersProvider);
+      },
       children: (_) => [
             StaffFilterBar(
               hint: 'ابحث برقم الطلب أو اسم العميل',
@@ -396,6 +400,13 @@ class _ManagerOrdersScreenState extends ConsumerState<ManagerOrdersScreen> {
                 ),
               ),
             ),
+            if (ref.watch(managerOrdersHasMoreProvider) &&
+                _search.isEmpty &&
+                _chip == 0)
+              StaffLoadMore(
+                onVisible: () =>
+                    ref.read(managerOrdersPageProvider.notifier).state++,
+              ),
       ],
     );
   }

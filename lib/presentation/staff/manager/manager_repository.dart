@@ -155,10 +155,21 @@ final managerTasksProvider =
   ];
 });
 
+/// رقم الصفحة المطلوبة في قايمة طلبات المدير.
+final managerOrdersPageProvider = StateProvider<int>((ref) => 1);
+
+/// في طلبات أقدم لسه ما اتحمّلتش؟
+final managerOrdersHasMoreProvider = Provider<bool>((ref) {
+  final page = ref.watch(managerOrdersPageProvider);
+  final count = ref.watch(managerOrdersProvider).valueOrNull?.length ?? 0;
+  return count >= page * staffOrdersPageSize;
+});
+
 /// M-12: all orders (not just assigned).
 final managerOrdersProvider = FutureProvider<List<EmployeeOrder>>((ref) async {
   ref.watch(authStateProvider);
   ref.watch(staffOrdersTickProvider);
+  final page = ref.watch(managerOrdersPageProvider);
   final client = Supabase.instance.client;
 
   final rows = await client
@@ -170,7 +181,8 @@ final managerOrdersProvider = FutureProvider<List<EmployeeOrder>>((ref) async {
       ''')
       .eq('draft', false)
       .order('created_at', ascending: false)
-      .limit(100).timeout(const Duration(seconds: 20));
+      .range(0, page * staffOrdersPageSize - 1)
+      .timeout(const Duration(seconds: 20));
   if ((rows as List).isEmpty) return const [];
   final ids = [for (final r in rows) (r as Map)['id'] as String];
 

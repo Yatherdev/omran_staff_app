@@ -62,3 +62,40 @@ class _MoreSentinelState extends State<_MoreSentinel> {
   @override
   Widget build(BuildContext context) => const SizedBox(height: 1);
 }
+
+
+/// بيحمّل الصفحة اللي بعدها لما المستخدم يوصل لآخر القايمة.
+///
+/// مفيش زرار ومفيش شكل: عنصر بارتفاع صفر بيتمرسم آخر القايمة، وأول ما
+/// يتمرسم بينادي [onVisible] مرة واحدة. [enabled] بيقفل النداء لما مفيش
+/// صفحات أقدم أو لما الطلب اللي فات لسه شغال.
+class StaffLoadMore extends StatefulWidget {
+  const StaffLoadMore({
+    super.key,
+    required this.onVisible,
+    this.enabled = true,
+  });
+
+  final VoidCallback onVisible;
+  final bool enabled;
+
+  @override
+  State<StaffLoadMore> createState() => _StaffLoadMoreState();
+}
+
+class _StaffLoadMoreState extends State<StaffLoadMore> {
+  bool _called = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _called || !widget.enabled) return;
+      _called = true;
+      widget.onVisible();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
+}

@@ -167,10 +167,25 @@ class EmployeeOrderRow {
 /// كل الطلبات (غير المسودة) في رحلة واحدة، وكل الأرقام اللي الكارت محتاجها.
 /// بيسمع authStateProvider و tick الطلبات زي باقي بروفايدرات الموظف،
 /// فالتحديث من التطبيق التاني أو من زميل بيوصل من غير refresh يدوي.
+/// عدد الطلبات في الصفحة. القايمة بتحمّل صفحة زيادة كل ما توصل لآخرها،
+/// فمفيش زرار «حمّل أكتر» ومفيش طلبات قديمة بتختفي.
+const int staffOrdersPageSize = 100;
+
+/// رقم الصفحة المطلوبة في قايمة طلبات الموظف.
+final employeeOrdersPageProvider = StateProvider<int>((ref) => 1);
+
+/// في طلبات أقدم لسه ما اتحمّلتش؟ بنعرفها من إن آخر صفحة طلعت مليانة.
+final employeeOrdersHasMoreProvider = Provider<bool>((ref) {
+  final page = ref.watch(employeeOrdersPageProvider);
+  final count = ref.watch(employeeOrdersBoardProvider).valueOrNull?.length ?? 0;
+  return count >= page * staffOrdersPageSize;
+});
+
 final employeeOrdersBoardProvider =
     FutureProvider<List<EmployeeOrderRow>>((ref) async {
   ref.watch(authStateProvider);
   ref.watch(staffOrdersTickProvider);
+  final page = ref.watch(employeeOrdersPageProvider);
 
   final client = Supabase.instance.client;
   final uid = client.auth.currentUser?.id;
@@ -182,7 +197,7 @@ final employeeOrdersBoardProvider =
           'area_text, submitted_at, created_at, staff_first_action_at')
       .eq('draft', false)
       .order('created_at', ascending: false)
-      .limit(300)
+      .range(0, page * staffOrdersPageSize - 1)
       .timeout(const Duration(seconds: 20)) as List;
 
   if (requestRows.isEmpty) return const [];

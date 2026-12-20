@@ -207,12 +207,23 @@ class _EmployeeOrdersScreenState extends ConsumerState<EmployeeOrdersScreen> {
       ));
     }
 
+    final hasMore = ref.watch(employeeOrdersHasMoreProvider);
+    if (hasMore) {
+      children.add(StaffLoadMore(
+        onVisible: () => ref.read(employeeOrdersPageProvider.notifier).state++,
+      ));
+    }
+
     final bp = StaffBreakpoints.of(context);
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: StaffMetrics.contentList),
         child: RefreshIndicator(
-          onRefresh: () async => ref.invalidate(employeeOrdersBoardProvider),
+          onRefresh: () async {
+            // السحب لتحت بيرجّع القايمة لأول صفحة قبل ما يحدّث.
+            ref.read(employeeOrdersPageProvider.notifier).state = 1;
+            ref.invalidate(employeeOrdersBoardProvider);
+          },
           color: AppColors.primary,
           backgroundColor: AppColors.staffCard,
           child: ListView(
