@@ -10,6 +10,7 @@ import '../staff_photo_gallery.dart';
 import '../staff_toast.dart';
 import 'production_actions_screens.dart';
 import 'production_repository.dart';
+import '../../widgets/app_image.dart';
 
 // ---------------------------------------------------------------------------
 // P-03 المراحل
@@ -28,7 +29,7 @@ class ProductionStagesScreen extends ConsumerWidget {
       loadingRows: 5,
       onClose: staffClose(context),
       subtitleOf: (m) =>
-          '${(m['order'] as Map)['order_number']} · ${m['customer_name'] ?? ''}',
+          '${(m['order'] as Map?)?['order_number'] ?? ''} · ${m['customer_name'] ?? ''}',
       children: (m) {
         final defs = m['stage_defs'] as List? ?? const [];
         final stageByKey = m['stage_by_key'] as Map? ?? const {};
@@ -39,7 +40,8 @@ class ProductionStagesScreen extends ConsumerWidget {
         // next stage = first def without a recorded stage
         String? nextKey;
         for (final def in defs) {
-          final key = (def as Map)['key'] as String;
+          final key = (def as Map)['key']?.toString() ?? '';
+          if (key.isEmpty) continue;
           if (!stageByKey.containsKey(key)) {
             nextKey = key;
             break;
@@ -300,12 +302,7 @@ class _StagePhotoImage extends ConsumerWidget {
     final url = ref.watch(
         staffSignedUrlProvider(staffPhotoKey(bucket, path)));
     return url.when(
-      data: (u) => Image.network(
-        u,
-        fit: BoxFit.cover,
-        errorBuilder: (_, __, ___) => const ColoredBox(
-            color: Color(0xFFF5EFE7), child: Icon(Icons.broken_image)),
-      ),
+      data: (u) => AppImage(url: u, fit: BoxFit.cover),
       loading: () => const ColoredBox(
           color: Color(0xFFF5EFE7),
           child: Center(child: CircularProgressIndicator())),

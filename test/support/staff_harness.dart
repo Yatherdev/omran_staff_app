@@ -1,0 +1,570 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:omran_staff/core/theme/theme.dart';
+import 'package:omran_staff/presentation/staff/auth/staff_session.dart';
+import 'package:omran_staff/presentation/staff/employee/employee_repository.dart';
+import 'package:omran_staff/presentation/staff/manager/manager_followup_repository.dart';
+import 'package:omran_staff/presentation/staff/manager/manager_more_repository.dart';
+import 'package:omran_staff/presentation/staff/manager/manager_repository.dart';
+import 'package:omran_staff/presentation/staff/production/production_repository.dart';
+import 'package:omran_staff/presentation/staff/resources/resources_repository.dart';
+import 'package:omran_staff/presentation/staff/staff_photo_gallery.dart';
+
+/// Boots the Arabic font so goldens show real text instead of boxes.
+Future<void> loadStaffFonts() async {
+  final loader = FontLoader('IBMPlexSansArabic');
+  loader.addFont(rootBundle.load('assets/fonts/IBMPlexSansArabic-Regular.ttf'));
+  loader.addFont(rootBundle.load('assets/fonts/IBMPlexSansArabic-Bold.ttf'));
+  await loader.load();
+}
+
+/// Loads the Material icon font from the local Flutter SDK so the visual
+/// review shows real icons instead of empty squares. Skipped silently when
+/// the SDK is not where we expect it — it only affects screenshots.
+Future<void> loadIconFont() async {
+  final root = Platform.environment['FLUTTER_ROOT'];
+  final candidates = [
+    if (root != null) '$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+    '${Platform.environment['HOME'] ?? ''}/sdk/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+  ];
+  for (final path in candidates) {
+    final file = File(path);
+    if (!file.existsSync()) continue;
+    final bytes = ByteData.sublistView(await file.readAsBytes());
+    final loader = FontLoader('MaterialIcons')..addFont(Future.value(bytes));
+    await loader.load();
+    return;
+  }
+}
+
+const Size phoneSize = Size(412, 915);
+const Size tabletSize = Size(1024, 768);
+
+StaffSession staffSessionOf({
+  String area = 'manager',
+  List<String>? roles,
+  Set<String> permissions = const {
+    'view_margin',
+    'view_financials',
+    'manage_staff',
+    'view_all_customers',
+    'issue_quote',
+    'issue_contract',
+  },
+}) =>
+    StaffSession(
+      userId: 'u-1',
+      fullName: 'أحمد ياسر',
+      email: 'ahmed@omran.test',
+      employeeCode: 'OM-1',
+      roles: roles ??
+          const [
+            'owner',
+            'management',
+            'expert',
+            'customer_service',
+            'carpenter',
+            'workshop_worker',
+            'resources',
+          ],
+      area: area,
+      phone: '01000000000',
+      permissions: permissions,
+    );
+
+/// Sizes the surface, loads the theme and renders [child] the way the app does
+/// (Arabic locale, forced RTL), with every data provider overridden.
+Widget staffApp({
+  required Widget child,
+  required List<Override> overrides,
+  Size size = phoneSize,
+}) {
+  return ProviderScope(
+    overrides: overrides,
+    child: MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: buildStaffTheme(
+        Sizes(width: size.width, height: size.height, scale: 1, textScale: 1),
+      ),
+      locale: const Locale('ar'),
+      supportedLocales: const [Locale('ar'), Locale('en')],
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      home: MediaQuery(
+        data: MediaQueryData(size: size, textScaler: TextScaler.noScaling),
+        child: Directionality(
+          textDirection: TextDirection.rtl,
+          child: child,
+        ),
+      ),
+    ),
+  );
+}
+
+/// Sets the test surface and renders [screen]; call inside testWidgets.
+Future<void> pumpStaffScreen(
+  WidgetTester tester,
+  Widget screen, {
+  List<Override> overrides = const [],
+  Size size = phoneSize,
+}) async {
+  tester.view.physicalSize = size * 3;
+  tester.view.devicePixelRatio = 3;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+  await tester.pumpWidget(staffApp(
+    child: screen,
+    overrides: overrides,
+    size: size,
+  ));
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 50));
+}
+
+/// Renders [screen] to `test/goldens/<name>.png` when running with
+/// `--update-goldens`.
+Future<void> expectStaffGolden(
+  WidgetTester tester,
+  String name, {
+  String dir = 'goldens',
+}) async {
+  await expectLater(
+    find.byType(MaterialApp),
+    matchesGoldenFile('$dir/$name.png'),
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Sample data
+// ---------------------------------------------------------------------------
+
+EmployeeOrder sampleOrder({
+  String id = 'r-1',
+  String number = 'OM-001149',
+  String customer = 'منى عبد الرحمن',
+  String category = 'أثاث',
+  String status = 'quoted',
+  double total = 84000,
+  double paid = 33600,
+  bool late = false,
+  int daysLate = 0,
+  String lastMessage = 'مستنية العرض النهائي',
+}) =>
+    EmployeeOrder(
+      id: id,
+      orderNumber: number,
+      customerName: customer,
+      categoryName: category,
+      areaText: 'شقة ١٢٠ م',
+      sizeText: 'صالة ٥×٤',
+      total: total,
+      paid: paid,
+      status: status,
+      stageLabel: 'في الورشة',
+      lastMessage: lastMessage,
+      lastMessageAt: DateTime(2026, 12, 20, 18, 30),
+      isLate: late,
+      daysLate: daysLate,
+      staffFirstActionAt: DateTime(2026, 12, 18, 10),
+      createdAt: DateTime(2026, 12, 17, 9, 15),
+    );
+
+List<EmployeeOrder> sampleOrders() => [
+      sampleOrder(),
+      sampleOrder(
+        id: 'r-2',
+        number: 'OM-001150',
+        customer: 'كريم سيد',
+        category: 'مطبخ',
+        status: 'in_production',
+        total: 156000,
+        paid: 62400,
+        late: true,
+        daysLate: 3,
+        lastMessage: 'عايز أعرف مرحلة التصنيع',
+      ),
+      sampleOrder(
+        id: 'r-3',
+        number: 'OM-001151',
+        customer: 'سلمى فؤاد',
+        category: 'أثاث',
+        status: 'awaiting_customer',
+        total: 22000,
+        paid: 0,
+        lastMessage: 'محتاجة تعديل في المقاسات',
+      ),
+      sampleOrder(
+        id: 'r-4',
+        number: 'OM-001152',
+        customer: 'هشام عادل',
+        category: 'غرف نوم',
+        status: 'contracted',
+        total: 240000,
+        paid: 96000,
+        lastMessage: 'العقد اتوافق عليه',
+      ),
+    ];
+
+Map<String, dynamic> sampleDashboard() => {
+      'monthRevenue': 512000,
+      'monthCollected': 296000,
+      'openCount': 7,
+      'recent': [
+        {
+          'id': 'r-1',
+          'order_number': 'OM-001149',
+          'customer_name': 'منى عبد الرحمن',
+          'status': 'quoted',
+          'total_egp': 84000,
+        },
+        {
+          'id': 'r-2',
+          'order_number': 'OM-001150',
+          'customer_name': 'كريم سيد',
+          'status': 'in_production',
+          'total_egp': 156000,
+        },
+        {
+          'id': 'r-3',
+          'order_number': 'OM-001151',
+          'customer_name': 'سلمى فؤاد',
+          'status': 'awaiting_customer',
+          'total_egp': 22000,
+        },
+      ],
+    };
+
+List<Map<String, dynamic>> sampleTasks() => [
+      {
+        'id': 't-1',
+        'title': 'دفعة مستنية تأكيد',
+        'kind': 'دفعات',
+        'order_number': 'OM-001149',
+        'due_at': '2026-12-19T12:00:00Z',
+        'status': 'open',
+      },
+      {
+        'id': 't-2',
+        'title': 'عقد مستني إصدار',
+        'kind': 'عقود',
+        'order_number': 'OM-001152',
+        'due_at': '2026-12-22T12:00:00Z',
+        'status': 'open',
+      },
+      {
+        'id': 't-3',
+        'title': 'شكوى مفتوحة بقالها ٣ أيام',
+        'kind': 'شكاوى',
+        'order_number': 'OM-001150',
+        'due_at': null,
+        'status': 'open',
+      },
+    ];
+
+List<Map<String, dynamic>> samplePayments() => [
+      {
+        'id': 'p-1',
+        'order_number': 'OM-001149',
+        'customer_name': 'منى عبد الرحمن',
+        'amount_egp': 33600,
+        'state': 'paid',
+        'kind': 'deposit',
+        'method': 'instapay',
+        'paid_at': '2026-12-18T10:00:00Z',
+      },
+      {
+        'id': 'p-2',
+        'order_number': 'OM-001150',
+        'customer_name': 'كريم سيد',
+        'amount_egp': 62400,
+        'state': 'paid',
+        'kind': 'deposit',
+        'method': 'cash',
+        'paid_at': '2026-12-15T10:00:00Z',
+      },
+      {
+        'id': 'p-3',
+        'order_number': 'OM-001152',
+        'customer_name': 'هشام عادل',
+        'amount_egp': 96000,
+        'state': 'under_review',
+        'kind': 'deposit',
+        'method': 'bank',
+        'paid_at': null,
+      },
+    ];
+
+List<Map<String, dynamic>> sampleProofs() => [
+      {
+        'id': 'pf-1',
+        'order_number': 'OM-001149',
+        'customer_name': 'منى عبد الرحمن',
+        'state': 'under_review',
+        'reference': 'INSTA-88231',
+        'storage_path': 'proofs/a.jpg',
+        'payment': {'amount_egp': 33600, 'method': 'instapay', 'kind': 'deposit'},
+      },
+      {
+        'id': 'pf-2',
+        'order_number': 'OM-001150',
+        'customer_name': 'كريم سيد',
+        'state': 'approved',
+        'reference': 'CASH-1180',
+        'storage_path': 'proofs/b.jpg',
+        'payment': {'amount_egp': 62400, 'method': 'cash', 'kind': 'deposit'},
+      },
+    ];
+
+List<Map<String, dynamic>> sampleQuotes() => [
+      {
+        'id': 'q-1',
+        'request_id': 'r-1',
+        'order_number': 'OM-001149',
+        'customer_name': 'منى عبد الرحمن',
+        'status': 'sent',
+        'version_id': 'v-1',
+        'total': 84000,
+        'margin_egp': 18400,
+        'margin_percent': 21.9,
+      },
+      {
+        'id': 'q-2',
+        'request_id': 'r-2',
+        'order_number': 'OM-001150',
+        'customer_name': 'كريم سيد',
+        'status': 'accepted',
+        'version_id': 'v-2',
+        'total': 156000,
+        'margin_egp': 31200,
+        'margin_percent': 20.0,
+      },
+    ];
+
+List<Map<String, dynamic>> sampleDeliveries() => [
+      {
+        'id': 'd-1',
+        'order_number': 'OM-001149',
+        'customer_name': 'منى عبد الرحمن',
+        'delivered_at': '2026-12-16T10:00:00Z',
+        'balance_egp': 50400,
+        'warranty_end': '2028-12-16',
+        'state': 'pending_review',
+      },
+      {
+        'id': 'd-2',
+        'order_number': 'OM-001150',
+        'customer_name': 'كريم سيد',
+        'delivered_at': '2026-12-10T10:00:00Z',
+        'balance_egp': 0,
+        'warranty_end': '2027-12-10',
+        'state': 'delivered',
+      },
+    ];
+
+List<Map<String, dynamic>> sampleBookings() => [
+      {
+        'id': 'b-1',
+        'order_number': 'OM-001149',
+        'customer_name': 'منى عبد الرحمن',
+        'kind': 'measurement',
+        'scheduled_at': '2026-12-21T11:00:00Z',
+        'status': 'pending',
+        'address': 'المعادي، القاهرة',
+      },
+      {
+        'id': 'b-2',
+        'order_number': 'OM-001150',
+        'customer_name': 'كريم سيد',
+        'kind': 'delivery',
+        'scheduled_at': '2026-12-23T15:00:00Z',
+        'status': 'confirmed',
+        'address': 'مدينة نصر، القاهرة',
+      },
+    ];
+
+List<Map<String, dynamic>> sampleConversations() => [
+      {
+        'id': 'c-1',
+        'order_number': 'OM-001149',
+        'customer_name': 'منى عبد الرحمن',
+        'last_message': 'مستنية العرض النهائي',
+        'last_message_at': '2026-12-20T18:30:00Z',
+        'unread': 2,
+      },
+      {
+        'id': 'c-2',
+        'order_number': 'OM-001150',
+        'customer_name': 'كريم سيد',
+        'last_message': 'عايز أعرف مرحلة التصنيع',
+        'last_message_at': '2026-12-20T16:10:00Z',
+        'unread': 0,
+      },
+    ];
+
+List<Map<String, dynamic>> sampleComplaints() => [
+      {
+        'id': 'cp-1',
+        'order_number': 'OM-001150',
+        'customer_name': 'كريم سيد',
+        'subject': 'خدش في الدولاب',
+        'status': 'open',
+        'created_at': '2026-12-17T09:00:00Z',
+        'photos': ['a.jpg'],
+      },
+    ];
+
+List<Map<String, dynamic>> sampleCustomers() => [
+      {
+        'id': 'cu-1',
+        'full_name': 'منى عبد الرحمن',
+        'phone': '01000000001',
+        'email': 'mona@test.dev',
+        'created_at': '2026-11-02T10:00:00Z',
+        'orders': 3,
+      },
+      {
+        'id': 'cu-2',
+        'full_name': 'كريم سيد',
+        'phone': '01000000002',
+        'email': 'karim@test.dev',
+        'created_at': '2026-12-01T10:00:00Z',
+        'orders': 1,
+      },
+    ];
+
+List<Map<String, dynamic>> sampleStaff() => [
+      {
+        'id': 's-1',
+        'full_name': 'أحمد ياسر',
+        'username': 'ahmed',
+        'role': 'owner',
+        'is_active': true,
+        'created_at': '2026-11-01T10:00:00Z',
+      },
+      {
+        'id': 's-2',
+        'full_name': 'محمود النجار',
+        'username': 'mahmoud',
+        'role': 'expert',
+        'is_active': true,
+        'created_at': '2026-11-05T10:00:00Z',
+      },
+      {
+        'id': 's-3',
+        'full_name': 'سيد الورشة',
+        'username': 'sayed',
+        'role': 'workshop_worker',
+        'is_active': false,
+        'created_at': '2026-11-08T10:00:00Z',
+      },
+    ];
+
+List<Map<String, dynamic>> sampleAudit() => [
+      {
+        'id': 'a-1',
+        'actor_name': 'محمود النجار',
+        'action': 'staff_send_quote',
+        'entity': 'quote_versions',
+        'entity_id': 'v-1',
+        'created_at': '2026-12-20T12:00:00Z',
+      },
+    ];
+
+List<Map<String, dynamic>> sampleProduction() => [
+      {
+        'id': 'po-1',
+        'order_number': 'OM-001150',
+        'customer_name': 'كريم سيد',
+        'stage': 'manufacturing',
+        'stage_label': 'تصنيع',
+        'scheduled_at': '2026-12-22T10:00:00Z',
+        'late': true,
+      },
+    ];
+
+List<Map<String, dynamic>> sampleWarranties() => [
+      {
+        'order_number': 'OM-001149',
+        'customer_name': 'منى عبد الرحمن',
+        'unit_name': 'دولاب ٣ ضلفة',
+        'months': 24,
+        'starts_at': '2026-12-16',
+        'ends_at': '2028-12-16',
+      },
+    ];
+
+List<Map<String, dynamic>> sampleRefunds() => [
+      {
+        'id': 'rf-1',
+        'order_number': 'OM-001149',
+        'customer_name': 'منى عبد الرحمن',
+        'amount_egp': 5000,
+        'reason': 'تأخير في التسليم',
+        'created_at': '2026-12-19T10:00:00Z',
+      },
+    ];
+
+/// Every data provider the manager/employee/production/resources screens
+/// read, overridden with sample rows. Add to this list when a new provider
+/// lands, so the whole app keeps rendering in tests.
+List<Override> sampleOverrides({StaffSession? session, bool empty = false}) => [
+      staffSessionProvider.overrideWith((ref) async => session ?? staffSessionOf()),
+      staffSignedUrlProvider.overrideWith((ref, key) async => ''),
+      managerDashboardProvider.overrideWith(
+          (ref) async => empty ? <String, dynamic>{} : sampleDashboard()),
+      managerOrdersProvider.overrideWith((ref) async => empty ? const [] : sampleOrders()),
+      managerTasksProvider.overrideWith((ref) async => empty ? const [] : sampleTasks()),
+      managerPaymentsProvider.overrideWith((ref) async => empty ? const [] : samplePayments()),
+      managerProofsProvider.overrideWith((ref) async => empty ? const [] : sampleProofs()),
+      managerQuotesProvider.overrideWith((ref) async => empty ? const [] : sampleQuotes()),
+      managerQuoteMarginsProvider.overrideWith((ref) async => empty
+          ? <String, double?>{}
+          : {
+              'revenue': 240000.0,
+              'cost': 190000.0,
+              'margin': 50000.0,
+              'margin_percent': 20.8,
+            }),
+      managerDeliveriesProvider.overrideWith((ref) async => empty ? const [] : sampleDeliveries()),
+      managerWarrantiesProvider.overrideWith((ref) async => empty ? const [] : sampleWarranties()),
+      managerRefundsProvider.overrideWith((ref) async => empty ? const [] : sampleRefunds()),
+      managerBookingsProvider.overrideWith((ref) async => empty ? const [] : sampleBookings()),
+      managerSlotsProvider.overrideWith((ref) async => const []),
+      managerConversationsProvider.overrideWith((ref) async => empty ? const [] : sampleConversations()),
+      managerCustomersProvider.overrideWith((ref) async => empty ? const [] : sampleCustomers()),
+      managerStaffProvider.overrideWith((ref) async => empty ? const [] : sampleStaff()),
+      managerProductionProvider.overrideWith((ref) async => empty ? const [] : sampleProduction()),
+      managerReportPaymentsProvider.overrideWith((ref) async => empty ? const [] : samplePayments()),
+      managerWorkingHoursProvider.overrideWith((ref) async => const []),
+      auditLogProvider.overrideWith((ref) async => empty ? const [] : sampleAudit()),
+      openResetRequestsProvider.overrideWith((ref) async => const []),
+      myOpenResetRequestProvider.overrideWith((ref) async => const {}),
+      appConfigProvider.overrideWith((ref) async => empty
+          ? <String, dynamic>{}
+          : <String, dynamic>{
+              'company_phone': {'value': '01000000000'},
+              'company_address': {'value': 'القاهرة'},
+            }),
+      employeeOrdersProvider.overrideWith((ref) async => empty ? const [] : sampleOrders()),
+      employeeComplaintsProvider.overrideWith((ref) async => empty ? const [] : sampleComplaints()),
+      employeeConversationsProvider.overrideWith((ref) async => empty ? const [] : sampleConversations()),
+      employeeNotificationsProvider.overrideWith((ref) async => const []),
+      employeeTasksProvider.overrideWith((ref) async => const []),
+      employeeMaterialsProvider.overrideWith((ref) async => const []),
+      orderPhotoCountProvider.overrideWith((ref, id) async => 3),
+      productionOrdersProvider.overrideWith((ref) async => const []),
+      productionNotificationsProvider.overrideWith((ref) async => const []),
+      resourcesCatalogProvider.overrideWith((ref) async => {
+            'materials': empty ? const [] : const [],
+            'colors': const [],
+            'manufacturers': const [],
+          }),
+    ];

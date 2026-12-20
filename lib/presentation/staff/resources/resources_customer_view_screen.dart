@@ -27,8 +27,8 @@ class ResourcesCustomerViewScreen extends ConsumerWidget {
       subtitle: 'معاينة · شاشة الكتالوج في تطبيق العميل لسه بتتبني',
       loadingRows: 4,
       children: (d) {
-        final all = d['materials'] as List;
-        final mfrs = d['manufacturers'] as List;
+        final all = (d['materials'] as List?) ?? const [];
+        final mfrs = (d['manufacturers'] as List?) ?? const [];
         final stoppedMfrs = {
           for (final m in mfrs)
             if ((m as Map)['is_active'] == false) m['id'] as String,

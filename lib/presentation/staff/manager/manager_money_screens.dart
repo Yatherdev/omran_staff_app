@@ -12,6 +12,7 @@ import '../staff_labels.dart';
 import 'manager_repository.dart';
 import '../staff_photo_gallery.dart';
 import '../staff_toast.dart';
+import '../../widgets/app_image.dart';
 class ManagerProofScreen extends ConsumerWidget {
   const ManagerProofScreen({super.key, required this.proofId});
   final String proofId;
@@ -97,7 +98,7 @@ class _ProofImage extends ConsumerWidget {
     return url.when(
       data: (u) => ClipRRect(
         borderRadius: BorderRadius.circular(10),
-        child: Image.network(u, fit: BoxFit.contain),
+        child: AppImage(url: u, fit: BoxFit.contain),
       ),
       loading: () => const SizedBox(
           height: 200, child: Center(child: CircularProgressIndicator())),

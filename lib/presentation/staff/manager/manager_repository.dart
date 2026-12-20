@@ -102,6 +102,17 @@ final managerDashboardProvider =
     for (final p in profiles) (p as Map)['id']: p['full_name']
   };
 
+  // إجمالي كل طلب = إجمالي نسخة العرض الحالية. الشاشة كانت بتطبع صفر
+  // لكل صف، فالمدير كان بيقرا عمود «الإجمالي» كله أصفار.
+  final totalByRequest = <String, double>{};
+  for (final q in quotes) {
+    final m = q as Map;
+    final v = verById[m['current_version_id']];
+    if (v == null) continue;
+    final total = ((v as Map)['total'] as num?)?.toDouble();
+    if (total != null) totalByRequest[m['request_id'] as String] = total;
+  }
+
   return {
     'monthRevenue': monthRevenue,
     'monthCollected': monthCollected,
@@ -111,6 +122,7 @@ final managerDashboardProvider =
         {
           ...Map<String, dynamic>.from(r as Map),
           'customer_name': nameOf[(r)['customer_id']],
+          'total_egp': totalByRequest[(r)['id']],
         }
     ],
   };

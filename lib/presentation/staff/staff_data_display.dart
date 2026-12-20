@@ -308,24 +308,32 @@ class StaffCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: padding,
-      decoration: BoxDecoration(
-        color: AppColors.staffCard,
-        border: Border.all(color: AppColors.staffBorder),
+    // Material, not a decorated Container: a Container paints its colour
+    // over the ink of any ListTile/InkWell inside it, and Flutter asserts
+    // in debug ("ListTile background color or ink splashes may be
+    // invisible") which lands on a red screen. Material paints the same
+    // white card and keeps the splash visible.
+    return Material(
+      color: AppColors.staffCard,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(StaffMetrics.radiusCard),
+        side: BorderSide(color: AppColors.staffBorder),
       ),
-      child: title == null
-          ? child
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(title!, style: StaffText.of(context).cardTitle),
-                const SizedBox(height: 8),
-                child,
-              ],
-            ),
+      child: Padding(
+        padding: padding,
+        child: title == null
+            ? child
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(title!, style: StaffText.of(context).cardTitle),
+                  const SizedBox(height: 8),
+                  child,
+                ],
+              ),
+      ),
     );
   }
 }

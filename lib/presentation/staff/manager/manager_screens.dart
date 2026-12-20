@@ -76,7 +76,8 @@ class ManagerDashboardScreen extends ConsumerWidget {
                       staffCellName(context, 
                           r['customer_name']?.toString() ?? '—'),
                       staffCellText(context, statusLabelAr(r['status'])),
-                      staffCellAmount(context, formatEgpAr(0)),
+                      staffCellAmount(
+                          context, staffMoneyAr(r['total_egp'] as num?)),
                     ],
                 ],
               ),

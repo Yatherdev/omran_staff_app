@@ -15,6 +15,7 @@ import 'manager_contract_screens.dart';
 import 'manager_order_actions_screens.dart';
 import 'manager_repository.dart';
 import '../staff_labels.dart';
+import '../../widgets/app_image.dart';
 
 /// M-13 طلب · التفاصيل
 class ManagerOrderDetailScreen extends ConsumerWidget {
@@ -268,12 +269,7 @@ class _ManagerPhotoThumb extends ConsumerWidget {
       child: url.when(
         data: (u) => ClipRRect(
           borderRadius: BorderRadius.circular(8),
-          child: Image.network(
-            u,
-            fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) =>
-                const Icon(Icons.broken_image_outlined),
-          ),
+          child: AppImage(url: u, fit: BoxFit.cover),
         ),
         loading: () => const Center(
             child: CircularProgressIndicator(strokeWidth: 2)),

@@ -237,7 +237,7 @@ class _ProductionDelayScreenState
       loadingRows: 3,
       onClose: staffClose(context),
       subtitleOf: (m) =>
-          '${(m['order'] as Map)['order_number']} · ${m['customer_name'] ?? ''}',
+          '${(m['order'] as Map?)?['order_number'] ?? ''} · ${m['customer_name'] ?? ''}',
       children: (m) {
         final c = m['contract'] as Map?;
         // find current stage row

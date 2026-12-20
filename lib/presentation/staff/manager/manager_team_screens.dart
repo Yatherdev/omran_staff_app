@@ -72,7 +72,7 @@ class ManagerTeamScreen extends ConsumerWidget {
                       needsReset: resetIds.contains(m['profile_id']?.toString()),
                     ),
                     staffCellText(context, 
-                        (m['roles'] as List).join(' · ')),
+                        (m['roles'] as List? ?? const []).join(' · ')),
                     StaffStatusChip(
                         label: m['is_active'] == true ? 'نشط' : 'موقوف',
                         tone: m['is_active'] == true

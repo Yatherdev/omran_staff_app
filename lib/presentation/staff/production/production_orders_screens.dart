@@ -117,11 +117,11 @@ class ProductionOrderScreen extends ConsumerWidget {
       loadingRows: 4,
       onRetry: () => ref.invalidate(productionOrderProvider(orderId)),
       onClose: staffClose(context),
-      titleOf: (m) => (m['order'] as Map)['order_number']?.toString() ?? '',
+      titleOf: (m) => (m['order'] as Map?)?['order_number']?.toString() ?? '',
       subtitleOf: (m) =>
           '${m['customer_name'] ?? ''} · ${m['category_name'] ?? ''}',
       children: (m) {
-        final o = m['order'] as Map;
+        final o = (m['order'] as Map?) ?? const {};
         final c = m['contract'] as Map?;
         final items = m['items'] as List? ?? const [];
         final drawings = m['drawings'] as List? ?? const [];
