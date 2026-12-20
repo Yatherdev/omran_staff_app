@@ -38,9 +38,9 @@ class _ResourcesMaterialsScreenState
       onRetry: () => ref.invalidate(resourcesCatalogProvider),
       loadingRows: 6,
       subtitleOf: (d) =>
-          '${(d['materials'] as List).length} خامة · ${(d['manufacturers'] as List).length} مصنّع',
+          '${(d['materials'] as List? ?? const []).length} خامة · ${(d['manufacturers'] as List? ?? const []).length} مصنّع',
       children: (d) {
-        var list = d['materials'] as List;
+        var list = d['materials'] as List? ?? const [];
         if (_chip > 0) {
           final kind = switch (_chips[_chip]) {
             'MDF' => 'mdf',
@@ -188,7 +188,7 @@ class ResourcesMaterialScreen extends ConsumerWidget {
       title: 'الخامة',
       loadingRows: 3,
       titleOf: (m) =>
-          (m['color'] as Map)['name_ar']?.toString() ?? '',
+          (m['color'] as Map?)?['name_ar']?.toString() ?? '',
       subtitleOf: (m) {
         final c = m['color'] as Map;
         final mfr = m['manufacturer'] as Map?;

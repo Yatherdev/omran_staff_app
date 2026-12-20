@@ -381,7 +381,7 @@ class _ProductionRemakeScreenState
       loadingRows: 3,
       onClose: staffClose(context),
       subtitleOf: (m) =>
-          '${(m['order'] as Map)['order_number']} · ${m['customer_name'] ?? ''}',
+          '${(m['order'] as Map?)?['order_number'] ?? ''} · ${m['customer_name'] ?? ''}',
       children: (m) {
         final defs = m['stage_defs'] as List? ?? const [];
         final stageByKey = m['stage_by_key'] as Map? ?? const {};

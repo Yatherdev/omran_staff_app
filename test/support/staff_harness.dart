@@ -550,6 +550,84 @@ List<EmployeeOrderRow> sampleBoardRows() => [
         ),
     ];
 
+
+/// أوامر التصنيع.
+List<ProductionOrder> sampleProductionOrders() => [
+      for (var i = 0; i < 4; i++)
+        ProductionOrder(
+          id: 'po-${i + 1}',
+          orderNumber: 'OM-00115${i}',
+          customerName: ['كريم سيد', 'منى عبد الرحمن', 'هشام عادل'][i % 3],
+          categoryName: ['مطبخ', 'أثاث', 'غرف نوم'][i % 3],
+          status: 'in_production',
+          stageKey: ['manufacturing', 'finishing', 'assembly', 'handover'][i],
+          stageName: ['تصنيع', 'تشطيب', 'تجميع', 'تسليم'][i],
+          deliveryDate: '2026-12-2${i}T10:00:00Z',
+          isLate: i == 1,
+          daysLate: i == 1 ? 2 : 0,
+          createdAt: DateTime(2026, 12, 10 + i),
+        ),
+    ];
+
+/// كتالوج الموارد: مصنّعين وخامات بألوان وأسعار.
+Map<String, dynamic> sampleCatalog() => {
+      'manufacturers': [
+        {'id': 'mf-1', 'name': 'مصنع النيل', 'kind': 'MDF', 'is_active': true},
+        {'id': 'mf-2', 'name': 'الشرق للخشب', 'kind': 'كونتر', 'is_active': true},
+        {'id': 'mf-3', 'name': 'مصنع قديم', 'kind': 'MDF', 'is_active': false},
+      ],
+      'materials': [
+        {
+          'id': 'm-1',
+          'code': 'WD-101',
+          'name_ar': 'كونتر أبيض',
+          'color': 'أبيض',
+          'hex': 'FFF7F3EC',
+          'manufacturer_id': 'mf-1',
+          'manufacturer_name': 'مصنع النيل',
+          'manufacturer_kind': 'MDF',
+          'orders': 12,
+          'board_price': 1450,
+          'price_unit': 'لوح',
+          'has_price': true,
+          'is_active': true,
+          'cost': {'purchase_price': 1200, 'unit': 'لوح'},
+        },
+        {
+          'id': 'm-2',
+          'code': 'WD-102',
+          'name_ar': 'كونتر بيج',
+          'color': 'بيج',
+          'hex': 'FFE8DCCB',
+          'manufacturer_id': 'mf-2',
+          'manufacturer_name': 'الشرق للخشب',
+          'manufacturer_kind': 'كونتر',
+          'orders': 7,
+          'board_price': 1620,
+          'price_unit': 'لوح',
+          'has_price': true,
+          'is_active': true,
+          'cost': {'purchase_price': 1350, 'unit': 'لوح'},
+        },
+        {
+          'id': 'm-3',
+          'code': 'WD-103',
+          'name_ar': 'كونتر بني',
+          'color': 'بني',
+          'hex': 'FF8A5B38',
+          'manufacturer_id': 'mf-1',
+          'manufacturer_name': 'مصنع النيل',
+          'manufacturer_kind': 'MDF',
+          'orders': 3,
+          'board_price': null,
+          'price_unit': null,
+          'has_price': false,
+          'is_active': true,
+          'cost': null,
+        },
+      ],
+    };
+
 /// Every data provider the manager/employee/production/resources screens
 /// read, overridden with sample rows. Add to this list when a new provider
 /// lands, so the whole app keeps rendering in tests.
@@ -600,11 +678,35 @@ List<Override> sampleOverrides({StaffSession? session, bool empty = false}) => [
       employeeTasksProvider.overrideWith((ref) async => const []),
       employeeMaterialsProvider.overrideWith((ref) async => const []),
       orderPhotoCountProvider.overrideWith((ref, id) async => 3),
-      productionOrdersProvider.overrideWith((ref) async => const []),
+      productionOrdersProvider
+          .overrideWith((ref) async => empty ? const [] : sampleProductionOrders()),
+      productionOrderProvider.overrideWith((ref, id) async => empty
+          ? <String, dynamic>{}
+          : {
+              'order': {'order_number': 'OM-001150', 'status': 'in_production'},
+              'customer_name': 'كريم سيد',
+              'contract': {'delivery_date': '2026-12-24'},
+              'stage_defs': [
+                {'key': 'in_workshop', 'name_ar': 'في الورشة'},
+                {'key': 'manufacturing', 'name_ar': 'تصنيع'},
+                {'key': 'finishing', 'name_ar': 'تشطيب'},
+                {'key': 'assembly', 'name_ar': 'تجميع'},
+                {'key': 'handover', 'name_ar': 'تسليم'},
+              ],
+              'stage_by_key': {
+                'in_workshop': {'stage_key': 'in_workshop', 'happened_on': '2026-12-15'},
+                'manufacturing': {'stage_key': 'manufacturing', 'happened_on': '2026-12-18'},
+              },
+              'stage_names': {'in_workshop': 'في الورشة', 'manufacturing': 'تصنيع'},
+              'photo_count_by_stage': {'in_workshop': 2, 'manufacturing': 4},
+              'stage_photos': {'manufacturing': ['a.jpg', 'b.jpg']},
+              'items': [
+                {'title': 'دولاب ٣ ضلفة', 'qty': 1, 'unit': 'قطعة'},
+              ],
+              'drawings': [],
+            }),
       productionNotificationsProvider.overrideWith((ref) async => const []),
-      resourcesCatalogProvider.overrideWith((ref) async => {
-            'materials': empty ? const [] : const [],
-            'colors': const [],
-            'manufacturers': const [],
-          }),
+      resourcesCatalogProvider.overrideWith((ref) async => empty
+          ? <String, dynamic>{'manufacturers': const [], 'materials': const []}
+          : sampleCatalog()),
     ];

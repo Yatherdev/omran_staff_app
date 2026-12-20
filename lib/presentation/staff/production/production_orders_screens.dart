@@ -78,7 +78,7 @@ class _ProductionOrdersScreenState
                           ? StaffChipTone.red
                           : StaffChipTone.blue,
                     ),
-                    staffCellText(context, o.deliveryDate),
+                    staffCellText(context, formatDateArOr(o.deliveryDate)),
                   ],
               ],
               onRowTap: (i) => Navigator.of(context).push(

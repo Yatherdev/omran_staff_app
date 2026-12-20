@@ -6,6 +6,7 @@ import '../../../core/theme/theme.dart';
 import '../staff_async.dart';
 import '../staff_controls.dart';
 import '../staff_data_display.dart';
+import '../staff_labels.dart';
 import '../staff_photo_gallery.dart';
 import '../staff_toast.dart';
 import 'production_actions_screens.dart';
@@ -72,7 +73,7 @@ class ProductionStagesScreen extends ConsumerWidget {
                                     builder: (_) => _StagePhotosSheet(
                                       orderId: orderId,
                                       stageName:
-                                          names[key]?.toString() ?? key,
+                                          names[key]?.toString() ?? stageNameAr(key),
                                       photos: [
                                         for (final p
                                             in (stagePhotos[sid]
@@ -103,7 +104,7 @@ class ProductionStagesScreen extends ConsumerWidget {
                                 crossAxisAlignment:
                                     CrossAxisAlignment.start,
                                 children: [
-                                  Text(names[key]?.toString() ?? key,
+                                  Text(names[key]?.toString() ?? stageNameAr(key),
                                       style: StaffText.of(context).cardTitle),
                                   Text(
                                     done
@@ -132,13 +133,13 @@ class ProductionStagesScreen extends ConsumerWidget {
             const SizedBox(height: 16),
             if (!allDone && nextKey != null)
               StaffButton(
-                label: 'سجّل ${names[nextKey] ?? nextKey}',
+                label: 'سجّل ${names[nextKey] ?? stageNameAr(nextKey)}',
                 onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute(
                     builder: (_) => ProductionRecordStageScreen(
                       orderId: orderId,
                       stageKey: nextKey!,
-                      stageName: names[nextKey]?.toString() ?? nextKey!,
+                      stageName: names[nextKey]?.toString() ?? stageNameAr(nextKey),
                     ),
                   ),
                 ),

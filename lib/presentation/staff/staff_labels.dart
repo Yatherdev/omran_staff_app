@@ -176,3 +176,16 @@ String paymentKindWhenAr(String? kind) => switch (kind) {
       'delivery' => 'عند التسليم',
       _ => '',
     };
+
+
+/// اسم المرحلة بالعربي. القاعدة فيها أسماء المراحل في `production_stage_defs`،
+/// لكن لو صف ناقص أو الاسم مش متحمّل مينفعش الشاشة تعرض مفتاح إنجليزي
+/// زي `finishing` للمستخدم — دي خريطة احتياطية للمراحل الخمسة.
+String stageNameAr(String? key) => switch (key) {
+      'in_workshop' => 'في الورشة',
+      'manufacturing' => 'تصنيع',
+      'finishing' => 'تشطيب',
+      'assembly' => 'تجميع',
+      'handover' => 'تسليم',
+      _ => key ?? '—',
+    };

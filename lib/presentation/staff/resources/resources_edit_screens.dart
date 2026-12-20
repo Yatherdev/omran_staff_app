@@ -47,7 +47,7 @@ class _ResourcesAddMaterialScreenState
           final d =
               await ref.read(resourcesMaterialProvider(widget.colorId!).future);
           if (!mounted) return;
-          final c = d['color'] as Map;
+          final c = (d['color'] as Map?) ?? const {};
           _code.text = c['code']?.toString() ?? '';
           _name.text = c['name_ar']?.toString() ?? '';
           _thickness.text = c['thickness_mm']?.toString() ?? '';
@@ -123,7 +123,7 @@ class _ResourcesAddMaterialScreenState
       loadingRows: 4,
       onClose: staffClose(context),
       children: (d) {
-        final mfrs = d['manufacturers'] as List;
+        final mfrs = d['manufacturers'] as List? ?? const [];
         return [
           StaffCard(
               child: Column(
@@ -226,18 +226,24 @@ class ResourcesColorsScreen extends ConsumerWidget {
       loadingRows: 4,
       onClose: staffClose(context),
       subtitleOf: (d) {
-        final mfrs = d['manufacturers'] as List;
-        final mfr = mfrs.firstWhere(
-            (m) => (m as Map)['id'] == manufacturerId,
-            orElse: () => const {});
-        final colors = (d['materials'] as List)
+        final mfrs = d['manufacturers'] as List? ?? const [];
+        // بحث بسيط بدل firstWhere+orElse: لو المصنّع مش في القايمة
+        // الدالة بترجع خريطة فاضية بنفس النوع بدل ما توقع على النوع.
+        Map<dynamic, dynamic> mfr = const {};
+        for (final m in mfrs) {
+          if ((m as Map)['id'] == manufacturerId) {
+            mfr = m;
+            break;
+          }
+        }
+        final colors = (d['materials'] as List? ?? const [])
             .where((m) =>
                 (m as Map)['manufacturer_id'] == manufacturerId)
             .toList();
         return '${mfr['name'] ?? ''} · ${colors.length} ألوان';
       },
       children: (d) {
-        final colors = (d['materials'] as List)
+        final colors = (d['materials'] as List? ?? const [])
             .where((m) =>
                 (m as Map)['manufacturer_id'] == manufacturerId)
             .toList();
