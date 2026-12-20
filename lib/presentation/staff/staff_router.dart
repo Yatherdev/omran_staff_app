@@ -21,6 +21,7 @@ import 'manager/manager_hub_screens.dart';
 import 'manager/manager_admin_screens.dart';
 import 'manager/manager_customers_screen.dart';
 import 'manager/manager_money_screens.dart';
+import 'manager/manager_order_actions_screens.dart';
 import 'manager/manager_payments_screens.dart';
 import 'manager/manager_staff_account_screens.dart';
 import 'manager/manager_team_screens.dart';
@@ -420,9 +421,19 @@ class _ManagerFollowUpHub extends StatelessWidget {
       subtitle: 'الإنتاج والحجوزات والمتابعة',
       items: [
         StaffHubItem(
+          label: 'المهام',
+          subtitle: 'طلبات ودفعات ورسائل محتاجة إجراء',
+          screen: const ManagerTasksScreen(),
+        ),
+        StaffHubItem(
           label: 'الإنتاج',
           subtitle: 'أوامر التصنيع المفتوحة',
           screen: const ManagerProductionScreen(),
+        ),
+        StaffHubItem(
+          label: 'إعدادات المواعيد',
+          subtitle: 'مواعيد الحجز المتاحة للعملاء',
+          screen: const ManagerSlotSettingsScreen(),
         ),
         StaffHubItem(
           label: 'الحجوزات',
@@ -460,9 +471,24 @@ class _ManagerFollowUpHub extends StatelessWidget {
           screen: const ManagerWarrantiesScreen(),
         ),
         StaffHubItem(
+          label: 'سجل إثباتات الدفع',
+          subtitle: 'كل التحويلات اللي العميل بعتها',
+          screen: const ManagerProofsLogScreen(),
+        ),
+        StaffHubItem(
+          label: 'الدفع حسب الوسيلة',
+          subtitle: 'تحصيل كل وسيلة دفع',
+          screen: const ManagerPaymentsByMethodScreen(),
+        ),
+        StaffHubItem(
           label: 'الاستردادات',
           subtitle: 'استردادات المدفوعات',
           screen: const ManagerRefundsScreen(),
+        ),
+        StaffHubItem(
+          label: 'دليل الحالات',
+          subtitle: 'كل حالة معناها وإجراءها',
+          screen: const ManagerStatusGuideScreen(),
         ),
         StaffHubItem(
           permission: 'view_margin',

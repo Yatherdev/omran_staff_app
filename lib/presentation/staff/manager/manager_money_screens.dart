@@ -255,6 +255,13 @@ class ManagerMarginsScreen extends ConsumerWidget {
                 StaffTableColumn(header: 'البيع', flex: 2),
                 StaffTableColumn(header: 'الهامش', flex: 1),
               ],
+              onRowTap: (i) => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => ManagerMarginDetailScreen(
+                    orderId: '${list[i]['request_id']}',
+                  ),
+                ),
+              ),
               rows: [
                 for (final q in list)
                   [
