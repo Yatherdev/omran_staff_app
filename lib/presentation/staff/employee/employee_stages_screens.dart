@@ -89,12 +89,13 @@ class EmployeeDeliveryScreen extends ConsumerWidget {
                 0,
                 (s, p) =>
                     s + ((p['amount_egp'] as num?)?.toDouble() ?? 0));
-        final remaining = (o?.total ?? 0) - paid;
+        final total = o?.total;
+        final remaining = total == null ? null : total - paid;
         final d = f.delivery;
         if (d != null) {
           final outstanding = deliveryOutstanding(
             recorded: (d['outstanding_amount_egp'] as num?)?.toDouble() ?? 0,
-            remaining: remaining,
+            remaining: remaining ?? 0,
           );
           return [
             const StaffNote(
@@ -157,10 +158,10 @@ class EmployeeDeliveryScreen extends ConsumerWidget {
                 StaffKeyValue(label: 'مدفوع', value: staffMoneyAr(paid)),
                 StaffKeyValue(
                     label: 'الباقي عند التسليم',
-                    value: staffMoneyAr(remaining)),
+                    value: remaining == null ? '—' : staffMoneyAr(remaining)),
               ],
             ),
-            if (remaining > 0) ...[
+            if ((remaining ?? 0) > 0) ...[
               const SizedBox(height: 8),
               const StaffNote(
                 text: 'الباقي لسه متحصّلش · التسليم بيتسجل عادي، وبعده '

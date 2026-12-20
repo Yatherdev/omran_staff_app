@@ -47,8 +47,6 @@ class _PinsHeader extends StatelessWidget {
 }
 
 /// شارة حالة الطلب — نفس توزيع §9.4، والدبوس البرتقالي في آخر الشارة.
-///
-/// TODO: becomes a shared OrderStatusBadge in staff_data_display.dart instead of per-screen copies.
 class _StatusBadge extends StatelessWidget {
   const _StatusBadge({required this.status});
 

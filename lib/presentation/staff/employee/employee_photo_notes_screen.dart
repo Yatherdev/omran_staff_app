@@ -43,8 +43,6 @@ part 'employee_photo_notes_pins.dart';
 // ---------------------------------------------------------------------------
 
 /// دبوس مرقّم على الصورة: دايرة ٢٨، خلفية cameraSurface ٩٢٪، حلقة ٢ staffCard.
-///
-/// TODO: place it in the shared widget library (staff_data_display.dart) with the other status badges.
 class PinDot extends StatelessWidget {
   const PinDot({super.key, required this.number});
 

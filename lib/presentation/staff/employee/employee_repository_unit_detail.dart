@@ -66,7 +66,6 @@ class UnitGoneException implements Exception {
 }
 
 /// بيانات صفحة الوحدة كاملة.
-// TODO(move): §11.1 عايز الprovider ده في employee/employee_repository.dart.
 final employeeUnitProvider =
     FutureProvider.family<EmployeeUnit, UnitRef>((ref, unitRef) async {
   ref.watch(authStateProvider);

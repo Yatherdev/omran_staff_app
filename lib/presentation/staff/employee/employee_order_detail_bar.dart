@@ -150,7 +150,7 @@ class _MoneyBar extends StatelessWidget {
       final total = data.quoteTotal;
       final paid = data.paid;
       final hasTotal = total != null && total > 0;
-      final remaining = (total ?? 0) - paid;
+      final remaining = hasTotal ? total - paid : null;
       return Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -166,12 +166,12 @@ class _MoneyBar extends StatelessWidget {
           const _MoneyDivider(),
           _MoneyColumn(
             label: 'الباقي',
-            value: !hasTotal
+            value: remaining == null
                 ? '—'
                 : remaining <= 0
                     ? '·'
                     : formatEgpAr(remaining),
-            tint: hasTotal && remaining > 0,
+            tint: remaining != null && remaining > 0,
           ),
         ],
       );

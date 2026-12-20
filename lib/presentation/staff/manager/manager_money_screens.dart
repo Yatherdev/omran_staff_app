@@ -23,11 +23,12 @@ class ManagerProofScreen extends ConsumerWidget {
     final p0 = list0.firstWhere((x) => x['id'] == proofId,
         orElse: () => const {});
     final pay0 = p0['payment'] as Map? ?? const {};
-    final amount0 = (pay0['amount_egp'] as num?)?.toDouble() ?? 0;
+    final amount0 = (pay0['amount_egp'] as num?)?.toDouble();
     return StaffAsyncScaffold<List<Map<String, dynamic>>>(
       value: proofs,
       title: 'إثبات الدفع',
-      subtitle: '${p0['order_number'] ?? ''} · ${formatEgpAr(amount0)}',
+      subtitle:
+          '${p0['order_number'] ?? ''} · ${amount0 == null ? '—' : formatEgpAr(amount0)}',
       loadingRows: 3,
       children: (list) {
         final p = list.firstWhere((x) => x['id'] == proofId,
@@ -36,13 +37,15 @@ class ManagerProofScreen extends ConsumerWidget {
           return const [StaffEmptyState(title: 'الإثبات مش موجود')];
         }
         final pay = p['payment'] as Map? ?? const {};
-        final amount = (pay['amount_egp'] as num?)?.toDouble() ?? 0;
+        final amount = (pay['amount_egp'] as num?)?.toDouble();
         final decided = p['state'] != 'under_review';
         return [
             StaffKeyValueCard(
               title: 'إثبات التحويل',
               rows: [
-                StaffKeyValue(label: 'المبلغ', value: formatEgpAr(amount)),
+                StaffKeyValue(
+                    label: 'المبلغ',
+                    value: amount == null ? '—' : formatEgpAr(amount)),
                 StaffKeyValue(
                     label: 'المرجع',
                     value: p['reference']?.toString() ?? '—'),

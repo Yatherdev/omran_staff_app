@@ -119,7 +119,8 @@ StaffChipTone requestStatusTone(String? s) => switch (s) {
     };
 
 /// Money with «ج.م» suffix — single helper replacing per-file _money copies.
-String staffMoneyAr(num? v) => formatEgpAr((v ?? 0).toDouble());
+/// القيمة المش معروفة بتظهر «—» مش صفر.
+String staffMoneyAr(num? v) => v == null ? '—' : formatEgpAr(v.toDouble());
 
 /// Warranty months → Arabic label (٦ شهور / سنة / سنتين / ...).
 String warrantyMonthsAr(int? m) => switch (m) {

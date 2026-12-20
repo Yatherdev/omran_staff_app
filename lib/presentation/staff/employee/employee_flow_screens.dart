@@ -303,7 +303,7 @@ class EmployeePaymentsScreen extends ConsumerWidget {
                 StaffKeyValue(label: 'مدفوع', value: staffMoneyAr(paid)),
                 StaffKeyValue(
                     label: 'الباقي',
-                    value: staffMoneyAr((o?.total ?? 0) - paid)),
+                    value: o?.total == null ? '—' : staffMoneyAr(o!.total - paid)),
                 StaffKeyValue(
                     label: 'نسبة المقدمة',
                     value: '٪${f.depositPercent} · من الإعدادات'),

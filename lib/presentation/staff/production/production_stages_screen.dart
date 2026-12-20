@@ -58,11 +58,11 @@ class ProductionStagesScreen extends ConsumerWidget {
                       final isNext = key == nextKey;
                       final done = st != null;
                       final sid = st?['id']?.toString() ?? '';
-                      final photos = photoCount[sid] ?? 0;
+                      final photos = photoCount[sid];
                       return Padding(
                         padding: const EdgeInsets.symmetric(vertical: 6),
                         child: InkWell(
-                          onTap: photos == 0
+                          onTap: (photos ?? 0) == 0
                               ? null
                               : () => showModalBottomSheet<void>(
                                     context: context,
@@ -105,7 +105,7 @@ class ProductionStagesScreen extends ConsumerWidget {
                                       style: StaffText.of(context).cardTitle),
                                   Text(
                                     done
-                                        ? '${formatDateArOr(st['happened_on']?.toString())} · $photos صور'
+                                        ? '${formatDateArOr(st['happened_on']?.toString())} · ${photos == null ? '—' : formatCountAr(photos)} صور'
                                         : isNext
                                             ? 'المرحلة الجاية'
                                             : 'مستنية',
