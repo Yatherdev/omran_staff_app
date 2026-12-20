@@ -13,6 +13,7 @@ import 'package:omran_staff/presentation/staff/manager/manager_more_repository.d
 import 'package:omran_staff/presentation/staff/manager/manager_repository.dart';
 import 'package:omran_staff/presentation/staff/production/production_repository.dart';
 import 'package:omran_staff/presentation/staff/resources/resources_repository.dart';
+import 'package:omran_staff/presentation/staff/staff_journey_v2.dart';
 import 'package:omran_staff/presentation/staff/staff_photo_gallery.dart';
 
 /// Boots the Arabic font so goldens show real text instead of boxes.
@@ -632,6 +633,121 @@ Map<String, dynamic> sampleCatalog() => {
       ],
     };
 
+
+/// تفاصيل الطلب — الشاشة الأهم للموظف.
+EmployeeOrderDetail sampleOrderDetail({bool empty = false}) {
+  final order = sampleOrder();
+  if (empty) {
+    return EmployeeOrderDetail(
+      order: order,
+      phone: '',
+      widthCm: null,
+      depthCm: null,
+      heightCm: null,
+      notes: '',
+      contractSigned: false,
+      contractDate: '',
+      warrantyMonths: null,
+      stageSteps: const [],
+    );
+  }
+  return EmployeeOrderDetail(
+    order: order,
+    phone: '01000000001',
+    widthCm: 240,
+    depthCm: 60,
+    heightCm: 220,
+    notes: 'لازم يتفكك قبل الدخول، والشقة في الدور التالت.',
+    contractSigned: true,
+    contractDate: '2026-12-19',
+    warrantyMonths: 24,
+    level: 'premium',
+    placeReady: 'ready',
+    budgetBand: 'medium',
+    needs: const ['مساحة تخزين', 'مرآة', 'إضاءة'],
+    priorities: const ['السعر', 'الجودة'],
+    fieldGroups: const [
+      RequestFieldGroup(title: 'الصالة', rows: [
+        RequestFieldRow(label: 'العرض', valueCm: 240, source: 'measured'),
+        RequestFieldRow(label: 'العمق', valueCm: 60, source: 'estimated'),
+      ]),
+    ],
+    photos: const [
+      OrderPhoto(id: 'p1', path: 'a.jpg', kind: 'place'),
+      OrderPhoto(id: 'p2', path: 'b.jpg', kind: 'reference'),
+    ],
+    materials: const [
+      OrderMaterial(code: 'WD-101', nameAr: 'كونتر أبيض', manufacturerAr: 'مصنع النيل'),
+    ],
+    stageSteps: const [
+      ('تم الاستلام', 'done'),
+      ('مراجعة فنية', 'current'),
+      ('عرض سعر', 'todo'),
+      ('تعاقد', 'todo'),
+    ],
+  );
+}
+
+/// وحدات الطلب.
+OrderUnitsData sampleOrderUnits({bool empty = false}) => empty
+    ? const OrderUnitsData(
+        orderNumber: 'OM-001149',
+        status: 'quoted',
+        customerName: '',
+        phone: '',
+        area: '',
+        submittedAtIso: '',
+        categoryName: '',
+        areaText: '',
+        budgetBand: '',
+        notes: '',
+        signedAtIso: '',
+        units: [],
+        photoTotal: 0,
+        quoteTotal: null,
+        paid: 0,
+      )
+    : const OrderUnitsData(
+      orderNumber: 'OM-001149',
+      status: 'quoted',
+      customerName: 'منى عبد الرحمن',
+      phone: '01000000001',
+      area: 'المعادي',
+      submittedAtIso: '2026-12-17T09:15:00Z',
+      categoryName: 'أثاث',
+      areaText: 'شقة ١٢٠ م',
+      budgetBand: 'medium',
+      notes: 'الشقة في الدور التالت',
+      signedAtIso: '2026-12-19',
+      units: [
+        OrderUnitData(
+          id: 'u-1',
+          name: 'دولاب ٣ ضلفة',
+          notes: 'باب مرايا',
+          sizeText: '٢٤٠ × ٦٠ × ٢٢٠',
+          materialText: 'WD-101 · مصنع النيل',
+          colorText: 'أبيض',
+          photoPaths: ['a.jpg', 'b.jpg'],
+          unlinkedPhotoCount: 0,
+          price: 42000,
+        ),
+        OrderUnitData(
+          id: 'u-2',
+          name: 'تسريحة',
+          notes: '',
+          sizeText: '١٢٠ × ٤٥ × ٨٠',
+          materialText: 'WD-102 · الشرق للخشب',
+          colorText: 'بيج',
+          photoPaths: ['c.jpg'],
+          unlinkedPhotoCount: 1,
+          price: 18000,
+        ),
+      ],
+      photoTotal: 3,
+      quoteTotal: 60000,
+      paid: 24000,
+    );
+
 /// Every data provider the manager/employee/production/resources screens
 /// read, overridden with sample rows. Add to this list when a new provider
 /// lands, so the whole app keeps rendering in tests.
@@ -675,6 +791,10 @@ List<Override> sampleOverrides({StaffSession? session, bool empty = false}) => [
               'payment_support_whatsapp': '01000000000',
             }),
       employeeOrdersProvider.overrideWith((ref) async => empty ? const [] : sampleOrders()),
+      employeeOrderDetailProvider.overrideWith(
+          (ref, id) async => sampleOrderDetail(empty: empty)),
+      employeeOrderUnitsProvider.overrideWith(
+          (ref, id) async => sampleOrderUnits(empty: empty)),
       employeeOrdersBoardProvider
           .overrideWith((ref) async => empty ? const [] : sampleBoardRows()),
       employeeComplaintsProvider.overrideWith((ref) async => empty ? const [] : sampleComplaints()),
