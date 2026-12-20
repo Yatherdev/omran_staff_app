@@ -477,6 +477,7 @@ List<Map<String, dynamic>> sampleAudit() => [
         'action': 'staff_record_delivery',
         'entity': 'quote_versions',
         'entity_id': 'v-1',
+        'table_name': 'requests',
         'created_at': '2026-12-20T12:00:00Z',
       },
     ];
@@ -669,8 +670,9 @@ List<Override> sampleOverrides({StaffSession? session, bool empty = false}) => [
       appConfigProvider.overrideWith((ref) async => empty
           ? <String, dynamic>{}
           : <String, dynamic>{
-              'company_phone': {'value': '01000000000'},
-              'company_address': {'value': 'القاهرة'},
+              'workshop_phone': '0223456789',
+              'workshop_phone_2': '01000000000',
+              'payment_support_whatsapp': '01000000000',
             }),
       employeeOrdersProvider.overrideWith((ref) async => empty ? const [] : sampleOrders()),
       employeeOrdersBoardProvider

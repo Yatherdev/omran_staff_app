@@ -36,15 +36,8 @@ class _ManagerCreateStaffScreenState
   bool _busy = false;
   bool _obscure = true;
 
-  static const _roles = [
-    ('expert', 'خبير'),
-    ('customer_service', 'خدمة عملاء'),
-    ('management', 'إدارة'),
-    ('carpenter', 'نجار'),
-    ('workshop_worker', 'عامل ورشة'),
-    ('resources', 'موارد'),
-    ('owner', 'مالك'),
-  ];
+  // الترتيب والأسماء من staff_labels: مصدر واحد للأدوار.
+  static const _roles = kStaffRoleKeys;
 
   @override
   void dispose() {
@@ -165,9 +158,9 @@ class _ManagerCreateStaffScreenState
                 children: [
                   for (final r in _roles)
                     StaffChip(
-                      label: r.$2,
-                      selected: _role == r.$1,
-                      onTap: () => setState(() => _role = r.$1),
+                      label: staffRoleAr(r),
+                      selected: _role == r,
+                      onTap: () => setState(() => _role = r),
                     ),
                 ],
               ),
@@ -231,15 +224,7 @@ class _ManagerStaffDetailScreenState
   bool _editing = false;
   bool _obscure = true;
 
-  static const _allRoles = [
-    ('owner', 'مالك'),
-    ('management', 'إدارة'),
-    ('expert', 'خبير'),
-    ('customer_service', 'خدمة عملاء'),
-    ('carpenter', 'نجار'),
-    ('workshop_worker', 'عامل ورشة'),
-    ('resources', 'موارد'),
-  ];
+  static const _allRoles = kStaffRoleKeys;
 
   @override
   void dispose() {
@@ -485,13 +470,13 @@ class _ManagerStaffDetailScreenState
                     children: [
                       for (final r in _allRoles)
                         StaffChip(
-                          label: r.$2,
-                          selected: _roles.contains(r.$1),
+                          label: staffRoleAr(r),
+                          selected: _roles.contains(r),
                           onTap: () => setState(() {
-                            if (_roles.contains(r.$1)) {
-                              _roles.remove(r.$1);
+                            if (_roles.contains(r)) {
+                              _roles.remove(r);
                             } else {
-                              _roles.add(r.$1);
+                              _roles.add(r);
                             }
                           }),
                         ),

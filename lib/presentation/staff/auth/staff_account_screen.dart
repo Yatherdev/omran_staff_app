@@ -166,7 +166,10 @@ class StaffAccountScreen extends ConsumerWidget {
   static String _cfg(Map<String, dynamic> c, String key) {
     final v = c[key];
     if (v == null) return '—';
-    final s = v.toString();
+    // القيمة في app_config نوعها jsonb: ممكن تكون نص، وممكن تكون
+    // {"value": "..."} لو اتخزنت من لوحة تانية. الاتنين بيتقروا.
+    final raw = v is Map ? (v['value'] ?? '') : v;
+    final s = raw.toString().trim();
     return s.isEmpty || s.startsWith('TODO-OWNER') ? '—' : s;
   }
 }

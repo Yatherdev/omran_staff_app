@@ -230,3 +230,47 @@ String auditActionAr(String? action) {
   if (key.isEmpty) return '—';
   return map[key] ?? key;
 }
+
+
+/// مفاتيح الأدوار بترتيب العرض. الاسم العربي بيجي من [staffRoleAr] —
+/// نسخة واحدة، ومفيش شاشة بتكتب الأسماء لوحدها.
+const List<String> kStaffRoleKeys = [
+  'owner',
+  'management',
+  'expert',
+  'customer_service',
+  'carpenter',
+  'workshop_worker',
+  'resources',
+];
+
+
+/// اسم الجدول في سجل الإجراءات بالعربي — المدير مينفعش يقرا `requests`.
+String auditTableAr(String? table) {
+  const map = <String, String>{
+    'requests': 'الطلبات',
+    'request_rooms': 'وحدات الطلب',
+    'quotes': 'العروض',
+    'quote_versions': 'نسخ العروض',
+    'quote_items': 'بنود العرض',
+    'order_contracts': 'العقود',
+    'order_payments': 'الدفعات',
+    'order_stages': 'مراحل التصنيع',
+    'deliveries': 'التسليمات',
+    'order_warranties': 'الضمانات',
+    'order_refunds': 'الاستردادات',
+    'staff_members': 'الموظفين',
+    'staff_roles': 'أدوار الموظفين',
+    'complaints': 'الشكاوى',
+    'conversations': 'المحادثات',
+    'messages': 'الرسائل',
+    'bookings': 'الحجوزات',
+    'material_colors': 'الخامات',
+    'manufacturers': 'المصنّعين',
+    'app_config': 'إعدادات التطبيق',
+    'profiles': 'العملاء',
+  };
+  final key = (table ?? '').trim();
+  if (key.isEmpty) return '—';
+  return map[key] ?? key;
+}
