@@ -9,6 +9,7 @@ import '../staff_controls.dart';
 import '../staff_data_display.dart';
 import '../staff_toast.dart';
 import 'staff_session.dart';
+import '../staff_labels.dart';
 
 /// M-08: الملف والحساب — read-only except password (wired in a later
 /// pass; the screen itself is the drawn layout).
@@ -90,7 +91,7 @@ class StaffAccountScreen extends ConsumerWidget {
                   label: 'الأدوار',
                   value: session == null || session.roles.isEmpty
                       ? '—'
-                      : session.roles.join(' · '),
+                      : session.roles.map(staffRoleAr).join(' · '),
                   isLast: true,
                 ),
               ],

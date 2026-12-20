@@ -7,6 +7,7 @@ import '../staff_async.dart';
 import '../staff_controls.dart';
 import '../staff_data_display.dart';
 import '../staff_feedback.dart';
+import '../staff_labels.dart';
 import '../staff_scaffold.dart';
 import 'manager_more_repository.dart';
 import 'manager_staff_account_screens.dart';
@@ -72,7 +73,9 @@ class ManagerTeamScreen extends ConsumerWidget {
                       needsReset: resetIds.contains(m['profile_id']?.toString()),
                     ),
                     staffCellText(context, 
-                        (m['roles'] as List? ?? const []).join(' · ')),
+                        (m['roles'] as List? ?? const [])
+                            .map((r) => staffRoleAr(r?.toString()))
+                            .join(' · ')),
                     StaffStatusChip(
                         label: m['is_active'] == true ? 'نشط' : 'موقوف',
                         tone: m['is_active'] == true

@@ -189,3 +189,44 @@ String stageNameAr(String? key) => switch (key) {
       'handover' => 'تسليم',
       _ => key ?? '—',
     };
+
+
+/// اسم الإجراء في سجل الإجراءات بالعربي.
+///
+/// السجل بيخزن اسم الدالة أو العملية (`staff_record_delivery`)، والمدير
+/// مينفعش يقرا اسم إنجليزي في شاشة عربية. أي إجراء مش في الخريطة بيتعرض
+/// زي ما هو — عشان مايتخفيش عن المدير إجراء جديد.
+String auditActionAr(String? action) {
+  const map = <String, String>{
+    'staff_update_unit': 'تعديل مواصفات وحدة',
+    'staff_record_delivery': 'تسجيل تسليم',
+    'staff_request_delivery_review': 'طلب مراجعة تسليم فيه باقي',
+    'staff_review_unpaid_delivery': 'مراجعة تسليم فيه باقي',
+    'staff_decide_unpaid_delivery': 'قرار تسليم فيه باقي',
+    'staff_create_quote': 'إنشاء عرض سعر',
+    'staff_save_quote': 'حفظ عرض سعر',
+    'staff_send_quote': 'إرسال عرض سعر',
+    'staff_new_quote_version': 'نسخة عرض جديدة',
+    'staff_set_item_check': 'فحص إتاحة بند',
+    'staff_review_payment_proof': 'مراجعة إثبات دفع',
+    'staff_mark_payment_paid': 'تسجيل دفعة محصّلة',
+    'staff_confirm_booking': 'تأكيد حجز',
+    'staff_record_stage': 'تسجيل مرحلة',
+    'staff_set_warranty': 'تحديد الضمان',
+    'staff_close_task': 'إغلاق مهمة',
+    'staff_ack_review_reply': 'تأكيد رد العميل',
+    'staff_update_complaint': 'تحديث شكوى',
+    'admin_create_staff': 'إنشاء حساب موظف',
+    'admin_update_staff': 'تعديل حساب موظف',
+    'submit_order_review': 'حفظ مراجعة فنية',
+    'issue_order_contract': 'إصدار عقد',
+    'transition_request_status': 'تغيير حالة طلب',
+    'reject_request': 'إرجاع طلب للعميل',
+    'create_order_stage': 'تسجيل مرحلة',
+    'request_password_reset': 'طلب إعادة تعيين كلمة السر',
+    'resolve_password_reset': 'تنفيذ إعادة تعيين كلمة السر',
+  };
+  final key = (action ?? '').trim();
+  if (key.isEmpty) return '—';
+  return map[key] ?? key;
+}
