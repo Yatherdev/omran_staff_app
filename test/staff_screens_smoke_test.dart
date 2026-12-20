@@ -10,6 +10,7 @@ import 'package:omran_staff/presentation/staff/employee/employee_order_screens.d
 import 'package:omran_staff/presentation/staff/employee/employee_orders_screen.dart';
 import 'package:omran_staff/presentation/staff/employee/employee_photo_notes_screen.dart';
 import 'package:omran_staff/presentation/staff/employee/employee_unit_screen.dart';
+import 'package:omran_staff/presentation/staff/employee/employee_unit_specs_screen.dart';
 import 'package:omran_staff/presentation/staff/employee/employee_quote_builder_screens.dart';
 import 'package:omran_staff/presentation/staff/employee/employee_quote_document_screen.dart';
 import 'package:omran_staff/presentation/staff/employee/employee_review_replies_screen.dart';
@@ -89,6 +90,8 @@ void main() {
     'employee_quote_document': const EmployeeQuoteDocumentScreen(
         orderId: 'r-1', versionId: 'v-1'),
     'employee_unit': const EmployeeUnitScreen(orderId: 'r-1', unitId: 'u-1'),
+    'employee_unit_specs':
+        const EmployeeUnitSpecsScreen(orderId: 'r-1', unitId: 'u-1'),
     'employee_customer': const EmployeeCustomerScreen(orderId: 'r-1'),
     // Manager
     'manager_dashboard': const ManagerDashboardScreen(),

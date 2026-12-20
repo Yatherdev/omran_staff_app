@@ -678,6 +678,20 @@ List<Override> sampleOverrides({StaffSession? session, bool empty = false}) => [
       employeeTasksProvider.overrideWith((ref) async => const []),
       employeeMaterialsProvider.overrideWith((ref) async => const []),
       orderPhotoCountProvider.overrideWith((ref, id) async => 3),
+      unitSpecsProvider.overrideWith((ref, unitRef) async => empty
+          ? const UnitSpecs(
+              name: 'وحدة', fields: {}, notes: '', staffNote: '', placeReady: '')
+          : const UnitSpecs(
+              name: 'دولاب ٣ ضلفة',
+              fields: {
+                'width': {'label': 'العرض', 'value_cm': 240},
+                'depth': {'label': 'العمق', 'value_cm': 60},
+                'height': {'label': 'الارتفاع', 'value_cm': 220},
+              },
+              notes: 'لازم يتفكك قبل الدخول',
+              staffNote: 'الخامة أبيض مطفي',
+              placeReady: 'ready',
+            )),
       productionOrdersProvider
           .overrideWith((ref) async => empty ? const [] : sampleProductionOrders()),
       productionOrderProvider.overrideWith((ref, id) async => empty

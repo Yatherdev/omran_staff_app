@@ -250,3 +250,107 @@ bool _quoteAgreed(String status) => switch (status) {
         true,
       _ => false,
     };
+
+
+/// مواصفات الوحدة زي ما هي مخزنة في `requests.rooms` — نفس الشكل اللي
+/// `staff_update_unit` بتقراه وترجّعه.
+class UnitSpecs {
+  const UnitSpecs({
+    required this.name,
+    required this.fields,
+    required this.notes,
+    required this.staffNote,
+    required this.placeReady,
+  });
+
+  final String name;
+
+  /// مفتاح الحقل → {label, value_cm, source}
+  final Map<String, dynamic> fields;
+  final String notes;
+  final String staffNote;
+  final String placeReady;
+
+  bool get isEmpty => fields.isEmpty && notes.isEmpty && staffNote.isEmpty;
+}
+
+/// الوحدة (request_rooms) + مواصفاتها من requests.rooms.
+///
+/// الدالة في القاعدة بتحدد مكان الوحدة بالمفتاح لو موجود، وإلا بترتيب صف
+/// الوحدة. نفس المنطق هنا عشان الشاشة تعرض اللي هيتعدّل بالظبط.
+final unitSpecsProvider =
+    FutureProvider.family<UnitSpecs, UnitRef>((ref, unitRef) async {
+  ref.watch(authStateProvider);
+  ref.watch(staffOrdersTickProvider);
+  final client = Supabase.instance.client;
+
+  final roomRows = await client
+      .from('request_rooms')
+      .select('id, sort, room_key, notes_ar, staff_note_ar, place_ready')
+      .eq('id', unitRef.unitId)
+      .eq('request_id', unitRef.orderId)
+      .limit(1).timeout(const Duration(seconds: 20));
+  final room = (roomRows as List).isEmpty
+      ? const <String, dynamic>{}
+      : Map<String, dynamic>.from(roomRows.first as Map);
+
+  final reqRows = await client
+      .from('requests')
+      .select('rooms')
+      .eq('id', unitRef.orderId)
+      .limit(1).timeout(const Duration(seconds: 20));
+  final rooms = (reqRows as List).isEmpty
+      ? const <dynamic>[]
+      : ((reqRows.first as Map)['rooms'] as List? ?? const []);
+
+  Map<String, dynamic> picked = const {};
+  final key = (room['room_key'] ?? '').toString().trim();
+  if (key.isNotEmpty) {
+    for (final r in rooms) {
+      if ((r as Map)['room_key']?.toString().trim() == key) {
+        picked = Map<String, dynamic>.from(r);
+        break;
+      }
+    }
+  }
+  if (picked.isEmpty) {
+    final sort = (room['sort'] as num?)?.toInt();
+    if (sort != null && sort >= 0 && sort < rooms.length) {
+      picked = Map<String, dynamic>.from(rooms[sort] as Map);
+    }
+  }
+
+  return UnitSpecs(
+    name: (picked['name_ar'] ?? room['room_key'] ?? '').toString(),
+    fields: Map<String, dynamic>.from(
+        (picked['fields'] as Map?) ?? const <String, dynamic>{}),
+    notes: (room['notes_ar'] ?? picked['notes'] ?? '').toString(),
+    staffNote: (room['staff_note_ar'] ?? '').toString(),
+    placeReady: (room['place_ready'] ?? '').toString(),
+  );
+});
+
+/// تعديل مواصفات وحدة عبر `staff_update_unit`.
+/// الأخطاء بترجع من القاعدة بأكواد (forbidden, bad_measurement, ...)
+/// و`staffErrorMessage` بيترجمها لعربي.
+Future<void> staffUpdateUnit({
+  required String orderId,
+  required String unitId,
+  required Map<String, dynamic> fields,
+  String? notes,
+  String? staffNote,
+}) async {
+  final specs = <String, dynamic>{
+    'fields': {
+      for (final entry in fields.entries)
+        entry.key: {'value_cm': entry.value},
+    },
+    if (notes != null) 'notes': notes,
+    if (staffNote != null) 'staff_note': staffNote,
+  };
+  await Supabase.instance.client.rpc('staff_update_unit', params: {
+    'p_request_id': orderId,
+    'p_room_id': unitId,
+    'p_specs': specs,
+  }).timeout(const Duration(seconds: 30));
+}

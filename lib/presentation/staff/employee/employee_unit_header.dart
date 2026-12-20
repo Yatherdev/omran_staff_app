@@ -105,9 +105,12 @@ class _CustomerLine extends StatelessWidget {
 
 /// شريط سفلي ثابت: «تعديل المواصفات» ثانوي + «عرض سعر الوحدة» أساسي.
 class _UnitBottomBar extends ConsumerWidget {
-  const _UnitBottomBar({required this.orderId});
+  const _UnitBottomBar({required this.orderId, required this.unitId});
 
   final String orderId;
+
+  /// request_rooms.id
+  final String unitId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -121,13 +124,17 @@ class _UnitBottomBar extends ConsumerWidget {
         child: _BodyAligned(
           child: StaffButtonRow(
             children: [
-              // مفيش شاشة لتعديل المقاسات في المستودع، فبنقفل الزر بنصيحة (§11.3.5).
-              const Tooltip(
-                message: 'مش متاح للطلب ده',
-                child: StaffButton(
-                  label: 'تعديل المواصفات',
-                  kind: StaffButtonKind.secondary,
-                  onPressed: null,
+              // تعديل المقاسات بيمشي على staff_update_unit في القاعدة.
+              StaffButton(
+                label: 'تعديل المواصفات',
+                kind: StaffButtonKind.secondary,
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => EmployeeUnitSpecsScreen(
+                      orderId: orderId,
+                      unitId: unitId,
+                    ),
+                  ),
                 ),
               ),
               StaffButton(

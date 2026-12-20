@@ -24,6 +24,7 @@ import '../staff_toast.dart';
 import 'employee_photo_notes_screen.dart';
 import 'employee_quote_builder_screens.dart';
 import 'employee_repository.dart';
+import 'employee_unit_specs_screen.dart';
 
 part 'employee_unit_header.dart';
 part 'employee_unit_photos.dart';
@@ -97,7 +98,10 @@ class _EmployeeUnitScreenState extends ConsumerState<EmployeeUnitScreen> {
           ),
         ],
       ),
-      bottomNavigationBar: _UnitBottomBar(orderId: widget.orderId),
+      bottomNavigationBar: _UnitBottomBar(
+        orderId: widget.orderId,
+        unitId: widget.unitId,
+      ),
     );
   }
 
