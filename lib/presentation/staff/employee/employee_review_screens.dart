@@ -336,8 +336,9 @@ class EmployeeReviewSentScreen extends ConsumerWidget {
       subtitleOf: (r) =>
           o == null ? '' : '${o.orderNumber} · ${o.customerName}',
       children: (r) {
-        final notes = (r['notes'] as List? ?? const []);
-        final changes = (r['changes'] as List? ?? const []);
+        // الشكل المتوقع قوايم، لكن أي شكل تاني مايوقعش الشاشة.
+        final notes = r['notes'] is List ? r['notes'] as List : const [];
+        final changes = r['changes'] is List ? r['changes'] as List : const [];
         final reviewRow = r['review'] as Map?;
         return [
           const StaffNote(
@@ -366,9 +367,10 @@ class EmployeeReviewSentScreen extends ConsumerWidget {
                 title: 'ملاحظات شافها العميل',
                 rows: [
                   for (final n in notes)
-                    StaffKeyValue(
-                        label: 'ملاحظة ${(n as Map)['position']}',
-                        value: n['body_ar'] as String),
+                    if (n is Map)
+                      StaffKeyValue(
+                          label: 'ملاحظة ${n['position'] ?? ''}',
+                          value: (n['body_ar'] ?? '').toString()),
                 ],
               ),
             const SizedBox(height: 24),

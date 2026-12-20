@@ -870,6 +870,56 @@ Map<String, dynamic>? sampleConversation({bool empty = false}) => empty
         ],
       };
 
+
+/// مستند عرض السعر زي ما العميل بيشوفه.
+Map<String, dynamic> sampleQuoteDoc({bool empty = false}) => empty
+    ? const {}
+    : {
+        'offer_number': 'OF-1042',
+        'status': 'sent',
+        'pricing_confidence': 'confirmed',
+        'items': [
+          {
+            'title': 'دولاب ٣ ضلفة',
+            'basis_line': '٢٤٠ × ٦٠ × ٢٢٠ · كونتر أبيض',
+            'quantity': 1,
+            'unit': 'قطعة',
+            'unit_price': 42000,
+            'line_total': 42000,
+            'availability_status': 'available',
+            'feasibility_status': 'ok',
+          },
+          {
+            'title': 'تسريحة',
+            'basis_line': '١٢٠ × ٤٥ × ٨٠ · كونتر بيج',
+            'quantity': 1,
+            'unit': 'قطعة',
+            'unit_price': 18000,
+            'line_total': 18000,
+            'availability_status': 'available',
+            'feasibility_status': 'ok',
+          },
+        ],
+        'materials': [
+          {'code': 'WD-101', 'name_ar': 'كونتر أبيض', 'manufacturer': 'مصنع النيل'},
+        ],
+        'company': {
+          'name': 'عمران للأثاث',
+          'phone': '0223456789',
+          'address': 'القاهرة',
+        },
+        'subtotal': 60000,
+        'transport': 1500,
+        'installation': 2500,
+        'total': 64000,
+        'deposit_egp': 25600,
+        'deposit_percent': 40,
+        'balance_egp': 38400,
+        'valid_until': '2027-01-03',
+        'warranty_terms': 'الضمان يغطي عيوب الصناعة والخامات.',
+        'execution_period': '٤ أسابيع من التعاقد',
+      };
+
 /// Every data provider the manager/employee/production/resources screens
 /// read, overridden with sample rows. Add to this list when a new provider
 /// lands, so the whole app keeps rendering in tests.
@@ -927,6 +977,22 @@ List<Override> sampleOverrides({StaffSession? session, bool empty = false}) => [
       employeeMaterialsProvider.overrideWith((ref) async => const []),
       orderPhotoCountProvider.overrideWith((ref, id) async => 3),
       orderFlowProvider.overrideWith((ref, id) async => sampleOrderFlow(empty: empty)),
+      staffQuoteDocForVersionProvider
+          .overrideWith((ref, id) async => sampleQuoteDoc(empty: empty)),
+      employeeReviewProvider.overrideWith((ref, id) async => empty
+          ? <String, dynamic>{}
+          : {
+              'id': 'rv-1',
+              'status': 'draft',
+              'notes': [
+                {'position': 1, 'body_ar': 'المقاسات متسقة والمساحة كافية'},
+              ],
+              'changes': [
+                {'label': 'عرض الدولاب', 'value': '٢٤٠ سم'},
+              ],
+            }),
+      quoteVersionChecksProvider
+          .overrideWith((ref, id) async => const <Map<String, dynamic>>[]),
       quoteBuilderProvider
           .overrideWith((ref, id) async => sampleQuoteBuilder(empty: empty)),
       requestConversationProvider
