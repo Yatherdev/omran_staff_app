@@ -492,12 +492,22 @@ List<Map<String, dynamic>> sampleProduction() => [
 
 List<Map<String, dynamic>> sampleWarranties() => [
       {
+        'request_id': 'r-1',
         'order_number': 'OM-001149',
         'customer_name': 'منى عبد الرحمن',
-        'unit_name': 'دولاب ٣ ضلفة',
-        'months': 24,
-        'starts_at': '2026-12-16',
-        'ends_at': '2028-12-16',
+        'title': 'دولاب ٣ ضلفة',
+        'warranty_months': 24,
+        'warranty_end': '2028-12-16',
+        'source': 'delivery',
+      },
+      {
+        'request_id': 'r-2',
+        'order_number': 'OM-001150',
+        'customer_name': 'كريم سيد',
+        'title': 'الطلب كله',
+        'warranty_months': 12,
+        'warranty_end': '2027-12-10',
+        'source': 'delivery',
       },
     ];
 

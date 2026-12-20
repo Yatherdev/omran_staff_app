@@ -228,16 +228,94 @@ final managerDeliveriesProvider =
   ];
 });
 
-/// M-48: active warranties = deliveries with warranty_end in future.
+/// ضمان الوحدة (order_warranties) + ضمان التسليم القديم، مدموجين.
+///
+/// التسليم بيكتب صف لكل وحدة في `order_warranties` (اسم البند والمدة)،
+/// والضمان القديم في `deliveries.warranty_end` على الطلب كله. الدالة دي
+/// نقية عشان تتست من غير شبكة، وقاعدة الدمج:
+/// - أي ضمان انتهى (أو تاريخه مش مفهوم) بيتشال.
+/// - لو الطلب عنده ضمانات وحدات، صف التسليم القديم بتاعه بيتشال عشان
+///   مايتعدش مرتين.
+/// - الترتيب بالأقرب انتهاءً.
+List<Map<String, dynamic>> mergeWarrantiesAr({
+  required List<Map<String, dynamic>> units,
+  required List<Map<String, dynamic>> deliveries,
+  required DateTime now,
+}) {
+  final today = DateTime(now.year, now.month, now.day);
+  final out = <Map<String, dynamic>>[];
+  final requestsWithUnits = <String>{};
+
+  for (final u in units) {
+    final end = DateTime.tryParse(u['ends_on']?.toString() ?? '');
+    if (end == null || end.isBefore(today)) continue;
+    final req = u['request_id']?.toString() ?? '';
+    if (req.isNotEmpty) requestsWithUnits.add(req);
+    out.add({
+      'request_id': req,
+      'order_number': u['order_number'],
+      'customer_name': u['customer_name'],
+      'title': (u['title_ar']?.toString().trim().isNotEmpty ?? false)
+          ? u['title_ar'].toString()
+          : 'الطلب كله',
+      'warranty_months': u['months'],
+      'warranty_end': u['ends_on'],
+      'source': u['source'] ?? 'delivery',
+    });
+  }
+
+  for (final d in deliveries) {
+    final end = DateTime.tryParse(d['warranty_end']?.toString() ?? '');
+    if (end == null || end.isBefore(today)) continue;
+    if (requestsWithUnits.contains(d['request_id']?.toString() ?? '')) continue;
+    out.add({
+      'request_id': d['request_id'],
+      'order_number': d['order_number'],
+      'customer_name': d['customer_name'],
+      'title': 'الطلب كله',
+      'warranty_months': d['warranty_months'],
+      'warranty_end': d['warranty_end'],
+      'source': 'delivery',
+    });
+  }
+
+  out.sort((a, b) => DateTime.parse(a['warranty_end'].toString())
+      .compareTo(DateTime.parse(b['warranty_end'].toString())));
+  return out;
+}
+
+/// M-48: الضمانات السارية — ضمان كل وحدة لو موجود، وإلا ضمان التسليم.
 final managerWarrantiesProvider =
     FutureProvider<List<Map<String, dynamic>>>((ref) async {
   final all = await ref.watch(managerDeliveriesProvider.future);
-  final now = DateTime.now();
-  return [
-    for (final d in all)
-      if (d['warranty_end'] != null &&
-          DateTime.tryParse(d['warranty_end'].toString())?.isAfter(now) ==
-              true)
-        d
-  ];
+  final client = Supabase.instance.client;
+
+  // `order_warranties` مكتوب من التسليم. لو الجدول مش موجود في القاعدة
+  // (ميجريشن لسه ما اشتغلتش) الشاشة بتكمل بضمان التسليم بدل ما تقع.
+  var units = <Map<String, dynamic>>[];
+  try {
+    final rows = await client
+        .from('order_warranties')
+        .select('id, request_id, title_ar, months, starts_on, ends_on, source')
+        .order('ends_on', ascending: true)
+        .limit(300).timeout(const Duration(seconds: 20));
+    units = [for (final r in rows as List) Map<String, dynamic>.from(r as Map)];
+  } catch (_) {
+    units = [];
+  }
+
+  final numOf = {for (final d in all) d['request_id']: d['order_number']};
+  final nameOf = {for (final d in all) d['request_id']: d['customer_name']};
+  return mergeWarrantiesAr(
+    units: [
+      for (final u in units)
+        {
+          ...u,
+          'order_number': numOf[u['request_id']],
+          'customer_name': nameOf[u['request_id']],
+        }
+    ],
+    deliveries: all,
+    now: DateTime.now(),
+  );
 });

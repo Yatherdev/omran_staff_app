@@ -7,6 +7,7 @@ import '../staff_async.dart';
 import '../staff_controls.dart';
 import '../staff_data_display.dart';
 import '../staff_feedback.dart';
+import '../staff_labels.dart';
 import 'manager_followup_repository.dart';
 import 'manager_repository.dart';
 
@@ -278,19 +279,19 @@ class ManagerWarrantiesScreen extends ConsumerWidget {
           StaffTable(
             columns: const [
               StaffTableColumn(header: 'الأمر', flex: 2),
-              StaffTableColumn(header: 'المشروع · المدة', flex: 3),
-              StaffTableColumn(header: 'الحالة', flex: 2),
+              StaffTableColumn(header: 'الوحدة · المدة', flex: 3),
+              StaffTableColumn(header: 'ينتهي', flex: 2),
             ],
             rows: [
               for (final d in list)
                 [
                   staffCellCode(context, d['order_number']?.toString() ?? '—'),
-                  staffCellName(context, 
-                      '${d['customer_name'] ?? ''}',
+                  staffCellName(context,
+                      '${d['title'] ?? 'الطلب كله'}',
                       secondary:
-                          '${d['warranty_months'] ?? '—'} شهر · حتى ${d['warranty_end'] ?? '—'}'),
-                  const StaffStatusChip(
-                      label: 'سارية', tone: StaffChipTone.green),
+                          '${d['customer_name'] ?? ''} · ${warrantyMonthsAr((d['warranty_months'] as num?)?.toInt())}'),
+                  staffCellText(context,
+                      formatDateArOr(d['warranty_end']?.toString())),
                 ],
             ],
           ),
