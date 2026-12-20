@@ -294,3 +294,22 @@ final quoteDraftProvider =
     replacementDays: (v?['replacement_days'] as num?)?.toInt(),
   );
 });
+
+/// أرقام العقد التلاتة للنسخة، مقروءة من `quote_versions` مباشرة — عشان تظهر
+/// في وثيقة العرض من غير ما نعتمد على شكل رد `staff_get_quote`.
+final quoteNumbersProvider =
+    FutureProvider.family<Map<String, int?>, String>((ref, versionId) async {
+  ref.watch(staffOrdersTickProvider);
+  if (versionId.isEmpty) return const {};
+  final row = await Supabase.instance.client
+      .from('quote_versions')
+      .select('lead_days, warranty_months, replacement_days')
+      .eq('id', versionId)
+      .maybeSingle()
+      .timeout(const Duration(seconds: 20));
+  return {
+    'lead_days': (row?['lead_days'] as num?)?.toInt(),
+    'warranty_months': (row?['warranty_months'] as num?)?.toInt(),
+    'replacement_days': (row?['replacement_days'] as num?)?.toInt(),
+  };
+});

@@ -147,6 +147,11 @@ class ManagerContractScreen extends ConsumerWidget {
                         ? '${c!['lead_days']} يوم'
                         : '—'),
                 StaffKeyValue(
+                    label: 'مدة الاستبدال',
+                    value: c?['replacement_days'] != null
+                        ? '${c!['replacement_days']} يوم'
+                        : '—'),
+                StaffKeyValue(
                     label: 'موعد التسليم',
                     value: formatDateArOr(c?['delivery_date']?.toString())),
               ],
@@ -232,6 +237,11 @@ class ManagerContractScreen extends ConsumerWidget {
                                 key: 'التنفيذ',
                                 value: c?['lead_days'] != null
                                     ? '${c!['lead_days']} يوم'
+                                    : '—'),
+                            StaffSheetKV(
+                                key: 'الاستبدال',
+                                value: c?['replacement_days'] != null
+                                    ? '${c!['replacement_days']} يوم'
                                     : '—'),
                             StaffSheetKV(
                                 key: 'التسليم',

@@ -29,6 +29,7 @@ class EmployeeQuoteDocumentScreen extends ConsumerWidget {
     final doc = ref.watch(staffQuoteDocForVersionProvider(versionId));
     final checks =
         ref.watch(quoteVersionChecksProvider(versionId)).valueOrNull;
+    final numbers = ref.watch(quoteNumbersProvider(versionId)).valueOrNull;
     final d = ref.watch(employeeOrderDetailProvider(orderId)).valueOrNull;
     final o = d?.order;
     return StaffAsyncScaffold<Map<String, dynamic>>(
@@ -147,20 +148,18 @@ class EmployeeQuoteDocumentScreen extends ConsumerWidget {
           StaffKeyValueCard(
             title: 'الشروط',
             rows: [
-              if (m['lead_days'] != null)
+              if (numbers?['lead_days'] != null)
                 StaffKeyValue(
                     label: 'مدة التسليم',
-                    value: '${formatCountAr((m['lead_days'] as num).toInt())} يوم'),
-              if (m['warranty_months'] != null)
+                    value: '${formatCountAr(numbers!['lead_days']!)} يوم'),
+              if (numbers?['warranty_months'] != null)
                 StaffKeyValue(
                     label: 'الضمان',
-                    value:
-                        '${formatCountAr((m['warranty_months'] as num).toInt())} شهر'),
-              if (m['replacement_days'] != null)
+                    value: '${formatCountAr(numbers!['warranty_months']!)} شهر'),
+              if (numbers?['replacement_days'] != null)
                 StaffKeyValue(
                     label: 'الاستبدال',
-                    value:
-                        '${formatCountAr((m['replacement_days'] as num).toInt())} يوم'),
+                    value: '${formatCountAr(numbers!['replacement_days']!)} يوم'),
               StaffKeyValue(
                   label: 'مدة التنفيذ', value: text('execution_period')),
               StaffKeyValue(label: 'الضمان', value: text('warranty_terms')),
