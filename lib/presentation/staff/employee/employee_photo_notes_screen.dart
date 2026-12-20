@@ -162,7 +162,7 @@ class _EmployeePhotoNotesScreenState
       child: ClipRRect(
         borderRadius: BorderRadius.circular(StaffMetrics.radiusPhoto),
         child: url.when(
-          data: (signedUrl) => _PhotoWithPins(
+          data: (signedUrl) => PhotoWithPins(
             url: signedUrl,
             pins: photo.pins,
             placing: _placing,

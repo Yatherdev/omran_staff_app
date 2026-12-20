@@ -132,8 +132,9 @@ class _PhotoCountChip extends StatelessWidget {
 }
 
 /// الصورة نفسها + الدبابيس فوقيها + زرار «أضف دبوس +».
-class _PhotoWithPins extends StatefulWidget {
-  const _PhotoWithPins({
+class PhotoWithPins extends StatefulWidget {
+  const PhotoWithPins({
+    super.key,
     required this.url,
     required this.pins,
     required this.placing,
@@ -148,10 +149,10 @@ class _PhotoWithPins extends StatefulWidget {
   final void Function(double x, double y) onTapPoint;
 
   @override
-  State<_PhotoWithPins> createState() => _PhotoWithPinsState();
+  State<PhotoWithPins> createState() => _PhotoWithPinsState();
 }
 
-class _PhotoWithPinsState extends State<_PhotoWithPins> {
+class _PhotoWithPinsState extends State<PhotoWithPins> {
   /// نسبة الصورة الأصلية — ٤:٣ لحد ما الصورة تحمّل (§12.3.1).
   double _aspect = 4 / 3;
   ImageStream? _stream;
@@ -180,7 +181,7 @@ class _PhotoWithPinsState extends State<_PhotoWithPins> {
   }
 
   @override
-  void didUpdateWidget(covariant _PhotoWithPins oldWidget) {
+  void didUpdateWidget(covariant PhotoWithPins oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.url != widget.url) {
       _stream?.removeListener(_listener);
@@ -219,18 +220,17 @@ class _PhotoWithPinsState extends State<_PhotoWithPins> {
               fit: StackFit.expand,
               children: [
                 AppImage(url: widget.url, fit: BoxFit.cover),
-                // الدبابيس: AlignmentDirectional عشان تنعكس مع RTL صح.
+                // الدبابيس: نفس نظام إحداثيات اللمس — x نسبة من الشمال
+                // وy نسبة من فوق، من غير أي انعكاس مع RTL. الدبوس مركزه
+                // بالظبط على النقطة (٢٨/٢ = ١٤).
                 Positioned.fill(
                   child: IgnorePointer(
                     child: Stack(
-                      fit: StackFit.expand,
                       children: [
                         for (var i = 0; i < widget.pins.length; i++)
-                          Align(
-                            alignment: AlignmentDirectional(
-                              widget.pins[i].x * 2 - 1,
-                              widget.pins[i].y * 2 - 1,
-                            ),
+                          Positioned(
+                            left: widget.pins[i].x * constraints.maxWidth - 14,
+                            top: widget.pins[i].y * constraints.maxHeight - 14,
                             child: PinDot(number: i + 1),
                           ),
                       ],
