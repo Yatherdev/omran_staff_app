@@ -489,7 +489,7 @@ class _RefundSheetState extends ConsumerState<_RefundSheet> {
         paymentId: _paymentId!,
         amount: amount,
         reason: reason,
-        createdBy: ref.read(supabaseClientProvider).auth.currentUser!.id,
+        createdBy: ref.read(currentUserIdProvider) ?? '',
       );
       ref.invalidate(managerRefundsProvider);
       if (mounted) {

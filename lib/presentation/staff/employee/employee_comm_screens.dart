@@ -339,10 +339,10 @@ class _EmployeeChatScreenState extends ConsumerState<EmployeeChatScreen>
                                 c?['messages'] as List? ?? const [];
                             final m = msgs[msgs.length - 1 - i] as Map;
                             // مين اللي بعت — مش هل الرسالة داخلية.
+                            final me = ref.watch(currentUserIdProvider);
                             final mine = m['sender_id'] != null &&
-                                m['sender_id'] ==
-                                    ref.read(supabaseClientProvider)
-                                        .auth.currentUser?.id;
+                                me != null &&
+                                m['sender_id'] == me;
                             final isInternal = m['internal'] == true;
                             final convId = c?['id'] as String?;
                             if (!_markedRead &&

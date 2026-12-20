@@ -6,6 +6,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:omran_staff/core/theme/theme.dart';
+import 'package:omran_staff/data/auth_repository.dart';
 import 'package:omran_staff/presentation/staff/auth/staff_session.dart';
 import 'package:omran_staff/presentation/staff/employee/employee_repository.dart';
 import 'package:omran_staff/presentation/staff/manager/manager_followup_repository.dart';
@@ -16,8 +17,19 @@ import 'package:omran_staff/presentation/staff/resources/resources_repository.da
 import 'package:omran_staff/presentation/staff/staff_journey_v2.dart';
 import 'package:omran_staff/presentation/staff/staff_photo_gallery.dart';
 
+/// بتخلي دوال المنصة اللي الشاشات بتناديها (مسار الملفات المؤقتة) ترجع
+/// مسار وهمي بدل ما ترمي MissingPluginException في الفحص.
+void mockStaffPlatformChannels() {
+  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+      .setMockMethodCallHandler(
+    const MethodChannel('plugins.flutter.io/path_provider'),
+    (call) async => '/tmp',
+  );
+}
+
 /// Boots the Arabic font so goldens show real text instead of boxes.
 Future<void> loadStaffFonts() async {
+  mockStaffPlatformChannels();
   final loader = FontLoader('IBMPlexSansArabic');
   loader.addFont(rootBundle.load('assets/fonts/IBMPlexSansArabic-Regular.ttf'));
   loader.addFont(rootBundle.load('assets/fonts/IBMPlexSansArabic-Bold.ttf'));
@@ -748,12 +760,123 @@ OrderUnitsData sampleOrderUnits({bool empty = false}) => empty
       paid: 24000,
     );
 
+
+/// تدفّق الطلب: العقد + الدفعات + إثباتات الدفع + التسليم.
+OrderFlow sampleOrderFlow({bool empty = false}) => OrderFlow(
+      contract: empty
+          ? null
+          : {
+              'id': 'ct-1',
+              'request_id': 'r-1',
+              'total_egp': 84000,
+              'deposit_egp': 33600,
+              'balance_egp': 50400,
+              'signed_at': '2026-12-19T10:00:00Z',
+              'delivery_date': '2027-01-20',
+              'warranty_months': 24,
+            },
+      payments: empty
+          ? const []
+          : [
+              {
+                'id': 'pay-1',
+                'kind': 'deposit',
+                'amount_egp': 33600,
+                'state': 'paid',
+                'method': 'instapay',
+                'paid_at': '2026-12-19T12:00:00Z',
+              },
+              {
+                'id': 'pay-2',
+                'kind': 'balance',
+                'amount_egp': 50400,
+                'state': 'pending',
+                'method': null,
+                'paid_at': null,
+              },
+            ],
+      proofs: empty
+          ? const []
+          : [
+              {
+                'id': 'pf-1',
+                'payment_id': 'pay-1',
+                'state': 'approved',
+                'reference': 'INSTA-88231',
+                'storage_path': 'proofs/a.jpg',
+              },
+            ],
+      delivery: empty
+          ? null
+          : {
+              'id': 'd-1',
+              'delivered_at': '2027-01-18T10:00:00Z',
+              'warranty_end': '2029-01-18',
+              'outstanding_amount_egp': 50400,
+            },
+      depositPercent: 40,
+    );
+
+/// محرر عرض السعر.
+QuoteBuilderData sampleQuoteBuilder({bool empty = false}) => QuoteBuilderData(
+      requestId: 'r-1',
+      orderNumber: 'OM-001149',
+      customerName: 'منى عبد الرحمن',
+      rooms: empty
+          ? const []
+          : const [
+              QuoteRoomOption(name: 'الصالة', requestRoomId: 'u-1'),
+              QuoteRoomOption(name: 'غرفة النوم', requestRoomId: 'u-2'),
+            ],
+      quotes: empty
+          ? const []
+          : const [
+              QuoteSummary(
+                quoteId: 'q-1',
+                roomName: 'الصالة',
+                status: 'sent',
+                offerNumber: 'OF-1042',
+                total: 60000,
+                versionId: 'v-1',
+              ),
+            ],
+    );
+
+/// محادثة طلب: رسائل العميل والموظف.
+Map<String, dynamic>? sampleConversation({bool empty = false}) => empty
+    ? null
+    : {
+        'id': 'c-1',
+        'status': 'open',
+        'rating': null,
+        'request_id': 'r-1',
+        'messages': [
+          {
+            'id': 'm-1',
+            'sender_id': 'cust',
+            'sender_name': 'منى عبد الرحمن',
+            'body': 'مساء الخير، عرض السعر وصلني. ممكن أعرف مدة التنفيذ؟',
+            'created_at': '2026-12-20T16:30:00Z',
+            'is_staff': false,
+          },
+          {
+            'id': 'm-2',
+            'sender_id': 'staff',
+            'sender_name': 'أحمد ياسر',
+            'body': 'أهلاً منى. التنفيذ ٤ أسابيع من تاريخ التعاقد، والعرض ساري ١٤ يوم.',
+            'created_at': '2026-12-20T16:34:00Z',
+            'is_staff': true,
+          },
+        ],
+      };
+
 /// Every data provider the manager/employee/production/resources screens
 /// read, overridden with sample rows. Add to this list when a new provider
 /// lands, so the whole app keeps rendering in tests.
 List<Override> sampleOverrides({StaffSession? session, bool empty = false}) => [
       staffSessionProvider.overrideWith((ref) async => session ?? staffSessionOf()),
       staffSignedUrlProvider.overrideWith((ref, key) async => ''),
+      currentUserIdProvider.overrideWithValue('staff'),
       managerDashboardProvider.overrideWith(
           (ref) async => empty ? <String, dynamic>{} : sampleDashboard()),
       managerOrdersProvider.overrideWith((ref) async => empty ? const [] : sampleOrders()),
@@ -803,6 +926,13 @@ List<Override> sampleOverrides({StaffSession? session, bool empty = false}) => [
       employeeTasksProvider.overrideWith((ref) async => const []),
       employeeMaterialsProvider.overrideWith((ref) async => const []),
       orderPhotoCountProvider.overrideWith((ref, id) async => 3),
+      orderFlowProvider.overrideWith((ref, id) async => sampleOrderFlow(empty: empty)),
+      quoteBuilderProvider
+          .overrideWith((ref, id) async => sampleQuoteBuilder(empty: empty)),
+      requestConversationProvider
+          .overrideWith((ref, id) async => sampleConversation(empty: empty)),
+      generalConversationProvider
+          .overrideWith((ref, id) async => sampleConversation(empty: empty)),
       unitSpecsProvider.overrideWith((ref, unitRef) async => empty
           ? const UnitSpecs(
               name: 'وحدة', fields: {}, notes: '', staffNote: '', placeReady: '')

@@ -190,6 +190,20 @@ final supabaseClientProvider = Provider<SupabaseClient>(
   (ref) => Supabase.instance.client,
 );
 
+/// معرّف المستخدم اللي داخل دلوقتي، أو null لو مفيش جلسة.
+///
+/// الشاشات بتقراه من هنا بدل ما تنادي `Supabase.instance` جوه build:
+/// النداء المباشر بيكسر أي اختبار، و`currentUser!` بيرمي استثناء لو
+/// الجلسة انتهت في نص شغل الموظف.
+final currentUserIdProvider = Provider<String?>((ref) {
+  ref.watch(authStateProvider);
+  try {
+    return ref.watch(supabaseClientProvider).auth.currentUser?.id;
+  } catch (_) {
+    return null;
+  }
+});
+
 final authRepositoryProvider = Provider<AuthRepository>(
   (ref) => AuthRepository(ref.watch(supabaseClientProvider)),
 );
