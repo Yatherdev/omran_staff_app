@@ -522,6 +522,34 @@ List<Map<String, dynamic>> sampleRefunds() => [
       },
     ];
 
+
+/// صفوف شاشة الطلبات (board) — نفس شكل اللي الجدول بيرسمه.
+List<EmployeeOrderRow> sampleBoardRows() => [
+      for (var i = 0; i < 6; i++)
+        EmployeeOrderRow(
+          id: 'r-${i + 1}',
+          orderNumber: 'OM-00114${9 + i}',
+          customerName: ['منى عبد الرحمن', 'كريم سيد', 'سلمى فؤاد', 'هشام عادل'][i % 4],
+          categoryName: ['أثاث', 'مطبخ', 'غرف نوم'][i % 3],
+          areaText: 'شقة ١٢٠ م',
+          status: ['quoted', 'in_production', 'awaiting_customer', 'contracted', 'submitted', 'delivered'][i],
+          budgetBand: '١٥٠–٢٥٠ ألف',
+          total: 84000 + i * 20000,
+          paid: 33600,
+          isLate: i == 1,
+          daysLate: i == 1 ? 3 : 0,
+          untouched: i == 4,
+          submittedAt: DateTime(2026, 12, 17 + i, 9),
+          lastMoveStatus: null,
+          lastMoveAt: null,
+          openTaskTitle: i == 0 ? 'دفعة مستنية تأكيد' : null,
+          bookingKind: null,
+          bookingAt: null,
+          deliveryDate: null,
+          handoverOn: null,
+        ),
+    ];
+
 /// Every data provider the manager/employee/production/resources screens
 /// read, overridden with sample rows. Add to this list when a new provider
 /// lands, so the whole app keeps rendering in tests.
@@ -564,6 +592,8 @@ List<Override> sampleOverrides({StaffSession? session, bool empty = false}) => [
               'company_address': {'value': 'القاهرة'},
             }),
       employeeOrdersProvider.overrideWith((ref) async => empty ? const [] : sampleOrders()),
+      employeeOrdersBoardProvider
+          .overrideWith((ref) async => empty ? const [] : sampleBoardRows()),
       employeeComplaintsProvider.overrideWith((ref) async => empty ? const [] : sampleComplaints()),
       employeeConversationsProvider.overrideWith((ref) async => empty ? const [] : sampleConversations()),
       employeeNotificationsProvider.overrideWith((ref) async => const []),
