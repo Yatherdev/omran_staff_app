@@ -94,6 +94,69 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('التلات خانات الرقمية ظاهرة ومتملية من العرض',
+        (tester) async {
+      await tester.pumpWidget(builder(
+        quoteDraftProvider('q1').overrideWith((ref) async => QuoteDraftData(
+              quoteId: 'q1',
+              roomName: 'الصالة',
+              versionId: 'v1',
+              status: 'draft',
+              offerNumber: 'OF-1',
+              items: const [],
+              materials: const [],
+              paymentTerms: '٤٠/٣٠/٣٠',
+              warrantyTerms: '٥ سنوات هيكل',
+              executionPeriod: '٤٥ يوم',
+              exclusions: '',
+              pricingConfidence: 'confirmed',
+              depositPercent: 40,
+              validUntil: '',
+              total: 0,
+              leadDays: 45,
+              warrantyMonths: 24,
+              replacementDays: 14,
+            )),
+      ));
+      await tester.pumpAndSettle();
+
+      expect(find.text('مدة التسليم (أيام)'), findsOneWidget);
+      expect(find.text('الضمان (شهور)'), findsOneWidget);
+      expect(find.text('مدة الاستبدال (أيام)'), findsOneWidget);
+      expect(find.text('مدة التنفيذ (نص للعميل)'), findsOneWidget);
+      expect(find.text('الضمان (نص للعميل)'), findsOneWidget);
+    });
+
+    testWidgets('ضمان بره المدى بيمنع الحفظ ويقول السبب', (tester) async {
+      await tester.pumpWidget(builder(
+        quoteDraftProvider('q1').overrideWith((ref) async => QuoteDraftData(
+              quoteId: 'q1',
+              roomName: 'الصالة',
+              versionId: 'v1',
+              status: 'draft',
+              offerNumber: 'OF-1',
+              items: const [],
+              materials: const [],
+              paymentTerms: '',
+              warrantyTerms: '',
+              executionPeriod: '',
+              exclusions: '',
+              pricingConfidence: 'confirmed',
+              depositPercent: 40,
+              validUntil: '',
+              total: 0,
+              leadDays: 45,
+              warrantyMonths: 3,
+              replacementDays: 14,
+            )),
+      ));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('حفظ المسودة'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('من ٦ لـ٦٠ شهر'), findsWidgets);
+    });
+
     testWidgets('بند بسعر مايمنعش الإرسال', (tester) async {
       await tester.pumpWidget(builder(
         quoteDraftProvider('q1').overrideWith((ref) async => draft(items: [

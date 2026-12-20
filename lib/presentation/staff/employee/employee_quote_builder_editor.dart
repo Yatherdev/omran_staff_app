@@ -19,6 +19,9 @@ class _QuoteEditorState extends ConsumerState<_QuoteEditor> {
   final _exclusions = TextEditingController();
   final _deposit = TextEditingController();
   final _validUntil = TextEditingController();
+  final _leadDays = TextEditingController();
+  final _warrantyMonths = TextEditingController();
+  final _replacementDays = TextEditingController();
 
   String? _confidence;
   String _roomName = '';
@@ -50,6 +53,9 @@ class _QuoteEditorState extends ConsumerState<_QuoteEditor> {
     _payments.dispose();
     _exclusions.dispose();
     _deposit.dispose();
+    _leadDays.dispose();
+    _warrantyMonths.dispose();
+    _replacementDays.dispose();
     _validUntil.dispose();
     super.dispose();
   }
@@ -70,6 +76,11 @@ class _QuoteEditorState extends ConsumerState<_QuoteEditor> {
         _exclusions.text = d.exclusions;
         _deposit.text = d.depositPercent == null ? '' : '${d.depositPercent}';
         _validUntil.text = d.validUntil;
+        _leadDays.text = d.leadDays == null ? '' : '${d.leadDays}';
+        _warrantyMonths.text =
+            d.warrantyMonths == null ? '' : '${d.warrantyMonths}';
+        _replacementDays.text =
+            d.replacementDays == null ? '' : '${d.replacementDays}';
         for (final i in _items) {
           i.dispose();
         }
@@ -185,9 +196,19 @@ class _QuoteEditorState extends ConsumerState<_QuoteEditor> {
             const SizedBox(height: 16),
             const StaffSectionHeader(title: 'الشروط'),
             const SizedBox(height: 8),
-            _textField(_execution, 'مدة التنفيذ', 'مثال: ٤٥ يوم من تاريخ التعاقد'),
+            _textField(_leadDays, 'مدة التسليم (أيام)', 'مثال: ٤٥',
+                number: true),
             const SizedBox(height: 8),
-            _textField(_warranty, 'الضمان', 'مثال: ٥ سنوات هيكل'),
+            _textField(_warrantyMonths, 'الضمان (شهور)', 'من ٦ لـ٦٠ شهر',
+                number: true),
+            const SizedBox(height: 8),
+            _textField(_replacementDays, 'مدة الاستبدال (أيام)', 'مثال: ١٤',
+                number: true),
+            const SizedBox(height: 8),
+            _textField(_execution, 'مدة التنفيذ (نص للعميل)',
+                'مثال: ٤٥ يوم من تاريخ التعاقد'),
+            const SizedBox(height: 8),
+            _textField(_warranty, 'الضمان (نص للعميل)', 'مثال: ٥ سنوات هيكل'),
             const SizedBox(height: 8),
             _textField(_payments, 'الدفعات', 'مثال: ٪٤٠ / ٪٦٠'),
             const SizedBox(height: 8),
@@ -350,7 +371,28 @@ class _QuoteEditorState extends ConsumerState<_QuoteEditor> {
             },
       ];
 
+  /// الضمان في القاعدة من ٦ لـ٦٠ شهر — بنقولها هنا بدل ما السيرفر يرفض.
+  String? _numbersError() {
+    final w = int.tryParse(_warrantyMonths.text.trim());
+    if (_warrantyMonths.text.trim().isNotEmpty &&
+        (w == null || w < 6 || w > 60)) {
+      return 'الضمان لازم يكون من ٦ لـ٦٠ شهر.';
+    }
+    for (final c in [_leadDays, _replacementDays]) {
+      final v = int.tryParse(c.text.trim());
+      if (c.text.trim().isNotEmpty && (v == null || v < 1 || v > 365)) {
+        return 'المدة لازم تكون عدد أيام من ١ لـ٣٦٥.';
+      }
+    }
+    return null;
+  }
+
   Future<void> _save({required bool send}) async {
+    final numbersError = _numbersError();
+    if (numbersError != null) {
+      setState(() => _error = numbersError);
+      return;
+    }
     setState(() {
       _busy = true;
       _error = null;
@@ -378,6 +420,9 @@ class _QuoteEditorState extends ConsumerState<_QuoteEditor> {
         depositPercent: int.tryParse(_deposit.text.trim()),
         validUntil:
             _validUntil.text.trim().isEmpty ? null : _validUntil.text.trim(),
+        leadDays: int.tryParse(_leadDays.text.trim()),
+        warrantyMonths: int.tryParse(_warrantyMonths.text.trim()),
+        replacementDays: int.tryParse(_replacementDays.text.trim()),
       );
 
       if (send) {

@@ -71,6 +71,9 @@ class QuoteDraftData {
     required this.depositPercent,
     required this.validUntil,
     required this.total,
+    this.leadDays,
+    this.warrantyMonths,
+    this.replacementDays,
   });
 
   final String quoteId;
@@ -89,6 +92,12 @@ class QuoteDraftData {
 
   /// `quote_versions.valid_until` بصيغة `yyyy-mm-dd`، فاضي لو مش متحدد.
   final String validUntil;
+
+  /// أرقام العقد اللي بتتكتب لكل طلب: مدة التسليم بالأيام، الضمان بالشهور،
+  /// ومدة الاستبدال بالأيام. دي اللي بتوصل لعقد العميل، مش النصوص الحرة.
+  final int? leadDays;
+  final int? warrantyMonths;
+  final int? replacementDays;
   final double total;
 
   bool get isEditable => versionId == null || status == 'draft';
@@ -220,7 +229,8 @@ final quoteDraftProvider =
         .from('quote_versions')
         .select('id, status, offer_number, total, payment_terms, '
             'warranty_terms, execution_period, exclusions_ar, '
-            'pricing_confidence, deposit_percent, valid_until')
+            'pricing_confidence, deposit_percent, valid_until, '
+            'lead_days, warranty_months, replacement_days')
         .eq('id', versionId)
         .maybeSingle()
         .timeout(const Duration(seconds: 20));
@@ -279,5 +289,8 @@ final quoteDraftProvider =
     depositPercent: (v?['deposit_percent'] as num?)?.toInt(),
     validUntil: v?['valid_until']?.toString() ?? '',
     total: (v?['total'] as num?)?.toDouble() ?? 0,
+    leadDays: (v?['lead_days'] as num?)?.toInt(),
+    warrantyMonths: (v?['warranty_months'] as num?)?.toInt(),
+    replacementDays: (v?['replacement_days'] as num?)?.toInt(),
   );
 });

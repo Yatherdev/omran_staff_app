@@ -147,6 +147,20 @@ class EmployeeQuoteDocumentScreen extends ConsumerWidget {
           StaffKeyValueCard(
             title: 'الشروط',
             rows: [
+              if (m['lead_days'] != null)
+                StaffKeyValue(
+                    label: 'مدة التسليم',
+                    value: '${formatCountAr((m['lead_days'] as num).toInt())} يوم'),
+              if (m['warranty_months'] != null)
+                StaffKeyValue(
+                    label: 'الضمان',
+                    value:
+                        '${formatCountAr((m['warranty_months'] as num).toInt())} شهر'),
+              if (m['replacement_days'] != null)
+                StaffKeyValue(
+                    label: 'الاستبدال',
+                    value:
+                        '${formatCountAr((m['replacement_days'] as num).toInt())} يوم'),
               StaffKeyValue(
                   label: 'مدة التنفيذ', value: text('execution_period')),
               StaffKeyValue(label: 'الضمان', value: text('warranty_terms')),
