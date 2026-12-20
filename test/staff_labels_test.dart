@@ -9,6 +9,7 @@ void main() {
       expect(formatEgpAr(65400), '٦٥٬٤٠٠ ج.م');
       expect(staffMoneyAr(65400), '٦٥٬٤٠٠ ج.م');
       expect(staffMoneyAr(0), '٠ ج.م');
+      expect(staffMoneyAr(null), '—');
     });
 
     test('من غير مبلغ بيرجع فاضي', () {
