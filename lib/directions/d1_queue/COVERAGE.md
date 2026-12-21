@@ -4,14 +4,14 @@
 
 | # | الشاشة | الحالة |
 |---|---|---|
-| 1 | `auth_login` | مش مغطاة بعد |
-| 2 | `auth_account` | مش مغطاة بعد |
-| 3 | `auth_maintenance` | مش مغطاة بعد |
-| 4 | `auth_force_update` | مش مغطاة بعد |
+| 1 | `auth_login` | auth_login_screen |
+| 2 | `auth_account` | auth_account_screen |
+| 3 | `auth_maintenance` | auth_maintenance_screen |
+| 4 | `auth_force_update` | auth_force_update_screen |
 | 5 | `employee_orders` | d1_queue_screen |
 | 6 | `employee_new_orders` | مش مغطاة بعد |
 | 7 | `employee_money` | مش مغطاة بعد |
-| 8 | `employee_notifications` | مش مغطاة بعد |
+| 8 | `employee_notifications` | employee_notifications_screen |
 | 9 | `employee_tasks` | مش مغطاة بعد |
 | 10 | `employee_verification` | مش مغطاة بعد |
 | 11 | `employee_conversations` | مش مغطاة بعد |
@@ -94,7 +94,7 @@
 | 88 | `staff_gallery` | مش مغطاة بعد |
 | 89 | `staff_photo_viewer` | مش مغطاة بعد |
 
-**المغطى: 47 من 89** — الباقي 42.
+**المغطى: 52 من 89** — الباقي 37.
 
 ## ملاحظات صادقة
 - الرئيسية (manager_dashboard) مااتلمستش وبتفضل زي ما هي.
