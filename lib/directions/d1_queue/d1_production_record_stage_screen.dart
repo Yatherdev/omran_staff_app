@@ -58,6 +58,7 @@ class D1ProductionRecordStageScreen extends ConsumerWidget {
               ),
             ),
             D1NextAction(
+              cta: 'احفظ',
               action: 'صوّر واحفظ',
               reason: 'من غير صور العميل مش هيشوف تحديث',
               onPressed: () => staffToast(context, 'اتجاه تجريبي: الحفظ في الشاشة الأصلية',

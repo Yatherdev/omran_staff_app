@@ -47,6 +47,7 @@ class D1ProductionOfflineScreen extends StatelessWidget {
             ),
           ),
           D1NextAction(
+            cta: 'جرّب تاني',
             action: 'جرّب تاني',
             reason: 'أول ما الشبكة ترجع كل حاجة تتبعت',
             onPressed: () => staffToast(context, 'اتجاه تجريبي: إعادة المحاولة في الشاشة الأصلية',

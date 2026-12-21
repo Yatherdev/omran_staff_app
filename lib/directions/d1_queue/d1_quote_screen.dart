@@ -100,6 +100,7 @@ class D1QuoteScreen extends ConsumerWidget {
                 ),
               ),
               D1NextAction(
+                cta: 'ابعت',
                 action: 'ابعت العرض للعميل',
                 reason: 'العميل مشافش العرض لسه',
                 onPressed: () => staffToast(

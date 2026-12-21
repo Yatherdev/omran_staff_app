@@ -76,6 +76,7 @@ class D1StagesScreen extends ConsumerWidget {
                 ),
               ),
               D1NextAction(
+                cta: 'سجّل المرحلة',
                 action: next == null ? 'الطلب خلص' : 'سجّل مرحلة «$next»',
                 reason: next == null ? 'مفيش مرحلة بعد كده' : 'لما تسجلها العميل بيشوف التحديث',
                 onPressed: next == null

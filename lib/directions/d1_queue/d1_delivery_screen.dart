@@ -109,6 +109,7 @@ class D1DeliveryScreen extends ConsumerWidget {
                 ),
               ),
               D1NextAction(
+                cta: 'سجّل التسليم',
                 action: blockers == 0
                     ? 'سجّل التسليم'
                     : (remaining > 0 ? 'اطلب مراجعة المدير للرصيد' : 'كمّل الشروط الناقصة'),

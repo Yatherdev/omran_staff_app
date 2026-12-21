@@ -67,6 +67,7 @@ class D1StatusChangeScreen extends ConsumerWidget {
                 ),
               ),
               D1NextAction(
+                cta: 'غيّر',
                 action: 'اختار حالة من فوق',
                 reason: 'الحالة بتغيّر اللي العميل شايفه',
                 onPressed: () => staffToast(context, 'اتجاه تجريبي: التغيير في الشاشة الأصلية',

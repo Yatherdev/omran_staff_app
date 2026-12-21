@@ -157,6 +157,7 @@ class D1OrderScreen extends ConsumerWidget {
                 ),
               ),
               D1NextAction(
+                cta: 'افتح',
                 action: priority.action,
                 reason: priority.reason,
                 onPressed: () {

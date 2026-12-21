@@ -8,6 +8,7 @@ import '../../presentation/staff/staff_scaffold.dart';
 import '../../presentation/staff/staff_toast.dart';
 import 'd1_order_screen.dart';
 import 'd1_split.dart';
+import 'd1_tokens.dart';
 import 'd1_states.dart';
 import 'd1_widgets.dart';
 
@@ -34,12 +35,20 @@ class D1ProductionOrderScreen extends ConsumerWidget {
           final customer = (m['customer_name'] ?? '').toString();
           final number = (o['order_number'] ?? '').toString();
           final steps = D1OrderScreen.stepsOf((o['status'] ?? '').toString());
+          // مفيش صف مرحلة مسجّل؟ نعرض المرحلة اللي الشريط بيعلم عليها،
+          // عشان العنوان والشريط ما يتناقضوش.
+          final stepLabel = steps
+              .where((s) => s.state == D1StepState.current)
+              .map((s) => s.label)
+              .join();
+          final stageHint =
+              stage.isNotEmpty ? stage : (stepLabel.isEmpty ? 'مش محددة' : stepLabel);
           return Column(
             children: [
               Expanded(
                 child: D1Split(
                   primary: [
-                    D1SectionTitle(title: 'المرحلة', hint: stage.isEmpty ? 'مش محددة' : stage),
+                    D1SectionTitle(title: 'المرحلة', hint: stageHint),
                     D1Card(child: D1StepRail(steps: steps)),
                     const D1SectionTitle(title: 'اللي محتاج تعمله'),
                     D1Card(
@@ -73,6 +82,7 @@ class D1ProductionOrderScreen extends ConsumerWidget {
                 ),
               ),
               D1NextAction(
+                cta: 'سجّل المرحلة',
                 action: 'صوّر وسجّل المرحلة',
                 reason: 'العميل بيشوف الصور والتحديث',
                 onPressed: () => staffToast(context, 'اتجاه تجريبي: التسجيل في الشاشة الأصلية',

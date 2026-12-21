@@ -96,6 +96,7 @@ class D1ReviewScreen extends ConsumerWidget {
                 ),
               ),
               D1NextAction(
+                cta: 'ابعت',
                 action: unclear.isEmpty ? 'ابعت للعميل إن الطلب واضح' : 'رجّع للعميل بـ${unclear.length} سؤال',
                 reason: unclear.isEmpty ? 'مفيش نواقص' : 'عشان ماتسعّرش على بيانات ناقصة',
                 onPressed: () => staffToast(context, 'اتجاه تجريبي: الإرسال في الشاشة الأصلية',

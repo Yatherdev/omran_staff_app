@@ -103,6 +103,7 @@ class D1PaymentsScreen extends ConsumerWidget {
                 ),
               ),
               D1NextAction(
+                cta: 'سجّل الدفعة',
                 action: next,
                 reason: remaining > 0
                     ? 'عشان الطلب يتحرك لازم الدفعة تتسجل'

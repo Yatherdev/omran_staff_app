@@ -55,6 +55,7 @@ class D1ProductionRemakeScreen extends ConsumerWidget {
               ),
             ),
             D1NextAction(
+              cta: 'سجّل',
               action: 'سجّل سبب الإعادة',
               reason: 'عشان الضمان والتكلفة يتحسبوا صح',
               onPressed: () => staffToast(context, 'اتجاه تجريبي: التسجيل في الشاشة الأصلية',

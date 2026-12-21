@@ -69,6 +69,7 @@ class D1ReviewRepliesScreen extends ConsumerWidget {
                 ),
               ),
               D1NextAction(
+                cta: 'رد',
                 action: waiting > 0 ? 'رد على ${formatNumberAr(waiting)} ملاحظة' : 'مفيش حاجة مستنية',
                 reason: waiting > 0 ? 'العميل مستني ردك' : 'كل الردود اتقرت',
                 onPressed: waiting > 0

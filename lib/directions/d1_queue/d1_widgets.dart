@@ -149,11 +149,14 @@ class D1NextAction extends StatelessWidget {
               ),
             ),
             if (secondary != null) ...[secondary!, const SizedBox(width: 8)],
-            SizedBox(
-              width: 108,
+            // عرض ثابت ١٠٨ كان بيقصّ الأفعال الطويلة («سجّل المر...») —
+            // الحد الأدنى ١٠٨ والزرار ياخد عرض نصّه.
+            ConstrainedBox(
+              constraints: const BoxConstraints(minWidth: 108),
               child: StaffButton(
                 label: cta,
                 onPressed: onPressed,
+                expand: false,
               ),
             ),
           ],

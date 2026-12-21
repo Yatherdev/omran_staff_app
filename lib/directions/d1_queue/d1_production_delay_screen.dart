@@ -57,6 +57,7 @@ class D1ProductionDelayScreen extends ConsumerWidget {
               ),
             ),
             D1NextAction(
+              cta: 'حدّد',
               action: 'حدّد التاريخ الجديد',
               reason: 'عشان العميل يعرف قبل الموعد مش بعده',
               onPressed: () => staffToast(context, 'اتجاه تجريبي: الحفظ في الشاشة الأصلية',

@@ -70,6 +70,7 @@ class D1UnitSpecsScreen extends ConsumerWidget {
               ),
             ),
             D1NextAction(
+              cta: 'عدّل',
               action: 'عدّل المقاس أو الخامة',
               reason: 'التعديل محتاج موافقة العميل',
               onPressed: () => staffToast(context, 'اتجاه تجريبي: الحفظ في الشاشة الأصلية',

@@ -71,6 +71,7 @@ class D1UnitScreen extends ConsumerWidget {
                 ),
               ),
               D1NextAction(
+                cta: 'عدّل',
                 action: missing.isEmpty ? 'عدّل المواصفات' : 'كمّل ${missing.join(' و ')}',
                 reason: missing.isEmpty ? 'كل البيانات موجودة' : 'الوحدة ناقصة بيانات',
                 onPressed: () => staffToast(context, 'اتجاه تجريبي: التعديل في الشاشة الأصلية',
