@@ -177,11 +177,14 @@ Future<void> staffSubmitOrderReview({
 }
 
 /// يسجّل تسليم الطلب للعميل («staff_record_delivery»).
-Future<void> staffRecordDelivery(String requestId, {int? warrantyMonths}) {
-  return Supabase.instance.client.rpc('staff_record_delivery', params: {
+/// بيرجّع رقم التسليم اللي اتسجل (الدالة بترجّعه uuid) — لازم لطلب مراجعة
+/// المدير بعد كده لو فيه رصيد ناقص.
+Future<String?> staffRecordDelivery(String requestId, {int? warrantyMonths}) async {
+  final res = await Supabase.instance.client.rpc<dynamic>('staff_record_delivery', params: {
     'p_request_id': requestId,
     'p_warranty_months': warrantyMonths,
   });
+  return res?.toString();
 }
 
 /// يسجّل دفعة مدفوعة كاش في الشركة («staff_mark_payment_paid»).

@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/formatters.dart';
 import '../../../core/theme/theme.dart';
 import '../../presentation/staff/employee/employee_repository.dart';
+import '../../presentation/staff/manager/manager_more_repository.dart';
 import '../../presentation/staff/production/production_repository.dart';
 import '../../presentation/staff/staff_photo_upload.dart';
 import '../../presentation/staff/staff_scaffold.dart';
@@ -37,16 +38,28 @@ class _D1DeliveryScreenState extends ConsumerState<D1DeliveryScreen> {
         '${d.day.toString().padLeft(2, '0')}';
   }
 
-  /// تسجيل التسليم نفسه.
-  Future<void> _record(int? warrantyMonths) async {
+  /// تسجيل التسليم نفسه. لو فيه رصيد ناقص، طلب مراجعة المدير بيتبعت في نفس
+  /// اللحظة — مش زرار منفصل، عشان المراجعة ما تنسيش.
+  Future<void> _record(int? warrantyMonths, {double remaining = 0}) async {
     setState(() => _busy = true);
     try {
-      await staffRecordDelivery(widget.orderId, warrantyMonths: warrantyMonths);
+      final deliveryId =
+          await staffRecordDelivery(widget.orderId, warrantyMonths: warrantyMonths);
       ref.invalidate(orderFlowProvider(widget.orderId));
       ref.invalidate(employeeOrderDetailProvider(widget.orderId));
       ref.invalidate(orderPhotoCountProvider(widget.orderId));
+
+      var reviewSent = false;
+      if (remaining > 0) {
+        reviewSent = await _requestReview(deliveryId, remaining);
+      }
       if (mounted) {
-        staffToast(context, 'التسليم اتسجل', kind: StaffToastKind.ok);
+        staffToast(
+            context,
+            reviewSent
+                ? 'التسليم اتسجل، وطلب المراجعة اتبعت للمدير'
+                : 'التسليم اتسجل',
+            kind: StaffToastKind.ok);
       }
     } catch (e) {
       if (mounted) {
@@ -57,8 +70,41 @@ class _D1DeliveryScreenState extends ConsumerState<D1DeliveryScreen> {
     }
   }
 
+  /// طلب مراجعة المدير للرصيد الناقص — بياخد الإذن والسبب من الموظف.
+  Future<bool> _requestReview(String? deliveryId, double remaining) async {
+    if (deliveryId == null || deliveryId.isEmpty) return false;
+    final managers = <Map<String, dynamic>>[
+      for (final m in ref.read(managerStaffProvider).valueOrNull ??
+          const <Map<String, dynamic>>[])
+        if ((m['roles'] as List? ?? const [])
+            .any((r) => r == 'owner' || r == 'management'))
+          m,
+    ];
+    if (managers.isEmpty) {
+      if (mounted) {
+        staffToast(context, 'مفيش مدير متاح للمراجعة — كلّم المدير',
+            kind: StaffToastKind.error);
+      }
+      return false;
+    }
+    if (!mounted) return false;
+    final answer = await showModalBottomSheet<(String, String)>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => D1UnpaidReviewSheet(managers: managers, outstanding: remaining),
+    );
+    if (answer == null) return false;
+    await staffRequestDeliveryReview(
+      deliveryId: deliveryId,
+      outstanding: remaining,
+      authoriserId: answer.$1,
+      reason: answer.$2,
+    );
+    return true;
+  }
+
   /// تصوير التسليم + ملاحظة المرحلة، وبعدها التسليم.
-  Future<void> _captureAndRecord(int? warrantyMonths) async {
+  Future<void> _captureAndRecord(int? warrantyMonths, {double remaining = 0}) async {
     setState(() => _busy = true);
     try {
       final path = await StaffPhotoUpload.pickAndUpload(
@@ -80,11 +126,21 @@ class _D1DeliveryScreenState extends ConsumerState<D1DeliveryScreen> {
       ref.invalidate(orderPhotoCountProvider(widget.orderId));
       ref.invalidate(productionOrderProvider(widget.orderId));
 
-      await staffRecordDelivery(widget.orderId, warrantyMonths: warrantyMonths);
+      final deliveryId =
+          await staffRecordDelivery(widget.orderId, warrantyMonths: warrantyMonths);
       ref.invalidate(orderFlowProvider(widget.orderId));
       ref.invalidate(employeeOrderDetailProvider(widget.orderId));
+      var reviewSent = false;
+      if (remaining > 0) {
+        reviewSent = await _requestReview(deliveryId, remaining);
+      }
       if (mounted) {
-        staffToast(context, 'التسليم اتسجل', kind: StaffToastKind.ok);
+        staffToast(
+            context,
+            reviewSent
+                ? 'التسليم اتسجل، وطلب المراجعة اتبعت للمدير'
+                : 'التسليم اتسجل',
+            kind: StaffToastKind.ok);
       }
     } catch (e) {
       if (mounted) {
@@ -253,14 +309,85 @@ class _D1DeliveryScreenState extends ConsumerState<D1DeliveryScreen> {
                             ? 'الرصيد الناقص بيتطلب مراجعته بعد التسجيل'
                             : 'كل الشروط تمام — سجّل التسليم',
                 onPressed: canRecord
-                    ? () => _record(d.warrantyMonths)
+                    ? () => _record(d.warrantyMonths, remaining: remaining)
                     : canCapture
-                        ? () => _captureAndRecord(d.warrantyMonths)
+                        ? () => _captureAndRecord(d.warrantyMonths,
+                            remaining: remaining)
                         : null,
               ),
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+/// شيت «مين أذن بالباقي وليه» — بيتبعت مع طلب المراجعة، مش بيتخمّن.
+class D1UnpaidReviewSheet extends StatefulWidget {
+  const D1UnpaidReviewSheet({required this.managers, required this.outstanding});
+
+  final List<Map<String, dynamic>> managers;
+  final double outstanding;
+
+  @override
+  State<D1UnpaidReviewSheet> createState() => D1UnpaidReviewSheetState();
+}
+
+class D1UnpaidReviewSheetState extends State<D1UnpaidReviewSheet> {
+  final _reason = TextEditingController();
+  String? _authoriserId;
+
+  @override
+  void dispose() {
+    _reason.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ok = _authoriserId != null && _reason.text.trim().isNotEmpty;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+          16, 16, 16, 16 + MediaQuery.of(context).viewInsets.bottom),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('مراجعة المدير — الباقي ${formatEgpAr(widget.outstanding)}',
+              style: StaffText.of(context).s(15, FontWeight.w700, AppColors.heading)),
+          const SizedBox(height: 4),
+          Text('اكتب مين أذن بالتسليم قبل التحصيل وليه.',
+              style: StaffText.of(context).s(12, FontWeight.w400, AppColors.staffLabel)),
+          const SizedBox(height: 12),
+          DropdownButtonFormField<String>(
+            initialValue: _authoriserId,
+            decoration: const InputDecoration(hintText: 'الإذن من'),
+            items: [
+              for (final m in widget.managers)
+                DropdownMenuItem(
+                  value: m['profile_id'].toString(),
+                  child: Text(m['name']?.toString() ?? ''),
+                ),
+            ],
+            onChanged: (v) => setState(() => _authoriserId = v),
+          ),
+          const SizedBox(height: 10),
+          TextField(
+            controller: _reason,
+            maxLines: 2,
+            onChanged: (_) => setState(() {}),
+            decoration: const InputDecoration(hintText: 'سبب التسليم قبل التحصيل'),
+          ),
+          const SizedBox(height: 12),
+          FilledButton(
+            onPressed: ok
+                ? () => Navigator.of(context)
+                    .pop((_authoriserId!, _reason.text.trim()))
+                : null,
+            child: const Text('ابعت للمدير'),
+          ),
+        ],
       ),
     );
   }
