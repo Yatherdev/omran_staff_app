@@ -88,7 +88,7 @@ class D1OrderScreen extends ConsumerWidget {
 
                     // ٢) هو فين في الرحلة
                     const D1SectionTitle(title: 'هو فين دلوقتي', hint: '٥ مراحل'),
-                    D1Card(child: D1StepRail(steps: _stepsOf(o.status))),
+                    D1Card(child: D1StepRail(steps: stepsOf(o.status))),
                     const SizedBox(height: D1.gap),
 
                     // ٣) الفلوس
@@ -176,7 +176,7 @@ class D1OrderScreen extends ConsumerWidget {
   }
 
   /// المراحل الخمسة: في الورشة ← تصنيع ← تشطيب ← تجميع ← تسليم.
-  static List<D1Step> _stepsOf(String status) {
+  static List<D1Step> stepsOf(String status) {
     const stages = ['في الورشة', 'تصنيع', 'تشطيب', 'تجميع', 'تسليم'];
     final index = switch (status) {
       'contracted' => 0,

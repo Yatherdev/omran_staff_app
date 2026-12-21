@@ -1,0 +1,108 @@
+// اتجاه ١ — العقد: قبل ما يتبعت، الشاشة بتقول إيه الناقص.
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/formatters.dart';
+import '../../../core/theme/theme.dart';
+import '../../presentation/staff/employee/employee_repository.dart';
+import '../../presentation/staff/staff_scaffold.dart';
+import '../../presentation/staff/staff_toast.dart';
+import 'd1_states.dart';
+import 'd1_tokens.dart';
+import 'd1_widgets.dart';
+
+class D1ContractScreen extends ConsumerWidget {
+  const D1ContractScreen({super.key, required this.orderId});
+
+  final String orderId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final detail = ref.watch(employeeOrderDetailProvider(orderId));
+    return StaffScaffold(
+      appBar: const StaffAppBar(title: 'العقد'),
+      body: detail.when(
+        loading: () => const D1Loading(),
+        error: (e, _) => D1Error(
+          message: staffErrorMessage(e),
+          onRetry: () => ref.invalidate(employeeOrderDetailProvider(orderId)),
+        ),
+        data: (d) {
+          final o = d.order;
+          // الفحص اللي بيوقّف الموظف: إيه الناقص قبل الإرسال؟
+          final missing = <String>[
+            if (o.total <= 0) 'السعر لسه مش متسجل',
+            if (d.warrantyMonths == 0) 'الضمان مش متحدد',
+            if (d.widthCm == null && d.depthCm == null) 'المقاسات ناقصة',
+          ];
+          final ready = missing.isEmpty;
+          return Column(
+            children: [
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(D1.gutter, 12, D1.gutter, 12),
+                  children: [
+                    D1Card(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            ready ? 'العقد جاهز للإرسال' : 'العقد فيه نواقص',
+                            style: StaffText.of(context).s(15, FontWeight.w700,
+                                ready ? AppColors.staffOkText : AppColors.staffBadText),
+                          ),
+                          const SizedBox(height: 6),
+                          for (final m in missing)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 4),
+                              child: Text('• $m',
+                                  style: StaffText.of(context)
+                                      .s(12.5, FontWeight.w400, AppColors.staffLabel)),
+                            ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: D1.gap),
+                    const D1SectionTitle(title: 'اللي هيوقع عليه العميل'),
+                    D1Card(
+                      child: Column(
+                        children: [
+                          D1Row(label: 'العميل', value: o.customerName),
+                          D1Row(label: 'رقم الطلب', value: o.orderNumber, ltr: true),
+                          D1Row(label: 'الإجمالي', value: formatEgpAr(o.total), strong: true),
+                          D1Row(
+                            label: 'المقدم ٤٠٪',
+                            value: formatEgpAr(o.total * 0.4),
+                          ),
+                          D1Row(
+                            label: 'الضمان',
+                            value: d.warrantyMonths == 0
+                                ? 'مش متحدد'
+                                : '${formatNumberAr(d.warrantyMonths)} شهر',
+                          ),
+                          D1Row(label: 'الحالة', value: d.contractSigned ? 'متوقّع' : 'لسه مااتوقّعش'),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              D1NextAction(
+                action: ready ? 'ابعت العقد للعميل' : 'كمّل الناقص الأول',
+                reason: ready
+                    ? (d.contractSigned ? 'مستني توقيع العميل' : 'كل البيانات موجودة')
+                    : 'فيه ${missing.length} حاجة ناقصة',
+                onPressed: () => staffToast(
+                  context,
+                  ready ? 'اتجاه تجريبي: الإرسال في الشاشة الأصلية' : 'كمّل الناقص الأول',
+                  kind: ready ? StaffToastKind.info : StaffToastKind.error,
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}

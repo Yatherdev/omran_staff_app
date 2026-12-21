@@ -1,6 +1,6 @@
 # تغطية اتجاه ١ (الطابور) مقابل كتالوج الشاشات (٨٩)
 
-الحالة: الأساس + ٣ شاشات جوهرية + كل الحالات. الباقي بيتضاف على دفعات، وكل دفعة بتترندر وتتصور.
+الدفعة ١: الطابور + الطلب + عرض السعر + الحالات. الدفعة ٢: العقد، التسليم، الفلوس، المراحل، المراجعة، ردود العميل، تغيير الحالة، العميل، الوحدة، مواصفاتها.
 
 | # | الشاشة | الحالة |
 |---|---|---|
@@ -8,7 +8,7 @@
 | 2 | `auth_account` | مش مغطاة بعد |
 | 3 | `auth_maintenance` | مش مغطاة بعد |
 | 4 | `auth_force_update` | مش مغطاة بعد |
-| 5 | `employee_orders` | d1_queue_screen.dart (الطابور) |
+| 5 | `employee_orders` | d1_queue_screen.dart |
 | 6 | `employee_new_orders` | مش مغطاة بعد |
 | 7 | `employee_money` | مش مغطاة بعد |
 | 8 | `employee_notifications` | مش مغطاة بعد |
@@ -19,22 +19,22 @@
 | 13 | `employee_order_detail` | d1_order_screen.dart |
 | 14 | `employee_order_hub` | d1_order_screen.dart |
 | 15 | `employee_intake` | مش مغطاة بعد |
-| 16 | `employee_review` | مش مغطاة بعد |
+| 16 | `employee_review` | d1_review_screen.dart |
 | 17 | `employee_review_sent` | مش مغطاة بعد |
 | 18 | `employee_preview` | مش مغطاة بعد |
-| 19 | `employee_review_replies` | مش مغطاة بعد |
-| 20 | `employee_stages` | مش مغطاة بعد |
-| 21 | `employee_delivery` | مش مغطاة بعد |
-| 22 | `employee_status_change` | مش مغطاة بعد |
-| 23 | `employee_contract` | مش مغطاة بعد |
-| 24 | `employee_payments` | مش مغطاة بعد |
+| 19 | `employee_review_replies` | d1_review_replies_screen.dart |
+| 20 | `employee_stages` | d1_stages_screen.dart |
+| 21 | `employee_delivery` | d1_delivery_screen.dart |
+| 22 | `employee_status_change` | d1_status_change_screen.dart |
+| 23 | `employee_contract` | d1_contract_screen.dart |
+| 24 | `employee_payments` | d1_payments_screen.dart |
 | 25 | `employee_chat` | مش مغطاة بعد |
 | 26 | `employee_photo_notes` | مش مغطاة بعد |
 | 27 | `employee_quote_builder` | مش مغطاة بعد |
 | 28 | `employee_quote_document` | d1_quote_screen.dart |
-| 29 | `employee_unit` | مش مغطاة بعد |
-| 30 | `employee_unit_specs` | مش مغطاة بعد |
-| 31 | `employee_customer` | مش مغطاة بعد |
+| 29 | `employee_unit` | d1_unit_screen.dart |
+| 30 | `employee_unit_specs` | d1_unit_specs_screen.dart |
+| 31 | `employee_customer` | d1_customer_screen.dart |
 | 32 | `manager_dashboard` | مش مغطاة بعد |
 | 33 | `manager_orders` | مش مغطاة بعد |
 | 34 | `manager_tasks` | مش مغطاة بعد |
@@ -94,11 +94,7 @@
 | 88 | `staff_gallery` | مش مغطاة بعد |
 | 89 | `staff_photo_viewer` | مش مغطاة بعد |
 
-**المغطى: 4 من 89** — الباقي 85.
+**المغطى: 14 من 89** — الباقي 75.
 
-## الحالات المغطاة (لكل شاشة في الاتجاه)
-- تحميل: هيكل الشاشة بكروت فاضية (مش سبينر).
-- فراغ: سبب + إيه اللي هيحصل بعدين.
-- خطأ: السبب بلغة الموظف + «جرّب تاني».
-- صلاحيات: الزرار ليه مقفول ومين يفكّه.
-- نجاح إجراء: إيه اللي حصل + الخطوة اللي بعده.
+## الحالات
+- تحميل · فراغ · خطأ · صلاحيات · نجاح إجراء — كلها في `d1_states.dart`.
