@@ -54,11 +54,11 @@ class D1ManagerWarrantiesScreen extends ConsumerWidget {
                     '${row['customer_name'] ?? ''}',
                     if ('${row['title'] ?? row['title_ar'] ?? ''}'.isNotEmpty)
                       '${row['title'] ?? row['title_ar']}',
-                    'بينتهي ${formatDateArOr('${row['warranty_end'] ?? row['ends_on'] ?? ''}')}',
+                    'بينتهي ${formatDateArOr('${row['ends_on'] ?? row['warranty_end'] ?? ''}')}',
                   ].where((x) => x.isNotEmpty).join(' · '),
-                  status: _leftAr('${row['warranty_end'] ?? row['ends_on'] ?? ''}'),
+                  status: _leftAr('${row['ends_on'] ?? row['warranty_end'] ?? ''}'),
                   amount: '',
-                  flag: _endsSoon('${row['warranty_end'] ?? row['ends_on'] ?? ''}') ? 'قرب يخلص' : '',
+                  flag: _endsSoon('${row['ends_on'] ?? row['warranty_end'] ?? ''}') ? 'قرب يخلص' : '',
                   onTap: () => staffToast(context, 'بتفتح ضمان ${row['order_number'] ?? ''}',
                       kind: StaffToastKind.info),
                 ),
@@ -99,7 +99,7 @@ class D1ManagerWarrantiesScreen extends ConsumerWidget {
   }
 
   static int _endingSoon(List<Map<String, dynamic>> rows) => rows
-      .where((r) => _endsSoon('${r['warranty_end'] ?? r['ends_on'] ?? ''}'))
+      .where((r) => _endsSoon('${r['ends_on'] ?? r['warranty_end'] ?? ''}'))
       .length;
 
   /// «باقي ٢٤ شهر» أو «خلص».
