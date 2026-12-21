@@ -97,6 +97,8 @@ const Map<String, String> kStaffErrorCodes = <String, String>{
   'empty_reply': 'لازم تكتب رد.',
   'authoriser_and_reason_required': 'لازم سبب وموافقة.',
   'reason_required': 'رفض إثبات الدفع محتاج سبب مكتوب — العميل بيشوفه.',
+  'cannot_deactivate_self': 'مش من حقك توقف حسابك إنت.',
+  'last_owner': 'ده آخر مالك نشط — إيقافه بيقفل النظام على الكل.',
   'password_too_short': 'كلمة السر قصيرة. خليها ٨ حروف على الأقل.',
   'open_orders': 'فيه طلبات مفتوحة على الحساب ده.',
   'no_offer': 'مفيش عرض على الطلب ده لسه.',

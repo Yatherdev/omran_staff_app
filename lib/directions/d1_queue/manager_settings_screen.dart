@@ -44,7 +44,7 @@ class D1ManagerSettingsScreen extends ConsumerWidget {
               for (final k in keys) ...[
                 D1RowCard(
                   title: _keyAr(k),
-                  subtitle: _preview(cfg[k]),
+                  subtitle: _preview(k, cfg[k]),
                   // المفتاح اللي محدش بيقراه لازم يبان إنه مش مربوط.
                   status: kUnusedConfigKeys.contains(k) ? 'مش مستخدم' : '',
                   onTap: () => Navigator.of(context).push(
@@ -91,10 +91,10 @@ class D1ManagerSettingsScreen extends ConsumerWidget {
         'maintenance_message_ar' => 'رسالة الصيانة',
         'min_staff_app_build' => 'أقل نسخة مسموحة للموظفين',
         'late_penalty_percent_per_week' => 'غرامة التأخير الأسبوعية',
-        'contract_lead_days' => 'مدة التنفيذ (يوم)',
-        'contract_warranty_months' => 'الضمان (شهر)',
-        'contract_replacement_days' => 'مدة الاستبدال (يوم)',
-        'quote_valid_days' => 'صلاحية العرض (يوم)',
+        'contract_lead_days' => 'مدة التنفيذ',
+        'contract_warranty_months' => 'الضمان',
+        'contract_replacement_days' => 'مدة الاستبدال',
+        'quote_valid_days' => 'صلاحية العرض',
         'quote_terms_ar' => 'شروط العرض',
         'payment_instructions_ar' => 'تعليمات الدفع للعميل',
         'payment_vodafone_number' => 'رقم فودافون كاش',
@@ -109,9 +109,29 @@ class D1ManagerSettingsScreen extends ConsumerWidget {
       };
 
   /// أول ٦٠ حرف من القيمة — النص الكامل في شاشة التعديل.
-  static String _preview(Object? v) {
+  /// وحدة القيمة — الرقم لوحده بيبقى بلا معنى.
+  static String _unitAr(String key) => switch (key) {
+        'late_penalty_percent_per_week' => '٪',
+        'payment_deposit_percent' => '٪',
+        'min_staff_app_build' || 'min_customer_app_build' => 'بناء',
+        'contract_lead_days' ||
+        'contract_replacement_days' ||
+        'quote_valid_days' ||
+        'payment_visit_slot_minutes' =>
+          'يوم',
+        'contract_warranty_months' => 'شهر',
+        _ => '',
+      };
+
+  static String _preview(String key, Object? v) {
     // القيم المنطقية بتتعرض بالعربي — «false» مش نص للمدير.
     if (v is bool) return v ? 'مفعّل' : 'مقفول';
+    final unit = _unitAr(key);
+    if (unit.isNotEmpty && v is num) {
+      return unit == '٪'
+          ? '${formatNumberAr(v)}٪'
+          : '${formatNumberAr(v)} $unit';
+    }
     final raw = v is String ? v : '$v';
     final one = raw.replaceAll('\n', ' ').trim();
     if (one.isEmpty) return '—';
