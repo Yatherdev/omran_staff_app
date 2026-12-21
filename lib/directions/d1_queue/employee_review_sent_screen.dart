@@ -42,7 +42,6 @@ class D1ReviewSentScreen extends ConsumerWidget {
                   status: d1StatusAr((r['status'] ?? r['state'] ?? '').toString()),
                   amount: _money(r),
                   flag: r['is_late'] == true ? 'متأخر' : '',
-                  onTap: () => staffToast(context, 'اتجاه تجريبي', kind: StaffToastKind.info),
                 ),
                 const SizedBox(height: 8),
               ],

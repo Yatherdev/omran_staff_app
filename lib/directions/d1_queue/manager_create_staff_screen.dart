@@ -41,7 +41,6 @@ class D1ManagerCreateStaffScreen extends ConsumerWidget {
                   subtitle: (r['customer_name'] ?? r['body'] ?? r['note'] ?? '').toString(),
                   status: d1StatusAr((r['status'] ?? r['state'] ?? r['role'] ?? '').toString()),
                   amount: _money(r),
-                  onTap: () => staffToast(context, 'اتجاه تجريبي', kind: StaffToastKind.info),
                 ),
                 const SizedBox(height: 8),
               ],

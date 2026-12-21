@@ -7,6 +7,7 @@ import '../../../core/formatters.dart';
 import '../../presentation/staff/employee/employee_repository.dart';
 import '../../presentation/staff/staff_scaffold.dart';
 import '../../presentation/staff/staff_toast.dart';
+import 'd1_order_screen.dart';
 import 'd1_states.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
@@ -45,7 +46,18 @@ class D1NotificationsScreen extends ConsumerWidget {
                   // جوّه payload، مش أعمدة.
                   title: _notifTitle(r),
                   subtitle: _notifSubtitle(r),
-                  onTap: () => staffToast(context, 'اتجاه تجريبي', kind: StaffToastKind.info),
+                  // الإشعار بيروح للطلب بتاعه؛ لو مفيش طلب، الصف معلومة بس.
+                  onTap: () {
+                    final orderId =
+                        (_payload(r)['request_id'] ?? r['request_id'] ?? '')
+                            .toString();
+                    if (orderId.isEmpty) return;
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => D1OrderScreen(orderId: orderId),
+                      ),
+                    );
+                  },
                 ),
                 const SizedBox(height: 8),
               ],
