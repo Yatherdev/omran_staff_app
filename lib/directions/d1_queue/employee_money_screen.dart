@@ -10,6 +10,7 @@ import '../../../core/formatters.dart';
 import '../../presentation/staff/employee/employee_repository.dart';
 import '../../presentation/staff/staff_scaffold.dart';
 import '../../presentation/staff/staff_toast.dart';
+import 'd1_payments_screen.dart';
 import 'd1_states.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
@@ -75,10 +76,10 @@ class D1EmployeeMoneyScreen extends ConsumerWidget {
                           status: d1StatusAr(o.status),
                           amount: formatEgpAr(o.remaining),
                           flag: o.isLate ? 'متأخر' : '',
-                          onTap: () => staffToast(
-                            context,
-                            'بتفتح دفعات ${o.orderNumber}',
-                            kind: StaffToastKind.info,
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => D1PaymentsScreen(orderId: o.id),
+                            ),
                           ),
                         ),
                         const SizedBox(height: 8),
@@ -93,11 +94,14 @@ class D1EmployeeMoneyScreen extends ConsumerWidget {
                     ? 'مفيش مبالغ متبقية'
                     : 'على ${formatNumberAr(due.length)} طلب',
                 money: due.isEmpty ? '' : formatEgpAr(remaining),
-                onPressed: () => staffToast(
-                  context,
-                  'بتفتح دفعات ${due.isEmpty ? '' : due.first.orderNumber}',
-                  kind: StaffToastKind.info,
-                ),
+                onPressed: due.isEmpty
+                    ? null
+                    : () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) =>
+                                D1PaymentsScreen(orderId: due.first.id),
+                          ),
+                        ),
               ),
             ],
           );

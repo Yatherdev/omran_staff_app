@@ -11,6 +11,7 @@ import '../../../core/formatters.dart';
 import '../../presentation/staff/employee/employee_repository.dart';
 import '../../presentation/staff/staff_scaffold.dart';
 import '../../presentation/staff/staff_toast.dart';
+import 'd1_order_screen.dart';
 import 'd1_states.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
@@ -68,10 +69,10 @@ class D1NewOrdersScreen extends ConsumerWidget {
                         status: d1StatusAr(o.status),
                         amount: o.total > 0 ? formatEgpAr(o.total) : '—',
                         flag: o.isLate ? 'متأخر' : '',
-                        onTap: () => staffToast(
-                          context,
-                          'بتفتح الطلب ${o.orderNumber}',
-                          kind: StaffToastKind.info,
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => D1OrderScreen(orderId: o.id),
+                          ),
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -85,10 +86,10 @@ class D1NewOrdersScreen extends ConsumerWidget {
                 reason: rows.first.customerName.isEmpty
                     ? 'العميل مستني رد من أول يوم'
                     : '${rows.first.customerName} مستني رد',
-                onPressed: () => staffToast(
-                  context,
-                  'بتفتح الطلب ${rows.first.orderNumber}',
-                  kind: StaffToastKind.info,
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => D1OrderScreen(orderId: rows.first.id),
+                  ),
                 ),
               ),
             ],

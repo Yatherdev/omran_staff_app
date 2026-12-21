@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/formatters.dart';
 import '../../../core/theme/theme.dart';
 import '../../presentation/staff/employee/employee_repository.dart';
+import '../../presentation/staff/staff_money_rules.dart';
 import '../../presentation/staff/staff_scaffold.dart';
 import '../../presentation/staff/staff_toast.dart';
 import 'd1_money_totals.dart';
@@ -38,7 +39,10 @@ class D1PaymentsScreen extends ConsumerWidget {
         ),
         data: (d) {
           final o = d.order;
-          final deposit = o.total * 0.4;
+          // النسب الحقيقية (٤٠ / ٣٠ / ٣٠) — نفس اللي العميل بيدفعها.
+          final split = paymentSplitFor(null);
+          final deposit = o.total * split.first / 100;
+          final deliveryDue = o.total * split.delivery / 100;
           final remaining = o.total - o.paid;
           final depositMissing = deposit - o.paid;
           final next = o.total <= 0
@@ -66,17 +70,24 @@ class D1PaymentsScreen extends ConsumerWidget {
                         ),
                       ],
                     ),
-                    const D1SectionTitle(title: 'تفصيل الدفعة', hint: 'مقدم ٤٠٪'),
+                    D1SectionTitle(
+                        title: 'تفصيل الدفعة',
+                        hint: 'مقدم ${split.first}٪ · '
+                            '${split.making}٪ تنفيذ · ${split.delivery}٪ تسليم'),
                     D1Card(
                       child: Column(
                         children: [
                           D1Row(label: 'إجمالي الطلب', value: formatEgpAr(o.total), strong: true),
-                          D1Row(label: 'المقدم المطلوب (٤٠٪)', value: formatEgpAr(deposit)),
+                          D1Row(
+                              label: 'المقدم المطلوب (${split.first}٪)',
+                              value: formatEgpAr(deposit)),
                           D1Row(
                             label: 'ناقص من المقدم',
                             value: depositMissing > 0 ? formatEgpAr(depositMissing) : 'مكمّل',
                           ),
-                          D1Row(label: 'المتبقي عند التسليم', value: formatEgpAr(remaining)),
+                          D1Row(
+                              label: 'المتبقي عند التسليم',
+                              value: formatEgpAr(deliveryDue)),
                         ],
                       ),
                     ),
