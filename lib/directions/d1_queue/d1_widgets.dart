@@ -104,6 +104,7 @@ class D1NextAction extends StatelessWidget {
     super.key,
     required this.action,
     required this.reason,
+    this.money = '',
     this.onPressed,
     this.secondary,
     this.cta = 'نفّذ',
@@ -111,6 +112,9 @@ class D1NextAction extends StatelessWidget {
 
   final String action;
   final String reason;
+
+  /// مبلغ الشريط — سطر لوحده، أرقام كاملة، مفيش قص.
+  final String money;
   final VoidCallback? onPressed;
   final Widget? secondary;
 
@@ -145,6 +149,10 @@ class D1NextAction extends StatelessWidget {
                       style: t.s(11, FontWeight.w400, AppColors.staffQuietText),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis),
+                  if (money.isNotEmpty)
+                    Text(money,
+                        style: t.s(12, FontWeight.w700, AppColors.heading),
+                        softWrap: true),
                 ],
               ),
             ),
@@ -294,6 +302,7 @@ class D1RowCard extends StatelessWidget {
     super.key,
     required this.title,
     this.subtitle = '',
+    this.money = '',
     this.status = '',
     this.amount = '',
     this.flag = '',
@@ -302,6 +311,10 @@ class D1RowCard extends StatelessWidget {
 
   final String title;
   final String subtitle;
+
+  /// مبلغ مربوط بجملة (زي «متبقي ٥٠,٤٠٠ ج.م» أو «مدفوع … من …»).
+  /// ليه سطر لوحده وما بيتقصّش: السطر الوصفي هو اللي بيتقص، مش الفلوس.
+  final String money;
   final String status;
   final String amount;
   final String flag;
@@ -350,6 +363,13 @@ class D1RowCard extends StatelessWidget {
                       style: t.s(12, FontWeight.w400, AppColors.staffQuietText),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis),
+                ],
+                if (money.isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  // الفلوس سطر لوحدها وبأرقام كاملة — مفيش maxLines ولا قص.
+                  Text(money,
+                      style: t.s(12, FontWeight.w700, AppColors.heading),
+                      softWrap: true),
                 ],
               ],
             ),

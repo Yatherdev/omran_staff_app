@@ -6,6 +6,8 @@
 // الملف ده فيه المقاسات الخاصة بالاتجاه بس. الألوان والخط من
 // core/theme/app_colors.dart و app_typography.dart زي باقي التطبيق.
 
+import '../../core/formatters.dart';
+
 
 abstract final class D1 {
   /// مسافة الشاشة الجانبية (نفس قاعدة الرئيسية).
@@ -63,7 +65,7 @@ D1Priority d1PriorityOf({
     return D1Priority(
       score: 0,
       label: 'متأخر',
-      reason: daysLate > 0 ? 'فات الموعد $daysLate يوم' : 'فات الموعد',
+      reason: daysLate > 0 ? 'فات الموعد ${formatNumberAr(daysLate)} يوم' : 'فات الموعد',
       action: 'كلّم العميل وحدّد موعد جديد',
     );
   }

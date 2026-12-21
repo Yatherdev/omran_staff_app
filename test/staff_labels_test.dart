@@ -6,9 +6,9 @@ import 'package:omran_staff/presentation/staff/staff_labels.dart';
 void main() {
   group('المبالغ', () {
     test('العملة بتتكتب مرة واحدة', () {
-      expect(formatEgpAr(65400), '٦٥,٤٠٠ ج.م');
-      expect(staffMoneyAr(65400), '٦٥,٤٠٠ ج.م');
-      expect(staffMoneyAr(0), '٠ ج.م');
+      expect(formatEgpAr(65400), '٦٥,٤٠٠\u00A0ج.م');
+      expect(staffMoneyAr(65400), '٦٥,٤٠٠\u00A0ج.م');
+      expect(staffMoneyAr(0), '٠\u00A0ج.م');
       expect(staffMoneyAr(null), '—');
     });
 

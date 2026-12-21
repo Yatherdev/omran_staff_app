@@ -108,7 +108,8 @@ class D1ResourcesMaterialScreen extends ConsumerWidget {
               D1NextAction(
                 cta: 'عدّل',
                 action: 'عدّل السعر',
-                reason: price > 0 ? 'السعر الحالي ${formatEgpAr(price)}' : 'الخامة من غير سعر',
+                reason: price > 0 ? 'السعر الحالي' : 'الخامة من غير سعر',
+                money: price > 0 ? formatEgpAr(price) : '',
                 onPressed: () => staffToast(
                   context,
                   'بتفتح تعديل ${m['name_ar'] ?? 'الخامة'}',

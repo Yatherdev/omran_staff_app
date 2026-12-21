@@ -37,7 +37,7 @@ void main() {
     final button = tester.widget<FilledButton>(find.byType(FilledButton));
     expect(button.onPressed, isNull);
 
-    expect(find.text('مراجعة المدير — الباقي ٥٠,٤٠٠ ج.م'), findsOneWidget);
+    expect(find.text('مراجعة المدير — الباقي ٥٠,٤٠٠\u00A0ج.م'), findsOneWidget);
     expect(find.text('الإذن من'), findsOneWidget);
     expect(find.text('سبب التسليم قبل التحصيل'), findsOneWidget);
 

@@ -149,10 +149,14 @@ String formatNumberAr(num? n, {int decimals = 0}) {
   return toArabicDigits(out);
 }
 
-/// Money for staff screens: «٦٥٬٤٠٠ ج.م» with Arabic-Indic digits.
+/// Money for staff screens: «٦٥,٤٠٠ ج.م» with Arabic-Indic digits.
+///
+/// المسافة قبل «ج.م» غير قابلة للكسر (U+00A0) زي تطبيق العميل بالحرف
+/// (`cust_main/lib/core/formatters.dart:114`): من غيرها الوحدة بتنزل لوحدها
+/// سطر تاني، وبتتقري كأن الرقم ناقص.
 String formatEgpAr(num? amount) {
   if (amount == null) return '';
-  return '${formatNumberAr(amount)} ج.م';
+  return '${formatNumberAr(amount)}\u00A0ج.م';
 }
 
 /// Percent for staff screens: «٪٤٠», «٪٣٫٥».

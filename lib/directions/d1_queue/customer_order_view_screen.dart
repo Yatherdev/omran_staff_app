@@ -119,7 +119,8 @@ class D1CustomerOrderViewScreen extends ConsumerWidget {
               D1NextAction(
                 cta: 'ابعت',
                 action: 'ابعت الطلب للعميل',
-                reason: total > 0 ? formatEgpAr(total) : 'الطلب لسه من غير سعر',
+                reason: total > 0 ? 'إجمالي الطلب' : 'الطلب لسه من غير سعر',
+                money: total > 0 ? formatEgpAr(total) : '',
                 onPressed: () => staffToast(
                   context,
                   'الطلب اتبعت للعميل',

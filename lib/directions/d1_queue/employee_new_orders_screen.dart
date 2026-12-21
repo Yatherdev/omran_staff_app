@@ -1,4 +1,5 @@
-// اتجاه ١ — طلبات جديدة: اللي محدش رد على العميل فيها لسه.
+// اتجاه ١ — «المتابعة»: طلبات لسه محدش رد على العميل فيها. (اسم التاب في الشل
+// «المتابعة»، وعنوان الشاشة بقى زي التاب — كان «طلبات جديدة» فبيبان تناقض.)
 //
 // القرار: «أبدأ بأنهي طلب، وده اللي العميل مستني مني فيه؟»
 // الطلبات اللي لسه محدش لمسها بتيجي الأول، وبعدها اللي في التصنيع.
@@ -22,7 +23,7 @@ class D1NewOrdersScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final data = ref.watch(employeeOrdersProvider);
     return D1Scaffold(
-      appBar: const StaffAppBar(title: 'طلبات جديدة', subtitle: 'اللي محدش رد عليه'),
+      appBar: const StaffAppBar(title: 'المتابعة', subtitle: 'اللي محدش رد عليه'),
       body: data.when(
         loading: () => const D1Loading(),
         error: (e, _) => D1Error(

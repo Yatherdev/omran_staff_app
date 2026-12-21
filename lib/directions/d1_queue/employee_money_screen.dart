@@ -71,10 +71,8 @@ class D1EmployeeMoneyScreen extends ConsumerWidget {
                       for (final o in due) ...[
                         D1RowCard(
                           title: o.orderNumber.isEmpty ? 'طلب' : o.orderNumber,
-                          subtitle: [
-                            if (o.customerName.isNotEmpty) o.customerName,
-                            'مدفوع ${formatEgpAr(o.paid)} من ${formatEgpAr(o.total)}',
-                          ].join(' · '),
+                          subtitle: o.customerName,
+                          money: 'مدفوع ${formatEgpAr(o.paid)} من ${formatEgpAr(o.total)}',
                           status: d1StatusAr(o.status),
                           amount: formatEgpAr(o.remaining),
                           flag: o.isLate ? 'متأخر' : '',
@@ -94,7 +92,8 @@ class D1EmployeeMoneyScreen extends ConsumerWidget {
                 action: 'تابع التحصيل',
                 reason: due.isEmpty
                     ? 'مفيش مبالغ متبقية'
-                    : '${formatEgpAr(remaining)} على ${formatNumberAr(due.length)} طلب',
+                    : 'على ${formatNumberAr(due.length)} طلب',
+                money: due.isEmpty ? '' : formatEgpAr(remaining),
                 onPressed: () => staffToast(
                   context,
                   'بتفتح دفعات ${due.isEmpty ? '' : due.first.orderNumber}',
