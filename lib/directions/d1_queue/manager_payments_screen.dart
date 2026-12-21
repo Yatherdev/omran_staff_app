@@ -35,16 +35,42 @@ class D1ManagerPaymentsScreen extends ConsumerWidget {
           return ListView(
             padding: const EdgeInsets.fromLTRB(D1.gutter, 12, D1.gutter, 12),
             children: [
-              D1Stat(label: 'العدد', value: formatNumberAr(list.length)),
+              D1Card(
+                child: Row(
+                  children: [
+                    D1Stat(
+                      label: 'اتحصّل',
+                      value: formatEgpAr(_sum(list, const ['paid'])),
+                      tone: D1StatTone.good,
+                    ),
+                    const SizedBox(width: 12),
+                    D1Stat(
+                      label: 'مستني مراجعة',
+                      value: formatEgpAr(_sum(list, const ['pending_review', 'pending'])),
+                    ),
+                    const SizedBox(width: 12),
+                    D1Stat(
+                      label: 'مرفوض',
+                      value: formatEgpAr(_sum(list, const ['rejected'])),
+                      tone: D1StatTone.bad,
+                    ),
+                  ],
+                ),
+              ),
               const SizedBox(height: D1.gap),
               for (final row in list.take(30)) ...[
                 D1RowCard(
-                  title: (row['order_number'] ?? row['title'] ?? row['name'] ?? row['staff_name'] ?? row['label'] ?? row['id'] ?? '—').toString(),
-                  subtitle: (row['customer_name'] ?? row['employee_name'] ?? row['kind'] ?? row['note'] ?? '').toString(),
-                  status: d1StatusAr((row['status'] ?? row['role'] ?? row['stage_name'] ?? '').toString()),
+                  title: '${row['order_number'] ?? '—'}',
+                  subtitle: [
+                    '${row['customer_name'] ?? ''}',
+                    _kindAr('${row['kind'] ?? ''}'),
+                    d1MethodAr('${row['method'] ?? ''}'),
+                    formatDateAr('${row['paid_at'] ?? row['created_at'] ?? ''}'),
+                  ].where((x) => x.isNotEmpty).join(' · '),
+                  status: d1StatusAr('${row['state'] ?? ''}'),
                   amount: _money(row),
-                  flag: row['is_late'] == true ? 'متأخر' : '',
-                  onTap: () => staffToast(context, 'اتجاه تجريبي: التفاصيل في الشاشة الأصلية',
+                  flag: '${row['state'] ?? ''}' == 'rejected' ? 'مرفوض' : '',
+                  onTap: () => staffToast(context, 'بتفتح دفعة ${row['order_number'] ?? ''}',
                       kind: StaffToastKind.info),
                 ),
                 const SizedBox(height: 8),
@@ -54,6 +80,23 @@ class D1ManagerPaymentsScreen extends ConsumerWidget {
         },
       ),
     );
+  }
+
+  /// مقدم ولا باقي — الفرق بيفرق في قرار التحصيل.
+  static String _kindAr(String kind) => switch (kind) {
+        'deposit' => 'مقدم',
+        'final' || 'balance' => 'باقي',
+        'installment' => 'قسط',
+        _ => '',
+      };
+
+  static double _sum(List<Map<String, dynamic>> rows, List<String> states) {
+    var total = 0.0;
+    for (final r in rows) {
+      if (!states.contains('${r['state'] ?? ''}')) continue;
+      total += ((r['amount_egp'] as num?) ?? 0).toDouble();
+    }
+    return total;
   }
 
   static String _money(Map<String, dynamic> row) {

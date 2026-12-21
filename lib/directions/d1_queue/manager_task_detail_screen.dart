@@ -1,13 +1,18 @@
-// اتجاه ١ — مهمة واحدة: مين مسؤول عنها، ومستنية إيه، وفات موعدها ولا لأ.
+// اتجاه ١ — مهمة واحدة: مين، إمتى، وعلى أنهي طلب، وإيه اللي ناقص فيها.
+//
+// على التابلت بتتقسم عمودين: المهمة نفسها يمين، والطلب المرتبط بيها شمال —
+// عشان الفراغ يمتلي بحاجة الموظف محتاجها فعلًا، مش بجُمل.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/formatters.dart';
 import '../../../core/theme/theme.dart';
+import '../../presentation/staff/employee/employee_repository.dart';
 import '../../presentation/staff/manager/manager_repository.dart';
 import '../../presentation/staff/staff_scaffold.dart';
 import '../../presentation/staff/staff_toast.dart';
+import 'd1_split.dart';
 import 'd1_states.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
@@ -20,6 +25,7 @@ class D1ManagerTaskDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final data = ref.watch(managerTasksProvider);
+    final orders = ref.watch(managerOrdersProvider);
     return StaffScaffold(
       appBar: const StaffAppBar(title: 'مهمة', subtitle: 'مستنية إيه ومين مسؤول'),
       body: data.when(
@@ -38,12 +44,16 @@ class D1ManagerTaskDetailScreen extends ConsumerWidget {
           );
           final due = DateTime.tryParse('${t['due_at'] ?? ''}');
           final late = due != null && due.isBefore(DateTime.now());
+          final number = '${t['order_number'] ?? ''}';
+          final order = (orders.valueOrNull ?? const <EmployeeOrder>[])
+              .where((o) => o.orderNumber == number)
+              .firstOrNull;
+
           return Column(
             children: [
               Expanded(
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(D1.gutter, 12, D1.gutter, 12),
-                  children: [
+                child: D1Split(
+                  primary: [
                     D1Card(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -55,10 +65,7 @@ class D1ManagerTaskDetailScreen extends ConsumerWidget {
                           ),
                           const SizedBox(height: 8),
                           D1Row(label: 'النوع', value: '${t['kind'] ?? '—'}'),
-                          D1Row(
-                            label: 'الطلب',
-                            value: '${t['order_number'] ?? '—'}',
-                          ),
+                          D1Row(label: 'الطلب', value: number.isEmpty ? '—' : number),
                           D1Row(
                             label: 'الموعد',
                             value: late ? '${_dueAr(due)} · متأخر' : _dueAr(due),
@@ -68,15 +75,58 @@ class D1ManagerTaskDetailScreen extends ConsumerWidget {
                         ],
                       ),
                     ),
-                    const SizedBox(height: D1.gap),
-                    const D1SectionTitle(title: 'المطلوب', hint: 'عشان تتابع بدقة'),
+                    const D1SectionTitle(title: 'الطلب المرتبط', hint: 'عشان تتابع بدقة'),
+                    if (order == null)
+                      const D1Empty(
+                        title: 'مفيش طلب مرتبط',
+                        message: 'المهمة دي مش مربوطة بطلب.',
+                      )
+                    else
+                      D1Card(
+                        child: Column(
+                          children: [
+                            D1Row(
+                              label: 'العميل',
+                              value: order.customerName.isEmpty ? '—' : order.customerName,
+                            ),
+                            D1Row(
+                              label: 'المرحلة',
+                              value: order.stageLabel.isEmpty ? '—' : order.stageLabel,
+                            ),
+                            D1Row(
+                              label: 'الإجمالي',
+                              value: order.total > 0 ? formatEgpAr(order.total) : '—',
+                            ),
+                            D1Row(
+                              label: 'المتبقي',
+                              value: order.remaining > 0
+                                  ? formatEgpAr(order.remaining)
+                                  : 'متغطي',
+                              strong: order.remaining > 0,
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
+                  secondary: [
+                    const D1SectionTitle(title: 'اللي محتاج تدخّل', hint: 'قرار واحد'),
                     D1Card(
-                      child: Text(
-                        late
-                            ? 'المهمة فات موعدها. كلّم المسؤول وحدّد موعد جديد النهاردة.'
-                            : 'المهمة في موعدها. تابعها قبل الموعد بيوم.',
-                        style: StaffText.of(context)
-                            .s(13, FontWeight.w400, AppColors.staffQuietText),
+                      child: Column(
+                        children: [
+                          D1Row(
+                            label: 'مستني من',
+                            value: d1StatusAr('${t['status'] ?? ''}'),
+                          ),
+                          D1Row(
+                            label: 'متبقي',
+                            value: late ? 'فات الموعد' : _dueAr(due),
+                            strong: late,
+                          ),
+                          D1Row(
+                            label: 'آخر رسالة',
+                            value: order?.lastMessage ?? '—',
+                          ),
+                        ],
                       ),
                     ),
                   ],
@@ -84,7 +134,9 @@ class D1ManagerTaskDetailScreen extends ConsumerWidget {
               ),
               D1NextAction(
                 action: late ? 'كلّم المسؤول' : 'تابع المهمة',
-                reason: late ? 'فات موعدها' : _dueAr(due),
+                reason: late
+                    ? 'فات موعدها · $number'
+                    : '${_dueAr(due)} · $number',
                 onPressed: () => staffToast(
                   context,
                   'بتفتح متابعة ${t['title'] ?? 'المهمة'}',

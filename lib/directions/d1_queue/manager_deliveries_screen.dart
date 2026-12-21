@@ -33,16 +33,37 @@ class D1ManagerDeliveriesScreen extends ConsumerWidget {
           return ListView(
             padding: const EdgeInsets.fromLTRB(D1.gutter, 12, D1.gutter, 12),
             children: [
-              D1Stat(label: 'العدد', value: formatNumberAr(list.length)),
+              D1Card(
+                child: Row(
+                  children: [
+                    D1Stat(label: 'تسليمات', value: formatNumberAr(list.length)),
+                    const SizedBox(width: 12),
+                    D1Stat(
+                      label: 'إجمالي الرصيد',
+                      value: formatEgpAr(_sumBalance(list)),
+                      tone: D1StatTone.bad,
+                    ),
+                    const SizedBox(width: 12),
+                    D1Stat(
+                      label: 'أقدم تسليم',
+                      value: '${formatNumberAr(_oldestDays(list))} يوم',
+                    ),
+                  ],
+                ),
+              ),
               const SizedBox(height: D1.gap),
               for (final row in list.take(30)) ...[
                 D1RowCard(
-                  title: (row['order_number'] ?? row['title'] ?? row['name'] ?? row['staff_name'] ?? row['label'] ?? row['id'] ?? '—').toString(),
-                  subtitle: (row['customer_name'] ?? row['employee_name'] ?? row['kind'] ?? row['note'] ?? '').toString(),
-                  status: d1StatusAr((row['status'] ?? row['role'] ?? row['stage_name'] ?? '').toString()),
-                  amount: _money(row),
-                  flag: row['is_late'] == true ? 'متأخر' : '',
-                  onTap: () => staffToast(context, 'اتجاه تجريبي: التفاصيل في الشاشة الأصلية',
+                  title: '${row['order_number'] ?? '—'}',
+                  subtitle: [
+                    '${row['customer_name'] ?? ''}',
+                    'اتسلّم ${formatDateArOr('${row['delivered_at'] ?? ''}')}',
+                    _ageAr('${row['delivered_at'] ?? ''}'),
+                  ].where((x) => x.isNotEmpty).join(' · '),
+                  status: d1StatusAr('${row['state'] ?? row['status'] ?? ''}'),
+                  amount: formatEgpAr(((row['balance_egp'] as num?) ?? 0).toDouble()),
+                  flag: '${row['state'] ?? ''}' == 'pending_review' ? 'مستني مراجعة' : '',
+                  onTap: () => staffToast(context, 'بتفتح تسليم ${row['order_number'] ?? ''}',
                       kind: StaffToastKind.info),
                 ),
                 const SizedBox(height: 8),
@@ -73,6 +94,32 @@ class D1ManagerDeliveriesScreen extends ConsumerWidget {
       }
     }
     return const [];
+  }
+
+  static double _sumBalance(List<Map<String, dynamic>> rows) {
+    var total = 0.0;
+    for (final r in rows) {
+      total += ((r['balance_egp'] as num?) ?? 0).toDouble();
+    }
+    return total;
+  }
+
+  static int _oldestDays(List<Map<String, dynamic>> rows) {
+    var most = 0;
+    for (final r in rows) {
+      final d = DateTime.tryParse('${r['delivered_at'] ?? ''}');
+      if (d == null) continue;
+      final days = DateTime.now().difference(d).inDays;
+      if (days > most) most = days;
+    }
+    return most;
+  }
+
+  static String _ageAr(String iso) {
+    final d = DateTime.tryParse(iso);
+    if (d == null) return '';
+    final days = DateTime.now().difference(d).inDays;
+    return days <= 0 ? 'النهاردة' : 'بقاله ${formatNumberAr(days)} يوم';
   }
 
   static String _money(Map<String, dynamic> row) {

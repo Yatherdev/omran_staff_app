@@ -38,13 +38,32 @@ class D1ManagerProductionScreen extends ConsumerWidget {
           return ListView(
             padding: const EdgeInsets.fromLTRB(D1.gutter, 12, D1.gutter, 12),
             children: [
+              D1Card(
+                child: Row(
+                  children: [
+                    D1Stat(label: 'في التصنيع', value: formatNumberAr(rows.length)),
+                    const SizedBox(width: 12),
+                    D1Stat(
+                      label: 'متأخر',
+                      value: formatNumberAr(rows.where((r) => r['late'] == true).length),
+                      tone: D1StatTone.bad,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: D1.gap),
               for (final r in rows.take(30)) ...[
                 D1RowCard(
-                  title: (r['order_number'] ?? r['title'] ?? r['name'] ?? r['key'] ?? r['id'] ?? '—').toString(),
-                  subtitle: (r['customer_name'] ?? r['note'] ?? '').toString(),
-                  status: d1StatusAr((r['status'] ?? r['state'] ?? '').toString()),
-                  amount: _money(r),
-                  onTap: () => staffToast(context, 'اتجاه تجريبي: التفاصيل في الشاشة الأصلية',
+                  title: '${r['order_number'] ?? '—'}',
+                  subtitle: [
+                    '${r['customer_name'] ?? ''}',
+                    'المرحلة: ${r['stage_label'] ?? d1StatusAr('${r['stage'] ?? ''}')}',
+                    'الموعد ${formatDateArOr('${r['scheduled_at'] ?? ''}')}',
+                  ].where((x) => x.isNotEmpty).join(' · '),
+                  status: d1StatusAr('${r['status'] ?? ''}'),
+                  amount: '',
+                  flag: r['late'] == true ? 'متأخر' : '',
+                  onTap: () => staffToast(context, 'بتفتح ${r['order_number'] ?? ''}',
                       kind: StaffToastKind.info),
                 ),
                 const SizedBox(height: 8),

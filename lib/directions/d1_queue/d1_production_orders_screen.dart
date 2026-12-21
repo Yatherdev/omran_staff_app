@@ -97,7 +97,7 @@ class D1ProductionOrdersScreen extends ConsumerWidget {
                                 style: StaffText.of(context).s(12.5, FontWeight.w600, AppColors.primary)),
                           ),
                           if (o.deliveryDate.isNotEmpty)
-                            Text('تسليم ${o.deliveryDate.split('T').first}',
+                            Text('تسليم ${formatDateArOr(o.deliveryDate)}',
                                 style: StaffText.of(context)
                                     .s(11.5, FontWeight.w400, AppColors.staffQuietText)),
                         ],

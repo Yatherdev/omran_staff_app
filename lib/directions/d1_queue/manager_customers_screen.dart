@@ -35,16 +35,32 @@ class D1ManagerCustomersScreen extends ConsumerWidget {
           return ListView(
             padding: const EdgeInsets.fromLTRB(D1.gutter, 12, D1.gutter, 12),
             children: [
-              D1Stat(label: 'العدد', value: formatNumberAr(list.length)),
+              D1Card(
+                child: Row(
+                  children: [
+                    D1Stat(label: 'عملاء', value: formatNumberAr(list.length)),
+                    const SizedBox(width: 12),
+                    D1Stat(
+                      label: 'ليهم طلبات',
+                      value: formatNumberAr(
+                        list.where((r) => ((r['orders'] as num?) ?? 0) > 0).length,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
               const SizedBox(height: D1.gap),
               for (final row in list.take(30)) ...[
                 D1RowCard(
-                  title: (row['order_number'] ?? row['title'] ?? row['name'] ?? row['staff_name'] ?? row['label'] ?? row['id'] ?? '—').toString(),
-                  subtitle: (row['customer_name'] ?? row['employee_name'] ?? row['kind'] ?? row['note'] ?? '').toString(),
-                  status: d1StatusAr((row['status'] ?? row['role'] ?? row['stage_name'] ?? '').toString()),
-                  amount: _money(row),
-                  flag: row['is_late'] == true ? 'متأخر' : '',
-                  onTap: () => staffToast(context, 'اتجاه تجريبي: التفاصيل في الشاشة الأصلية',
+                  title: '${row['full_name'] ?? row['name'] ?? '—'}',
+                  subtitle: [
+                    '${row['phone'] ?? ''}',
+                    '${row['area'] ?? ''}',
+                    'مسجل من ${formatDateArOr('${row['created_at'] ?? ''}')}',
+                  ].where((x) => x.isNotEmpty).join(' · '),
+                  status: '${formatNumberAr((row['orders'] as num?)?.toInt() ?? 0)} طلب',
+                  amount: '',
+                  onTap: () => staffToast(context, 'بتفتح ${row['full_name'] ?? 'العميل'}',
                       kind: StaffToastKind.info),
                 ),
                 const SizedBox(height: 8),

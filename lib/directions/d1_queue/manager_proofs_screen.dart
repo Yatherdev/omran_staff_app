@@ -35,16 +35,42 @@ class D1ManagerProofsScreen extends ConsumerWidget {
           return ListView(
             padding: const EdgeInsets.fromLTRB(D1.gutter, 12, D1.gutter, 12),
             children: [
-              D1Stat(label: 'العدد', value: formatNumberAr(list.length)),
+              D1Card(
+                child: Row(
+                  children: [
+                    D1Stat(
+                      label: 'مستني مراجعة',
+                      value: formatNumberAr(_count(list, 'under_review')),
+                      tone: D1StatTone.bad,
+                    ),
+                    const SizedBox(width: 12),
+                    D1Stat(
+                      label: 'مقبول',
+                      value: formatNumberAr(_count(list, 'approved')),
+                      tone: D1StatTone.good,
+                    ),
+                    const SizedBox(width: 12),
+                    D1Stat(
+                      label: 'قيمة المستني',
+                      value: formatEgpAr(_sum(list, 'under_review')),
+                    ),
+                  ],
+                ),
+              ),
               const SizedBox(height: D1.gap),
               for (final row in list.take(30)) ...[
                 D1RowCard(
-                  title: (row['order_number'] ?? row['title'] ?? row['name'] ?? row['staff_name'] ?? row['label'] ?? row['id'] ?? '—').toString(),
-                  subtitle: (row['customer_name'] ?? row['employee_name'] ?? row['kind'] ?? row['note'] ?? '').toString(),
-                  status: d1StatusAr((row['status'] ?? row['role'] ?? row['stage_name'] ?? '').toString()),
+                  title: '${row['order_number'] ?? '—'}',
+                  subtitle: [
+                    '${row['customer_name'] ?? ''}',
+                    d1MethodAr('${(row['payment'] is Map) ? (row['payment'] as Map)['method'] ?? '' : ''}'),
+                    if ('${row['reference'] ?? ''}'.isNotEmpty) 'مرجع ${row['reference']}',
+                    _ageAr('${row['created_at'] ?? ''}'),
+                  ].where((x) => x.isNotEmpty).join(' · '),
+                  status: d1StatusAr('${row['state'] ?? ''}'),
                   amount: _money(row),
-                  flag: row['is_late'] == true ? 'متأخر' : '',
-                  onTap: () => staffToast(context, 'اتجاه تجريبي: التفاصيل في الشاشة الأصلية',
+                  flag: '${row['state'] ?? ''}' == 'under_review' ? 'مستني قرار' : '',
+                  onTap: () => staffToast(context, 'بتفتح إثبات ${row['order_number'] ?? ''}',
                       kind: StaffToastKind.info),
                 ),
                 const SizedBox(height: 8),
@@ -54,6 +80,27 @@ class D1ManagerProofsScreen extends ConsumerWidget {
         },
       ),
     );
+  }
+
+  static int _count(List<Map<String, dynamic>> rows, String state) =>
+      rows.where((r) => '${r['state'] ?? ''}' == state).length;
+
+  static double _sum(List<Map<String, dynamic>> rows, String state) {
+    var total = 0.0;
+    for (final r in rows) {
+      if ('${r['state'] ?? ''}' != state) continue;
+      final pay = r['payment'];
+      total += ((pay is Map ? pay['amount_egp'] : null) as num? ?? 0).toDouble();
+    }
+    return total;
+  }
+
+  static String _ageAr(String iso) {
+    final d = DateTime.tryParse(iso);
+    if (d == null) return '';
+    final days = DateTime.now().difference(d).inDays;
+    if (days <= 0) return 'النهاردة';
+    return 'من ${formatNumberAr(days)} يوم';
   }
 
   static String _money(Map<String, dynamic> row) {

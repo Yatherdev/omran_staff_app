@@ -38,6 +38,10 @@ String staffRoleAr(String? r) => switch (r) {
       'carpenter' => 'نجار',
       'workshop_worker' => 'عامل ورشة',
       'resources' => 'موارد',
+      'manager' => 'مدير',
+      'admin' => 'مدير النظام',
+      'employee' => 'موظف',
+      'production' => 'إنتاج',
       _ => r ?? '—',
     };
 
