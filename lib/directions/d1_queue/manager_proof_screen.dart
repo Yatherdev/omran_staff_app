@@ -107,10 +107,13 @@ class D1ManagerProofScreen extends ConsumerWidget {
                           filled: false,
                           done: 'الإثبات اترفض',
                           run: () async {
+                            // سبب الرفض بيتكتب، مش جاهز: العميل بيشوفه.
+                            final reason = await _askRejectReason(context);
+                            if (reason == null || reason.isEmpty) return;
                             await staffReviewPaymentProof(
                               proofId: '${p['id'] ?? ''}',
                               approve: false,
-                              reason: 'الإثبات مش واضح',
+                              reason: reason,
                             );
                             ref.invalidate(managerProofsProvider);
                           },
@@ -139,5 +142,34 @@ class D1ManagerProofScreen extends ConsumerWidget {
         },
       ),
     );
+  }
+
+  /// سبب الرفض — سطر واحد، مطلوب. رجوع بـnull معناه المستخدم قفل.
+  static Future<String?> _askRejectReason(BuildContext context) async {
+    final controller = TextEditingController();
+    final reason = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('سبب الرفض'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          minLines: 1,
+          maxLines: 2,
+          decoration: const InputDecoration(hintText: 'العميل هيشوف السبب ده'),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('إلغاء'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(controller.text.trim()),
+            child: const Text('ارفض'),
+          ),
+        ],
+      ),
+    );
+    return reason;
   }
 }
