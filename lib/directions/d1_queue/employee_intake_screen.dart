@@ -66,6 +66,7 @@ class D1IntakeScreen extends ConsumerWidget {
                 ),
               ),
               D1NextAction(
+                cta: 'ابدأ',
                 action: 'ابدأ المراجعة',
                 reason: 'عشان تسعّر على بيانات كاملة',
                 onPressed: () => staffToast(context, 'اتجاه تجريبي', kind: StaffToastKind.info),

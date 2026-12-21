@@ -80,6 +80,7 @@ class D1NewOrdersScreen extends ConsumerWidget {
                 ),
               ),
               D1NextAction(
+                cta: 'ردّ',
                 action: 'ردّ على أقدم طلب',
                 reason: rows.first.customerName.isEmpty
                     ? 'العميل مستني رد من أول يوم'

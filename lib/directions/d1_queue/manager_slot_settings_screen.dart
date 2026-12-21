@@ -76,6 +76,7 @@ class D1ManagerSlotSettingsScreen extends ConsumerWidget {
                 ),
               ),
               D1NextAction(
+                cta: 'افتح',
                 action: 'افتح فتحات زيادة',
                 reason: free == 0 ? 'المواعيد كلها محجوزة' : '${formatNumberAr(free)} فتحة فاضية',
                 onPressed: () => staffToast(

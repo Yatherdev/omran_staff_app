@@ -99,6 +99,7 @@ class D1StaffGalleryScreen extends ConsumerWidget {
                 ),
               ),
               D1NextAction(
+                cta: 'علّق',
                 action: 'علّق على الصور',
                 reason: '${formatNumberAr(photos.length)} صورة وصلت من العميل',
                 onPressed: () => staffToast(

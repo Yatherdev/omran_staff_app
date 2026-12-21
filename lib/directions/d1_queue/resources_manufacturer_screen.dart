@@ -98,6 +98,7 @@ class D1ResourcesManufacturerScreen extends ConsumerWidget {
                 ),
               ),
               D1NextAction(
+                cta: 'ضيف',
                 action: 'ضيف خامة للمصنع',
                 reason: '${formatNumberAr(own.length)} خامة مسجلة',
                 onPressed: () => staffToast(

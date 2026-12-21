@@ -82,6 +82,7 @@ class D1ManagerBookingsCalendarScreen extends ConsumerWidget {
                 ),
               ),
               D1NextAction(
+                cta: 'راجع',
                 action: 'راجع مواعيد بكرة',
                 reason: days.isEmpty
                     ? 'مفيش مواعيد'

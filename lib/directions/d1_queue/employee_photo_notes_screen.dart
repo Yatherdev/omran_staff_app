@@ -58,6 +58,7 @@ class D1PhotoNotesScreen extends ConsumerWidget {
                 ),
               ),
               D1NextAction(
+                cta: 'أضف',
                 action: 'أضف ملاحظة على صورة',
                 reason: 'العميل بيشوف ملاحظتك ويرد عليها',
                 onPressed: () => staffToast(context, 'اتجاه تجريبي', kind: StaffToastKind.info),

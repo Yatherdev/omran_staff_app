@@ -75,6 +75,7 @@ class D1ManagerOrderMaterialsScreen extends ConsumerWidget {
                 ),
               ),
               D1NextAction(
+                cta: 'راجع',
                 action: samples > 0 ? 'جهّز العيّنات' : 'راجع الخامات',
                 reason: samples > 0
                     ? '${formatNumberAr(samples)} عيّنة مطلوبة'

@@ -85,6 +85,7 @@ class D1ResourcesCustomerViewScreen extends ConsumerWidget {
                 ),
               ),
               D1NextAction(
+                cta: 'راجع',
                 action: 'راجع الأسعار الظاهرة',
                 reason: '${formatNumberAr(visible.length)} خامة قدام العميل',
                 onPressed: () => staffToast(

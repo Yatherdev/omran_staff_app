@@ -77,6 +77,7 @@ class D1VerificationScreen extends ConsumerWidget {
                 ),
               ),
               D1NextAction(
+                cta: 'راجع',
                 action: open.isEmpty ? 'كله اتراجع' : 'راجع أقدم طلب',
                 reason: open.isEmpty
                     ? 'مفيش حاجة مستنية قرار'

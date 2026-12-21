@@ -106,6 +106,7 @@ class D1ResourcesMaterialScreen extends ConsumerWidget {
                 ),
               ),
               D1NextAction(
+                cta: 'عدّل',
                 action: 'عدّل السعر',
                 reason: price > 0 ? 'السعر الحالي ${formatEgpAr(price)}' : 'الخامة من غير سعر',
                 onPressed: () => staffToast(

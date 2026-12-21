@@ -88,6 +88,7 @@ class D1EmployeeTasksScreen extends ConsumerWidget {
                 ),
               ),
               D1NextAction(
+                cta: 'ابدأ',
                 action: sorted.isEmpty ? 'مفيش مهام' : 'ابدأ بأقرب مهمة',
                 reason: late.isEmpty
                     ? 'مفيش حاجة فات موعدها'

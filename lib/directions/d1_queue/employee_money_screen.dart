@@ -90,6 +90,7 @@ class D1EmployeeMoneyScreen extends ConsumerWidget {
                 ),
               ),
               D1NextAction(
+                cta: 'تابع',
                 action: 'تابع التحصيل',
                 reason: due.isEmpty
                     ? 'مفيش مبالغ متبقية'

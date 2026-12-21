@@ -100,6 +100,7 @@ class D1ManagerOrderPhotosScreen extends ConsumerWidget {
                 ),
               ),
               D1NextAction(
+                cta: 'راجع',
                 action: 'راجع الصور',
                 reason: '${formatNumberAr(photos.length)} صورة من العميل',
                 onPressed: () => staffToast(
