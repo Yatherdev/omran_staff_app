@@ -133,8 +133,6 @@ class D1ManagerMarginDetailScreen extends ConsumerWidget {
                       amount: it['margin_egp'] is num
                           ? formatEgpAr((it['margin_egp'] as num).toDouble())
                           : '—',
-                      onTap: () => staffToast(context, 'اتجاه تجريبي: البند في الشاشة الأصلية',
-                          kind: StaffToastKind.info),
                     ),
                     const SizedBox(height: 8),
                   ],

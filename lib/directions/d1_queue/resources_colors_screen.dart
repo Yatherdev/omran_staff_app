@@ -44,8 +44,6 @@ class D1ResourcesColorsScreen extends ConsumerWidget {
                   subtitle: (r['kind'] ?? r['manufacturer_name'] ?? r['factory_name'] ?? '').toString(),
                   status: (r['thickness_mm'] ?? '').toString(),
                   amount: _price(r),
-                  onTap: () => staffToast(context, 'اتجاه تجريبي: التعديل في الشاشة الأصلية',
-                      kind: StaffToastKind.info),
                 ),
                 const SizedBox(height: 8),
               ],

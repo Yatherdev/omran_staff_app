@@ -76,8 +76,6 @@ class D1ManagerReportsScreen extends ConsumerWidget {
                   subtitle: formatDateAr('${r['paid_at'] ?? r['created_at'] ?? ''}'),
                   status: d1StatusAr('${r['state'] ?? ''}'),
                   amount: formatEgpAr(d1AmountOf(r)),
-                  onTap: () => staffToast(context, 'اتجاه تجريبي: التفاصيل في الشاشة الأصلية',
-                      kind: StaffToastKind.info),
                 ),
                 const SizedBox(height: 8),
               ],

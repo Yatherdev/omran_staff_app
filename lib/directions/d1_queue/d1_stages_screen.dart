@@ -64,8 +64,13 @@ class D1StagesScreen extends ConsumerWidget {
                       status: statusLabelAr(o.status),
                       customerName: o.customerName,
                       actions: [
-                        ('سجّل المرحلة', Icons.playlist_add_check, () => staffToast(context,
-                            'اتجاه تجريبي', kind: StaffToastKind.info)),
+                        ('سجّل المرحلة', Icons.playlist_add_check,
+                            () => Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (_) => D1ProductionRecordStageScreen(
+                                        orderId: orderId),
+                                  ),
+                                )),
                         ('بلّغ الإنتاج', Icons.precision_manufacturing_outlined,
                             () => staffToast(context, 'اتجاه تجريبي', kind: StaffToastKind.info)),
                         ('شوف الوحدات', Icons.inventory_2_outlined, () => staffToast(context,

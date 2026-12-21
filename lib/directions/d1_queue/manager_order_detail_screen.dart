@@ -44,8 +44,6 @@ class D1ManagerOrderDetailScreen extends ConsumerWidget {
                   subtitle: (r['customer_name'] ?? r['note'] ?? '').toString(),
                   status: d1StatusAr((r['status'] ?? r['state'] ?? '').toString()),
                   amount: _money(r),
-                  onTap: () => staffToast(context, 'اتجاه تجريبي: التفاصيل في الشاشة الأصلية',
-                      kind: StaffToastKind.info),
                 ),
                 const SizedBox(height: 8),
               ],

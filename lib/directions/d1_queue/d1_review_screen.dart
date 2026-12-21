@@ -99,8 +99,27 @@ class D1ReviewScreen extends ConsumerWidget {
                 cta: 'ابعت',
                 action: unclear.isEmpty ? 'ابعت للعميل إن الطلب واضح' : 'رجّع للعميل بـ${unclear.length} سؤال',
                 reason: unclear.isEmpty ? 'مفيش نواقص' : 'عشان ماتسعّرش على بيانات ناقصة',
-                onPressed: () => staffToast(context, 'اتجاه تجريبي: الإرسال في الشاشة الأصلية',
-                    kind: StaffToastKind.info),
+                // بيبعت المراجعة فعلًا: النواقص بتتحول أسئلة للعميل.
+                onPressed: () async {
+                  try {
+                    await staffSubmitOrderReview(
+                      requestId: orderId,
+                      notesAr: [
+                        if (unclear.isEmpty)
+                          'الطلب واضح وجاهز للتسعير'
+                        else
+                          for (final c in unclear) 'محتاج توضيح: ${c.$1}',
+                      ],
+                    );
+                    if (!context.mounted) return;
+                    staffToastOk(context, 'المراجعة اتبعتت للعميل');
+                    ref.invalidate(employeeOrderDetailProvider(orderId));
+                  } catch (e) {
+                    if (!context.mounted) return;
+                    staffToast(context, 'فشل: ${staffErrorMessage(e)}',
+                        kind: StaffToastKind.error);
+                  }
+                },
               ),
             ],
           );
