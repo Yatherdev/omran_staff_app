@@ -1,8 +1,13 @@
-// اتجاه ١ — تسجيل مرحلة: الصور شرط، والتاريخ بيتحسب.
+// اتجاه ١ — تسجيل مرحلة: المرحلة الجاية، وملاحظة بتروح لتاريخ الطلب.
+//
+// create_order_stage بتطلب note_ar (السجل اللي العميل والورشة بيشوفوه)،
+// والصور اختيارية فيها. الصور بتترفع من شاشة الصور، والشاشة دي بتسجل
+// المرحلة والملاحظة.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/theme/theme.dart';
 import '../../presentation/staff/production/production_repository.dart';
 import '../../presentation/staff/staff_scaffold.dart';
 import '../../presentation/staff/staff_toast.dart';
@@ -10,61 +15,235 @@ import 'd1_states.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
 
-class D1ProductionRecordStageScreen extends ConsumerWidget {
+class D1ProductionRecordStageScreen extends ConsumerStatefulWidget {
   const D1ProductionRecordStageScreen({super.key, required this.orderId});
 
   final String orderId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final order = ref.watch(productionOrderProvider(orderId));
+  ConsumerState<D1ProductionRecordStageScreen> createState() =>
+      _D1ProductionRecordStageScreenState();
+}
+
+class _D1ProductionRecordStageScreenState
+    extends ConsumerState<D1ProductionRecordStageScreen> {
+  final _note = TextEditingController();
+  String _stageKey = '';
+  bool _saving = false;
+
+  @override
+  void dispose() {
+    _note.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final note = _note.text.trim();
+    if (_stageKey.isEmpty || note.isEmpty || _saving) return;
+    setState(() => _saving = true);
+    try {
+      final today = DateTime.now();
+      final happenedOn = '${today.year.toString().padLeft(4, '0')}-'
+          '${today.month.toString().padLeft(2, '0')}-'
+          '${today.day.toString().padLeft(2, '0')}';
+      await createOrderStage(
+        requestId: widget.orderId,
+        stageKey: _stageKey,
+        happenedOn: happenedOn,
+        noteAr: note,
+        storagePaths: const [],
+      );
+      _note.clear();
+      ref.invalidate(productionOrderProvider(widget.orderId));
+      if (mounted) {
+        staffToast(context, 'المرحلة اتسجلت', kind: StaffToastKind.ok);
+      }
+    } catch (e) {
+      if (mounted) {
+        staffToast(context, staffErrorMessage(e), kind: StaffToastKind.error);
+      }
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final order = ref.watch(productionOrderProvider(widget.orderId));
     return D1Scaffold(
       appBar: const StaffAppBar(title: 'تسجيل مرحلة'),
       body: order.when(
         loading: () => const D1Loading(),
         error: (e, _) => D1Error(
           message: staffErrorMessage(e),
-          onRetry: () => ref.invalidate(productionOrderProvider(orderId)),
+          onRetry: () => ref.invalidate(productionOrderProvider(widget.orderId)),
         ),
-        data: (m) => Column(
-          children: [
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(D1.gutter, 12, D1.gutter, 12),
-                children: [
-                  D1Card(
-                    child: Column(
-                      children: [
-                        D1Row(label: 'الطلب', value: (((m['order'] as Map?) ?? const {})['order_number'] ?? '').toString(), ltr: true),
-                        D1Row(label: 'العميل', value: (((m['order'] as Map?) ?? const {})['customer_name'] ?? '').toString()),
-                        D1Row(label: 'المرحلة الحالية',
-                            value: d1CurrentStageAr(m),
-                        strong: true),
-                      ],
+        data: (m) {
+          final o = (m['order'] as Map?) ?? const {};
+          // المراحل المتاحة = اللي لسه ما اتسجلتش، بترتيبها.
+          final recorded = {
+            for (final s in (m['stages'] as List?) ?? const [])
+              if (s is Map) '${s['stage_key'] ?? ''}',
+          };
+          final defs = [
+            for (final d in (m['stage_defs'] as List?) ?? const [])
+              if (d is Map) Map<String, dynamic>.from(d),
+          ]..sort((a, b) => ((a['position'] as num?) ?? 0)
+              .compareTo((b['position'] as num?) ?? 0));
+          final open = [
+            for (final d in defs)
+              if (!recorded.contains('${d['key']}')) d,
+          ];
+          final selected = _stageKey.isNotEmpty
+              ? _stageKey
+              : (open.isEmpty ? '' : '${open.first['key']}');
+
+          return Column(
+            children: [
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(D1.gutter, 12, D1.gutter, 12),
+                  children: [
+                    D1Card(
+                      child: Column(
+                        children: [
+                          D1Row(
+                            label: 'الطلب',
+                            value: (o['order_number'] ?? '').toString(),
+                            ltr: true,
+                          ),
+                          D1Row(
+                            label: 'العميل',
+                            value: (m['customer_name'] ?? '').toString(),
+                          ),
+                          D1Row(
+                            label: 'المرحلة الحالية',
+                            value: d1CurrentStageAr(m).isEmpty
+                                ? 'لسه ما اتسجلتش'
+                                : d1CurrentStageAr(m),
+                            strong: true,
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: D1.gap),
-                  const D1SectionTitle(title: 'المطلوب قبل الحفظ'),
-                  D1Card(
-                    child: Column(
-                      children: [
-                        D1Row(label: 'صور الشغل', value: 'مطلوبة — بتروح للعميل', strong: true),
-                        D1Row(label: 'ملاحظة', value: 'اختيارية'),
-                        D1Row(label: 'تاريخ التسليم', value: 'بيتحدث لو اتأخرت'),
-                      ],
+                    const SizedBox(height: D1.gap),
+                    const D1SectionTitle(title: 'المرحلة اللي بتسجلها'),
+                    if (open.isEmpty)
+                      const D1Card(
+                        child: Text('كل المراحل اتسجلت — مفيش مرحلة جاية.'),
+                      )
+                    else
+                      D1Card(
+                        child: Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            for (final d in open)
+                              _StageChip(
+                                label: '${d['name_ar'] ?? d['key']}',
+                                on: selected == '${d['key']}',
+                                onTap: () => setState(
+                                    () => _stageKey = '${d['key']}'),
+                              ),
+                          ],
+                        ),
+                      ),
+                    const SizedBox(height: D1.gap),
+                    const D1SectionTitle(
+                      title: 'ملاحظة المرحلة',
+                      hint: 'مطلوبة — بتروح لتاريخ الطلب',
                     ),
-                  ),
-                ],
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: AppColors.staffCard,
+                        border: Border.all(color: AppColors.staffBorder),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Theme(
+                        data: Theme.of(context).copyWith(
+                          inputDecorationTheme: const InputDecorationTheme(
+                            border: InputBorder.none,
+                            filled: false,
+                            isDense: true,
+                          ),
+                        ),
+                        child: TextField(
+                          controller: _note,
+                          minLines: 1,
+                          maxLines: 2,
+                          onChanged: (_) => setState(() {}),
+                          decoration: const InputDecoration.collapsed(
+                            hintText: 'مثال: خلصنا الهيكل وسلّمنا الواجهة',
+                          ),
+                          style: StaffText.of(context).cardBody,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: D1.gap),
+                    const D1SectionTitle(title: 'قبل ما تحفظ'),
+                    const D1Card(
+                      child: Column(
+                        children: [
+                          D1Row(label: 'ملاحظة المرحلة', value: 'مطلوبة', strong: true),
+                          D1Row(label: 'صور الشغل', value: 'تترفع من شاشة الصور'),
+                          D1Row(label: 'التاريخ', value: 'النهاردة'),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            D1NextAction(
-              cta: 'احفظ',
-              action: 'صوّر واحفظ',
-              reason: 'من غير صور العميل مش هيشوف تحديث',
-              onPressed: () => staffToast(context, 'اتجاه تجريبي: الحفظ في الشاشة الأصلية',
-                  kind: StaffToastKind.info),
-            ),
-          ],
+              D1NextAction(
+                cta: _saving ? 'بيحفظ…' : 'احفظ',
+                action: _note.text.trim().isEmpty
+                    ? 'اكتب ملاحظة المرحلة'
+                    : 'احفظ المرحلة',
+                reason: _note.text.trim().isEmpty
+                    ? 'الداتابيز بترفض مرحلة من غير ملاحظة'
+                    : 'هتتسجل في تاريخ الطلب والعميل يشوفها',
+                onPressed: _stageKey.isEmpty ||
+                        _note.text.trim().isEmpty ||
+                        _saving
+                    ? null
+                    : _save,
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// شريحة اختيار مرحلة.
+class _StageChip extends StatelessWidget {
+  const _StageChip({required this.label, required this.on, required this.onTap});
+
+  final String label;
+  final bool on;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = StaffText.of(context);
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+        decoration: BoxDecoration(
+          color: on ? AppColors.primary : AppColors.staffCard,
+          border: Border.all(color: AppColors.staffBorder),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Text(
+          label,
+          style: t.s(
+            12.5,
+            on ? FontWeight.w700 : FontWeight.w400,
+            on ? AppColors.staffOnAccent : AppColors.heading,
+          ),
         ),
       ),
     );
