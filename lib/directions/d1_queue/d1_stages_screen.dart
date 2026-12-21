@@ -56,39 +56,6 @@ class D1StagesScreen extends ConsumerWidget {
                         ],
                       ),
                     ),
-                    const D1SectionTitle(title: 'اللي بيحصل في كل مرحلة'),
-                    D1Card(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          for (final s in const [
-                            ('في الورشة', 'الخامات وصلت والشغل بدأ'),
-                            ('تصنيع', 'التقطيع والتجميع'),
-                            ('تشطيب', 'الدهان والتشطيب النهائي'),
-                            ('تجميع', 'تركيب القطع مع بعض'),
-                            ('تسليم', 'العميل استلم'),
-                          ])
-                            Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 4),
-                              child: Row(
-                                children: [
-                                  SizedBox(
-                                    width: 78,
-                                    child: Text(s.$1,
-                                        style: StaffText.of(context)
-                                            .s(12.5, FontWeight.w700, AppColors.heading)),
-                                  ),
-                                  Expanded(
-                                    child: Text(s.$2,
-                                        style: StaffText.of(context)
-                                            .s(12, FontWeight.w400, AppColors.staffQuietText)),
-                                  ),
-                                ],
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
                   ],
                   secondary: [
                     D1OrderContext(
