@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:omran_staff/directions/d1_queue/d1_production_delay_screen.dart';
+import 'package:omran_staff/directions/d1_queue/d1_status_change_screen.dart';
 import 'package:omran_staff/directions/d1_queue/d1_production_notifications_screen.dart';
 import 'package:omran_staff/directions/d1_queue/d1_production_order_screen.dart';
 import 'package:omran_staff/directions/d1_queue/d1_production_record_stage_screen.dart';
@@ -80,5 +81,19 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(D1ProductionDelayScreen), findsOneWidget);
+  });
+
+  testWidgets('تغيير الحالة: الزرار مقفول لحد ما تختار', (tester) async {
+    await pumpStaffScreen(tester, const D1StatusChangeScreen(orderId: 'r-1'),
+        overrides: sampleOverrides(), size: phoneSize);
+
+    D1NextAction cta() => tester.widget<D1NextAction>(find.byType(D1NextAction));
+
+    expect(cta().onPressed, isNull, reason: 'من غير اختيار مفيش تنفيذ');
+
+    await tester.tap(find.byType(D1Card).last);
+    await tester.pump();
+
+    expect(cta().onPressed, isNotNull, reason: 'بعد الاختيار الزرار بيتفتح');
   });
 }

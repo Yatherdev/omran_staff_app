@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/theme.dart';
 import '../../presentation/staff/employee/employee_repository.dart';
+import '../../presentation/staff/manager/manager_repository.dart';
 import '../../presentation/staff/staff_labels.dart';
 import '../../presentation/staff/staff_scaffold.dart';
 import '../../presentation/staff/staff_toast.dart';
@@ -12,21 +13,62 @@ import 'd1_states.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
 
-class D1StatusChangeScreen extends ConsumerWidget {
+class D1StatusChangeScreen extends ConsumerStatefulWidget {
   const D1StatusChangeScreen({super.key, required this.orderId});
 
   final String orderId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final detail = ref.watch(employeeOrderDetailProvider(orderId));
+  ConsumerState<D1StatusChangeScreen> createState() =>
+      _D1StatusChangeScreenState();
+}
+
+class _D1StatusChangeScreenState extends ConsumerState<D1StatusChangeScreen> {
+  String? _to;
+  bool _busy = false;
+  final _reason = TextEditingController();
+
+  @override
+  void dispose() {
+    _reason.dispose();
+    super.dispose();
+  }
+
+  /// بينقل الحالة فعلًا — نفس دالة الشاشة القديمة.
+  Future<void> _apply() async {
+    final to = _to;
+    if (to == null || _busy) return;
+    setState(() => _busy = true);
+    try {
+      await staffTransitionRequestStatus(
+        requestId: widget.orderId,
+        to: to,
+        reason: _reason.text.trim().isEmpty ? null : _reason.text.trim(),
+      );
+      ref.invalidate(employeeOrderDetailProvider(widget.orderId));
+      if (!mounted) return;
+      staffToastOk(context, 'الحالة اتغيرت');
+      Navigator.of(context).pop();
+    } catch (e) {
+      if (!mounted) return;
+      staffToast(context, 'فشل: ${staffErrorMessage(e)}',
+          kind: StaffToastKind.error);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final detail = ref.watch(employeeOrderDetailProvider(widget.orderId));
     return D1Scaffold(
       appBar: const StaffAppBar(title: 'تغيير الحالة'),
       body: detail.when(
         loading: () => const D1Loading(),
         error: (e, _) => D1Error(
           message: staffErrorMessage(e),
-          onRetry: () => ref.invalidate(employeeOrderDetailProvider(orderId)),
+          onRetry: () =>
+              ref.invalidate(employeeOrderDetailProvider(widget.orderId)),
         ),
         data: (d) {
           final current = d.order.status;
@@ -49,11 +91,26 @@ class D1StatusChangeScreen extends ConsumerWidget {
                     const D1SectionTitle(title: 'اللي مسموح تعمله', hint: 'كل واحدة بسببها'),
                     for (final s in options) ...[
                       D1Card(
+                        onTap: () => setState(() => _to = s.$1),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(statusLabelAr(s.$1),
-                                style: StaffText.of(context).s(14, FontWeight.w700, AppColors.heading)),
+                            Row(
+                              children: [
+                                Icon(
+                                  _to == s.$1
+                                      ? Icons.radio_button_checked
+                                      : Icons.radio_button_unchecked,
+                                  size: 16,
+                                  color: _to == s.$1
+                                      ? AppColors.primary
+                                      : AppColors.staffLabel,
+                                ),
+                                const SizedBox(width: 6),
+                                Text(statusLabelAr(s.$1),
+                                    style: StaffText.of(context).s(14, FontWeight.w700, AppColors.heading)),
+                              ],
+                            ),
                             const SizedBox(height: 2),
                             Text(s.$2,
                                 style: StaffText.of(context)
@@ -68,10 +125,13 @@ class D1StatusChangeScreen extends ConsumerWidget {
               ),
               D1NextAction(
                 cta: 'غيّر',
-                action: 'اختار حالة من فوق',
-                reason: 'الحالة بتغيّر اللي العميل شايفه',
-                onPressed: () => staffToast(context, 'اتجاه تجريبي: التغيير في الشاشة الأصلية',
-                    kind: StaffToastKind.info),
+                action: _to == null
+                    ? 'اختار حالة من فوق'
+                    : 'حوّل الطلب لـ«${statusLabelAr(_to!)}»',
+                reason: _to == null
+                    ? 'الحالة بتغيّر اللي العميل شايفه'
+                    : 'العميل بيشوف الحالة الجديدة فورًا',
+                onPressed: _to == null || _busy ? null : _apply,
               ),
             ],
           );
