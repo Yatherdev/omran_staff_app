@@ -1,7 +1,6 @@
 // نسخة اتجاه ١ من مهام الورشة: نفس السلوك بالحرف — نفس الـprovider،
 // نفس العدّادات، نفس الوجهة عند الضغط.
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:omran_staff/directions/d1_queue/d1_production_order_screen.dart';

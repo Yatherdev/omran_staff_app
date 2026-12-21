@@ -101,16 +101,4 @@ class D1ManagerTeamScreen extends ConsumerWidget {
     return roles.map((r) => staffRoleAr('$r')).join(' + ');
   }
 
-  static String _money(Map<String, dynamic> row) {
-    final pay = row['payment'];
-    final v = row['total'] ??
-        row['total_egp'] ??
-        row['amount_egp'] ??
-        row['amount'] ??
-        row['paid_egp'] ??
-        row['price'] ??
-        (pay is Map ? pay['amount_egp'] : null);
-    if (v is num && v > 0) return formatEgpAr(v);
-    return '—';
-  }
 }

@@ -1,7 +1,6 @@
 // المراحل بقت ٣ (قرار أحمد): قيد التصنيع ← التشطيب ← التسليم.
 // والترتيب من المفاتيح مش من `position`، والنجار بيختار أي مرحلة.
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:omran_staff/presentation/staff/production/production_stages_screen.dart';

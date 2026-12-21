@@ -178,7 +178,7 @@ final employeeOrderUnitsProvider =
   final versionIds = [
     for (final q in quoteRows as List)
       if ((q as Map)['current_version_id'] != null)
-        (q as Map)['current_version_id'] as String,
+        q['current_version_id'] as String,
   ];
   double? quoteTotal;
   final priceByRoom = <String, double>{};

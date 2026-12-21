@@ -201,7 +201,7 @@ class EmployeeOrderHubScreen extends ConsumerWidget {
                   ].join(' × '),
                 ),
                 StaffKeyValue(
-                    label: 'السعر', value: '${formatEgpAr(o.total)}'),
+                    label: 'السعر', value: formatEgpAr(o.total)),
                 if (o.stageLabel.isNotEmpty)
                   StaffKeyValue(label: 'المرحلة', value: o.stageLabel),
                 StaffKeyValue(

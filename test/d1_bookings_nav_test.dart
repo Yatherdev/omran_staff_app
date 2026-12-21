@@ -1,7 +1,6 @@
 // القدرة اللي كانت هتضيع في التحويل: تأكيد/إلغاء الحجز.
 // القايمة بتفتح الحجز نفسه، والحجز فيه الزرارين — مش توست.
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:omran_staff/directions/d1_queue/manager_booking_detail_screen.dart';

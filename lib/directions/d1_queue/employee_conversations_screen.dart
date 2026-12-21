@@ -72,8 +72,4 @@ class D1ConversationsScreen extends ConsumerWidget {
   }
 
   /// الحالة هنا معناها «فيه رسايل مش مقروءة» — مش حالة طلب.
-  static String _unreadAr(Map<String, dynamic> row) {
-    final n = (row['unread'] as num?)?.toInt() ?? 0;
-    return n > 0 ? '${formatNumberAr(n)} جديد' : 'مقروء';
-  }
 }

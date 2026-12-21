@@ -1,7 +1,6 @@
 // إغلاق الطلب: الزرار بيظهر بعد التسليم بس، ومقفول بسبب مكتوب لو الرصيد
 // لسه فيه باقي أو الصلاحية مش موجودة.
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:omran_staff/directions/d1_queue/d1_order_screen.dart';

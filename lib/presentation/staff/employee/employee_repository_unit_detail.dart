@@ -133,7 +133,7 @@ final employeeUnitProvider =
       for (final row in fieldRows as List)
         if ('${(row as Map)['field_key'] ?? ''}'.startsWith(prefix)) row,
     ];
-    for (final group in buildRequestFieldGroups(unitValues, [room!])) {
+    for (final group in buildRequestFieldGroups(unitValues, [room])) {
       for (final fieldRow in group.rows) {
         if (fieldRow.valueCm != null) {
           sizeParts.add(formatNumberAr(fieldRow.valueCm));
@@ -202,7 +202,7 @@ final employeeUnitProvider =
     final versionIds = [
       for (final q in quoteRows as List)
         if ((q as Map)['current_version_id'] != null)
-          (q as Map)['current_version_id'] as String,
+          q['current_version_id'] as String,
     ];
     if (versionIds.isNotEmpty) {
       final itemRows = await client

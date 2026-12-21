@@ -141,9 +141,4 @@ class _D1ManagerDeliveredScreenState
     return const [];
   }
 
-  static String _money(Map<String, dynamic> row) {
-    final v = row['total'] ?? row['total_egp'] ?? row['amount_egp'] ?? row['margin_egp'] ?? row['revenue'];
-    if (v is num && v > 0) return formatEgpAr(v);
-    return '—';
-  }
 }

@@ -92,7 +92,7 @@ String formatEgp(num? amount) {
 }
 
 /// LTR isolate marks so dimension strings like 300x260x60 never reverse.
-String ltrIsolate(String text) => '⁦${text}⁩';
+String ltrIsolate(String text) => '\u2066$text\u2069';
 
 // ---------------------------------------------------------------------------
 // Staff app: all UI numbers are Arabic-Indic, thousands separator «٬» and

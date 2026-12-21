@@ -62,25 +62,6 @@ class D1ManagerSettingsScreen extends ConsumerWidget {
     );
   }
 
-  static List<Map<String, dynamic>> _rows(dynamic raw) {
-    if (raw is List) {
-      return [
-        for (final r in raw)
-          if (r is Map) r.cast<String, dynamic>(),
-      ];
-    }
-    if (raw is Map) {
-      return [raw.cast<String, dynamic>()];
-    }
-    return const [];
-  }
-
-  static String _money(Map<String, dynamic> row) {
-    final v = row['total'] ?? row['total_egp'] ?? row['amount_egp'] ?? row['margin_egp'] ?? row['revenue'];
-    if (v is num && v > 0) return formatEgpAr(v);
-    return '—';
-  }
-
   /// المفاتيح اللي اتأكدنا إن مفيش كود بيقراها (اتجاه ١ + الشاشات القديمة + SQL).
   /// بتتعرض بعلامة «مش مستخدم» بدل ما تبان شغالة.
   static const Set<String> kUnusedConfigKeys = {'payment_instructions_ar'};

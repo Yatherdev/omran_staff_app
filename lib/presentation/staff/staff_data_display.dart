@@ -212,7 +212,7 @@ class _StaffTableState extends State<StaffTable> {
               columns: columns,
               isLast: r == drawn - 1,
               selected: r == selectedIndex,
-              onTap: onRowTap == null ? null : () => onRowTap!(r),
+              onTap: onRowTap == null ? null : () => onRowTap(r),
             ),
           if (drawn < rows.length)
             _TableMoreSentinel(
@@ -237,7 +237,7 @@ class _StaffTableState extends State<StaffTable> {
                 columns: columns,
                 cells: rows[r],
                 selected: r == selectedIndex,
-                onTap: onRowTap == null ? null : () => onRowTap!(r),
+                onTap: onRowTap == null ? null : () => onRowTap(r),
               ),
             ),
         ],

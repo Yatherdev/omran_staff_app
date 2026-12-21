@@ -14,7 +14,6 @@ import 'package:omran_staff/presentation/staff/manager/manager_followup_reposito
 import 'package:omran_staff/presentation/staff/manager/manager_more_repository.dart';
 import 'package:omran_staff/presentation/staff/manager/manager_repository.dart';
 import 'package:omran_staff/presentation/staff/production/production_repository.dart';
-import 'package:omran_staff/presentation/staff/employee/employee_repository.dart';
 import 'package:omran_staff/presentation/staff/resources/resources_repository.dart';
 import 'package:omran_staff/presentation/staff/staff_journey_v2.dart';
 import 'package:omran_staff/presentation/staff/staff_photo_gallery.dart';
@@ -730,7 +729,7 @@ List<ProductionOrder> sampleProductionOrders() => [
       for (var i = 0; i < 4; i++)
         ProductionOrder(
           id: 'po-${i + 1}',
-          orderNumber: 'OM-00115${i}',
+          orderNumber: 'OM-00115$i',
           customerName: ['كريم سيد', 'منى عبد الرحمن', 'هشام عادل'][i % 3],
           categoryName: ['مطبخ', 'أثاث', 'غرف نوم'][i % 3],
           status: 'in_production',

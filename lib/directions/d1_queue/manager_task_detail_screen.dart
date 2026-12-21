@@ -13,7 +13,6 @@ import '../../presentation/staff/employee/employee_repository.dart';
 import '../../presentation/staff/manager/manager_repository.dart';
 import '../../presentation/staff/staff_scaffold.dart';
 import '../../presentation/staff/staff_toast.dart';
-import 'd1_split.dart';
 import 'd1_states.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
@@ -117,37 +116,37 @@ class D1ManagerTaskDetailScreen extends ConsumerWidget {
                                 .s(13, FontWeight.w700, AppColors.heading),
                           ),
                           const SizedBox(height: 6),
-                          if (order != null) ...[
-                            D1Row(
-                              label: 'العميل',
-                              dense: true,
-                              value: order.customerName.isEmpty ? '—' : order.customerName,
-                            ),
-                            D1Row(
-                              label: 'المرحلة',
-                              dense: true,
-                              value: order.stageLabel.isEmpty ? '—' : order.stageLabel,
-                            ),
-                            D1Row(
-                              label: 'الإجمالي',
-                              dense: true,
-                              value: order.total > 0 ? formatEgpAr(order.total) : '—',
-                            ),
-                            D1Row(
-                              label: 'المدفوع',
-                              dense: true,
-                              value: order.paid > 0 ? formatEgpAr(order.paid) : '—',
-                            ),
-                            D1Row(
-                              label: 'المتبقي',
-                              dense: true,
-                              value: order.remaining > 0
-                                  ? formatEgpAr(order.remaining)
-                                  : 'متغطي',
-                              strong: order.remaining > 0,
-                            ),
-                            D1Row(label: 'آخر رسالة', value: order.lastMessage, dense: true),
-                          ],
+                          ...[
+                          D1Row(
+                            label: 'العميل',
+                            dense: true,
+                            value: order.customerName.isEmpty ? '—' : order.customerName,
+                          ),
+                          D1Row(
+                            label: 'المرحلة',
+                            dense: true,
+                            value: order.stageLabel.isEmpty ? '—' : order.stageLabel,
+                          ),
+                          D1Row(
+                            label: 'الإجمالي',
+                            dense: true,
+                            value: order.total > 0 ? formatEgpAr(order.total) : '—',
+                          ),
+                          D1Row(
+                            label: 'المدفوع',
+                            dense: true,
+                            value: order.paid > 0 ? formatEgpAr(order.paid) : '—',
+                          ),
+                          D1Row(
+                            label: 'المتبقي',
+                            dense: true,
+                            value: order.remaining > 0
+                                ? formatEgpAr(order.remaining)
+                                : 'متغطي',
+                            strong: order.remaining > 0,
+                          ),
+                          D1Row(label: 'آخر رسالة', value: order.lastMessage, dense: true),
+                        ],
                         ],
                       ),
                     );

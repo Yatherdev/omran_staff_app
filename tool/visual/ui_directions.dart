@@ -78,7 +78,7 @@ class _Dot extends StatelessWidget {
 }
 
 class _Tag extends StatelessWidget {
-  const _Tag(this.text, {this.bg, this.fg, this.icon});
+  const _Tag(this.text, {this.bg, this.fg}) : icon = null;
   final String text;
   final Color? bg;
   final Color? fg;
@@ -731,7 +731,7 @@ class DirectionBoard extends StatelessWidget {
     final orders = sampleOrders();
     final columns = <String, List<dynamic>>{};
     for (final o in orders) {
-      columns.putIfAbsent(o.status as String, () => []).add(o);
+      columns.putIfAbsent(o.status, () => []).add(o);
     }
     final order = ['awaiting_customer', 'quoted', 'contracted', 'in_production'];
     return ColoredBox(
@@ -902,13 +902,13 @@ class DirectionInbox extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                   color: i == 0 ? AppColors.staffQuiet : Colors.transparent,
                   child: Row(children: [
-                    _Initials(orders[i].customerName as String, size: 34, tone: i),
+                    _Initials(orders[i].customerName, size: 34, tone: i),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Row(children: [
                           Expanded(
-                            child: Text(orders[i].customerName as String,
+                            child: Text(orders[i].customerName,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
@@ -924,7 +924,7 @@ class DirectionInbox extends StatelessWidget {
                                   color: AppColors.staffQuietText)),
                         ]),
                         const SizedBox(height: 2),
-                        Text(orders[i].lastMessage as String,
+                        Text(orders[i].lastMessage,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
@@ -933,11 +933,11 @@ class DirectionInbox extends StatelessWidget {
                                 color: AppColors.staffLabel)),
                         const SizedBox(height: 4),
                         Row(children: [
-                          _Tag(statusLabelAr(orders[i].status as String),
-                              bg: _statusColor(orders[i].status as String).withValues(alpha: 0.12),
-                              fg: _statusColor(orders[i].status as String)),
+                          _Tag(statusLabelAr(orders[i].status),
+                              bg: _statusColor(orders[i].status).withValues(alpha: 0.12),
+                              fg: _statusColor(orders[i].status)),
                           const SizedBox(width: 6),
-                          Text(orders[i].orderNumber as String,
+                          Text(orders[i].orderNumber,
                               style: TextStyle(
                                   fontFamily: StaffText.family,
                                   fontSize: 10,
@@ -1285,12 +1285,12 @@ class DirectionNumbers extends StatelessWidget {
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
                         child: Row(children: [
-                          _Initials(orders[i].customerName as String, size: 30, tone: i),
+                          _Initials(orders[i].customerName, size: 30, tone: i),
                           const SizedBox(width: 10),
                           Expanded(
                             flex: 3,
                             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                              Text(orders[i].customerName as String,
+                              Text(orders[i].customerName,
                                   style: TextStyle(
                                       fontFamily: StaffText.family,
                                       fontSize: 13,
@@ -1303,9 +1303,9 @@ class DirectionNumbers extends StatelessWidget {
                                       color: AppColors.staffQuietText)),
                             ]),
                           ),
-                          _Tag(statusLabelAr(orders[i].status as String),
-                              bg: _statusColor(orders[i].status as String).withValues(alpha: 0.12),
-                              fg: _statusColor(orders[i].status as String)),
+                          _Tag(statusLabelAr(orders[i].status),
+                              bg: _statusColor(orders[i].status).withValues(alpha: 0.12),
+                              fg: _statusColor(orders[i].status)),
                           const SizedBox(width: 14),
                           SizedBox(
                             width: 92,

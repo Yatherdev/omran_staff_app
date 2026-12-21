@@ -70,12 +70,6 @@ class D1Row extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = StaffText.of(context);
-    final v = Text(
-      value.isEmpty ? '—' : value,
-      style: strong ? t.cardValueBold : t.cardValue,
-      textDirection: ltr ? TextDirection.ltr : null,
-      textAlign: ltr ? TextAlign.right : null,
-    );
     return Padding(
       padding: EdgeInsets.symmetric(vertical: dense ? 3 : 7),
       child: Row(

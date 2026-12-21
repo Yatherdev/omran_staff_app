@@ -109,7 +109,7 @@ final managerDashboardProvider =
     final m = q as Map;
     final v = verById[m['current_version_id']];
     if (v == null) continue;
-    final total = ((v as Map)['total'] as num?)?.toDouble();
+    final total = (v['total'] as num?)?.toDouble();
     if (total != null) totalByRequest[m['request_id'] as String] = total;
   }
 

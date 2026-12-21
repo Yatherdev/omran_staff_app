@@ -1,7 +1,5 @@
 // اتجاه ١ — «جرّب تاني» بيعيد نفس الكتابة اللي فشلت، ومفيش طلب فاشل = زرار مقفول.
 
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:omran_staff/directions/d1_queue/d1_production_offline_screen.dart';

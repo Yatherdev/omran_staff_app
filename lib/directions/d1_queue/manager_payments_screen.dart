@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/formatters.dart';
-import '../../../core/theme/theme.dart';
 import '../../presentation/staff/manager/manager_repository.dart';
 import '../../presentation/staff/staff_scaffold.dart';
 import '../../presentation/staff/staff_toast.dart';
@@ -40,7 +39,7 @@ class D1ManagerPaymentsScreen extends ConsumerWidget {
           final due = d1SumOf(list, d1DueStates);
           final byMethod = d1ByMethod(list, d1MethodAr);
           final broken = d1MoneyInvariant(list, byMethod);
-          assert(broken == null, broken ?? '');
+          assert(broken == null, broken);
 
           // على التابلت عمودين: الصفوف يمين والملخص شمال.
           return LayoutBuilder(

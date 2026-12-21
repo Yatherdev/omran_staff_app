@@ -28,8 +28,8 @@ class D1NotificationsScreen extends ConsumerWidget {
         ),
         data: (raw) {
           final rows = [
-            for (final r in (raw is List ? raw : const []))
-              if (r is Map) r.cast<String, dynamic>(),
+            for (final r in (raw))
+              r.cast<String, dynamic>(),
           ];
           if (rows.isEmpty) {
             return const D1Empty(

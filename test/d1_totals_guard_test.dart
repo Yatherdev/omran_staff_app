@@ -4,7 +4,6 @@
 // قبل كده كان بيدوّر على «٩٦٠٠٠» في أي مكان، فعدّاد «مستني مراجعة» طلع ٠ وعدّى
 // الاختبار لأن الرقم نفسه كان موجود في عدّاد تاني. دلوقتي بيقرا الزوج (عنوان، قيمة).
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:omran_staff/directions/d1_queue/d1_money_totals.dart';
@@ -14,7 +13,6 @@ import 'package:omran_staff/directions/d1_queue/employee_money_screen.dart';
 import 'package:omran_staff/directions/d1_queue/manager_payments_screen.dart';
 import 'package:omran_staff/directions/d1_queue/manager_task_detail_screen.dart';
 
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:omran_staff/directions/d1_queue/manager_complaint_screen.dart';
 import 'package:omran_staff/presentation/staff/staff_photo_gallery.dart';
 

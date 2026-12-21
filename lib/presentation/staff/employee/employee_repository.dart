@@ -191,8 +191,8 @@ final employeeOrdersProvider = FutureProvider<List<EmployeeOrder>>((ref) async {
           DateTime.tryParse('${(c)['delivery_date']}'),
   };
   final contractByReq = {
-    for (final c in results[5] as List)
-      (c as Map)['request_id'] as String: Map<String, dynamic>.from(c as Map),
+    for (final c in results[5])
+      (c as Map)['request_id'] as String: Map<String, dynamic>.from(c),
   };
   final convByReq = {
     for (final c in results[6]) (c as Map)['request_id']: (c)['id'],

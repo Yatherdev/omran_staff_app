@@ -145,7 +145,7 @@ final staffReviewRepliesProvider =
   }
 
   final replyByNote = <String, Map>{
-    for (final r in replies as List)
+    for (final r in replies)
       if ((r as Map)['state'] == 'sent') r['note_id'] as String: r,
   };
 

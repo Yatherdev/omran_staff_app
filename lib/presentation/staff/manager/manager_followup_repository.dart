@@ -155,9 +155,6 @@ final managerConversationsProvider =
         : client.from('profiles').select('id, full_name').inFilter('id', custIds),
   ]);
   final numOf = {for (final r in results[0]) (r as Map)['id']: r['order_number']};
-  final statusOf = {
-    for (final r in results[0]) (r as Map)['id']: r['status']
-  };
   final nameOf = {for (final p in results[1]) (p as Map)['id']: p['full_name']};
   return [
     for (final c in list)
@@ -211,7 +208,7 @@ final managerDeliveriesProvider =
   final statusOf = {for (final r in results[0]) (r as Map)['id']: r['status']};
   final nameOf = {for (final p in results[1]) (p as Map)['id']: p['full_name']};
   final contractTotal = {
-    for (final c in results[3] as List)
+    for (final c in results[3])
       (c as Map)['request_id'] as String: (c['total_egp'] as num?)?.toDouble(),
   };
   final paidOf = <String, double>{};

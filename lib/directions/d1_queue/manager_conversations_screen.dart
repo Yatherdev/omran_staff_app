@@ -86,9 +86,4 @@ class D1ManagerConversationsScreen extends ConsumerWidget {
     return const [];
   }
 
-  static String _money(Map<String, dynamic> row) {
-    final v = row['amount_egp'] ?? row['total'] ?? row['total_egp'];
-    if (v is num && v > 0) return formatEgpAr(v);
-    return '';
-  }
 }

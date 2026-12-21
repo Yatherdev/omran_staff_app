@@ -107,9 +107,4 @@ class D1ComplaintsScreen extends ConsumerWidget {
     return const [];
   }
 
-  static String _money(Map<String, dynamic> row) {
-    final v = row['total'] ?? row['amount_egp'] ?? row['paid'];
-    if (v is num && v > 0) return formatEgpAr(v);
-    return '';
-  }
 }
