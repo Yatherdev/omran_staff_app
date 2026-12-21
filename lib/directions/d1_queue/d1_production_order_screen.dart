@@ -10,12 +10,28 @@ import 'd1_order_screen.dart';
 import 'd1_split.dart';
 import 'd1_tokens.dart';
 import 'd1_states.dart';
+import 'd1_production_delay_screen.dart';
+import 'd1_production_record_stage_screen.dart';
 import 'd1_widgets.dart';
 
 class D1ProductionOrderScreen extends ConsumerWidget {
   const D1ProductionOrderScreen({super.key, required this.orderId});
 
   final String orderId;
+
+  /// تسجيل مرحلة من نفس الطلب — الشاشة اللي بتاخد الصورة والملاحظة.
+  void _openStage(BuildContext context) => Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => D1ProductionRecordStageScreen(orderId: orderId),
+        ),
+      );
+
+  /// تسجيل تأخير — بيفتح شاشة التأخير بنفس الطلب.
+  void _openDelay(BuildContext context) => Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => D1ProductionDelayScreen(orderId: orderId),
+        ),
+      );
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -71,11 +87,9 @@ class D1ProductionOrderScreen extends ConsumerWidget {
                       ),
                     ),
                     D1QuickActions(actions: [
-                      ('سجّل مرحلة', Icons.playlist_add_check, () => staffToast(context,
-                          'اتجاه تجريبي', kind: StaffToastKind.info)),
+                      ('سجّل مرحلة', Icons.playlist_add_check, () => _openStage(context)),
+                      ('سجّل تأخير', Icons.schedule, () => _openDelay(context)),
                       ('ارفع صور', Icons.add_a_photo_outlined, () => staffToast(context,
-                          'اتجاه تجريبي', kind: StaffToastKind.info)),
-                      ('سجّل تأخير', Icons.schedule, () => staffToast(context,
                           'اتجاه تجريبي', kind: StaffToastKind.info)),
                     ]),
                   ],
@@ -85,8 +99,7 @@ class D1ProductionOrderScreen extends ConsumerWidget {
                 cta: 'سجّل المرحلة',
                 action: 'صوّر وسجّل المرحلة',
                 reason: 'العميل بيشوف الصور والتحديث',
-                onPressed: () => staffToast(context, 'اتجاه تجريبي: التسجيل في الشاشة الأصلية',
-                    kind: StaffToastKind.info),
+                onPressed: () => _openStage(context),
               ),
             ],
           );

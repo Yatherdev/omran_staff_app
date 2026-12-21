@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:omran_staff/directions/d1_queue/d1_production_delay_screen.dart';
 import 'package:omran_staff/directions/d1_queue/d1_production_notifications_screen.dart';
 import 'package:omran_staff/directions/d1_queue/d1_production_order_screen.dart';
 import 'package:omran_staff/directions/d1_queue/d1_production_record_stage_screen.dart';
@@ -56,5 +57,28 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(D1ProductionOrderScreen), findsOneWidget);
+  });
+
+  testWidgets('أمر الشغل: «سجّل المرحلة» بتفتح التسجيل', (tester) async {
+    await pumpStaffScreen(tester, const D1ProductionOrderScreen(orderId: 'r-1'),
+        overrides: sampleOverrides(), size: phoneSize);
+
+    final cta = find.text('سجّل المرحلة');
+    expect(cta, findsWidgets);
+
+    await tester.tap(cta.last);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(D1ProductionRecordStageScreen), findsOneWidget);
+  });
+
+  testWidgets('أمر الشغل: «سجّل تأخير» بتفتح شاشة التأخير', (tester) async {
+    await pumpStaffScreen(tester, const D1ProductionOrderScreen(orderId: 'r-1'),
+        overrides: sampleOverrides(), size: phoneSize);
+
+    await tester.tap(find.text('سجّل تأخير'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(D1ProductionDelayScreen), findsOneWidget);
   });
 }
