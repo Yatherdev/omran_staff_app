@@ -14,7 +14,6 @@ import 'package:omran_staff/directions/d1_queue/employee_new_orders_screen.dart'
 import 'package:omran_staff/directions/d1_queue/employee_notifications_screen.dart';
 import 'package:omran_staff/directions/d1_queue/manager_orders_screen.dart';
 import 'package:omran_staff/directions/d1_queue/manager_payments_screen.dart';
-import 'package:omran_staff/directions/d1_queue/resources_manufacturers_screen.dart';
 import 'package:omran_staff/directions/d1_queue/resources_materials_screen.dart';
 import 'package:omran_staff/presentation/staff/manager/manager_screens.dart';
 import 'package:omran_staff/presentation/staff/staff_router.dart';
@@ -39,7 +38,6 @@ const List<RoleTab> roleTabs = [
   (area: 'production', tab: 0, name: 'production_orders', screen: D1ProductionOrdersScreen),
   (area: 'production', tab: 1, name: 'production_tasks', screen: D1ProductionTasksScreen),
   (area: 'resources', tab: 0, name: 'resources_catalog', screen: D1ResourcesMaterialsScreen),
-  (area: 'resources', tab: 1, name: 'resources_makers', screen: D1ResourcesManufacturersScreen),
 ];
 
 Future<void> pumpRole(WidgetTester tester, RoleTab t, Size size) async {

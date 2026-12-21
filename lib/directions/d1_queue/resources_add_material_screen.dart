@@ -39,9 +39,7 @@ class _D1ResourcesAddMaterialScreenState
 
   @override
   Widget build(BuildContext context) {
-    final catalog = ref.watch(resourcesCatalogProvider);
-    final mfrs = ((catalog.valueOrNull?['manufacturers'] as List?) ?? const [])
-        .cast<Map<String, dynamic>>();
+    // المصنع اتشال من الكتالوج: مفيش اختيار مصنع ولا استعلام عنه.
     final margin = _priceValue > 0 && _costValue > 0 ? _priceValue - _costValue : null;
 
     return D1Scaffold(
@@ -66,19 +64,6 @@ class _D1ResourcesAddMaterialScreenState
                   controller: _cost,
                   hint: '1200',
                   number: true,
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  'المصنع',
-                  style: StaffText.of(context).s(12, FontWeight.w600, AppColors.staffLabel),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  mfrs.isEmpty
-                      ? 'مفيش مصانع مسجلة'
-                      : mfrs.map((m) => '${m['name']}').join(' · '),
-                  style: StaffText.of(context)
-                      .s(13, FontWeight.w400, AppColors.staffQuietText),
                 ),
               ],
             ),

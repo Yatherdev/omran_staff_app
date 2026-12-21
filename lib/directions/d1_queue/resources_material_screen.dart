@@ -57,7 +57,7 @@ class D1ResourcesMaterialScreen extends ConsumerWidget {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            '${m['code'] ?? ''} · ${m['manufacturer_name'] ?? ''}',
+                            '${m['code'] ?? ''}',
                             style: StaffText.of(context)
                                 .s(12, FontWeight.w400, AppColors.staffQuietText),
                           ),
@@ -92,8 +92,6 @@ class D1ResourcesMaterialScreen extends ConsumerWidget {
                       child: Column(
                         children: [
                           D1Row(label: 'الوحدة', value: '${m['price_unit'] ?? '—'}'),
-                          D1Row(label: 'المصنع', value: '${m['manufacturer_name'] ?? '—'}'),
-                          D1Row(label: 'النوع', value: '${m['manufacturer_kind'] ?? '—'}'),
                           D1Row(label: 'عدد الطلبات', value: formatNumberAr((m['orders'] as num?)?.toInt() ?? 0)),
                           D1Row(
                             label: 'الحالة',

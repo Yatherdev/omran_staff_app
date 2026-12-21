@@ -69,8 +69,7 @@ class D1ResourcesCustomerViewScreen extends ConsumerWidget {
                     for (final m in visible) ...[
                       D1RowCard(
                         title: '${m['name_ar'] ?? 'خامة'}',
-                        subtitle:
-                            '${m['manufacturer_name'] ?? ''} · ${m['price_unit'] ?? ''}',
+                        subtitle: '${m['price_unit'] ?? ''}',
                         status: 'متاحة',
                         amount: formatEgpAr((m['board_price'] as num).toDouble()),
                         onTap: () => staffToast(

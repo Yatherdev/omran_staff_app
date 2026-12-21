@@ -41,7 +41,7 @@ class D1ResourcesColorsScreen extends ConsumerWidget {
               for (final r in rows.take(40)) ...[
                 D1RowCard(
                   title: (r['name_ar'] ?? r['name'] ?? r['code'] ?? r['id'] ?? '—').toString(),
-                  subtitle: (r['kind'] ?? r['manufacturer_name'] ?? r['factory_name'] ?? '').toString(),
+                  subtitle: (r['kind'] ?? '').toString(),
                   status: (r['thickness_mm'] ?? '').toString(),
                   amount: _price(r),
                 ),

@@ -75,11 +75,15 @@ final resourcesMaterialProvider =
       ''')
       .eq('id', id)
       .single().timeout(const Duration(seconds: 20));
-  final mfr = await client
-      .from('manufacturers')
-      .select('id, name, kind, price_tier, catalog_year')
-      .eq('id', color['manufacturer_id'])
-      .maybeSingle();
+  // المصنع بقى اختياري (وبطّلنا نستخدمه) — بنقراه بس لو موجود.
+  final mfrId = color['manufacturer_id'];
+  final mfr = mfrId == null
+      ? null
+      : await client
+          .from('manufacturers')
+          .select('id, name, kind, price_tier, catalog_year')
+          .eq('id', mfrId)
+          .maybeSingle();
   final cost = await client
       .from('material_costs')
       .select('id, purchase_price, unit, valid_from')

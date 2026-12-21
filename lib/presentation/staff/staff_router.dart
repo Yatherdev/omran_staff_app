@@ -40,7 +40,6 @@ import '../../directions/d1_queue/manager_tasks_screen.dart';
 import '../../directions/d1_queue/manager_team_screen.dart';
 import '../../directions/d1_queue/manager_warranties_screen.dart';
 import '../../directions/d1_queue/resources_customer_view_screen.dart';
-import '../../directions/d1_queue/resources_manufacturers_screen.dart';
 import '../../directions/d1_queue/resources_materials_screen.dart';
 import '../../directions/d1_queue/manager_margins_screen.dart';
 import '../../directions/d1_queue/manager_payments_by_method_screen.dart';
@@ -93,7 +92,7 @@ class StaffRoleHome extends ConsumerStatefulWidget {
     'employee': ['الطلبات', 'المتابعة', 'الفلوس', 'اليوم', 'المزيد'],
     'manager': ['اليوم', 'الطلبات', 'الفلوس', 'المتابعة', 'المزيد'],
     'production': ['الإنتاج', 'المهام', 'المزيد'],
-    'resources': ['الكتالوج', 'المصنّعين', 'المزيد'],
+    'resources': ['الكتالوج', 'المزيد'],
   };
   static const icons = {
     'employee': [
@@ -212,7 +211,6 @@ class _StaffRoleHomeState extends ConsumerState<StaffRoleHome> {
       case 'resources':
         return switch (index) {
           0 => const D1ResourcesMaterialsScreen(), // «الكتالوج»
-          1 => const D1ResourcesManufacturersScreen(), // «المصنّعين»
           _ => const _ResourcesMoreHub(), // «المزيد»
         };
       default:

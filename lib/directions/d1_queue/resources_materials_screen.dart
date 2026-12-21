@@ -42,7 +42,8 @@ class D1ResourcesMaterialsScreen extends ConsumerWidget {
               for (final r in rows.take(40)) ...[
                 D1RowCard(
                   title: (r['name_ar'] ?? r['name'] ?? r['code'] ?? r['id'] ?? '—').toString(),
-                  subtitle: (r['kind'] ?? r['manufacturer_name'] ?? r['factory_name'] ?? '').toString(),
+                  // المصنع اتشال من الكتالوج — السطر التاني نوع الخامة بس.
+                  subtitle: (r['kind'] ?? '').toString(),
                   status: (r['thickness_mm'] ?? '').toString(),
                   amount: _price(r),
                   // صف الخامة بيفتح شاشة الخامة نفسها.

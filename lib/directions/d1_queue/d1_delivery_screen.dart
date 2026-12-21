@@ -12,6 +12,7 @@ import '../../../core/theme/theme.dart';
 import '../../presentation/staff/employee/employee_repository.dart';
 import '../../presentation/staff/manager/manager_more_repository.dart';
 import '../../presentation/staff/production/production_repository.dart';
+import '../../presentation/staff/staff_controls.dart';
 import '../../presentation/staff/staff_photo_upload.dart';
 import '../../presentation/staff/staff_scaffold.dart';
 import '../../presentation/staff/staff_toast.dart';
@@ -31,6 +32,10 @@ class D1DeliveryScreen extends ConsumerStatefulWidget {
 
 class _D1DeliveryScreenState extends ConsumerState<D1DeliveryScreen> {
   bool _busy = false;
+
+  /// مدة الضمان اللي الموظف اختارها — إجبارية قبل أي تسليم.
+  /// null = لسه ما اختارش (والافتراضي بييجي من العقد).
+  int? _warranty;
 
   String get _today {
     final d = DateTime.now();
@@ -210,8 +215,14 @@ class _D1DeliveryScreenState extends ConsumerState<D1DeliveryScreen> {
           final o = d.order;
           final remaining = o.total - o.paid;
           final unitCount = units.valueOrNull?.units.length ?? 0;
-          final warrantyOk = (d.warrantyMonths ?? 0) >= 6 &&
-              (d.warrantyMonths ?? 0) <= 60;
+          // الضمان إجباري: الافتراضي من العقد لو من الست اختيارات،
+          // والموظف يقدر يغيّره. مفيش تسليم من غير مدة ضمان.
+          final contractMonths = d.warrantyMonths;
+          final warranty = _warranty ??
+              (contractMonths != null && kWarrantyChoices.contains(contractMonths)
+                  ? contractMonths
+                  : null);
+          final warrantyOk = warranty != null;
           final checks = <(String, bool)>[
             ('العقد متوقّع', d.contractSigned),
             ('الوحدات مسجلة', unitCount > 0),
@@ -255,6 +266,23 @@ class _D1DeliveryScreenState extends ConsumerState<D1DeliveryScreen> {
                                   ),
                                 ],
                               ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: D1.gap),
+                    const D1SectionTitle(
+                        title: 'الضمان', hint: 'إجباري — بيبدأ من يوم التسليم'),
+                    D1Card(
+                      child: Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          for (final m in kWarrantyChoices)
+                            StaffChip(
+                              label: warrantyLabelAr(m),
+                              selected: warranty == m,
+                              onTap: () => setState(() => _warranty = m),
                             ),
                         ],
                       ),
@@ -310,16 +338,16 @@ class _D1DeliveryScreenState extends ConsumerState<D1DeliveryScreen> {
                         ? 'سجّل التسليم'
                         : 'كمّل الشروط الناقصة',
                 reason: !warrantyOk
-                    ? 'مدة الضمان لازم ٦ شهور لـ٥ سنين'
+                    ? 'اختار مدة الضمان الأول — إجبارية على كل طلب'
                     : canCapture
                         ? 'التسليم بيتسجل بصورة على مرحلة التسليم'
                         : remaining > 0
                             ? 'الرصيد الناقص بيتطلب مراجعته بعد التسجيل'
                             : 'كل الشروط تمام — سجّل التسليم',
                 onPressed: canRecord
-                    ? () => _record(d.warrantyMonths, remaining: remaining)
+                    ? () => _record(warranty, remaining: remaining)
                     : canCapture
-                        ? () => _captureAndRecord(d.warrantyMonths,
+                        ? () => _captureAndRecord(warranty,
                             remaining: remaining)
                         : null,
               ),
@@ -400,3 +428,16 @@ class D1UnpaidReviewSheetState extends State<D1UnpaidReviewSheet> {
     );
   }
 }
+
+/// اختيارات الضمان الستة (قرار أحمد): ٦ شهور / ١ / ٢ / ٣ / ٤ / ٥ سنين.
+const List<int> kWarrantyChoices = [6, 12, 24, 36, 48, 60];
+
+/// اسم المدة بالعربي كما هي في القرار.
+String warrantyLabelAr(int months) => switch (months) {
+      6 => '٦ شهور',
+      12 => 'سنة',
+      24 => 'سنتين',
+      36 => '٣ سنين',
+      48 => '٤ سنين',
+      _ => '٥ سنين',
+    };
