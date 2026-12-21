@@ -4,6 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:omran_staff/directions/d1_queue/d1_contract_screen.dart';
+import 'package:omran_staff/directions/d1_queue/employee_complaints_screen.dart';
+import 'package:omran_staff/directions/d1_queue/manager_complaint_screen.dart';
+import 'package:omran_staff/directions/d1_queue/manager_complaints_screen.dart';
+import 'package:omran_staff/directions/d1_queue/manager_settings_edit_screen.dart';
+import 'package:omran_staff/directions/d1_queue/manager_settings_screen.dart';
 import 'package:omran_staff/directions/d1_queue/manager_contract_screen.dart';
 import 'package:omran_staff/directions/d1_queue/manager_delivered_screen.dart';
 import 'package:omran_staff/directions/d1_queue/resources_material_screen.dart';
@@ -155,5 +160,29 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(D1ResourcesMaterialScreen), findsOneWidget);
+  });
+
+  testWidgets('صف الشكوى (موظف) بيفتح الشكوى', (tester) async {
+    await pumpStaffScreen(tester, const D1ComplaintsScreen(),
+        overrides: sampleOverrides(), size: phoneSize);
+    await tester.tap(find.byType(D1RowCard).first);
+    await tester.pumpAndSettle();
+    expect(find.byType(D1ManagerComplaintScreen), findsOneWidget);
+  });
+
+  testWidgets('صف الشكوى (مدير) بيفتح الشكوى', (tester) async {
+    await pumpStaffScreen(tester, const D1ManagerComplaintsScreen(),
+        overrides: sampleOverrides(), size: phoneSize);
+    await tester.tap(find.byType(D1RowCard).first);
+    await tester.pumpAndSettle();
+    expect(find.byType(D1ManagerComplaintScreen), findsOneWidget);
+  });
+
+  testWidgets('صف الإعداد بيفتح شاشة التعديل', (tester) async {
+    await pumpStaffScreen(tester, const D1ManagerSettingsScreen(),
+        overrides: sampleOverrides(), size: phoneSize);
+    await tester.tap(find.byType(D1RowCard).first);
+    await tester.pumpAndSettle();
+    expect(find.byType(D1ManagerSettingsEditScreen), findsOneWidget);
   });
 }

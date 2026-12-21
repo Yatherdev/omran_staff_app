@@ -7,6 +7,7 @@ import '../../../core/formatters.dart';
 import '../../presentation/staff/employee/employee_repository.dart';
 import '../../presentation/staff/staff_scaffold.dart';
 import '../../presentation/staff/staff_toast.dart';
+import 'manager_complaint_screen.dart';
 import 'd1_states.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
@@ -41,7 +42,16 @@ class D1ManagerComplaintsScreen extends ConsumerWidget {
                   subtitle: (r['customer_name'] ?? r['body'] ?? r['note'] ?? '').toString(),
                   status: d1StatusAr((r['status'] ?? r['state'] ?? r['role'] ?? '').toString()),
                   amount: _money(r),
-                  onTap: () => staffToast(context, 'اتجاه تجريبي', kind: StaffToastKind.info),
+                  // صف الشكوى بيفتح الشكوى نفسها.
+                  onTap: () {
+                    final id = (r['id'] ?? '').toString();
+                    if (id.isEmpty) return;
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => D1ManagerComplaintScreen(complaintId: id),
+                      ),
+                    );
+                  },
                 ),
                 const SizedBox(height: 8),
               ],

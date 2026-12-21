@@ -7,6 +7,7 @@ import '../../../core/formatters.dart';
 import '../../presentation/staff/manager/manager_more_repository.dart';
 import '../../presentation/staff/staff_scaffold.dart';
 import '../../presentation/staff/staff_toast.dart';
+import 'manager_settings_edit_screen.dart';
 import 'd1_states.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
@@ -44,8 +45,12 @@ class D1ManagerSettingsScreen extends ConsumerWidget {
                   subtitle: (r['customer_name'] ?? r['note'] ?? '').toString(),
                   status: d1StatusAr((r['status'] ?? r['state'] ?? '').toString()),
                   amount: _money(r),
-                  onTap: () => staffToast(context, 'اتجاه تجريبي: التفاصيل في الشاشة الأصلية',
-                      kind: StaffToastKind.info),
+                  // صف الإعداد بيفتح شاشة تعديله.
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => const D1ManagerSettingsEditScreen(),
+                    ),
+                  ),
                 ),
                 const SizedBox(height: 8),
               ],
