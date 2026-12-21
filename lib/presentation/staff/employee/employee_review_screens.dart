@@ -192,9 +192,9 @@ class _EmployeeReviewScreenState extends ConsumerState<EmployeeReviewScreen> {
               StaffKeyValue(
                   label: 'المقاس (سم)',
                   value: [
-                    if (d.widthCm != null) 'الطول ${_numAr(d.widthCm!)}',
-                    if (d.depthCm != null) 'العرض ${_numAr(d.depthCm!)}',
-                    if (d.heightCm != null) 'الارتفاع ${_numAr(d.heightCm!)}',
+                    if (d.widthCm != null) 'الطول ${dimensionAr(d.widthCm!)}',
+                    if (d.depthCm != null) 'العرض ${dimensionAr(d.depthCm!)}',
+                    if (d.heightCm != null) 'الارتفاع ${dimensionAr(d.heightCm!)}',
                   ].join(' × ')),
               StaffKeyValue(label: 'الخامات', value: o.categoryName),
               StaffKeyValue(label: 'وصل', value: 'من تطبيق العميل'),
@@ -401,5 +401,3 @@ class EmployeeReviewSentScreen extends ConsumerWidget {
 // E-09 / E-10 كتابة السعر — staff_save_quote + warranty chips
 // ---------------------------------------------------------------------------
 
-String _numAr(double v) =>
-    v == v.roundToDouble() ? v.toInt().toString() : v.toString();

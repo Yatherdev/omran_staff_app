@@ -241,10 +241,7 @@ final employeeOrdersProvider = FutureProvider<List<EmployeeOrder>>((ref) async {
       customerName: cust?['full_name'] as String? ?? '',
       categoryName: cat?['name_ar'] as String? ?? '',
       areaText: m['area_text'] as String? ?? '',
-      sizeText: [w, d, h]
-          .where((e) => e != null)
-          .map((e) => e == e?.roundToDouble() ? '${e!.toInt()}' : '$e')
-          .join(' × '),
+      sizeText: sizeAr(w, d, h),
       total: total,
       paid: paidByReq[id] ?? 0,
       status: m['status'] as String? ?? '',
@@ -395,10 +392,7 @@ final employeeOrderDetailProvider =
       customerName: '',
       categoryName: '',
       areaText: req['area_text'] as String? ?? '',
-      sizeText: [w, d, h]
-          .where((e) => e != null)
-          .map((e) => e == e?.roundToDouble() ? '${e!.toInt()}' : '$e')
-          .join(' × '),
+      sizeText: sizeAr(w, d, h),
       total: 0,
       paid: 0,
       status: req['status'] as String? ?? '',

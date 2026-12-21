@@ -102,9 +102,9 @@ class EmployeeIntakeScreen extends ConsumerWidget {
                 StaffKeyValue(
                   label: 'المقاس (سم)',
                   value: [
-                    if (d.widthCm != null) 'الطول ${_numAr(d.widthCm!)}',
-                    if (d.depthCm != null) 'العرض ${_numAr(d.depthCm!)}',
-                    if (d.heightCm != null) 'الارتفاع ${_numAr(d.heightCm!)}',
+                    if (d.widthCm != null) 'الطول ${dimensionAr(d.widthCm!)}',
+                    if (d.depthCm != null) 'العرض ${dimensionAr(d.depthCm!)}',
+                    if (d.heightCm != null) 'الارتفاع ${dimensionAr(d.heightCm!)}',
                   ].join(' × '),
                 ),
                 if (d.notes.isNotEmpty)
@@ -187,9 +187,9 @@ class EmployeeOrderHubScreen extends ConsumerWidget {
                 StaffKeyValue(
                   label: 'المقاس (سم)',
                   value: [
-                    if (d.widthCm != null) 'الطول ${_numAr(d.widthCm!)}',
-                    if (d.depthCm != null) 'العرض ${_numAr(d.depthCm!)}',
-                    if (d.heightCm != null) 'الارتفاع ${_numAr(d.heightCm!)}',
+                    if (d.widthCm != null) 'الطول ${dimensionAr(d.widthCm!)}',
+                    if (d.depthCm != null) 'العرض ${dimensionAr(d.depthCm!)}',
+                    if (d.heightCm != null) 'الارتفاع ${dimensionAr(d.heightCm!)}',
                   ].join(' × '),
                 ),
                 StaffKeyValue(
@@ -363,9 +363,6 @@ class EmployeeOrderHubScreen extends ConsumerWidget {
   }
 
 }
-
-String _numAr(double v) =>
-    v == v.roundToDouble() ? v.toInt().toString() : v.toString();
 
 /// حالات ميترجعش منها الطلب — متعاقد عليه أو بعدها أو منتهي.
 const _noRejectStatuses = {

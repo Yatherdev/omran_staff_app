@@ -133,9 +133,9 @@ final staffGateProvider = FutureProvider<StaffGateResult>((ref) async {
         .rpc<dynamic>('my_app_kind')
         .timeout(const Duration(seconds: 15));
     kind = res is String ? res : (res?.toString() ?? '');
-  } catch (e) {
+  } catch (_) {
     return StaffGateResult.failed('مش قادرين نسأل السيرفر عن نوع الحساب',
-        code: 'error: $e');
+        code: 'server_error');
   }
   if (kind != 'staff') {
     return kind == 'customer'
@@ -155,9 +155,9 @@ final staffGateProvider = FutureProvider<StaffGateResult>((ref) async {
         .eq('is_active', true)
         .maybeSingle()
         .timeout(const Duration(seconds: 15));
-  } catch (e) {
+  } catch (_) {
     return StaffGateResult.failed('مش قادرين نقرا بيانات الموظف',
-        code: 'error: $e');
+        code: 'server_error');
   }
   if (member == null) {
     // نفرّق بين «مفيش صف» و«الصف موجود بس متوقف».
@@ -191,9 +191,9 @@ final staffGateProvider = FutureProvider<StaffGateResult>((ref) async {
       for (final r in roleRows as List)
         if (r is Map && r['role'] is String) r['role'] as String,
     ];
-  } catch (e) {
+  } catch (_) {
     return StaffGateResult.failed('مش قادرين نقرا أدوار الموظف',
-        code: 'error: $e');
+        code: 'server_error');
   }
   if (roles.isEmpty) {
     return const StaffGateResult.failed('الموظف موجود بس مالوش دور في staff_roles',

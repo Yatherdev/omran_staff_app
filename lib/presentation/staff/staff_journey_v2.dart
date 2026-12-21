@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/formatters.dart';
 import '../../core/theme/theme.dart';
 import 'staff_data_display.dart';
 
@@ -235,7 +236,7 @@ class StaffFieldGroupsCard extends StatelessWidget {
                 StaffKeyValue(
                   label: r.label,
                   value: r.valueCm != null
-                      ? '${_fmtNum(r.valueCm!)} سم'
+                      ? '${dimensionAr(r.valueCm)} سم'
                       : '—',
                   badge: journeySourceAr(r.source),
                 ),
@@ -247,6 +248,4 @@ class StaffFieldGroupsCard extends StatelessWidget {
     );
   }
 
-  static String _fmtNum(double v) =>
-      v == v.roundToDouble() ? v.toInt().toString() : v.toString();
 }

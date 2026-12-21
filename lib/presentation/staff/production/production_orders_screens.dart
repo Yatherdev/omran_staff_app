@@ -192,7 +192,9 @@ class ProductionOrderScreen extends ConsumerWidget {
 
   static String _sizeText(Map o) {
     if (o['size_mode'] == 'exact') {
-      return '${o['width_cm'] ?? ''}×${o['depth_cm'] ?? ''}×${o['height_cm'] ?? ''} سم';
+      final size = sizeAr(
+          o['width_cm'] as num?, o['depth_cm'] as num?, o['height_cm'] as num?);
+      return size.isEmpty ? '—' : '$size سم';
     }
     return o['area_text']?.toString() ?? '—';
   }

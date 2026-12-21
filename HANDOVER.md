@@ -179,7 +179,7 @@ Writes that still go straight to a table instead of an RPC: `order_stages`, `mat
 
 ## 5. The open items
 
-16 of the 54 findings are still open (4 of them only partly: 17, 18, 36, 52). Each line below says what it is,
+13 of the 54 findings are still open (2 of them only partly: 17, 52). Each line below says what it is,
 what it costs and who decides. Numbers are the finding numbers from the full audit
 (`omran-staff-audit-2026-12-19.md`).
 
@@ -192,12 +192,9 @@ what it costs and who decides. Numbers are the finding numbers from the full aud
 | 11 | Permission matrix in the team screen is a hardcoded table; `role_permissions` is never read | The screen describes a system that does not exist | **Product decision:** read from `role_permissions` or remove the screen |
 | 14 | Production reads only its own `notifications`; no "stage ready" type exists | The workshop gets no push when work arrives | Database work (customer repo) |
 | 17 | Direct table writes remain: `order_stages`, `material_colors`, `manufacturers`, `app_config`, `order_refunds` | No audit trail and no central validation; an RLS change breaks the screen | Database work (customer repo) — needs RPCs. Warranty months is already an RPC (`staff_set_warranty`) |
-| 18 | `staff_session.dart:110,132,168` still builds `code: 'error: $e'` | A raw exception string can reach a screen | Repo owner — small |
 | 21 | `managerInsertRefund` inserts with no cap: no check against the payment amount or earlier refunds | A refund larger than what was paid is accepted | Database work (customer repo) — needs central validation |
 | 22 | Reports compute from `limit 500` payments and `limit 100` orders | After a few months the collection rate and monthly revenue are silently wrong | Repo owner — needs aggregation in the database |
 | 25 | Money labels: «تكلفة المواد» shows the sell total, «إيراد الشهر» shows the month's quotes, «الحد الأدنى ٪٢٠» is a fixed string | The owner reads a number as something it is not | Repo owner — wording, plus a real settings key for the margin floor |
-| 34 | Three screens use `Image.network` instead of `AppImage` | Re-fetch on every rebuild, jank on the photo-heavy screens | Repo owner |
-| 36 | `_numAr` prints Western digits for unit dimensions (11 places) | Breaks the Arabic-Indic digit rule used everywhere else | Repo owner |
 | 38 | Accessibility: one `Tooltip` in the whole app, no `liveRegion` on toasts, tables have no horizontal scroll | Screen reader silence on toasts, and four columns truncate at 360dp | Repo owner |
 | 41 | `order_warranties` (per-unit warranty written by `staff_record_delivery`) is read nowhere; the warranty screen uses `deliveries.warranty_end` | Per-unit warranties are invisible to the manager | Database work (customer repo) + screen |
 | 52 | No pagination: progressive rendering only (`StaffProgressive`, `StaffTable(batch:)`), data still capped at 100–600 rows | Old orders quietly disappear | Repo owner — the "no load-more button" rule means this needs a different mechanism |
@@ -207,6 +204,8 @@ catalogue screen yet, and the staff preview is labelled as a preview of a screen
 53, 47, 48, 49, 50, 51 and 54 are closed in the audit.
 
 Closed since that audit:
+
+- **18, 34, 36** — أكواد الأخطاء بقت ثابتة (`server_error`) بدل نص الاستثناء اللي كان بيظهر على شاشة الدخول؛ مفيش `Image.network` في التطبيق (كله `AppImage`)؛ المقاسات كلها بأرقام عربية من `dimensionAr`/`sizeAr` في `core/formatters.dart` بدل ٥ نسخ محلية بتطبع أرقام لاتينية.
 
 - **6, 8, 46** — the old quote editor is deleted (with its two capabilities ported to the builder), so a
   quote is written through one path only, with unit, spec and validity date. The fake "wrote the price

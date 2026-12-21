@@ -110,6 +110,20 @@ String joinParts(List<Object?> parts, {String sep = ' · '}) {
   return clean.join(sep);
 }
 
+/// مقاس بالسنتيمتر بأرقام عربية: ٢٤٠ أو ٢٤٠٫٥ (من غير فواصل آلاف).
+String dimensionAr(num? v) {
+  if (v == null) return '';
+  final d = v.toDouble();
+  final text = d == d.roundToDouble() ? d.toInt().toString() : d.toString();
+  return toArabicDigits(text);
+}
+
+/// «٢٤٠ × ٦٠ × ٢٢٠» — بيتجاهل أي مقاس ناقص.
+String sizeAr(num? width, num? depth, num? height) => [width, depth, height]
+    .where((v) => v != null)
+    .map((v) => dimensionAr(v))
+    .join(' × ');
+
 String formatNumberAr(num? n, {int decimals = 0}) {
   if (n == null) return '';
   var s = n.toStringAsFixed(decimals);
