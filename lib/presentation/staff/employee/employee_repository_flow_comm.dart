@@ -333,11 +333,27 @@ final employeeTasksProvider =
     FutureProvider<List<Map<String, dynamic>>>((ref) async {
   ref.watch(authStateProvider);
   ref.watch(staffOrdersTickProvider);
-  final rows = await Supabase.instance.client
+  final client = Supabase.instance.client;
+  final rows = await client
       .rpc('staff_list_tasks', params: {'p_status': 'open'})
       .timeout(const Duration(seconds: 20));
+  final tasks = [for (final r in rows as List) Map<String, dynamic>.from(r as Map)];
+  // staff_list_tasks بترجّع أعمدة tasks بس — مفيش order_number.
+  // بنجيبه من requests زي مهام المدير، عشان الموظف يشوف رقم الطلب.
+  final reqIds = [
+    for (final t in tasks)
+      if (t['request_id'] != null) t['request_id'] as String
+  ];
+  if (reqIds.isEmpty) return tasks;
+  final reqs = await client
+      .from('requests')
+      .select('id, order_number')
+      .inFilter('id', reqIds).timeout(const Duration(seconds: 20));
+  final numOf = {
+    for (final r in reqs as List) (r as Map)['id']: r['order_number']
+  };
   return [
-    for (final r in rows as List) Map<String, dynamic>.from(r as Map),
+    for (final t in tasks) {...t, 'order_number': numOf[t['request_id']]},
   ];
 });
 

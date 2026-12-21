@@ -67,7 +67,7 @@ class D1ManagerTaskDetailScreen extends ConsumerWidget {
                                 .s(16, FontWeight.w700, AppColors.heading),
                           ),
                           const SizedBox(height: 8),
-                          D1Row(label: 'النوع', value: '${t['kind'] ?? '—'}', dense: true),
+                          D1Row(label: 'النوع', value: d1TaskTypeAr('${t['type'] ?? ''}'), dense: true),
                           D1Row(label: 'الطلب', value: number.isEmpty ? '—' : number, dense: true),
                           D1Row(
                             label: 'الموعد',
@@ -83,7 +83,7 @@ class D1ManagerTaskDetailScreen extends ConsumerWidget {
                                 .s(12, FontWeight.w600, AppColors.staffLabel),
                           ),
                           const SizedBox(height: 6),
-                          for (final step in _stepsAr('${t['kind'] ?? ''}'))
+                          for (final step in _stepsAr('${t['type'] ?? ''}'))
                             Padding(
                               padding: const EdgeInsets.symmetric(vertical: 3),
                               child: Row(
