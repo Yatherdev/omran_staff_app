@@ -152,11 +152,18 @@ class _Bubble extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
         decoration: BoxDecoration(
-          color: fromStaff ? AppColors.staffQuiet : AppColors.staffCard,
-          border: Border.all(color: AppColors.staffBorder),
+          // رسالة الفريق بلون عمران الغامق ورسالة العميل فاتحة — الفرق يبان
+          // من غير ما الموظف يقرا.
+          color: fromStaff ? AppColors.primary : AppColors.staffCard,
+          border: fromStaff ? null : Border.all(color: AppColors.staffBorder),
           borderRadius: BorderRadius.circular(10),
         ),
-        child: Text(body, style: t.cardBody),
+        child: Text(
+          body,
+          style: fromStaff
+              ? t.s(13.5, FontWeight.w400, AppColors.staffOnAccent)
+              : t.cardBody,
+        ),
       ),
     );
   }

@@ -70,6 +70,18 @@ class _D1QuoteBuilderScreenState extends ConsumerState<D1QuoteBuilderScreen> {
           final sendable = quotes
               .where((q) => q.isDraft && (q.versionId ?? '').isNotEmpty)
               .toList();
+          // مسودة «جاهزة للإرسال» = ليها نسخة، ومسعّرة، وفيها رقم عرض.
+          // زرار بيبعت عرض فاضي أسوأ من توست.
+          final ready = sendable
+              .where((q) => q.total > 0 && q.offerNumber.trim().isNotEmpty)
+              .toList();
+          final blockedReason = ready.isEmpty
+              ? (sendable.isEmpty
+                  ? 'مفيش مسودة محفوظة للإرسال'
+                  : 'المسودة ناقصة — سعّر البنود الأول')
+              : (ready.length > 1
+                  ? '${formatNumberAr(ready.length)} مسودات جاهزة — اختار واحدة من فوق'
+                  : '');
           final unitCount = units.valueOrNull?.units.length ?? 0;
           final pricedRooms = quotes.where((q) => q.total > 0).length;
 
@@ -155,19 +167,13 @@ class _D1QuoteBuilderScreenState extends ConsumerState<D1QuoteBuilderScreen> {
                 ),
               ),
               D1NextAction(
-                action: sendable.length == 1
-                    ? 'ابعت العرض للعميل'
-                    : (sendable.isEmpty
-                        ? 'مفيش مسودة جاهزة للإرسال'
-                        : '${formatNumberAr(sendable.length)} مسودات — اختار واحدة من فوق'),
-                reason: sendable.length == 1
-                    ? 'المسودة جاهزة والعميل مستني'
-                    : (sendable.isEmpty
-                        ? 'الإرسال بيبقى لمسودة واحدة محفوظة'
-                        : 'الإرسال لمسودة واحدة بس في المرة'),
+                action: ready.length == 1 ? 'ابعت العرض للعميل' : blockedReason,
+                reason: ready.length == 1
+                    ? 'المسودة مسعّرة وفيها رقم عرض والعميل مستني'
+                    : 'الإرسال لمسودة مسعّرة وليها رقم عرض',
                 cta: _sending ? 'بيبعت…' : 'ابعت',
-                onPressed: sendable.length == 1 && !_sending
-                    ? () => _sendDraft(sendable.first.versionId!)
+                onPressed: ready.length == 1 && !_sending
+                    ? () => _sendDraft(ready.first.versionId!)
                     : null,
               ),
             ],
