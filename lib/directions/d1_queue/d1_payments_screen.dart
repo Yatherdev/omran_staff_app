@@ -11,6 +11,7 @@ import '../../presentation/staff/staff_toast.dart';
 import 'd1_money_totals.dart';
 import 'd1_tokens.dart';
 import 'd1_split.dart';
+import 'd1_contract_screen.dart';
 import 'd1_states.dart';
 import 'd1_widgets.dart';
 
@@ -102,8 +103,12 @@ class D1PaymentsScreen extends ConsumerWidget {
                           _recordPayment(context, ref, orderId, payments)),
                       ('ابعت تذكير للعميل', Icons.notifications_outlined, () => staffToast(context,
                           'اتجاه تجريبي', kind: StaffToastKind.info)),
-                      ('شوف العقد', Icons.description_outlined, () => staffToast(context,
-                          'اتجاه تجريبي', kind: StaffToastKind.info)),
+                      ('شوف العقد', Icons.description_outlined,
+                          () => Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (_) => D1ContractScreen(orderId: orderId),
+                                ),
+                              )),
                     ]),
                   ],
                 ),
@@ -114,8 +119,9 @@ class D1PaymentsScreen extends ConsumerWidget {
                 reason: remaining > 0
                     ? 'عشان الطلب يتحرك لازم الدفعة تتسجل'
                     : 'الفلوس مكملة',
-                onPressed: () => staffToast(context, 'اتجاه تجريبي: تسجيل الدفعة في الشاشة الأصلية',
-                    kind: StaffToastKind.info),
+                onPressed: remaining > 0
+                    ? () => _recordPayment(context, ref, orderId, payments)
+                    : null,
               ),
             ],
           );
