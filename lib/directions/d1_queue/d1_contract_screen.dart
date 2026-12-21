@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/formatters.dart';
 import '../../../core/theme/theme.dart';
 import '../../presentation/staff/employee/employee_repository.dart';
+import '../../presentation/staff/staff_money_rules.dart';
 import '../../presentation/staff/staff_scaffold.dart';
 import '../../presentation/staff/staff_toast.dart';
 import 'd1_split.dart';
@@ -31,6 +32,7 @@ class D1ContractScreen extends ConsumerWidget {
         ),
         data: (d) {
           final o = d.order;
+          final split = paymentSplitFor(null);
           final missing = <String>[
             if (o.total <= 0) 'السعر لسه مش متسجل',
             if ((d.warrantyMonths ?? 0) == 0) 'الضمان مش متحدد',
@@ -90,8 +92,16 @@ class D1ContractScreen extends ConsumerWidget {
                       child: Column(
                         children: [
                           D1Row(label: 'الإجمالي', value: formatEgpAr(o.total), strong: true),
-                          D1Row(label: 'المقدم ٤٠٪', value: formatEgpAr(o.total * 0.4)),
-                          D1Row(label: 'المتبقي', value: formatEgpAr(o.total * 0.6)),
+                          // النسب الحقيقية (٤٠ / ٣٠ / ٣٠) بدل ٤٠/٦٠ المحفوظة هنا.
+                          D1Row(
+                              label: 'المقدم ${split.first}٪',
+                              value: formatEgpAr(o.total * split.first / 100)),
+                          D1Row(
+                              label: 'أثناء التنفيذ ${split.making}٪',
+                              value: formatEgpAr(o.total * split.making / 100)),
+                          D1Row(
+                              label: 'عند التسليم ${split.delivery}٪',
+                              value: formatEgpAr(o.total * split.delivery / 100)),
                         ],
                       ),
                     ),
