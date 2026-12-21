@@ -947,6 +947,15 @@ QuoteBuilderData sampleQuoteBuilder({bool empty = false}) => QuoteBuilderData(
                 total: 60000,
                 versionId: 'v-1',
               ),
+              // مسودة محفوظة: هي اللي زرار «ابعت» بيشتغل عليها.
+              QuoteSummary(
+                quoteId: 'q-2',
+                roomName: 'غرفة النوم',
+                status: 'draft',
+                offerNumber: '',
+                total: 0,
+                versionId: 'v-2',
+              ),
             ],
     );
 

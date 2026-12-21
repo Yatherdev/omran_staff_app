@@ -16,13 +16,38 @@ import 'd1_states.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
 
-class D1QuoteBuilderScreen extends ConsumerWidget {
+class D1QuoteBuilderScreen extends ConsumerStatefulWidget {
   const D1QuoteBuilderScreen({super.key, required this.orderId});
 
   final String orderId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<D1QuoteBuilderScreen> createState() => _D1QuoteBuilderScreenState();
+}
+
+class _D1QuoteBuilderScreenState extends ConsumerState<D1QuoteBuilderScreen> {
+  bool _sending = false;
+
+  /// إرسال المسودة للعميل — نفس مسار التطبيق (`staff_send_quote`).
+  Future<void> _sendDraft(String versionId) async {
+    if (_sending) return;
+    setState(() => _sending = true);
+    try {
+      await staffSendQuote(versionId);
+      ref.invalidate(quoteBuilderProvider(widget.orderId));
+      if (mounted) staffToast(context, 'العرض اتبعت للعميل', kind: StaffToastKind.ok);
+    } catch (e) {
+      if (mounted) {
+        staffToast(context, staffErrorMessage(e), kind: StaffToastKind.error);
+      }
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final orderId = widget.orderId;
     final builder = ref.watch(quoteBuilderProvider(orderId));
     final units = ref.watch(employeeOrderUnitsProvider(orderId));
 
@@ -41,6 +66,10 @@ class D1QuoteBuilderScreen extends ConsumerWidget {
           final quotes = data.quotes;
           final total = quotes.fold<double>(0, (s, q) => s + q.total);
           final drafts = quotes.where((q) => q.isDraft).length;
+          // المسودات اللي ليها نسخة محفوظة — هي بس اللي ينفع تتبعت.
+          final sendable = quotes
+              .where((q) => q.isDraft && (q.versionId ?? '').isNotEmpty)
+              .toList();
           final unitCount = units.valueOrNull?.units.length ?? 0;
           final pricedRooms = quotes.where((q) => q.total > 0).length;
 
@@ -126,15 +155,20 @@ class D1QuoteBuilderScreen extends ConsumerWidget {
                 ),
               ),
               D1NextAction(
-                action: drafts > 0 ? 'كمّل المسودة' : 'ابعت العرض للعميل',
-                reason: drafts > 0
-                    ? '${formatNumberAr(drafts)} مسودة لسه مفتوحة'
-                    : 'العرض جاهز والعميل مستني',
-                onPressed: () => staffToast(
-                  context,
-                  'بتفتح عرض السعر',
-                  kind: StaffToastKind.info,
-                ),
+                action: sendable.length == 1
+                    ? 'ابعت العرض للعميل'
+                    : (sendable.isEmpty
+                        ? 'مفيش مسودة جاهزة للإرسال'
+                        : '${formatNumberAr(sendable.length)} مسودات — اختار واحدة من فوق'),
+                reason: sendable.length == 1
+                    ? 'المسودة جاهزة والعميل مستني'
+                    : (sendable.isEmpty
+                        ? 'الإرسال بيبقى لمسودة واحدة محفوظة'
+                        : 'الإرسال لمسودة واحدة بس في المرة'),
+                cta: _sending ? 'بيبعت…' : 'ابعت',
+                onPressed: sendable.length == 1 && !_sending
+                    ? () => _sendDraft(sendable.first.versionId!)
+                    : null,
               ),
             ],
           );
