@@ -43,8 +43,8 @@ class _ProductionStagesScreenState
       subtitleOf: (m) =>
           '${(m['order'] as Map?)?['order_number'] ?? ''} · ${m['customer_name'] ?? ''}',
       children: (m) {
-        // الترتيب من المفاتيح مش من `position` — الـposition اتلاقى معكوس
-        // على الديف، فكانت الشاشة بتبدأ بالتسليم وتنتهي بالورشة.
+        // الترتيب من المفاتيح مش من `position`: القايمة كانت بتوصل بترتيب
+        // غير مضمون (قراءات بدون order)، فالشاشة كانت بتبدأ بالتسليم.
         final defs = [...(m['stage_defs'] as List? ?? const [])]
           ..sort((a, b) => stageRankAr((a as Map)['key']?.toString())
               .compareTo(stageRankAr((b as Map)['key']?.toString())));
