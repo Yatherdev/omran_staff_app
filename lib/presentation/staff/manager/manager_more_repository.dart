@@ -197,3 +197,17 @@ Future<void> requestPasswordResetByEmail(String email) {
       .rpc<dynamic>('request_password_reset', params: {'p_email': email})
       .timeout(const Duration(seconds: 20));
 }
+
+/// عدد المهام المفتوحة المسندة لموظف (`tasks.assignee_id` + status).
+/// بيستخدم في تفاصيل الموظف بدل ما الكارت يفضل فاضي.
+final staffOpenTasksProvider =
+    FutureProvider.family<int, String>((ref, profileId) async {
+  ref.watch(authStateProvider);
+  final rows = await Supabase.instance.client
+      .from('tasks')
+      .select('id')
+      .eq('assignee_id', profileId)
+      .inFilter('status', ['open', 'in_progress'])
+      .timeout(const Duration(seconds: 20));
+  return (rows as List).length;
+});

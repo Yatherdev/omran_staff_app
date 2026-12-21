@@ -5,6 +5,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/formatters.dart';
+import '../../../data/auth_repository.dart';
 import '../../../core/theme/theme.dart';
 import '../../presentation/staff/manager/manager_more_repository.dart';
 import '../../presentation/staff/manager/manager_repository.dart';
@@ -48,6 +50,13 @@ class D1ManagerStaffDetailScreen extends ConsumerWidget {
           }
           final active = m['is_active'] == true;
           final roles = [for (final r in (m['roles'] as List? ?? const [])) '$r'];
+          final isOwner = roles.contains('owner');
+          final me = ref.watch(currentUserIdProvider);
+          final isMe = '${m['profile_id']}' == me;
+          // المالك وحسابك إنت مبيتوقفوش من هنا: إيقاف آخر مالك بيقفل النظام.
+          final canToggle = !isOwner && !isMe;
+          final openTasks =
+              ref.watch(staffOpenTasksProvider('${m['profile_id']}')).valueOrNull;
           return Column(
             children: [
               Expanded(
@@ -81,6 +90,14 @@ class D1ManagerStaffDetailScreen extends ConsumerWidget {
                               label: 'الحالة',
                               value: active ? 'نشط' : 'موقوف',
                               strong: true),
+                          D1Row(
+                              label: 'مهام مفتوحة',
+                              value: openTasks == null
+                                  ? '—'
+                                  : formatNumberAr(openTasks)),
+                          D1Row(
+                              label: 'الحساب اتعمل',
+                              value: formatDateAr('${m['created_at'] ?? ''}')),
                         ],
                       ),
                     ),
@@ -114,12 +131,20 @@ class D1ManagerStaffDetailScreen extends ConsumerWidget {
                 ),
               ),
               D1NextAction(
-                cta: active ? 'أوقف الحساب' : 'فعّل الحساب',
-                action: active ? 'إيقاف الموظف' : 'تفعيل الموظف',
-                reason: active
-                    ? 'مش هيقدر يدخل التطبيق لحد ما ترجّعه'
-                    : 'هيقدر يدخل ويشتغل',
-                onPressed: () async {
+                cta: !canToggle
+                    ? (isMe ? 'ده حسابك' : 'حساب مالك')
+                    : (active ? 'أوقف الحساب' : 'فعّل الحساب'),
+                action: !canToggle
+                    ? (isMe
+                        ? 'مش هتوقف حسابك إنت'
+                        : 'حساب المالك مبيتوقفش من هنا')
+                    : (active ? 'إيقاف الموظف' : 'تفعيل الموظف'),
+                reason: !canToggle
+                    ? 'إيقاف آخر مالك بيقفل النظام على الكل'
+                    : (active
+                        ? 'مش هيقدر يدخل التطبيق لحد ما ترجّعه'
+                        : 'هيقدر يدخل ويشتغل'),
+                onPressed: !canToggle ? null : () async {
                   try {
                     await staffSetMemberActive('${m!['profile_id']}', !active);
                     ref.invalidate(managerStaffProvider);

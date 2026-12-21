@@ -1,16 +1,19 @@
-// اتجاه ١ — العقد.
+// اتجاه ١ — العقد عند المدير: الحالة والتوقيع والمدد والفلوس.
+//
+// المصدر: managerOrderProvider → order_contracts + quote_versions.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/formatters.dart';
+import '../../../core/theme/theme.dart';
 import '../../presentation/staff/manager/manager_repository.dart';
 import '../../presentation/staff/staff_scaffold.dart';
 import '../../presentation/staff/staff_toast.dart';
-import 'd1_contract_screen.dart';
 import 'd1_states.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
+import 'manager_order_detail_screen.dart';
 
 class D1ManagerContractScreen extends ConsumerWidget {
   const D1ManagerContractScreen({super.key, this.orderId = 'r-1'});
@@ -19,68 +22,131 @@ class D1ManagerContractScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final data = ref.watch(managerQuotesProvider);
+    final data = ref.watch(managerOrderProvider(orderId));
     return D1Scaffold(
       appBar: const StaffAppBar(title: 'العقد', subtitle: 'حالة توقيع العقد'),
       body: data.when(
         loading: () => const D1Loading(),
         error: (e, _) => D1Error(
           message: staffErrorMessage(e),
-          onRetry: () => ref.invalidate(managerQuotesProvider),
+          onRetry: () => ref.invalidate(managerOrderProvider(orderId)),
         ),
-        data: (raw) {
-          final rows = _rows(raw);
-          if (rows.isEmpty) {
-            return const D1Empty(
-              title: 'مفيش بيانات',
-              message: 'لسه مفيش حاجة هنا.',
-            );
-          }
-          return ListView(
-            padding: const EdgeInsets.fromLTRB(D1.gutter, 12, D1.gutter, 12),
+        data: (m) {
+          final c = m['contract'] as Map?;
+          final o = (m['order'] as Map?) ?? const {};
+          final total = (c?['total_egp'] as num?)?.toDouble() ??
+              (m['quote_total'] as num?)?.toDouble();
+          final deposit = (c?['deposit_egp'] as num?)?.toDouble();
+          final balance = (c?['balance_egp'] as num?)?.toDouble();
+          final signed = c?['signed_at'] != null;
+          return Column(
             children: [
-              for (final r in rows.take(30)) ...[
-                D1RowCard(
-                  title: (r['order_number'] ?? r['title'] ?? r['name'] ?? r['key'] ?? r['id'] ?? '—').toString(),
-                  subtitle: (r['customer_name'] ?? r['note'] ?? '').toString(),
-                  status: d1StatusAr((r['status'] ?? r['state'] ?? '').toString()),
-                  amount: _money(r),
-                  // صف العقد بيفتح عقد الطلب نفسه.
-                  onTap: () {
-                    final orderId = (r['request_id'] ?? r['id'] ?? '').toString();
-                    if (orderId.isEmpty) return;
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => D1ContractScreen(orderId: orderId),
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(D1.gutter, 12, D1.gutter, 12),
+                  children: [
+                    if (c == null) ...[
+                      D1Card(
+                        child: Text(
+                          'مفيش عقد متسجل على الطلب ده لسه.',
+                          style: StaffText.of(context).cardBody,
+                        ),
                       ),
-                    );
-                  },
+                    ] else ...[
+                      D1Card(
+                        child: Column(
+                          children: [
+                            D1Row(
+                                label: 'رقم العقد',
+                                value: (c['contract_number'] ?? '—').toString(),
+                                ltr: true,
+                                strong: true),
+                            D1Row(
+                                label: 'الطلب',
+                                value: (o['order_number'] ?? '—').toString(),
+                                ltr: true),
+                            D1Row(
+                                label: 'المنتج',
+                                value: (c['product_line_ar'] ?? '—').toString()),
+                            D1Row(
+                                label: 'التوقيع',
+                                value: signed
+                                    ? 'موقّع'
+                                    : 'بانتظار العميل',
+                                strong: true),
+                            if (signed)
+                              D1Row(
+                                  label: 'تاريخ التوقيع',
+                                  value: formatDateAr('${c['signed_at']}')),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: D1.gap),
+                      const D1SectionTitle(title: 'المدد', hint: 'من نص العقد'),
+                      D1Card(
+                        child: Column(
+                          children: [
+                            D1Row(
+                                label: 'مدة التنفيذ',
+                                value: c['lead_days'] == null
+                                    ? '—'
+                                    : '${formatNumberAr((c['lead_days'] as num).round())} يوم'),
+                            D1Row(
+                                label: 'مدة الاستبدال',
+                                value: c['replacement_days'] == null
+                                    ? '—'
+                                    : '${formatNumberAr((c['replacement_days'] as num).round())} يوم'),
+                            D1Row(
+                                label: 'الضمان',
+                                value: c['warranty_months'] == null
+                                    ? '—'
+                                    : '${formatNumberAr((c['warranty_months'] as num).round())} شهر'),
+                            D1Row(
+                                label: 'موعد التسليم',
+                                value: formatDateAr('${c['delivery_date'] ?? ''}'),
+                                strong: true),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: D1.gap),
+                      const D1SectionTitle(title: 'الفلوس', hint: 'قيمة العقد'),
+                      D1Card(
+                        child: Column(
+                          children: [
+                            D1Row(
+                                label: 'قيمة العقد',
+                                value: total == null ? '—' : formatEgpAr(total),
+                                strong: true),
+                            D1Row(
+                                label: 'العربون',
+                                value: deposit == null ? '—' : formatEgpAr(deposit)),
+                            D1Row(
+                                label: 'المتبقي',
+                                value: balance == null ? '—' : formatEgpAr(balance),
+                                strong: true),
+                            const D1Row(
+                                label: 'غرامة التأخير', value: '٪١ أسبوعيًا · حتى ٪١٠'),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
-                const SizedBox(height: 8),
-              ],
+              ),
+              D1NextAction(
+                cta: 'افتح الطلب',
+                action: 'شوف الطلب كامل',
+                reason: 'الفلوس والدفعات والمراحل في مكان واحد',
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => D1ManagerOrderDetailScreen(orderId: orderId),
+                  ),
+                ),
+              ),
             ],
           );
         },
       ),
     );
-  }
-
-  static List<Map<String, dynamic>> _rows(dynamic raw) {
-    if (raw is List) {
-      return [
-        for (final r in raw)
-          if (r is Map) r.cast<String, dynamic>(),
-      ];
-    }
-    if (raw is Map) {
-      return [raw.cast<String, dynamic>()];
-    }
-    return const [];
-  }
-
-  static String _money(Map<String, dynamic> row) {
-    final v = row['total'] ?? row['total_egp'] ?? row['amount_egp'] ?? row['margin_egp'] ?? row['revenue'];
-    if (v is num && v > 0) return formatEgpAr(v);
-    return '—';
   }
 }
