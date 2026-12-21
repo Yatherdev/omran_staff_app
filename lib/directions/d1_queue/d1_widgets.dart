@@ -52,12 +52,16 @@ class D1Row extends StatelessWidget {
     required this.value,
     this.strong = false,
     this.ltr = false,
+    this.dense = false,
   });
 
   final String label;
   final String value;
   final bool strong;
   final bool ltr;
+
+  /// صف مضغوط — للكروت اللي فيها صفوف كتير.
+  final bool dense;
 
   @override
   Widget build(BuildContext context) {
@@ -69,7 +73,7 @@ class D1Row extends StatelessWidget {
       textAlign: ltr ? TextAlign.right : null,
     );
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 7),
+      padding: EdgeInsets.symmetric(vertical: dense ? 3 : 7),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

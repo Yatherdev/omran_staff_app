@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/formatters.dart';
+import '../../../core/theme/theme.dart';
 import '../../presentation/staff/manager/manager_repository.dart';
 import '../../presentation/staff/staff_scaffold.dart';
 import '../../presentation/staff/staff_toast.dart';
@@ -56,34 +57,33 @@ class D1ManagerPaymentsScreen extends ConsumerWidget {
                   const SizedBox(height: 8),
                 ],
               ];
+              final stats = Row(
+                children: [
+                  Expanded(
+                    child: D1Stat(
+                      label: 'اتحصّل',
+                      value: formatEgpAr(_sum(list, const ['paid'])),
+                      tone: D1StatTone.good,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: D1Stat(
+                      label: 'مستني مراجعة',
+                      value: formatEgpAr(_sum(list, const ['pending_review', 'pending'])),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: D1Stat(
+                      label: 'مرفوض',
+                      value: formatEgpAr(_sum(list, const ['rejected'])),
+                      tone: D1StatTone.bad,
+                    ),
+                  ),
+                ],
+              );
               final summary = <Widget>[
-                Row(
-                  children: [
-                    Expanded(
-                      child: D1Stat(
-                        label: 'اتحصّل',
-                        value: formatEgpAr(_sum(list, const ['paid'])),
-                        tone: D1StatTone.good,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: D1Stat(
-                        label: 'مستني مراجعة',
-                        value: formatEgpAr(_sum(list, const ['pending_review', 'pending'])),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: D1Stat(
-                        label: 'مرفوض',
-                        value: formatEgpAr(_sum(list, const ['rejected'])),
-                        tone: D1StatTone.bad,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: D1.gap),
                 const D1SectionTitle(title: 'التوزيع', hint: 'فلوس بإيه'),
                 D1Card(
                   child: Column(
@@ -98,25 +98,38 @@ class D1ManagerPaymentsScreen extends ConsumerWidget {
                 D1Card(
                   child: Column(
                     children: [
-                      D1Row(
-                        label: 'دفعات مستنية مراجعة',
-                        value: formatNumberAr(
-                          list.where((r) =>
-                              const ['pending_review', 'pending']
-                                  .contains('${r['state'] ?? ''}')).length,
+                      if (_sum(list, const ['pending_review', 'pending']) > 0) ...[
+                        D1Row(
+                          label: 'دفعات مستنية مراجعة',
+                          value: formatNumberAr(
+                            list.where((r) =>
+                                const ['pending_review', 'pending']
+                                    .contains('${r['state'] ?? ''}')).length,
+                          ),
                         ),
-                      ),
-                      D1Row(
-                        label: 'قيمتها',
-                        value: formatEgpAr(
-                            _sum(list, const ['pending_review', 'pending'])),
-                      ),
-                      D1Row(
-                        label: 'دفعات مرفوضة',
-                        value: formatNumberAr(
-                          list.where((r) => '${r['state'] ?? ''}' == 'rejected').length,
+                        D1Row(
+                          label: 'قيمتها',
+                          value: formatEgpAr(
+                              _sum(list, const ['pending_review', 'pending'])),
+                          strong: true,
                         ),
-                      ),
+                      ],
+                      if (_sum(list, const ['rejected']) > 0)
+                        D1Row(
+                          label: 'دفعات مرفوضة',
+                          value: formatEgpAr(_sum(list, const ['rejected'])),
+                          strong: true,
+                        ),
+                      if (_sum(list, const ['pending_review', 'pending']) == 0 &&
+                          _sum(list, const ['rejected']) == 0)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 4),
+                          child: Text(
+                            'كل الدفعات اتحصّلت — مفيش حاجة مستنية.',
+                            style: StaffText.of(context)
+                                .s(12.5, FontWeight.w400, AppColors.staffQuietText),
+                          ),
+                        ),
                     ],
                   ),
                 ),
@@ -125,22 +138,24 @@ class D1ManagerPaymentsScreen extends ConsumerWidget {
               if (!wide) {
                 return ListView(
                   padding: const EdgeInsets.fromLTRB(D1.gutter, 12, D1.gutter, 12),
-                  children: [...summary, const SizedBox(height: D1.gap), ...rows],
+                  children: [stats, const SizedBox(height: D1.gap), ...summary, ...rows],
                 );
               }
               return Padding(
                 padding: const EdgeInsets.fromLTRB(D1.gutter, 12, D1.gutter, 12),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                child: Column(
                   children: [
+                    stats,
+                    const SizedBox(height: D1.gap),
                     Expanded(
-                      flex: 3,
-                      child: ListView(children: rows),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      flex: 2,
-                      child: ListView(children: summary),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(flex: 3, child: ListView(children: rows)),
+                          const SizedBox(width: 12),
+                          Expanded(flex: 2, child: ListView(children: summary)),
+                        ],
+                      ),
                     ),
                   ],
                 ),

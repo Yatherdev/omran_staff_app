@@ -71,8 +71,7 @@ String isoDateOnly(DateTime d) =>
 /// Western digits + thousands separator + ج.م
 String formatEgp(num? amount) {
   if (amount == null) return '';
-  // من غير فواصل آلاف (قاعدة أحمد) — 156000 ج.م.
-  return '${amount.round()} ج.م';
+  return '${_groupWithComma(amount.round().toString())} ج.م';
 }
 
 /// LTR isolate marks so dimension strings like 300x260x60 never reverse.
@@ -85,7 +84,17 @@ String ltrIsolate(String text) => '⁦${text}⁩';
 
 const String _arabicDecimal = '٫';
 
-/// 65400 -> «٦٥٤٠٠»; 1234.5 -> «١٢٣٤٫٥» (Arabic-Indic digits, no thousands separator).
+/// تجميع الآلاف بفاصلة عادية: 156000 → «156,000».
+String _groupWithComma(String intPart) {
+  final buf = StringBuffer();
+  for (var i = 0; i < intPart.length; i++) {
+    if (i > 0 && (intPart.length - i) % 3 == 0) buf.write(',');
+    buf.write(intPart[i]);
+  }
+  return buf.toString();
+}
+
+/// 65400 -> «٦٥,٤٠٠»; 1234.5 -> «١,٢٣٤٫٥» (Arabic-Indic digits, comma grouping).
 /// بيلزق أجزاء بفاصل بينهم، وبيتجاهل أي جزء فاضي أو null.
 /// الفايدة: ما نطبعش كلمة «null» على الشاشة لما حقل يبقى ناقص.
 String joinParts(List<Object?> parts, {String sep = ' · '}) {
@@ -115,8 +124,8 @@ String formatNumberAr(num? n, {int decimals = 0}) {
   final dot = s.indexOf('.');
   final intPart = dot < 0 ? s : s.substring(0, dot);
   final fracPart = dot < 0 ? '' : s.substring(dot + 1);
-  // قاعدة أحمد: مفيش فواصل آلاف في تطبيق الموظفين — ١٥٦٠٠٠ مش ١٥٦٬٠٠٠.
-  var out = intPart;
+  // فاصل الآلاف فاصلة عادية «,» زي ١٥٦,٠٠٠ (قرار أحمد).
+  var out = _groupWithComma(intPart);
   if (fracPart.isNotEmpty) {
     out += _arabicDecimal + toArabicDigits(fracPart);
   }

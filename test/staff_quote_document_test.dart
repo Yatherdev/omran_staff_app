@@ -23,11 +23,11 @@ void main() {
 
   testWidgets('الإجماليات بتظهر بأرقام عربية', (tester) async {
     final all = await texts(tester);
-    expect(all.any((s) => s.contains('٦٠٠٠٠')), isTrue,
+    expect(all.any((s) => s.contains('٦٠,٠٠٠')), isTrue,
         reason: 'إجمالي البنود');
-    expect(all.any((s) => s.contains('٦٤٠٠٠')), isTrue,
+    expect(all.any((s) => s.contains('٦٤,٠٠٠')), isTrue,
         reason: 'إجمالي العرض');
-    expect(all.any((s) => s.contains('٣٨٤٠٠')), isTrue, reason: 'الباقي');
+    expect(all.any((s) => s.contains('٣٨,٤٠٠')), isTrue, reason: 'الباقي');
   });
 
   testWidgets('البنود بتظهر بأسمائها', (tester) async {

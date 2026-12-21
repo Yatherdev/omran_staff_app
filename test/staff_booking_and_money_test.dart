@@ -126,9 +126,9 @@ void main() {
       }));
       await tester.pump();
 
-      expect(find.textContaining('١٠٠٠٠٠'), findsWidgets);
-      expect(find.textContaining('٤٠٠٠٠'), findsWidgets);
-      expect(find.textContaining('٦٠٠٠٠'), findsWidgets);
+      expect(find.textContaining('١٠٠,٠٠٠'), findsWidgets);
+      expect(find.textContaining('٤٠,٠٠٠'), findsWidgets);
+      expect(find.textContaining('٦٠,٠٠٠'), findsWidgets);
       expect(tester.takeException(), isNull);
     });
 
@@ -140,8 +140,8 @@ void main() {
       }));
       await tester.pump();
 
-      expect(find.textContaining('٩٠٠٠٠'), findsNothing);
-      expect(find.textContaining('٣٦٠٠٠'), findsNothing);
+      expect(find.textContaining('٩٠,٠٠٠'), findsNothing);
+      expect(find.textContaining('٣٦,٠٠٠'), findsNothing);
       expect(find.text('قيمة العقد'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });

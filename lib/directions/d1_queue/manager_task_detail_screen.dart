@@ -59,8 +59,7 @@ class D1ManagerTaskDetailScreen extends ConsumerWidget {
                     final taskCard = D1Card(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment:
-                            wide ? MainAxisAlignment.spaceBetween : MainAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.start,
                         children: [
                           Text(
                             '${t['title'] ?? 'مهمة'}',
@@ -68,14 +67,15 @@ class D1ManagerTaskDetailScreen extends ConsumerWidget {
                                 .s(16, FontWeight.w700, AppColors.heading),
                           ),
                           const SizedBox(height: 8),
-                          D1Row(label: 'النوع', value: '${t['kind'] ?? '—'}'),
-                          D1Row(label: 'الطلب', value: number.isEmpty ? '—' : number),
+                          D1Row(label: 'النوع', value: '${t['kind'] ?? '—'}', dense: true),
+                          D1Row(label: 'الطلب', value: number.isEmpty ? '—' : number, dense: true),
                           D1Row(
                             label: 'الموعد',
                             value: late ? '${_dueAr(due)} · متأخر' : _dueAr(due),
                             strong: late,
+                            dense: true,
                           ),
-                          D1Row(label: 'الحالة', value: d1StatusAr('${t['status'] ?? ''}')),
+                          D1Row(label: 'الحالة', value: d1StatusAr('${t['status'] ?? ''}'), dense: true),
                           const SizedBox(height: 8),
                           Text(
                             'خطواتها',
@@ -107,8 +107,7 @@ class D1ManagerTaskDetailScreen extends ConsumerWidget {
                     final needCard = D1Card(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment:
-                            wide ? MainAxisAlignment.spaceBetween : MainAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.start,
                         children: [
                           Text(
                             'اللي محتاج تدخّل',
@@ -119,39 +118,46 @@ class D1ManagerTaskDetailScreen extends ConsumerWidget {
                           D1Row(
                             label: 'مستني من',
                             value: d1StatusAr('${t['status'] ?? ''}'),
+                            dense: true,
                           ),
                           D1Row(
                             label: 'متبقي',
                             value: late ? 'فات الموعد' : _dueAr(due),
                             strong: late,
+                            dense: true,
                           ),
 
                           if (order != null) ...[
                             const Divider(height: 20),
                             D1Row(
                               label: 'العميل',
+                              dense: true,
                               value: order.customerName.isEmpty ? '—' : order.customerName,
                             ),
                             D1Row(
                               label: 'المرحلة',
+                              dense: true,
                               value: order.stageLabel.isEmpty ? '—' : order.stageLabel,
                             ),
                             D1Row(
                               label: 'الإجمالي',
+                              dense: true,
                               value: order.total > 0 ? formatEgpAr(order.total) : '—',
                             ),
                             D1Row(
                               label: 'المدفوع',
+                              dense: true,
                               value: order.paid > 0 ? formatEgpAr(order.paid) : '—',
                             ),
                             D1Row(
                               label: 'المتبقي',
+                              dense: true,
                               value: order.remaining > 0
                                   ? formatEgpAr(order.remaining)
                                   : 'متغطي',
                               strong: order.remaining > 0,
                             ),
-                            D1Row(label: 'آخر رسالة', value: order.lastMessage),
+                            D1Row(label: 'آخر رسالة', value: order.lastMessage, dense: true),
                           ],
                         ],
                       ),
@@ -169,46 +175,47 @@ class D1ManagerTaskDetailScreen extends ConsumerWidget {
                                 o.customerName == order.customerName &&
                                 o.id != order.id)
                             .toList();
-                    return Padding(
+                    // عمود واحد بعرض محدود: الكروت مرصوصة، مفيش فراغات جانبية.
+                    return ListView(
                       padding: const EdgeInsets.fromLTRB(D1.gutter, 12, D1.gutter, 12),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          SizedBox(
-                            height: box.maxHeight - 24,
-                            child: Row(
+                      children: [
+                        Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 820),
+                            child: Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                                Expanded(flex: 3, child: taskCard),
-                                const SizedBox(width: 12),
-                                Expanded(flex: 2, child: needCard),
+                                taskCard,
+                                const SizedBox(height: D1.gap),
+                                needCard,
+                                if (siblings.isNotEmpty) ...[
+                                  const SizedBox(height: D1.gap),
+                                  D1SectionTitle(
+                                    title: 'شغل تاني لنفس العميل',
+                                    hint: '${formatNumberAr(siblings.length)} طلب',
+                                  ),
+                                  for (final o in siblings) ...[
+                                    D1RowCard(
+                                      title: o.orderNumber,
+                                      subtitle: [
+                                        o.stageLabel,
+                                        if (o.remaining > 0)
+                                          'متبقي ${formatEgpAr(o.remaining)}',
+                                      ].where((x) => x.isNotEmpty).join(' · '),
+                                      status: d1StatusAr(o.status),
+                                      amount: o.total > 0 ? formatEgpAr(o.total) : '',
+                                      onTap: () => staffToast(
+                                          context, 'بتفتح ${o.orderNumber}',
+                                          kind: StaffToastKind.info),
+                                    ),
+                                    const SizedBox(height: 8),
+                                  ],
+                                ],
                               ],
                             ),
                           ),
-                          if (siblings.isNotEmpty) ...[
-                            const SizedBox(height: D1.gap),
-                            D1SectionTitle(
-                              title: 'شغل تاني لنفس العميل',
-                              hint: '${formatNumberAr(siblings.length)} طلب',
-                            ),
-                            for (final o in siblings) ...[
-                              D1RowCard(
-                                title: o.orderNumber,
-                                subtitle: [
-                                  o.stageLabel,
-                                  if (o.remaining > 0)
-                                    'متبقي ${formatEgpAr(o.remaining)}',
-                                ].where((x) => x.isNotEmpty).join(' · '),
-                                status: d1StatusAr(o.status),
-                                amount: o.total > 0 ? formatEgpAr(o.total) : '',
-                                onTap: () => staffToast(context, 'بتفتح ${o.orderNumber}',
-                                    kind: StaffToastKind.info),
-                              ),
-                              const SizedBox(height: 8),
-                            ],
-                          ],
-                        ],
-                      ),
+                        ),
+                      ],
                     );
                   },
                 ),

@@ -190,14 +190,14 @@ class _QueueCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 3),
           Text(
             priority.reason,
             style: t.s(12, FontWeight.w400, AppColors.staffQuietText),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 5),
           Row(
             children: [
               Icon(Icons.arrow_back, size: 14, color: AppColors.primary),

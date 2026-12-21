@@ -94,7 +94,7 @@ void main() {
         {'state': 'cancelled', 'amount_egp': 700},
       ])));
       await tester.pumpAndSettle();
-      expect(find.textContaining('٥٠٠٠'), findsWidgets);
+      expect(find.textContaining('٥,٠٠٠'), findsWidgets);
     });
 
     testWidgets('من غير عقد ولا تسليم بتقول لسه', (tester) async {
