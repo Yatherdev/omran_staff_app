@@ -121,3 +121,21 @@ D1Priority d1PriorityOf({
       );
   }
 }
+
+/// ترجمة الحالات الخام اللي بتيجي من القاعدة لعربي مفهوم.
+/// أي حالة مش معروفة بترجع زي ما هي — عشان تبان ونصلحها.
+String d1StatusAr(String raw) {
+  const map = {
+    'open': 'مفتوح',
+    'closed': 'مقفول',
+    'pending': 'مستني',
+    'approved': 'مقبول',
+    'rejected': 'مرفوض',
+    'paid': 'مدفوع',
+    'unpaid': 'غير مدفوع',
+    'new': 'جديد',
+    'done': 'خلص',
+  };
+  final key = raw.trim().toLowerCase();
+  return map[key] ?? raw;
+}

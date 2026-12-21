@@ -1,0 +1,58 @@
+// اتجاه ١ — مهام الإنتاج: اللي وصل للورشة ولسه محتاج تصرف.
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/formatters.dart';
+import '../../../core/theme/theme.dart';
+import '../../presentation/staff/production/production_repository.dart';
+import '../../presentation/staff/staff_scaffold.dart';
+import '../../presentation/staff/staff_toast.dart';
+import 'd1_states.dart';
+import 'd1_tokens.dart';
+import 'd1_widgets.dart';
+
+class D1ProductionNotificationsScreen extends ConsumerWidget {
+  const D1ProductionNotificationsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final notifs = ref.watch(productionNotificationsProvider);
+    return StaffScaffold(
+      appBar: const StaffAppBar(title: 'المهام'),
+      body: notifs.when(
+        loading: () => const D1Loading(),
+        error: (e, _) => D1Error(
+          message: staffErrorMessage(e),
+          onRetry: () => ref.invalidate(productionNotificationsProvider),
+        ),
+        data: (list) {
+          if (list.isEmpty) {
+            return const D1Empty(
+              title: 'مفيش مهام جديدة',
+              message: 'أول ما يدخل أمر للورشة هيظهر هنا.',
+            );
+          }
+          return ListView(
+            padding: const EdgeInsets.fromLTRB(D1.gutter, 12, D1.gutter, 12),
+            children: [
+              D1Stat(label: 'مستني تصرف', value: formatNumberAr(list.length)),
+              const SizedBox(height: D1.gap),
+              for (final n in list) ...[
+                D1Card(
+                  onTap: () => staffToast(context, 'اتجاه تجريبي: التفاصيل في الشاشة الأصلية',
+                      kind: StaffToastKind.info),
+                  child: Text(
+                    (n['title'] ?? n['body'] ?? 'تحديث').toString(),
+                    style: StaffText.of(context).cardBody,
+                  ),
+                ),
+                const SizedBox(height: 8),
+              ],
+            ],
+          );
+        },
+      ),
+    );
+  }
+}

@@ -262,3 +262,85 @@ class D1SectionTitle extends StatelessWidget {
     );
   }
 }
+
+/// صف إداري: رقم/اسم + عميل + حالة + مبلغ — نفس اللي في جدول الرئيسية،
+/// بس ككارت بيتقرا على التابلت والموبايل.
+class D1RowCard extends StatelessWidget {
+  const D1RowCard({
+    super.key,
+    required this.title,
+    this.subtitle = '',
+    this.status = '',
+    this.amount = '',
+    this.flag = '',
+    this.onTap,
+  });
+
+  final String title;
+  final String subtitle;
+  final String status;
+  final String amount;
+  final String flag;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = StaffText.of(context);
+    return D1Card(
+      onTap: onTap,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        title.isEmpty ? '—' : title,
+                        style: t.s(13.5, FontWeight.w700, AppColors.heading),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    if (flag.isNotEmpty) ...[
+                      const SizedBox(width: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: AppColors.errorTint,
+                          borderRadius: BorderRadius.circular(5),
+                        ),
+                        child: Text(flag, style: t.s(10.5, FontWeight.w700, AppColors.staffBadText)),
+                      ),
+                    ],
+                  ],
+                ),
+                if (subtitle.isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  Text(subtitle,
+                      style: t.s(12, FontWeight.w400, AppColors.staffQuietText),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis),
+                ],
+              ],
+            ),
+          ),
+          if (status.isNotEmpty) ...[
+            const SizedBox(width: 8),
+            Text(status, style: t.s(11.5, FontWeight.w600, AppColors.staffLabel)),
+          ],
+          if (amount.isNotEmpty) ...[
+            const SizedBox(width: 10),
+            Text(amount, style: t.s(13, FontWeight.w700, AppColors.heading)),
+          ],
+          const SizedBox(width: 4),
+          const Icon(Icons.chevron_left, size: 16, color: Color(0xFF8A7C6F)),
+        ],
+      ),
+    );
+  }
+}
