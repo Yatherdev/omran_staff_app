@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/formatters.dart';
 import '../../../core/theme/theme.dart';
@@ -10,6 +11,8 @@ import '../../presentation/staff/staff_scaffold.dart';
 import '../../presentation/staff/staff_labels.dart';
 import '../../presentation/staff/staff_toast.dart';
 import 'd1_split.dart';
+import 'employee_chat_screen.dart';
+import 'd1_order_screen.dart';
 import 'd1_states.dart';
 import 'd1_widgets.dart';
 
@@ -99,12 +102,22 @@ class D1CustomerScreen extends ConsumerWidget {
                 status: statusLabelAr(o.status),
                 customerName: o.customerName,
                 actions: [
-                  ('اتصل بالعميل', Icons.call_outlined,
-                      () => staffToast(context, 'اتجاه تجريبي', kind: StaffToastKind.info)),
+                  // اتصال حقيقي بالرقم اللي على الطلب.
+                  if (d.phone.trim().isNotEmpty)
+                    ('اتصل بالعميل', Icons.call_outlined,
+                        () => launchUrl(Uri(scheme: 'tel', path: d.phone.trim()))),
                   ('افتح المحادثة', Icons.chat_bubble_outline,
-                      () => staffToast(context, 'اتجاه تجريبي', kind: StaffToastKind.info)),
+                      () => Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => D1ChatScreen(orderId: orderId),
+                            ),
+                          )),
                   ('شوف الطلب', Icons.receipt_long_outlined,
-                      () => staffToast(context, 'اتجاه تجريبي', kind: StaffToastKind.info)),
+                      () => Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => D1OrderScreen(orderId: orderId),
+                            ),
+                          )),
                 ],
                 note: 'العميل القديم بيشوف كل طلباته في تطبيق العميل — إنت شايف اللي بيخص الشغل.',
               ),
