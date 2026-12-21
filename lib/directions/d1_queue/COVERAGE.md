@@ -82,11 +82,11 @@
 | 76 | `production_remake` | d1_production_remake_screen |
 | 77 | `production_notifications` | d1_production_notifications_screen |
 | 78 | `production_offline` | d1_production_offline_screen |
-| 79 | `resources_materials` | مش مغطاة بعد |
+| 79 | `resources_materials` | resources_materials_screen |
 | 80 | `resources_material` | مش مغطاة بعد |
 | 81 | `resources_add_material` | مش مغطاة بعد |
-| 82 | `resources_colors` | مش مغطاة بعد |
-| 83 | `resources_manufacturers` | مش مغطاة بعد |
+| 82 | `resources_colors` | resources_colors_screen |
+| 83 | `resources_manufacturers` | resources_manufacturers_screen |
 | 84 | `resources_manufacturer` | مش مغطاة بعد |
 | 85 | `resources_add_manufacturer` | مش مغطاة بعد |
 | 86 | `resources_customer_view` | مش مغطاة بعد |
@@ -94,7 +94,7 @@
 | 88 | `staff_gallery` | مش مغطاة بعد |
 | 89 | `staff_photo_viewer` | مش مغطاة بعد |
 
-**المغطى: 44 من 89** — الباقي 45.
+**المغطى: 47 من 89** — الباقي 42.
 
 ## ملاحظات صادقة
 - الرئيسية (manager_dashboard) مااتلمستش وبتفضل زي ما هي.
