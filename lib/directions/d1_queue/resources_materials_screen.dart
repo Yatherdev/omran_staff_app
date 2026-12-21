@@ -8,6 +8,7 @@ import '../../presentation/staff/resources/resources_repository.dart';
 import '../../presentation/staff/staff_scaffold.dart';
 import '../../presentation/staff/staff_toast.dart';
 import 'd1_states.dart';
+import 'resources_material_screen.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
 
@@ -44,8 +45,16 @@ class D1ResourcesMaterialsScreen extends ConsumerWidget {
                   subtitle: (r['kind'] ?? r['manufacturer_name'] ?? r['factory_name'] ?? '').toString(),
                   status: (r['thickness_mm'] ?? '').toString(),
                   amount: _price(r),
-                  onTap: () => staffToast(context, 'اتجاه تجريبي: التعديل في الشاشة الأصلية',
-                      kind: StaffToastKind.info),
+                  // صف الخامة بيفتح شاشة الخامة نفسها.
+                  onTap: () {
+                    final id = (r['id'] ?? '').toString();
+                    if (id.isEmpty) return;
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => D1ResourcesMaterialScreen(materialId: id),
+                      ),
+                    );
+                  },
                 ),
                 const SizedBox(height: 8),
               ],

@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:omran_staff/directions/d1_queue/d1_contract_screen.dart';
 import 'package:omran_staff/directions/d1_queue/manager_contract_screen.dart';
 import 'package:omran_staff/directions/d1_queue/manager_delivered_screen.dart';
+import 'package:omran_staff/directions/d1_queue/resources_material_screen.dart';
+import 'package:omran_staff/directions/d1_queue/resources_materials_screen.dart';
 import 'package:omran_staff/directions/d1_queue/resources_manufacturer_screen.dart';
 import 'package:omran_staff/directions/d1_queue/resources_manufacturers_screen.dart';
 import 'package:omran_staff/directions/d1_queue/manager_order_detail_screen.dart';
@@ -140,5 +142,18 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(D1ResourcesManufacturerScreen), findsOneWidget);
+  });
+
+  testWidgets('صف الخامة بيفتح شاشة الخامة', (tester) async {
+    await pumpStaffScreen(tester, const D1ResourcesMaterialsScreen(),
+        overrides: sampleOverrides(), size: phoneSize);
+
+    final rows = find.byType(D1RowCard);
+    expect(rows, findsWidgets);
+
+    await tester.tap(rows.first);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(D1ResourcesMaterialScreen), findsOneWidget);
   });
 }
