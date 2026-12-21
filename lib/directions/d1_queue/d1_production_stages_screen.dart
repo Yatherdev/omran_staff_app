@@ -9,6 +9,7 @@ import '../../presentation/staff/staff_scaffold.dart';
 import '../../presentation/staff/staff_toast.dart';
 import 'd1_states.dart';
 import 'd1_tokens.dart';
+import 'd1_production_record_stage_screen.dart';
 import 'd1_widgets.dart';
 
 class D1ProductionStagesScreen extends ConsumerWidget {
@@ -42,8 +43,12 @@ class D1ProductionStagesScreen extends ConsumerWidget {
               const D1SectionTitle(title: 'اختر المرحلة اللي بتسجلها'),
               for (final s in stages) ...[
                 D1Card(
-                  onTap: () => staffToast(context, 'اتجاه تجريبي: التسجيل في الشاشة الأصلية',
-                      kind: StaffToastKind.info),
+                  // ضغطة المرحلة بتفتح شاشة تسجيل المرحلة لنفس الطلب.
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => D1ProductionRecordStageScreen(orderId: orderId),
+                    ),
+                  ),
                   child: Row(
                     children: [
                       Icon(

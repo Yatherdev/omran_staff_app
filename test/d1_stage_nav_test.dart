@@ -1,0 +1,45 @@
+// اتجاه ١ — الضغط على المرحلة بيفتح شاشة تسجيل المرحلة، مش توست.
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:omran_staff/directions/d1_queue/d1_production_record_stage_screen.dart';
+import 'package:omran_staff/directions/d1_queue/d1_production_stages_screen.dart';
+import 'package:omran_staff/directions/d1_queue/d1_stages_screen.dart';
+import 'package:omran_staff/directions/d1_queue/d1_widgets.dart';
+
+import 'support/staff_harness.dart';
+
+void main() {
+  setUpAll(() async {
+    await loadStaffFonts();
+    await loadIconFont();
+  });
+
+  testWidgets('مراحل الإنتاج: ضغطة المرحلة بتفتح التسجيل', (tester) async {
+    await pumpStaffScreen(tester, const D1ProductionStagesScreen(orderId: 'r-1'),
+        overrides: sampleOverrides(), size: phoneSize);
+
+    final cards = find.byType(D1Card);
+    expect(cards, findsWidgets);
+
+    await tester.tap(cards.first);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(D1ProductionRecordStageScreen), findsOneWidget);
+  });
+
+  testWidgets('شاشة المراحل: «سجّل المرحلة» بتفتح التسجيل', (tester) async {
+    await pumpStaffScreen(tester, const D1StagesScreen(orderId: 'r-1'),
+        overrides: sampleOverrides(), size: phoneSize);
+
+    final cta = find.text('سجّل المرحلة');
+    expect(cta, findsWidgets);
+
+    // آخر واحد هو زرار الـCTA (الأول عنوان السطر فوقه).
+    await tester.tap(cta.last);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(D1ProductionRecordStageScreen), findsOneWidget);
+  });
+}

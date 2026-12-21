@@ -11,6 +11,7 @@ import 'd1_order_screen.dart';
 import 'd1_split.dart';
 import 'd1_states.dart';
 import 'd1_tokens.dart';
+import 'd1_production_record_stage_screen.dart';
 import 'd1_widgets.dart';
 
 class D1StagesScreen extends ConsumerWidget {
@@ -81,8 +82,12 @@ class D1StagesScreen extends ConsumerWidget {
                 reason: next == null ? 'مفيش مرحلة بعد كده' : 'لما تسجلها العميل بيشوف التحديث',
                 onPressed: next == null
                     ? null
-                    : () => staffToast(context, 'اتجاه تجريبي: تسجيل المرحلة في الشاشة الأصلية',
-                        kind: StaffToastKind.info),
+                    : () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) =>
+                                D1ProductionRecordStageScreen(orderId: orderId),
+                          ),
+                        ),
               ),
             ],
           );
