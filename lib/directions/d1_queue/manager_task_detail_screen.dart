@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/formatters.dart';
 import '../../../core/theme/theme.dart';
 import '../../presentation/staff/employee/employee_repository.dart';
+
 import '../../presentation/staff/manager/manager_repository.dart';
 import '../../presentation/staff/staff_scaffold.dart';
 import '../../presentation/staff/staff_toast.dart';
@@ -132,15 +133,51 @@ class D1ManagerTaskDetailScreen extends ConsumerWidget {
                   ],
                 ),
               ),
-              D1NextAction(
-                action: late ? 'كلّم المسؤول' : 'تابع المهمة',
-                reason: late
-                    ? 'فات موعدها · $number'
-                    : '${_dueAr(due)} · $number',
-                onPressed: () => staffToast(
-                  context,
-                  'بتفتح متابعة ${t['title'] ?? 'المهمة'}',
-                  kind: StaffToastKind.info,
+              Container(
+                decoration: const BoxDecoration(
+                  color: AppColors.staffCard,
+                  border: Border(top: BorderSide(color: AppColors.staffBorder)),
+                ),
+                padding: const EdgeInsets.fromLTRB(D1.gutter, 10, D1.gutter, 12),
+                child: SafeArea(
+                  top: false,
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text('الخطوة الجاية',
+                                style: StaffText.of(context)
+                                    .s(11, FontWeight.w400, AppColors.staffLabel)),
+                            const SizedBox(height: 2),
+                            Text(
+                              late ? 'كلّم المسؤول وقفلها' : 'تابعها وقفلها',
+                              style: StaffText.of(context)
+                                  .s(14, FontWeight.w700, AppColors.heading),
+                            ),
+                            Text(
+                              late ? 'فات موعدها · $number' : '${_dueAr(due)} · $number',
+                              style: StaffText.of(context)
+                                  .s(11, FontWeight.w400, AppColors.staffQuietText),
+                            ),
+                          ],
+                        ),
+                      ),
+                      SizedBox(
+                        width: 130,
+                        child: D1RunButton(
+                          label: 'اقفل المهمة',
+                          done: 'المهمة اتقفلت',
+                          run: () async {
+                            await staffCloseTask('${t['id'] ?? ''}');
+                            ref.invalidate(managerTasksProvider);
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ],

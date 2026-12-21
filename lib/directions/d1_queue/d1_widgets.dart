@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../core/formatters.dart';
 import '../../../core/theme/theme.dart';
 import '../../presentation/staff/staff_controls.dart';
+import '../../presentation/staff/staff_toast.dart';
 import 'd1_tokens.dart';
 
 /// كارت أبيض بحد رفيع — نفس شكل كارت الرئيسية.
@@ -348,5 +349,64 @@ class D1RowCard extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+/// زرار بينفّذ إجراء حقيقي: بيمنع الدوس مرتين، وبيوري إنه شغال،
+/// وبيرجّع رسالة واضحة لو الإجراء فشل.
+class D1RunButton extends StatefulWidget {
+  const D1RunButton({
+    super.key,
+    required this.label,
+    required this.run,
+    this.done = 'تم',
+    this.filled = true,
+  });
+
+  final String label;
+  final Future<void> Function() run;
+  final String done;
+  final bool filled;
+
+  @override
+  State<D1RunButton> createState() => _D1RunButtonState();
+}
+
+class _D1RunButtonState extends State<D1RunButton> {
+  bool _busy = false;
+
+  Future<void> _press() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      await widget.run();
+      if (mounted) staffToast(context, widget.done, kind: StaffToastKind.ok);
+    } catch (e) {
+      if (mounted) {
+        staffToast(context, staffErrorMessage(e), kind: StaffToastKind.error);
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final child = _busy
+        ? const SizedBox(
+            width: 16,
+            height: 16,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          )
+        : Text(widget.label);
+    return widget.filled
+        ? FilledButton(
+            onPressed: _busy ? null : _press,
+            child: child,
+          )
+        : OutlinedButton(
+            onPressed: _busy ? null : _press,
+            child: child,
+          );
   }
 }

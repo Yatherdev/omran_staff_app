@@ -33,15 +33,37 @@ class D1ManagerConversationsScreen extends ConsumerWidget {
           return ListView(
             padding: const EdgeInsets.fromLTRB(D1.gutter, 12, D1.gutter, 12),
             children: [
-              D1Stat(label: 'العدد', value: formatNumberAr(rows.length)),
+              D1Card(
+                child: Row(
+                  children: [
+                    D1Stat(label: 'محادثات', value: formatNumberAr(rows.length)),
+                    const SizedBox(width: 12),
+                    D1Stat(
+                      label: 'فيها رسايل جديدة',
+                      value: formatNumberAr(
+                        rows.where((r) => ((r['unread'] as num?) ?? 0) > 0).length,
+                      ),
+                      tone: D1StatTone.bad,
+                    ),
+                  ],
+                ),
+              ),
               const SizedBox(height: D1.gap),
               for (final r in rows.take(40)) ...[
                 D1RowCard(
-                  title: (r['order_number'] ?? r['title'] ?? r['name'] ?? r['key'] ?? r['full_name'] ?? r['id'] ?? '—').toString(),
-                  subtitle: (r['customer_name'] ?? r['body'] ?? r['note'] ?? '').toString(),
-                  status: d1StatusAr((r['status'] ?? r['state'] ?? r['role'] ?? '').toString()),
-                  amount: _money(r),
-                  onTap: () => staffToast(context, 'اتجاه تجريبي', kind: StaffToastKind.info),
+                  title: '${r['customer_name'] ?? r['full_name'] ?? '—'}',
+                  subtitle: [
+                    if ('${r['last_message'] ?? r['body'] ?? ''}'.isNotEmpty)
+                      '${r['last_message'] ?? r['body']}',
+                    if ('${r['order_number'] ?? ''}'.isNotEmpty) '${r['order_number']}',
+                    formatTimeAr('${r['last_message_at'] ?? ''}'),
+                  ].where((x) => x.isNotEmpty).join(' · '),
+                  status: ((r['unread'] as num?) ?? 0) > 0
+                      ? '${formatNumberAr((r['unread'] as num).toInt())} جديد'
+                      : 'مقروء',
+                  amount: '',
+                  onTap: () => staffToast(context, 'بتفتح محادثة ${r['customer_name'] ?? ''}',
+                      kind: StaffToastKind.info),
                 ),
                 const SizedBox(height: 8),
               ],

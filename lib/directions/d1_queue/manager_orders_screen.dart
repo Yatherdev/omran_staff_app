@@ -35,16 +35,39 @@ class D1ManagerOrdersScreen extends ConsumerWidget {
           return ListView(
             padding: const EdgeInsets.fromLTRB(D1.gutter, 12, D1.gutter, 12),
             children: [
-              D1Stat(label: 'العدد', value: formatNumberAr(list.length)),
+              D1Card(
+                child: Row(
+                  children: [
+                    D1Stat(label: 'طلبات', value: formatNumberAr(list.length)),
+                    const SizedBox(width: 12),
+                    D1Stat(
+                      label: 'متأخر',
+                      value: formatNumberAr(list.where((o) => o.isLate).length),
+                      tone: D1StatTone.bad,
+                    ),
+                    const SizedBox(width: 12),
+                    D1Stat(
+                      label: 'عليها فلوس',
+                      value: formatNumberAr(list.where((o) => o.remaining > 0).length),
+                    ),
+                  ],
+                ),
+              ),
               const SizedBox(height: D1.gap),
               for (final row in list.take(30)) ...[
                 D1RowCard(
                   title: row.orderNumber,
-                  subtitle: row.customerName,
-                  status: row.stageLabel,
+                  subtitle: [
+                    row.customerName,
+                    if (row.categoryName.isNotEmpty) row.categoryName,
+                    row.stageLabel,
+                    if (row.remaining > 0) 'متبقي ${formatEgpAr(row.remaining)}',
+                    if (row.isLate && row.daysLate > 0) 'فات ${formatNumberAr(row.daysLate)} يوم',
+                  ].where((x) => x.isNotEmpty).join(' · '),
+                  status: d1StatusAr(row.status),
                   amount: row.total > 0 ? formatEgpAr(row.total) : '',
                   flag: row.isLate ? 'متأخر' : '',
-                  onTap: () => staffToast(context, 'اتجاه تجريبي: التفاصيل في الشاشة الأصلية',
+                  onTap: () => staffToast(context, 'بتفتح ${row.orderNumber}',
                       kind: StaffToastKind.info),
                 ),
                 const SizedBox(height: 8),

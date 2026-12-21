@@ -33,16 +33,35 @@ class D1ManagerBookingsScreen extends ConsumerWidget {
           return ListView(
             padding: const EdgeInsets.fromLTRB(D1.gutter, 12, D1.gutter, 12),
             children: [
-              D1Stat(label: 'العدد', value: formatNumberAr(list.length)),
+              D1Card(
+                child: Row(
+                  children: [
+                    D1Stat(label: 'مواعيد', value: formatNumberAr(list.length)),
+                    const SizedBox(width: 12),
+                    D1Stat(
+                      label: 'مستني تأكيد',
+                      value: formatNumberAr(
+                        list.where((r) => '${r['status'] ?? ''}' == 'pending').length,
+                      ),
+                      tone: D1StatTone.bad,
+                    ),
+                  ],
+                ),
+              ),
               const SizedBox(height: D1.gap),
               for (final row in list.take(30)) ...[
                 D1RowCard(
-                  title: (row['order_number'] ?? row['title'] ?? row['name'] ?? row['staff_name'] ?? row['label'] ?? row['id'] ?? '—').toString(),
-                  subtitle: (row['customer_name'] ?? row['employee_name'] ?? row['kind'] ?? row['note'] ?? '').toString(),
-                  status: d1StatusAr((row['status'] ?? row['role'] ?? row['stage_name'] ?? '').toString()),
-                  amount: _money(row),
-                  flag: row['is_late'] == true ? 'متأخر' : '',
-                  onTap: () => staffToast(context, 'اتجاه تجريبي: التفاصيل في الشاشة الأصلية',
+                  title: '${row['customer_name'] ?? row['order_number'] ?? '—'}',
+                  subtitle: [
+                    d1BookingKindAr('${row['kind'] ?? ''}'),
+                    formatDateAr('${row['scheduled_at'] ?? ''}'),
+                    formatTimeAr('${row['scheduled_at'] ?? ''}'),
+                    if ('${row['address'] ?? ''}'.isNotEmpty) '${row['address']}',
+                  ].where((x) => x.isNotEmpty).join(' · '),
+                  status: d1StatusAr('${row['status'] ?? ''}'),
+                  amount: '',
+                  flag: '${row['status'] ?? ''}' == 'pending' ? 'مستني تأكيد' : '',
+                  onTap: () => staffToast(context, 'بتفتح حجز ${row['customer_name'] ?? ''}',
                       kind: StaffToastKind.info),
                 ),
                 const SizedBox(height: 8),

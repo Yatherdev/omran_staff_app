@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/formatters.dart';
 import '../../presentation/staff/manager/manager_more_repository.dart';
+import '../../presentation/staff/staff_labels.dart';
 import '../../presentation/staff/staff_scaffold.dart';
 import '../../presentation/staff/staff_toast.dart';
 import 'd1_states.dart';
@@ -33,16 +34,33 @@ class D1ManagerTeamScreen extends ConsumerWidget {
           return ListView(
             padding: const EdgeInsets.fromLTRB(D1.gutter, 12, D1.gutter, 12),
             children: [
-              D1Stat(label: 'العدد', value: formatNumberAr(list.length)),
+              D1Card(
+                child: Row(
+                  children: [
+                    D1Stat(label: 'فريق', value: formatNumberAr(list.length)),
+                    const SizedBox(width: 12),
+                    D1Stat(
+                      label: 'شغّالين',
+                      value: formatNumberAr(
+                        list.where((r) => r['is_active'] != false).length,
+                      ),
+                      tone: D1StatTone.good,
+                    ),
+                  ],
+                ),
+              ),
               const SizedBox(height: D1.gap),
               for (final row in list.take(30)) ...[
                 D1RowCard(
-                  title: (row['order_number'] ?? row['title'] ?? row['name'] ?? row['staff_name'] ?? row['label'] ?? row['id'] ?? '—').toString(),
-                  subtitle: (row['customer_name'] ?? row['employee_name'] ?? row['kind'] ?? row['note'] ?? '').toString(),
-                  status: d1StatusAr((row['status'] ?? row['role'] ?? row['stage_name'] ?? '').toString()),
-                  amount: _money(row),
-                  flag: row['is_late'] == true ? 'متأخر' : '',
-                  onTap: () => staffToast(context, 'اتجاه تجريبي: التفاصيل في الشاشة الأصلية',
+                  title: '${row['name'] ?? row['full_name'] ?? '—'}',
+                  subtitle: [
+                    if ('${row['username'] ?? ''}'.isNotEmpty) '${row['username']}',
+                    if ('${row['employee_code'] ?? ''}'.isNotEmpty) 'كود ${row['employee_code']}',
+                    _rolesAr(row['roles']),
+                  ].where((x) => x.isNotEmpty).join(' · '),
+                  status: row['is_active'] == false ? 'موقوف' : 'شغّال',
+                  amount: '',
+                  onTap: () => staffToast(context, 'بتفتح ملف ${row['name'] ?? 'الموظف'}',
                       kind: StaffToastKind.info),
                 ),
                 const SizedBox(height: 8),
@@ -73,6 +91,12 @@ class D1ManagerTeamScreen extends ConsumerWidget {
       }
     }
     return const [];
+  }
+
+  /// الأدوار بتيجي list — بنعرضها بالعربي.
+  static String _rolesAr(dynamic roles) {
+    if (roles is! List || roles.isEmpty) return '';
+    return roles.map((r) => staffRoleAr('$r')).join(' + ');
   }
 
   static String _money(Map<String, dynamic> row) {

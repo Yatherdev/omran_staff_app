@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/formatters.dart';
 import '../../presentation/staff/manager/manager_followup_repository.dart';
+import '../../presentation/staff/manager/manager_repository.dart';
 import '../../presentation/staff/staff_scaffold.dart';
 import '../../presentation/staff/staff_toast.dart';
 import 'd1_states.dart';
@@ -39,13 +40,41 @@ class D1ManagerDeliveryReviewScreen extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(D1.gutter, 12, D1.gutter, 12),
             children: [
               for (final r in rows.take(30)) ...[
-                D1RowCard(
-                  title: (r['order_number'] ?? r['title'] ?? r['name'] ?? r['key'] ?? r['id'] ?? '—').toString(),
-                  subtitle: (r['customer_name'] ?? r['note'] ?? '').toString(),
-                  status: d1StatusAr((r['status'] ?? r['state'] ?? '').toString()),
-                  amount: _money(r),
-                  onTap: () => staffToast(context, 'اتجاه تجريبي: التفاصيل في الشاشة الأصلية',
-                      kind: StaffToastKind.info),
+                D1Card(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      D1Row(label: 'الطلب', value: '${r['order_number'] ?? '—'}', strong: true),
+                      D1Row(label: 'العميل', value: '${r['customer_name'] ?? '—'}'),
+                      D1Row(
+                        label: 'الرصيد المتبقي',
+                        value: formatEgpAr(((r['balance_egp'] as num?) ?? 0).toDouble()),
+                        strong: true,
+                      ),
+                      D1Row(
+                        label: 'التسليم',
+                        value: formatDateArOr('${r['delivered_at'] ?? ''}'),
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: D1RunButton(
+                              label: 'سجّل الملاحظة',
+                              done: 'الملاحظة اتسجلت',
+                              run: () async {
+                                await staffReviewUnpaidDelivery(
+                                  deliveryId: '${r['id'] ?? ''}',
+                                  notes: 'الرصيد لسه ناقص عند التسليم',
+                                );
+                                ref.invalidate(managerDeliveriesProvider);
+                              },
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 8),
               ],

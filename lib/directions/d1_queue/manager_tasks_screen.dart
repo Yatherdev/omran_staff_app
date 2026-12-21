@@ -35,16 +35,32 @@ class D1ManagerTasksScreen extends ConsumerWidget {
           return ListView(
             padding: const EdgeInsets.fromLTRB(D1.gutter, 12, D1.gutter, 12),
             children: [
-              D1Stat(label: 'العدد', value: formatNumberAr(list.length)),
+              D1Card(
+                child: Row(
+                  children: [
+                    D1Stat(label: 'مهام', value: formatNumberAr(list.length)),
+                    const SizedBox(width: 12),
+                    D1Stat(
+                      label: 'فات موعدها',
+                      value: formatNumberAr(_lateCount(list)),
+                      tone: D1StatTone.bad,
+                    ),
+                  ],
+                ),
+              ),
               const SizedBox(height: D1.gap),
               for (final row in list.take(30)) ...[
                 D1RowCard(
-                  title: (row['order_number'] ?? row['title'] ?? row['name'] ?? row['staff_name'] ?? row['label'] ?? row['id'] ?? '—').toString(),
-                  subtitle: (row['customer_name'] ?? row['employee_name'] ?? row['kind'] ?? row['note'] ?? '').toString(),
-                  status: d1StatusAr((row['status'] ?? row['role'] ?? row['stage_name'] ?? '').toString()),
-                  amount: _money(row),
-                  flag: row['is_late'] == true ? 'متأخر' : '',
-                  onTap: () => staffToast(context, 'اتجاه تجريبي: التفاصيل في الشاشة الأصلية',
+                  title: '${row['title'] ?? row['kind'] ?? 'مهمة'}',
+                  subtitle: [
+                    if ('${row['order_number'] ?? ''}'.isNotEmpty) '${row['order_number']}',
+                    if ('${row['kind'] ?? ''}'.isNotEmpty) '${row['kind']}',
+                    _dueAr('${row['due_at'] ?? ''}'),
+                  ].where((x) => x.isNotEmpty).join(' · '),
+                  status: d1StatusAr('${row['status'] ?? ''}'),
+                  amount: '',
+                  flag: _isLate('${row['due_at'] ?? ''}') ? 'فات موعدها' : '',
+                  onTap: () => staffToast(context, 'بتفتح ${row['title'] ?? 'المهمة'}',
                       kind: StaffToastKind.info),
                 ),
                 const SizedBox(height: 8),
@@ -54,6 +70,23 @@ class D1ManagerTasksScreen extends ConsumerWidget {
         },
       ),
     );
+  }
+
+  static bool _isLate(String iso) {
+    final d = DateTime.tryParse(iso);
+    return d != null && d.isBefore(DateTime.now());
+  }
+
+  static int _lateCount(List<Map<String, dynamic>> rows) =>
+      rows.where((r) => _isLate('${r['due_at'] ?? ''}')).length;
+
+  static String _dueAr(String iso) {
+    final d = DateTime.tryParse(iso);
+    if (d == null) return 'من غير موعد';
+    final diff = d.difference(DateTime.now()).inDays;
+    if (diff < 0) return 'فات موعدها ${formatNumberAr(-diff)} يوم';
+    if (diff == 0) return 'النهاردة';
+    return 'باقي ${formatNumberAr(diff)} يوم';
   }
 
   static String _money(Map<String, dynamic> row) {

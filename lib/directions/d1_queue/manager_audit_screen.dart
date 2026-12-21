@@ -33,16 +33,18 @@ class D1ManagerAuditScreen extends ConsumerWidget {
           return ListView(
             padding: const EdgeInsets.fromLTRB(D1.gutter, 12, D1.gutter, 12),
             children: [
-              D1Stat(label: 'العدد', value: formatNumberAr(list.length)),
-              const SizedBox(height: D1.gap),
               for (final row in list.take(30)) ...[
                 D1RowCard(
-                  title: (row['order_number'] ?? row['title'] ?? row['name'] ?? row['staff_name'] ?? row['label'] ?? row['id'] ?? '—').toString(),
-                  subtitle: (row['customer_name'] ?? row['employee_name'] ?? row['kind'] ?? row['note'] ?? '').toString(),
-                  status: d1StatusAr((row['status'] ?? row['role'] ?? row['stage_name'] ?? '').toString()),
-                  amount: _money(row),
-                  flag: row['is_late'] == true ? 'متأخر' : '',
-                  onTap: () => staffToast(context, 'اتجاه تجريبي: التفاصيل في الشاشة الأصلية',
+                  title: '${row['actor_name'] ?? row['action'] ?? '—'}',
+                  subtitle: [
+                    _actionAr('${row['action'] ?? ''}'),
+                    _tableAr('${row['table_name'] ?? row['entity'] ?? ''}'),
+                    formatDateAr('${row['created_at'] ?? ''}'),
+                    formatTimeAr('${row['created_at'] ?? ''}'),
+                  ].where((x) => x.isNotEmpty).join(' · '),
+                  status: '',
+                  amount: '',
+                  onTap: () => staffToast(context, 'بتفتح الحركة',
                       kind: StaffToastKind.info),
                 ),
                 const SizedBox(height: 8),
@@ -74,6 +76,39 @@ class D1ManagerAuditScreen extends ConsumerWidget {
     }
     return const [];
   }
+
+  /// أسماء الحركات بتيجي إنجليزي من القاعدة — بتترجم للعرض.
+  static String _actionAr(String action) {
+    const map = {
+      'staff_record_delivery': 'تسجيل تسليم',
+      'staff_record_stage': 'تسجيل مرحلة',
+      'staff_approve_proof': 'تأكيد إثبات دفع',
+      'staff_reject_proof': 'رفض إثبات دفع',
+      'staff_create_quote': 'إنشاء عرض سعر',
+      'staff_send_quote': 'إرسال عرض سعر',
+      'staff_confirm_booking': 'تأكيد حجز',
+      'staff_create_staff': 'إضافة موظف',
+      'staff_update_settings': 'تعديل إعدادات',
+      'staff_refund': 'استرداد',
+      'staff_request_verification': 'طلب توثيق',
+    };
+    return map[action] ?? (action.isEmpty ? '' : action);
+  }
+
+  /// اسم الجدول بالإنجليزي — بنترجمه لأن الموظف مش عارف أسماء الجداول.
+  static String _tableAr(String table) => switch (table) {
+        'requests' => 'طلبات',
+        'quote_versions' || 'quotes' => 'عروض أسعار',
+        'payments' => 'دفعات',
+        'payment_proofs' => 'إثباتات دفع',
+        'delivery_records' => 'تسليمات',
+        'bookings' => 'حجوزات',
+        'staff_members' => 'فريق',
+        'material_colors' => 'خامات',
+        'manufacturers' => 'مصانع',
+        'app_settings' => 'إعدادات',
+        _ => table,
+      };
 
   static String _money(Map<String, dynamic> row) {
     final pay = row['payment'];

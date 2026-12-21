@@ -111,15 +111,24 @@ class _D1ResourcesAddMaterialScreenState
           padding: const EdgeInsets.fromLTRB(D1.gutter, 8, D1.gutter, 12),
           child: SizedBox(
             width: double.infinity,
-            child: FilledButton(
-              onPressed: _name.text.trim().isEmpty
-                  ? null
-                  : () => staffToast(
-                        context,
-                        'الخامة اتحفظت',
-                        kind: StaffToastKind.ok,
-                      ),
-              child: const Text('احفظ الخامة'),
+            child: D1RunButton(
+              label: 'احفظ الخامة',
+              done: 'الخامة اتحفظت',
+              run: () async {
+                if (_name.text.trim().isEmpty) {
+                  throw 'اكتب اسم الخامة الأول';
+                }
+                await saveMaterialColor(
+                  data: {
+                    'name_ar': _name.text.trim(),
+                    if (_code.text.trim().isNotEmpty) 'code': _code.text.trim(),
+                    if (_priceValue > 0) 'board_price': _priceValue,
+                    if (_priceValue > 0) 'price_unit': 'لوح',
+                    'is_active': true,
+                  },
+                );
+                ref.invalidate(resourcesCatalogProvider);
+              },
             ),
           ),
         ),

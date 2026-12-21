@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/theme.dart';
+import '../../presentation/staff/resources/resources_repository.dart';
 import '../../presentation/staff/staff_scaffold.dart';
 import '../../presentation/staff/staff_toast.dart';
 import 'd1_tokens.dart';
@@ -66,13 +67,22 @@ class _D1ResourcesAddManufacturerScreenState
           padding: const EdgeInsets.fromLTRB(D1.gutter, 8, D1.gutter, 12),
           child: SizedBox(
             width: double.infinity,
-            child: FilledButton(
-              onPressed: () => staffToast(
-                context,
-                'المصنع اتحفظ',
-                kind: StaffToastKind.ok,
-              ),
-              child: const Text('احفظ المصنع'),
+            child: D1RunButton(
+              label: 'احفظ المصنع',
+              done: 'المصنع اتحفظ',
+              run: () async {
+                if (_name.text.trim().isEmpty) {
+                  throw 'اكتب اسم المصنع الأول';
+                }
+                await createManufacturer(
+                  name: _name.text.trim(),
+                  kind: _kind.text.trim().isEmpty ? 'MDF' : _kind.text.trim(),
+                  priceTier: 2,
+                  catalogYear: int.tryParse(_year.text.trim()) ??
+                      DateTime.now().year,
+                );
+                ref.invalidate(resourcesCatalogProvider);
+              },
             ),
           ),
         ),

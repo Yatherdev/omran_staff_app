@@ -40,11 +40,15 @@ class D1ManagerReviewScreen extends ConsumerWidget {
             children: [
               for (final r in rows.take(30)) ...[
                 D1RowCard(
-                  title: (r['order_number'] ?? r['title'] ?? r['name'] ?? r['key'] ?? r['id'] ?? '—').toString(),
-                  subtitle: (r['customer_name'] ?? r['note'] ?? '').toString(),
-                  status: d1StatusAr((r['status'] ?? r['state'] ?? '').toString()),
+                  title: '${r['order_number'] ?? '—'}',
+                  subtitle: [
+                    '${r['customer_name'] ?? ''}',
+                    _marginAr(r),
+                    _stateAr('${r['status'] ?? r['state'] ?? ''}'),
+                  ].where((x) => x.isNotEmpty).join(' · '),
+                  status: d1StatusAr('${r['status'] ?? r['state'] ?? ''}'),
                   amount: _money(r),
-                  onTap: () => staffToast(context, 'اتجاه تجريبي: التفاصيل في الشاشة الأصلية',
+                  onTap: () => staffToast(context, 'بتفتح عرض ${r['order_number'] ?? ''}',
                       kind: StaffToastKind.info),
                 ),
                 const SizedBox(height: 8),
@@ -68,6 +72,26 @@ class D1ManagerReviewScreen extends ConsumerWidget {
     }
     return const [];
   }
+
+  /// هامش العرض — المدير بيراجع الربح قبل ما يبعت.
+  static String _marginAr(Map<String, dynamic> r) {
+    final m = (r['margin_egp'] as num?)?.toDouble();
+    final p = (r['margin_percent'] as num?)?.toDouble();
+    if (m == null && p == null) return '';
+    if (m != null && p != null) {
+      return 'هامش ${formatEgpAr(m)} (${formatPercentAr(p)})';
+    }
+    return m != null ? 'هامش ${formatEgpAr(m)}' : 'هامش ${formatPercentAr(p)}';
+  }
+
+  /// «مستني قرارك» / «اتبعت للعميل» — بيفرق في اللي بتراجعه.
+  static String _stateAr(String state) => switch (state) {
+        'draft' => 'مسودة عند الموظف',
+        'sent' => 'اتبعت للعميل',
+        'accepted' => 'العميل وافق',
+        'rejected' => 'العميل رفض',
+        _ => '',
+      };
 
   static String _money(Map<String, dynamic> row) {
     final v = row['total'] ?? row['total_egp'] ?? row['amount_egp'] ?? row['margin_egp'] ?? row['revenue'];

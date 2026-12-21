@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/formatters.dart';
 import '../../../core/theme/theme.dart';
+import '../../presentation/staff/employee/employee_repository.dart';
 import '../../presentation/staff/manager/manager_repository.dart';
 import '../../presentation/staff/staff_scaffold.dart';
 import '../../presentation/staff/staff_toast.dart';
@@ -90,13 +91,47 @@ class D1ManagerProofScreen extends ConsumerWidget {
                   ],
                 ),
               ),
-              D1NextAction(
-                action: 'أكّد الإثبات',
-                reason: amount > 0 ? formatEgpAr(amount) : 'مفيش مبلغ',
-                onPressed: () => staffToast(
-                  context,
-                  'الإثبات اتأكد',
-                  kind: StaffToastKind.ok,
+              Container(
+                decoration: const BoxDecoration(
+                  color: AppColors.staffCard,
+                  border: Border(top: BorderSide(color: AppColors.staffBorder)),
+                ),
+                padding: const EdgeInsets.fromLTRB(D1.gutter, 10, D1.gutter, 12),
+                child: SafeArea(
+                  top: false,
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: D1RunButton(
+                          label: 'ارفض',
+                          filled: false,
+                          done: 'الإثبات اترفض',
+                          run: () async {
+                            await staffReviewPaymentProof(
+                              proofId: '${p['id'] ?? ''}',
+                              approve: false,
+                              reason: 'الإثبات مش واضح',
+                            );
+                            ref.invalidate(managerProofsProvider);
+                          },
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: D1RunButton(
+                          label: 'أكّد الإثبات',
+                          done: 'الإثبات اتأكد',
+                          run: () async {
+                            await staffReviewPaymentProof(
+                              proofId: '${p['id'] ?? ''}',
+                              approve: true,
+                            );
+                            ref.invalidate(managerProofsProvider);
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ],

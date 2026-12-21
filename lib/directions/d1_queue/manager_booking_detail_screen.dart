@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/formatters.dart';
 import '../../../core/theme/theme.dart';
 import '../../presentation/staff/manager/manager_followup_repository.dart';
+import '../../presentation/staff/manager/manager_repository.dart';
 import '../../presentation/staff/staff_scaffold.dart';
 import '../../presentation/staff/staff_toast.dart';
 import 'd1_states.dart';
@@ -81,15 +82,46 @@ class D1ManagerBookingDetailScreen extends ConsumerWidget {
                   ],
                 ),
               ),
-              D1NextAction(
-                action: 'أكّد الحجز',
-                reason: at == null
-                    ? d1BookingKindAr('${b['kind'] ?? ''}')
-                    : '${d1BookingKindAr('${b['kind'] ?? ''}')} · ${formatDateAr(at.toIso8601String())}',
-                onPressed: () => staffToast(
-                  context,
-                  'الحجز اتأكد',
-                  kind: StaffToastKind.ok,
+              Container(
+                decoration: const BoxDecoration(
+                  color: AppColors.staffCard,
+                  border: Border(top: BorderSide(color: AppColors.staffBorder)),
+                ),
+                padding: const EdgeInsets.fromLTRB(D1.gutter, 10, D1.gutter, 12),
+                child: SafeArea(
+                  top: false,
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: D1RunButton(
+                          label: 'ألغي الحجز',
+                          filled: false,
+                          done: 'الحجز اتلغى',
+                          run: () async {
+                            await staffConfirmBooking(
+                              bookingId: '${b['id'] ?? ''}',
+                              confirm: false,
+                            );
+                            ref.invalidate(managerBookingsProvider);
+                          },
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: D1RunButton(
+                          label: 'أكّد الحجز',
+                          done: 'الحجز اتأكد',
+                          run: () async {
+                            await staffConfirmBooking(
+                              bookingId: '${b['id'] ?? ''}',
+                              confirm: true,
+                            );
+                            ref.invalidate(managerBookingsProvider);
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ],
