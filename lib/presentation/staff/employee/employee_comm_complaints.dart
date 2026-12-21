@@ -167,6 +167,11 @@ class EmployeeCustomerScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final detail = ref.watch(employeeOrderDetailProvider(orderId));
     final o = detail.valueOrNull?.order;
+    final customerId = detail.valueOrNull?.customerId ?? '';
+    final priorCount = customerId.isEmpty
+        ? null
+        : ref.watch(customerPriorOrdersProvider(
+            (customerId: customerId, orderId: orderId)));
     return StaffAsyncScaffold<EmployeeOrderDetail>(
       value: detail,
       title: 'العميل',
@@ -180,8 +185,8 @@ class EmployeeCustomerScreen extends ConsumerWidget {
               StaffKeyValue(label: 'الاسم', value: d.order.customerName),
               StaffKeyValue(label: 'الموبايل', value: d.phone),
               StaffKeyValue(label: 'المدينة', value: d.order.areaText),
-              const StaffKeyValue(
-                  label: 'طلبات سابقة', value: '—'),
+              StaffKeyValue(
+                  label: 'طلبات سابقة', value: _priorOrdersText(priorCount)),
             ],
           ),
           const SizedBox(height: 16),
@@ -196,4 +201,18 @@ class EmployeeCustomerScreen extends ConsumerWidget {
     );
   }
 
+}
+/// «٣ طلبات» / «طلب واحد» / «مفيش» / «—» لو لسه بنقرا أو القراءة فشلت.
+String _priorOrdersText(AsyncValue<int>? count) {
+  if (count == null) return '—';
+  return count.when(
+    data: (n) => switch (n) {
+      0 => 'مفيش',
+      1 => 'طلب واحد',
+      2 => 'طلبين',
+      _ => '${formatNumberAr(n)} طلبات',
+    },
+    loading: () => '…',
+    error: (_, __) => '—',
+  );
 }

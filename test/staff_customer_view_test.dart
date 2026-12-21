@@ -3,7 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:omran_staff/core/theme/theme.dart';
 import 'package:omran_staff/presentation/staff/manager/manager_repository.dart';
+import 'package:omran_staff/presentation/staff/employee/employee_repository.dart';
 import 'package:omran_staff/presentation/staff/staff_customer_order_view.dart';
+
+import 'support/screen_catalog.dart';
+import 'support/staff_harness.dart';
 
 Map<String, dynamic> _order({
   String status = 'quoted',
@@ -122,5 +126,26 @@ void main() {
       expect(find.text('★ 5'), findsOneWidget);
       expect(find.textContaining('T09:00:00'), findsNothing);
     });
+  });
+
+  testWidgets('طلبات سابقة بتظهر بالعدد', (tester) async {
+    await pumpStaffScreen(tester, staffScreenCatalog()['employee_customer']!,
+        overrides: [
+          ...sampleOverrides(),
+          customerPriorOrdersProvider.overrideWith((ref, key) async => 3),
+        ],
+        size: tabletSize);
+    expect(find.text('٣ طلبات'), findsOneWidget);
+    expect(find.text('—'), findsNothing);
+  });
+
+  testWidgets('عميل أول مرة: مفيش', (tester) async {
+    await pumpStaffScreen(tester, staffScreenCatalog()['employee_customer']!,
+        overrides: [
+          ...sampleOverrides(),
+          customerPriorOrdersProvider.overrideWith((ref, key) async => 0),
+        ],
+        size: tabletSize);
+    expect(find.text('مفيش'), findsOneWidget);
   });
 }

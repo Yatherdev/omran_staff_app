@@ -317,6 +317,7 @@ class OrderMaterial {
 class EmployeeOrderDetail {
   const EmployeeOrderDetail({
     required this.order,
+    this.customerId = '',
     required this.phone,
     required this.widthCm,
     required this.depthCm,
@@ -337,6 +338,9 @@ class EmployeeOrderDetail {
   });
 
   final EmployeeOrder order;
+
+  /// profiles.id بتاع العميل — بنستخدمه في «طلبات سابقة».
+  final String customerId;
   final String phone;
   final double? widthCm;
   final double? depthCm;
@@ -356,6 +360,20 @@ class EmployeeOrderDetail {
   int get photoCount => photos.length;
   final List<(String, String)> stageSteps; // (label, state)
 }
+
+/// عدد الطلبات السابقة لنفس العميل (غير الطلب اللي فاتحه دلوقتي).
+/// لو القاعدة رفضت أو الشبكة وقعت، الشاشة بتعرض «—» ومش بتكسر.
+final customerPriorOrdersProvider = FutureProvider.autoDispose
+    .family<int, ({String customerId, String orderId})>((ref, key) async {
+  final client = Supabase.instance.client;
+  final rows = await client
+      .from('requests')
+      .select('id')
+      .eq('customer_id', key.customerId)
+      .neq('id', key.orderId)
+      .timeout(const Duration(seconds: 15));
+  return (rows as List).length;
+});
 
 final employeeOrderDetailProvider =
     FutureProvider.family<EmployeeOrderDetail, String>((ref, id) async {
@@ -483,6 +501,7 @@ final employeeOrderDetailProvider =
   final profile = req['profiles'] as Map<String, dynamic>?;
   return EmployeeOrderDetail(
     order: order,
+    customerId: req['customer_id'] as String? ?? '',
     phone: profile?['phone'] as String? ?? '',
     widthCm: (req['width_cm'] as num?)?.toDouble(),
     depthCm: (req['depth_cm'] as num?)?.toDouble(),

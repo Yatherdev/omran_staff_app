@@ -656,6 +656,7 @@ EmployeeOrderDetail sampleOrderDetail({bool empty = false}) {
   if (empty) {
     return EmployeeOrderDetail(
       order: order,
+      customerId: 'c-1',
       phone: '',
       widthCm: null,
       depthCm: null,
@@ -669,6 +670,7 @@ EmployeeOrderDetail sampleOrderDetail({bool empty = false}) {
   }
   return EmployeeOrderDetail(
     order: order,
+    customerId: 'c-1',
     phone: '01000000001',
     widthCm: 240,
     depthCm: 60,
@@ -1015,6 +1017,7 @@ List<Override> sampleOverrides({StaffSession? session, bool empty = false}) => [
               'payment_support_whatsapp': '01000000000',
             }),
       employeeOrdersProvider.overrideWith((ref) async => empty ? const [] : sampleOrders()),
+      customerPriorOrdersProvider.overrideWith((ref, key) async => 2),
       employeeOrderDetailProvider.overrideWith(
           (ref, id) async => sampleOrderDetail(empty: empty)),
       employeeOrderUnitsProvider.overrideWith(

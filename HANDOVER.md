@@ -179,7 +179,7 @@ Writes that still go straight to a table instead of an RPC: `order_stages`, `mat
 
 ## 5. The open items
 
-13 of the 54 findings are still open (2 of them only partly: 17, 52). Each line below says what it is,
+12 of the 54 findings are still open (2 of them only partly: 17, 52). Each line below says what it is,
 what it costs and who decides. Numbers are the finding numbers from the full audit
 (`omran-staff-audit-2026-12-19.md`).
 
@@ -188,7 +188,6 @@ what it costs and who decides. Numbers are the finding numbers from the full aud
 | 2 | `tool/check_architecture.sh` fails: 109 `Supabase.instance`, 222 table queries, 33 RPCs, 23 raw colours inside `lib/presentation` | The written standard cannot be enforced, so the next review repeats this one | Repo owner — either declare the repository folders an exception or move them to `lib/data/` |
 | 4 | 23 raw `Color(0x…)` outside the token set | Visual drift when the palette changes | Repo owner |
 | 5 | `README.md:86,223` and `SHARED_CODE.md:9-14` point at files that do not exist (`boot_log.dart`, `lib/presentation/theme/`) | Misleads a new developer on day one | Repo owner |
-| 9 | «طلبات سابقة: —» is a hardcoded dash on the customer screen | The employee thinks a returning customer is new | Repo owner — needs a prior-orders query |
 | 11 | Permission matrix in the team screen is a hardcoded table; `role_permissions` is never read | The screen describes a system that does not exist | **Product decision:** read from `role_permissions` or remove the screen |
 | 14 | Production reads only its own `notifications`; no "stage ready" type exists | The workshop gets no push when work arrives | Database work (customer repo) |
 | 17 | Direct table writes remain: `order_stages`, `material_colors`, `manufacturers`, `app_config`, `order_refunds` | No audit trail and no central validation; an RLS change breaks the screen | Database work (customer repo) — needs RPCs. Warranty months is already an RPC (`staff_set_warranty`) |
@@ -204,6 +203,8 @@ catalogue screen yet, and the staff preview is labelled as a preview of a screen
 53, 47, 48, 49, 50, 51 and 54 are closed in the audit.
 
 Closed since that audit:
+
+- **9** — «طلبات سابقة» بقت بتقرا عدد طلبات العميل من `requests` (`customerPriorOrdersProvider`) بدل شرطة ثابتة: «مفيش» / «طلب واحد» / «طلبين» / «٣ طلبات».
 
 - **38 (جزئيًا)** — التوست بقى `liveRegion` (قارئ الشاشة بيقول الرسالة)، والجداول تحت ٤٣٠px بتتسحب بالعرض بدل ما تقطع الأرقام («٤٨٬... ج.م»). التابلت مااتغيرش.
 
