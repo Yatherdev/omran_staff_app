@@ -53,7 +53,7 @@ class D1ManagerPaymentsScreen extends ConsumerWidget {
                       '${row['customer_name'] ?? ''}',
                       _kindAr('${row['kind'] ?? ''}'),
                       d1MethodAr('${row['method'] ?? ''}'),
-                      formatDateAr('${row['paid_at'] ?? row['created_at'] ?? ''}'),
+                      formatDateArShort('${row['paid_at'] ?? row['created_at'] ?? ''}'),
                     ].where((x) => x.isNotEmpty && x != '—').join(' · '),
                     status: d1StatusAr('${row['state'] ?? ''}'),
                     amount: _money(row),

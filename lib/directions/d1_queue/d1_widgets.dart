@@ -335,9 +335,10 @@ class D1RowCard extends StatelessWidget {
                 ),
                 if (subtitle.isNotEmpty) ...[
                   const SizedBox(height: 2),
+                  // سطرين مسموحين: التفاصيل ماتتقصّش بنقط أبدًا.
                   Text(subtitle,
                       style: t.s(12, FontWeight.w400, AppColors.staffQuietText),
-                      maxLines: 1,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis),
                 ],
               ],

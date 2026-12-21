@@ -24,6 +24,23 @@ String formatDateAr(String? iso) {
   return _arDigits('${d.day} ${months[d.month - 1]} ${d.year}');
 }
 
+/// ISO -> «١٨ ديسمبر» لو نفس السنة الحالية، و«١٨ ديسمبر ٢٠٢٥» لو سنة تانية.
+/// بيستخدم في سطور مختصرة عشان السنة ماتاكلش مساحة السطر.
+String formatDateArShort(String? iso) {
+  final full = formatDateAr(iso);
+  if (full.isEmpty) return '';
+  final d = DateTime.tryParse(iso!);
+  if (d == null) return full;
+  if (d.year == DateTime.now().year) {
+    const months = [
+      'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+      'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
+    ];
+    return _arDigits('${d.day} ${months[d.month - 1]}');
+  }
+  return full;
+}
+
 /// ISO -> «٥ ديسمبر ٢٠٢٦» أو شرطة لو مفيش تاريخ.
 String formatDateArOr(String? iso, [String fallback = '—']) {
   final d = formatDateAr(iso);
