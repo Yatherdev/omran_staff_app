@@ -76,8 +76,11 @@ class _D1ChatScreenState extends ConsumerState<D1ChatScreen> {
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(D1.gutter, 12, D1.gutter, 12),
                   children: [
+                    // المحادثة رسايل نصية بس (قرار أحمد): أي رسالة مش نص —
+                    // صورة أو ملف — مابتنزلش في الشاشة خالص، ومفيش مرفق
+                    // بيتعرض حتى لو العميل بعته.
                     for (final r in messages)
-                      if (r is Map) ...[
+                      if (r is Map && _isTextMessage(r)) ...[
                         _Bubble(
                           body: (r['body'] ?? '').toString(),
                           fromStaff: me != null && '${r['sender_id'] ?? ''}' == me,
@@ -135,6 +138,14 @@ class _D1ChatScreenState extends ConsumerState<D1ChatScreen> {
       ),
     );
   }
+}
+
+/// رسالة نصية بحاجة تتعرض: النوع «text» (أو فاضي) والنص مش فاضي.
+/// أي مرفق/صورة بتتخطى.
+bool _isTextMessage(Map r) {
+  final kind = '${r['kind'] ?? 'text'}'.trim();
+  if (kind.isNotEmpty && kind != 'text') return false;
+  return '${r['body'] ?? ''}'.trim().isNotEmpty;
 }
 
 /// فقاعة رسالة: رسايل الفريق على ناحية، ورسايل العميل على الناحية التانية.
