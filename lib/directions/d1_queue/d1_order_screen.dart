@@ -11,6 +11,12 @@ import '../../../core/theme/theme.dart';
 import '../../presentation/staff/employee/employee_repository.dart';
 import '../../presentation/staff/staff_scaffold.dart';
 import '../../presentation/staff/staff_toast.dart';
+import 'd1_review_screen.dart';
+import 'd1_quote_screen.dart';
+import 'd1_contract_screen.dart';
+import 'd1_stages_screen.dart';
+import 'd1_delivery_screen.dart';
+import 'd1_payments_screen.dart';
 import 'd1_states.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
@@ -24,6 +30,21 @@ class D1OrderScreen extends ConsumerWidget {
 
   final String orderId;
   final void Function(String orderId)? onOpenQuote;
+
+  /// الشاشة اللي الخطوة الجاية بتتم فيها، حسب حالة الطلب.
+  void _openNext(BuildContext context, String status) {
+    final Widget next = switch (status) {
+      'new' || 'submitted' || 'in_review' || 'awaiting_customer' =>
+        D1ReviewScreen(orderId: orderId),
+      'quoted' || 'negotiating' || 'verification_requested' =>
+        D1QuoteScreen(orderId: orderId),
+      'awaiting_contract' || 'contracted' => D1ContractScreen(orderId: orderId),
+      'in_production' => D1StagesScreen(orderId: orderId),
+      'ready_for_delivery' => D1DeliveryScreen(orderId: orderId),
+      _ => D1PaymentsScreen(orderId: orderId),
+    };
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => next));
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -160,13 +181,13 @@ class D1OrderScreen extends ConsumerWidget {
                 cta: 'افتح',
                 action: priority.action,
                 reason: priority.reason,
+                // «افتح» بيفتح الشاشة اللي الخطوة الجاية بتتم فيها.
                 onPressed: () {
                   if (priority.score <= 2 && o.total == 0) {
                     onOpenQuote?.call(orderId);
-                  } else {
-                    staffToast(context, 'اتجاه تجريبي: الإجراء الأصلي في الشاشة القديمة',
-                        kind: StaffToastKind.info);
+                    return;
                   }
+                  _openNext(context, o.status);
                 },
               ),
             ],
