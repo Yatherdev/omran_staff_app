@@ -450,15 +450,17 @@ List<Map<String, dynamic>> sampleConversations() => [
       },
     ];
 
+// نفس الأعمدة اللي employeeComplaintsProvider بيسحبها بالظبط.
 List<Map<String, dynamic>> sampleComplaints() => [
       {
         'id': 'cp-1',
+        'kind': 'quality',
         'order_number': 'OM-001150',
-        'customer_name': 'كريم سيد',
-        'subject': 'خدش في الدولاب',
+        'description': 'خدش في الدولاب من ناحية الباب اليمين، واتلاحظ يوم التسليم.',
+        'photo_paths': ['a.jpg'],
         'status': 'open',
         'created_at': '2026-12-17T09:00:00Z',
-        'photos': ['a.jpg'],
+        'staff_note': null,
       },
     ];
 

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/formatters.dart';
 import '../../../core/theme/theme.dart';
 import '../../presentation/staff/employee/employee_repository.dart';
+import '../../presentation/staff/staff_labels.dart';
 import '../../presentation/staff/staff_scaffold.dart';
 import '../../presentation/staff/staff_toast.dart';
 import 'd1_states.dart';
@@ -48,31 +49,50 @@ class D1ManagerComplaintScreen extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            '${c['subject'] ?? 'شكوى'}',
+                            complaintKindAr('${c['kind'] ?? ''}'),
                             style: StaffText.of(context)
                                 .s(16, FontWeight.w700, AppColors.heading),
                           ),
                           const SizedBox(height: 8),
-                          D1Row(label: 'العميل', value: '${c['customer_name'] ?? '—'}'),
-                          D1Row(label: 'الطلب', value: '${c['order_number'] ?? '—'}'),
                           D1Row(
-                            label: 'التاريخ',
-                            value: formatDateArOr('${c['created_at'] ?? ''}'),
-                          ),
-                          D1Row(label: 'الحالة', value: d1StatusAr('${c['status'] ?? ''}')),
-                          D1Row(label: 'صور', value: formatNumberAr(photos.length)),
+                              label: 'الطلب',
+                              value: '${c['order_number'] ?? '—'}',
+                              ltr: true),
+                          D1Row(
+                              label: 'التاريخ',
+                              value: formatDateArOr('${c['created_at'] ?? ''}')),
+                          D1Row(
+                              label: 'الحالة',
+                              value: d1StatusAr('${c['status'] ?? ''}')),
+                          D1Row(
+                              label: 'صور',
+                              value: formatNumberAr(
+                                  ((c['photo_paths'] as List?) ?? const []).length)),
                         ],
                       ),
                     ),
                     const SizedBox(height: D1.gap),
-                    const D1SectionTitle(title: 'الرد المقترح', hint: 'قبل ما تبعته'),
+                    const D1SectionTitle(title: 'الشكوى', hint: 'بكلام العميل'),
                     D1Card(
                       child: Text(
-                        'نعتذر عن اللي حصل، وفريقنا هيراجع الطلب ويرجع لك خلال ٢٤ ساعة بموعد الزيارة.',
+                        '${c['description'] ?? ''}'.trim().isEmpty
+                            ? 'العميل مكتبش وصف — الصور هي اللي بتوضح.'
+                            : '${c['description']}',
                         style: StaffText.of(context)
                             .s(13, FontWeight.w400, AppColors.staffQuietText),
                       ),
                     ),
+                    if ('${c['staff_note'] ?? ''}'.trim().isNotEmpty) ...[
+                      const SizedBox(height: D1.gap),
+                      const D1SectionTitle(title: 'ملاحظة الفريق', hint: 'اتكتبت قبل كده'),
+                      D1Card(
+                        child: Text(
+                          '${c['staff_note']}',
+                          style: StaffText.of(context)
+                              .s(13, FontWeight.w400, AppColors.staffQuietText),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
