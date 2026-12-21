@@ -10,6 +10,7 @@ import '../../presentation/staff/staff_toast.dart';
 import 'd1_order_screen.dart';
 import 'd1_split.dart';
 import 'd1_states.dart';
+import 'd1_unit_screen.dart';
 import 'd1_tokens.dart';
 import 'd1_production_record_stage_screen.dart';
 import 'd1_widgets.dart';
@@ -18,6 +19,44 @@ class D1StagesScreen extends ConsumerWidget {
   const D1StagesScreen({super.key, required this.orderId});
 
   final String orderId;
+
+  /// وحدات الطلب: واحدة → بتفتح على طول، أكتر → اختيار.
+  Future<void> _openUnits(BuildContext context, WidgetRef ref) async {
+    final data = await ref.read(employeeOrderUnitsProvider(orderId).future);
+    final units = data.units;
+    if (!context.mounted) return;
+    if (units.isEmpty) {
+      staffToast(context, 'الطلب مالوش وحدات لسه', kind: StaffToastKind.info);
+      return;
+    }
+    var unitId = units.first.id;
+    if (units.length > 1) {
+      final picked = await showModalBottomSheet<String>(
+        context: context,
+        builder: (ctx) => SafeArea(
+          child: ListView(
+            shrinkWrap: true,
+            children: [
+              for (final u in units)
+                ListTile(
+                  title: Text(u.name),
+                  subtitle: Text(u.sizeText),
+                  onTap: () => Navigator.of(ctx).pop(u.id),
+                ),
+            ],
+          ),
+        ),
+      );
+      if (picked == null) return;
+      unitId = picked;
+    }
+    if (!context.mounted) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => D1UnitScreen(orderId: orderId, unitId: unitId),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -71,10 +110,8 @@ class D1StagesScreen extends ConsumerWidget {
                                         orderId: orderId),
                                   ),
                                 )),
-                        ('بلّغ الإنتاج', Icons.precision_manufacturing_outlined,
-                            () => staffToast(context, 'اتجاه تجريبي', kind: StaffToastKind.info)),
-                        ('شوف الوحدات', Icons.inventory_2_outlined, () => staffToast(context,
-                            'اتجاه تجريبي', kind: StaffToastKind.info)),
+                        ('شوف الوحدات', Icons.inventory_2_outlined,
+                            () => _openUnits(context, ref)),
                       ],
                       note: 'لما تسجل مرحلة، العميل بيشوف التحديث في تطبيقه — من غير مكالمة.',
                     ),
