@@ -34,7 +34,7 @@ class ManagerOrderDetailScreen extends ConsumerWidget {
       loadingRows: 4,
       onRetry: () => ref.invalidate(managerOrderProvider(orderId)),
       children: (m) {
-        final o = m['order'] as Map;
+        final o = m['order'] as Map? ?? const {};
         final total = (m['quote_total'] as num?)?.toDouble();
         final paid = (m['paid'] as num?)?.toDouble();
         final booking = m['booking'] as Map?;

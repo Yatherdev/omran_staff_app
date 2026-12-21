@@ -181,8 +181,12 @@ class StaffBody extends StatelessWidget {
                       ? const AlwaysScrollableScrollPhysics()
                       : null,
                   child: ConstrainedBox(
-                    constraints:
-                        BoxConstraints(minHeight: constraints.maxHeight),
+                    // لو الأب مدّد ارتفاع غير محدود (شاشة جوه Column/سكرول)،
+                    // minHeight: Infinity بيوقع الشاشة. بنسيبها صفر ونسكرول عادي.
+                    constraints: BoxConstraints(
+                        minHeight: constraints.hasBoundedHeight
+                            ? constraints.maxHeight
+                            : 0),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [

@@ -31,7 +31,7 @@ class ManagerReviewScreen extends ConsumerWidget {
       subtitle: o0['order_number']?.toString() ?? '',
       loadingRows: 3,
       children: (m) {
-        final o = m['order'] as Map;
+        final o = m['order'] as Map? ?? const {};
         final v = m['version'] as Map? ?? const {};
         final total = (v['total'] as num?)?.toDouble() ?? 0;
         final review = m['review'] as Map?;
@@ -121,7 +121,7 @@ class ManagerContractScreen extends ConsumerWidget {
       loadingRows: 4,
       children: (m) {
         final c = m['contract'] as Map?;
-        final o = m['order'] as Map;
+        final o = m['order'] as Map? ?? const {};
         // أرقام العقد من العقد نفسه — مفيش حساب في الشاشة، واللي مش موجود «—».
         final total = (c?['total_egp'] as num?)?.toDouble();
         final deposit = (c?['deposit_egp'] as num?)?.toDouble();
