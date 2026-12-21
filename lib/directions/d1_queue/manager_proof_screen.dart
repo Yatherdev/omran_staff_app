@@ -149,25 +149,31 @@ class D1ManagerProofScreen extends ConsumerWidget {
     final controller = TextEditingController();
     final reason = await showDialog<String>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('سبب الرفض'),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          minLines: 1,
-          maxLines: 2,
-          decoration: const InputDecoration(hintText: 'العميل هيشوف السبب ده'),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setLocal) => AlertDialog(
+          title: const Text('سبب الرفض'),
+          content: TextField(
+            controller: controller,
+            autofocus: true,
+            minLines: 1,
+            maxLines: 2,
+            onChanged: (_) => setLocal(() {}),
+            decoration: const InputDecoration(hintText: 'العميل هيشوف السبب ده'),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: const Text('إلغاء'),
+            ),
+            // الزرار مقفول لحد ما يكتب سبب: الرفض من غير سبب مش بيتبعت.
+            TextButton(
+              onPressed: controller.text.trim().isEmpty
+                  ? null
+                  : () => Navigator.of(ctx).pop(controller.text.trim()),
+              child: const Text('ارفض'),
+            ),
+          ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('إلغاء'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(controller.text.trim()),
-            child: const Text('ارفض'),
-          ),
-        ],
       ),
     );
     return reason;
