@@ -7,6 +7,8 @@ import '../../presentation/staff/employee/employee_repository.dart';
 import '../../presentation/staff/staff_scaffold.dart';
 import '../../presentation/staff/staff_toast.dart';
 import 'd1_split.dart';
+import 'employee_chat_screen.dart';
+import 'd1_review_screen.dart';
 import 'd1_states.dart';
 import 'd1_widgets.dart';
 
@@ -57,10 +59,18 @@ class D1IntakeScreen extends ConsumerWidget {
                   ],
                   secondary: [
                     D1QuickActions(actions: [
-                      ('افتح المحادثة', Icons.chat_bubble_outline, () => staffToast(context,
-                          'اتجاه تجريبي', kind: StaffToastKind.info)),
-                      ('افتح المراجعة', Icons.fact_check_outlined, () => staffToast(context,
-                          'اتجاه تجريبي', kind: StaffToastKind.info)),
+                      ('افتح المحادثة', Icons.chat_bubble_outline,
+                          () => Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (_) => D1ChatScreen(orderId: orderId),
+                                ),
+                              )),
+                      ('افتح المراجعة', Icons.fact_check_outlined,
+                          () => Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (_) => D1ReviewScreen(orderId: orderId),
+                                ),
+                              )),
                     ]),
                   ],
                 ),
@@ -69,7 +79,11 @@ class D1IntakeScreen extends ConsumerWidget {
                 cta: 'ابدأ',
                 action: 'ابدأ المراجعة',
                 reason: 'عشان تسعّر على بيانات كاملة',
-                onPressed: () => staffToast(context, 'اتجاه تجريبي', kind: StaffToastKind.info),
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => D1ReviewScreen(orderId: orderId),
+                  ),
+                ),
               ),
             ],
           );
