@@ -94,6 +94,8 @@ import 'package:omran_staff/directions/d1_queue/resources_materials_screen.dart'
 import 'package:omran_staff/directions/d1_queue/staff_gallery_screen.dart';
 import 'package:omran_staff/directions/d1_queue/staff_photo_viewer_screen.dart';
 
+import 'package:omran_staff/directions/d1_queue/d1_widgets.dart';
+
 import 'support/staff_harness.dart';
 
 void main() {
@@ -191,6 +193,12 @@ void main() {
   for (final e in screens.entries) {
     testWidgets('عربي: ${e.key}', (tester) async {
       await pumpStaffScreen(tester, e.value, overrides: sampleOverrides(), size: tabletSize);
+      // قيم الصفوف المعلّمة ltr (اسم مستخدم/إيميل/كود/رقم طلب) داتا مش نص
+      // واجهة — العربي مش بيتكتب فيها، فمش بتتحسب «نص إنجليزي».
+      final ltrValues = <String>{
+        for (final r in tester.widgetList<D1Row>(find.byType(D1Row)))
+          if (r.ltr) r.value.trim(),
+      };
       final bad = <String>[];
       for (final w in tester.widgetList<Text>(find.byType(Text))) {
         final t = w.data ?? w.textSpan?.toPlainText() ?? '';
@@ -203,7 +211,10 @@ void main() {
         // أسماء الخامات العالمية (MDF, PVC...) بتتكتب لاتيني في العربي نفسه.
         const allowed = {'MDF', 'HDF', 'PVC', 'UV'};
         final latinOnly = RegExp(r'^[A-Za-z _-]+$').hasMatch(t.trim());
-        if (latinOnly && t.trim().length > 2 && !allowed.contains(t.trim())) {
+        if (latinOnly &&
+            t.trim().length > 2 &&
+            !allowed.contains(t.trim()) &&
+            !ltrValues.contains(t.trim())) {
           bad.add('نص إنجليزي: $t');
         }
       }
