@@ -409,12 +409,15 @@ List<Map<String, dynamic>> sampleQuotes() => [
 List<Map<String, dynamic>> sampleDeliveries() => [
       {
         'id': 'd-1',
+        'request_id': 'r-1',
         'order_number': 'OM-001149',
         'customer_name': 'منى عبد الرحمن',
         'delivered_at': '2026-12-16T10:00:00Z',
-        'balance_egp': 50400,
-        'warranty_end': '2028-12-16',
-        'state': 'pending_review',
+        'warranty_months': 12,
+        'warranty_end': '2027-12-16',
+        'outstanding_amount_egp': 50400,
+        'review_requested_at': '2026-12-16T10:05:00Z',
+        'decision': null,
       },
       {
         'id': 'd-2',

@@ -32,22 +32,51 @@ class D1ManagerDeliveredScreen extends ConsumerWidget {
           final rows = _rows(raw);
           if (rows.isEmpty) {
             return const D1Empty(
-              title: 'مفيش بيانات',
-              message: 'لسه مفيش حاجة هنا.',
+              title: 'مفيش تسليمات',
+              message: 'أول ما تسلّم طلب هيظهر هنا.',
             );
           }
+          final outstanding = rows.fold<double>(
+            0,
+            (sum, r) => sum + ((r['outstanding_amount_egp'] as num?)?.toDouble() ?? 0),
+          );
+          final waiting = rows
+              .where((r) =>
+                  r['review_requested_at'] != null && r['decision'] == null)
+              .length;
           return ListView(
             padding: const EdgeInsets.fromLTRB(D1.gutter, 12, D1.gutter, 12),
             children: [
-              for (final r in rows.take(30)) ...[
+              Row(
+                children: [
+                  Expanded(
+                      child: D1Stat(
+                          label: 'تسليمات', value: formatNumberAr(rows.length))),
+                  const SizedBox(width: 10),
+                  Expanded(
+                      child: D1Stat(
+                          label: 'مستنية مراجعة',
+                          value: formatNumberAr(waiting),
+                          tone: waiting > 0 ? D1StatTone.bad : D1StatTone.good)),
+                ],
+              ),
+              const SizedBox(height: 10),
+              D1Stat(label: 'رصيد ناقص على التسليمات', value: formatEgpAr(outstanding)),
+              const SizedBox(height: D1.gap),
+              for (final r in rows) ...[
                 D1RowCard(
-                  title: (r['order_number'] ?? r['title'] ?? r['name'] ?? r['key'] ?? r['id'] ?? '—').toString(),
-                  subtitle: (r['customer_name'] ?? r['note'] ?? '').toString(),
-                  status: d1StatusAr((r['status'] ?? r['state'] ?? '').toString()),
-                  amount: _money(r),
-                  // صف التسليم بيفتح تفاصيل طلبه.
+                  title: (r['order_number'] ?? '—').toString(),
+                  subtitle: [
+                    (r['customer_name'] ?? '').toString(),
+                    if (r['delivered_at'] != null)
+                      'اتسلّم ${formatDateAr('${r['delivered_at']}')}',
+                  ].where((x) => x.isNotEmpty).join(' · '),
+                  status: _stateAr(r),
+                  amount: (r['outstanding_amount_egp'] as num?) != null
+                      ? formatEgpAr((r['outstanding_amount_egp'] as num).toDouble())
+                      : '—',
                   onTap: () {
-                    final orderId = (r['request_id'] ?? r['id'] ?? '').toString();
+                    final orderId = (r['request_id'] ?? '').toString();
                     if (orderId.isEmpty) return;
                     Navigator.of(context).push(
                       MaterialPageRoute(
@@ -63,6 +92,15 @@ class D1ManagerDeliveredScreen extends ConsumerWidget {
         },
       ),
     );
+  }
+
+  /// حالة التسليم: مراجعة رصيد ناقص → قرار → خلص.
+  static String _stateAr(Map<String, dynamic> r) {
+    final decision = '${r['decision'] ?? ''}';
+    if (decision == 'approved') return 'الرصيد الناقص اتقبل';
+    if (decision == 'refused') return 'الرصيد الناقص اترفض';
+    if (r['review_requested_at'] != null) return 'مستني مراجعة المدير';
+    return 'متسلّم';
   }
 
   static List<Map<String, dynamic>> _rows(dynamic raw) {
