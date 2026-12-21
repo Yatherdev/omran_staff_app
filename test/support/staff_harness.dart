@@ -898,7 +898,7 @@ OrderFlow sampleOrderFlow({bool empty = false}) => OrderFlow(
                 'id': 'pay-2',
                 'kind': 'balance',
                 'amount_egp': 50400,
-                'state': 'pending',
+                'state': 'due',
                 'method': null,
                 'paid_at': null,
               },

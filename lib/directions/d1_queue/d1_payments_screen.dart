@@ -8,6 +8,8 @@ import '../../../core/theme/theme.dart';
 import '../../presentation/staff/employee/employee_repository.dart';
 import '../../presentation/staff/staff_scaffold.dart';
 import '../../presentation/staff/staff_toast.dart';
+import 'd1_money_totals.dart';
+import 'd1_tokens.dart';
 import 'd1_split.dart';
 import 'd1_states.dart';
 import 'd1_widgets.dart';
@@ -20,6 +22,10 @@ class D1PaymentsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final detail = ref.watch(employeeOrderDetailProvider(orderId));
+    // حركة الطلب: فيها الدفعات بأرقامها (`id`) والإثباتات — اللازمة لتسجيل دفعة.
+    final payments =
+        ref.watch(orderFlowProvider(orderId)).valueOrNull?.payments ??
+            const <Map<String, dynamic>>[];
     return D1Scaffold(
       appBar: const StaffAppBar(title: 'الفلوس'),
       body: detail.when(
@@ -92,8 +98,8 @@ class D1PaymentsScreen extends ConsumerWidget {
                     ),
                     const D1SectionTitle(title: 'إجراءات سريعة'),
                     D1QuickActions(actions: [
-                      ('سجّل دفعة', Icons.add_card, () => staffToast(context,
-                          'اتجاه تجريبي', kind: StaffToastKind.info)),
+                      ('سجّل دفعة', Icons.add_card, () =>
+                          _recordPayment(context, ref, orderId, payments)),
                       ('ابعت تذكير للعميل', Icons.notifications_outlined, () => staffToast(context,
                           'اتجاه تجريبي', kind: StaffToastKind.info)),
                       ('شوف العقد', Icons.description_outlined, () => staffToast(context,
@@ -114,6 +120,122 @@ class D1PaymentsScreen extends ConsumerWidget {
             ],
           );
         },
+      ),
+    );
+  }
+
+  /// تسجيل دفعة مدفوعة: اختيار الدفعة، وبعدها طريقة الدفع (٣ طرق مسموحة
+  /// في `staff_mark_payment_paid`)، وبعدها النداء الحقيقي.
+  static Future<void> _recordPayment(
+    BuildContext context,
+    WidgetRef ref,
+    String orderId,
+    List<Map<String, dynamic>> payments,
+  ) async {
+    final unpaid = [
+      for (final p in payments)
+        if ('${p['state']}' != 'paid' && '${p['state']}' != 'cancelled') p,
+    ];
+    if (unpaid.isEmpty) {
+      staffToast(context, 'مفيش دفعة مستحقة على الطلب',
+          kind: StaffToastKind.info);
+      return;
+    }
+
+    final pay = unpaid.length == 1
+        ? unpaid.first
+        : await showModalBottomSheet<Map<String, dynamic>>(
+            context: context,
+            builder: (_) => _PayPickSheet(payments: unpaid),
+          );
+    if (pay == null || !context.mounted) return;
+
+    final method = await showModalBottomSheet<String>(
+      context: context,
+      builder: (_) => const _MethodSheet(),
+    );
+    if (method == null || !context.mounted) return;
+
+    try {
+      await staffMarkPaymentPaid(
+        paymentId: '${pay['id']}',
+        method: method,
+      );
+      ref.invalidate(orderFlowProvider(orderId));
+      ref.invalidate(employeeOrderDetailProvider(orderId));
+      if (context.mounted) {
+        staffToast(context, 'اتسجلت الدفعة مدفوعة', kind: StaffToastKind.ok);
+      }
+    } catch (e) {
+      if (context.mounted) {
+        staffToast(context, staffErrorMessage(e), kind: StaffToastKind.error);
+      }
+    }
+  }
+
+  static String _kindAr(String kind) => switch (kind) {
+        'deposit' => 'مقدم',
+        'making' => 'تصنيع',
+        'delivery' => 'تسليم',
+        'balance' => 'متبقي',
+        _ => 'دفعة',
+      };
+}
+
+/// اختيار الدفعة اللي هتتسجل.
+class _PayPickSheet extends StatelessWidget {
+  const _PayPickSheet({required this.payments});
+
+  final List<Map<String, dynamic>> payments;
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Padding(
+            padding: EdgeInsets.fromLTRB(16, 14, 16, 6),
+            child: Text('أنهي دفعة؟'),
+          ),
+          for (final p in payments)
+            ListTile(
+              title: Text(D1PaymentsScreen._kindAr('${p['kind'] ?? ''}')),
+              subtitle: Text(d1StatusAr('${p['state'] ?? ''}')),
+              trailing: Text(formatEgpAr(d1AmountOf(p))),
+              onTap: () => Navigator.of(context).pop(p),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// طرق الدفع المسموحة في `staff_mark_payment_paid` بس.
+class _MethodSheet extends StatelessWidget {
+  const _MethodSheet();
+
+  @override
+  Widget build(BuildContext context) {
+    const options = [
+      ('vodafone_cash', 'فودافون كاش'),
+      ('instapay', 'إنستاباي'),
+      ('cash_at_workshop', 'كاش في الورشة'),
+    ];
+    return SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Padding(
+            padding: EdgeInsets.fromLTRB(16, 14, 16, 6),
+            child: Text('اتحصّلت إزاي؟'),
+          ),
+          for (final (value, label) in options)
+            ListTile(
+              title: Text(label),
+              onTap: () => Navigator.of(context).pop(value),
+            ),
+        ],
       ),
     );
   }
