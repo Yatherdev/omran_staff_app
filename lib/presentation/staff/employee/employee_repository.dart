@@ -140,7 +140,7 @@ final employeeOrdersProvider = FutureProvider<List<EmployeeOrder>>((ref) async {
         .select('request_id, stage_key, created_at')
         .inFilter('request_id', ids)
         .order('created_at', ascending: false),
-    client.from('production_stage_defs').select('key, name_ar'),
+    client.from('production_stage_defs').select('key, name_ar, position').order('position'),
   ]);
 
   // آخر رسالة لكل محادثة من محادثات الطلبات المعروضة بس.
@@ -452,7 +452,7 @@ final employeeOrderDetailProvider =
       .select('stage_key, created_at')
       .eq('request_id', id)
       .order('created_at').timeout(const Duration(seconds: 20));
-  final defs = await client.from('production_stage_defs').select('key, name_ar').timeout(const Duration(seconds: 20));
+  final defs = await client.from('production_stage_defs').select('key, name_ar, position').order('position').timeout(const Duration(seconds: 20));
   final names = {for (final d in defs as List) (d as Map)['key']: d['name_ar']};
   final done = {
     for (final s in stages as List) (s as Map)['stage_key'] as String?,
@@ -518,8 +518,12 @@ final employeeOrderDetailProvider =
     priorities: strList(req['priorities']),
     fieldGroups: fieldGroups,
     materials: materials,
+    // بدون order صريح، القاعدة بترجّع الصفوف بترتيبها الفيزيائي، والـupdate
+    // اللي في migration ٢٣ بيخلي الترتيب ده مش مضمون (اتشاف معكوس على الديف).
     stageSteps: [
-      for (final d in defs as List)
+      for (final d in ([...(defs as List)]
+          ..sort((a, b) => stageRankAr((a as Map)['key']?.toString())
+              .compareTo(stageRankAr((b as Map)['key']?.toString())))))
         (
           names[(d as Map)['key']] as String? ?? '',
           done.contains((d)['key']) ? 'done' : 'pending',

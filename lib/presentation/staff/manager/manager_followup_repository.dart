@@ -34,7 +34,7 @@ final managerProductionProvider =
         .select('request_id, stage_key, expected_on, created_at')
         .inFilter('request_id', ids)
         .order('created_at', ascending: false),
-    client.from('production_stage_defs').select('key, name_ar'),
+    client.from('production_stage_defs').select('key, name_ar, position').order('position'),
     client.from('order_contracts')
         .select('request_id, delivery_date')
         .inFilter('request_id', ids),
