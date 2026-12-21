@@ -117,6 +117,28 @@ final requestConversationProvider =
   return {'id': id, 'status': conv['status'], 'messages': msgs};
 });
 
+/// رد الموظف في محادثة الطلب.
+///
+/// الموظف عنده صلاحية `messages_staff` على جدول `messages` (is_staff)،
+/// فبنكتب صف واحد بالجسم والنوع 'text'، والرسالة مش داخلية.
+Future<void> sendStaffMessage({
+  required String conversationId,
+  required String body,
+}) async {
+  final client = Supabase.instance.client;
+  final uid = client.auth.currentUser?.id;
+  if (uid == null) {
+    throw StateError('مش مسجل دخول');
+  }
+  await client.from('messages').insert({
+    'conversation_id': conversationId,
+    'sender_id': uid,
+    'kind': 'text',
+    'body': body,
+    'internal': false,
+  }).timeout(const Duration(seconds: 20));
+}
+
 /// E-24: محادثة واحدة لكل طلب (مش لكل شخص).
 ///
 /// كل صف طلب: رقمه واسمه، العميل، الخبير المسؤول، آخر رسالة، وعدد رسايل
