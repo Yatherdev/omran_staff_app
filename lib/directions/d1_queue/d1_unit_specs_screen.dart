@@ -11,7 +11,7 @@ import 'd1_states.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
 
-class D1UnitSpecsScreen extends ConsumerWidget {
+class D1UnitSpecsScreen extends ConsumerStatefulWidget {
   const D1UnitSpecsScreen({
     super.key,
     required this.orderId,
@@ -22,16 +22,77 @@ class D1UnitSpecsScreen extends ConsumerWidget {
   final String unitId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final unit = ref.watch(employeeUnitProvider((orderId: orderId, unitId: unitId)));
+  ConsumerState<D1UnitSpecsScreen> createState() => _D1UnitSpecsScreenState();
+}
+
+class _D1UnitSpecsScreenState extends ConsumerState<D1UnitSpecsScreen> {
+  bool _busy = false;
+
+  /// ملاحظة الورشة على الوحدة — بتتحفظ على الوحدة نفسها.
+  Future<void> _editNote(String current) async {
+    final controller = TextEditingController(text: current);
+    final note = await showDialog<String>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setLocal) => AlertDialog(
+          title: const Text('ملاحظة الورشة'),
+          content: TextField(
+            controller: controller,
+            autofocus: true,
+            minLines: 2,
+            maxLines: 4,
+            onChanged: (_) => setLocal(() {}),
+            decoration: const InputDecoration(hintText: 'حاجة الورشة محتاجة تعرفها'),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: const Text('إلغاء'),
+            ),
+            TextButton(
+              onPressed: controller.text.trim().isEmpty
+                  ? null
+                  : () => Navigator.of(ctx).pop(controller.text.trim()),
+              child: const Text('احفظ'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (note == null || _busy) return;
+    setState(() => _busy = true);
+    try {
+      await staffUpdateUnit(
+        orderId: widget.orderId,
+        unitId: widget.unitId,
+        fields: const {},
+        staffNote: note,
+      );
+      ref.invalidate(
+          employeeUnitProvider((orderId: widget.orderId, unitId: widget.unitId)));
+      if (!mounted) return;
+      staffToastOk(context, 'الملاحظة اتحفظت');
+    } catch (e) {
+      if (!mounted) return;
+      staffToast(context, 'فشل: ${staffErrorMessage(e)}',
+          kind: StaffToastKind.error);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final unit = ref.watch(
+        employeeUnitProvider((orderId: widget.orderId, unitId: widget.unitId)));
     return D1Scaffold(
       appBar: const StaffAppBar(title: 'مواصفات الوحدة'),
       body: unit.when(
         loading: () => const D1Loading(),
         error: (e, _) => D1Error(
           message: staffErrorMessage(e),
-          onRetry: () => ref.invalidate(
-              employeeUnitProvider((orderId: orderId, unitId: unitId))),
+          onRetry: () => ref.invalidate(employeeUnitProvider(
+              (orderId: widget.orderId, unitId: widget.unitId))),
         ),
         data: (u) => Column(
           children: [
@@ -71,10 +132,9 @@ class D1UnitSpecsScreen extends ConsumerWidget {
             ),
             D1NextAction(
               cta: 'عدّل',
-              action: 'عدّل المقاس أو الخامة',
-              reason: 'التعديل محتاج موافقة العميل',
-              onPressed: () => staffToast(context, 'اتجاه تجريبي: الحفظ في الشاشة الأصلية',
-                  kind: StaffToastKind.info),
+              action: 'اكتب ملاحظة الورشة على الوحدة',
+              reason: 'الملاحظة دي للورشة، مش للعميل',
+              onPressed: _busy ? null : () => _editNote(u.staffNote),
             ),
           ],
         ),
