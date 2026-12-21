@@ -1094,6 +1094,8 @@ List<Override> sampleOverrides({StaffSession? session, bool empty = false}) => [
       managerDashboardProvider.overrideWith(
           (ref) async => empty ? <String, dynamic>{} : sampleDashboard()),
       managerOrdersProvider.overrideWith((ref) async => empty ? const [] : sampleOrders()),
+      managerOrderProvider.overrideWith(
+          (ref, id) async => empty ? <String, dynamic>{} : sampleManagerOrder()),
       managerTasksProvider.overrideWith((ref) async => empty ? const [] : sampleTasks()),
       managerPaymentsProvider.overrideWith((ref) async => empty ? const [] : samplePayments()),
       managerProofsProvider.overrideWith((ref) async => empty ? const [] : sampleProofs()),
@@ -1259,3 +1261,59 @@ QuoteMargins sampleQuoteMargins() => quoteMarginsFromJson({
         'cost_coverage': 'items_only',
       },
     });
+
+/// نفس شكل managerOrderProvider: order + category_name + customer_name +
+/// phone + area + quote_total + paid + payments + photos + booking.
+Map<String, dynamic> sampleManagerOrder() => {
+      'order': {
+        'id': 'r-1',
+        'order_number': 'OM-001149',
+        'status': 'in_production',
+        'customer_id': 'c-1',
+        'category_id': 'cat-1',
+        'size_mode': 'custom',
+        'width_cm': 500,
+        'depth_cm': 40,
+        'height_cm': null,
+        'area_text': 'شقة ١٢٠ م',
+        'notes': 'العميل عايز لون غامق',
+        'budget_min': 70000,
+        'budget_max': 90000,
+        'level': null,
+        'place_ready': 'ready',
+        'budget_band': null,
+        'needs': <String>[],
+        'priorities': <String>[],
+        'created_at': '2026-12-10T09:00:00Z',
+        'submitted_at': '2026-12-10T09:30:00Z',
+        'warranty_months': 12,
+      },
+      'category_name': 'صالون',
+      'customer_name': 'منى عبد الرحمن',
+      'phone': '01000000001',
+      'area': 'شقة ١٢٠ م',
+      'quote': {'id': 'q-1', 'current_version_id': 'v-1'},
+      'version': {
+        'id': 'v-1',
+        'status': 'sent',
+        'total': 84000,
+        'valid_until': '2026-12-30',
+        'deposit_percent': 40,
+        'deposit_egp': 33600,
+      },
+      'versions': const [],
+      'quote_total': 84000.0,
+      'paid': 33600.0,
+      'payments': [
+        {'id': 'p-1', 'kind': 'deposit', 'amount_egp': 33600, 'state': 'paid'},
+      ],
+      'photos': [
+        {'id': 'ph-1', 'storage_path': 'u/1.jpg'},
+      ],
+      'history': const [],
+      'contract': null,
+      'booking': {
+        'scheduled_at': '2026-12-15T11:00:00Z',
+        'status': 'confirmed',
+      },
+    };
