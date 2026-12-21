@@ -18,7 +18,7 @@ class D1ManagerPaymentsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final data = ref.watch(managerPaymentsProvider);
-    return StaffScaffold(
+    return D1Scaffold(
       appBar: const StaffAppBar(title: 'الفلوس', subtitle: 'التحصيل والدفعات'),
       body: data.when(
         loading: () => const D1Loading(),

@@ -17,7 +17,7 @@ class D1ManagerConversationsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final data = ref.watch(managerConversationsProvider);
-    return StaffScaffold(
+    return D1Scaffold(
       appBar: const StaffAppBar(title: 'المحادثات', subtitle: 'كل محادثة عميل'),
       body: data.when(
         loading: () => const D1Loading(),

@@ -20,7 +20,7 @@ class D1ReviewRepliesScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final replies = ref.watch(staffReviewRepliesProvider(orderId));
-    return StaffScaffold(
+    return D1Scaffold(
       appBar: const StaffAppBar(title: 'ردود العميل'),
       body: replies.when(
         loading: () => const D1Loading(),

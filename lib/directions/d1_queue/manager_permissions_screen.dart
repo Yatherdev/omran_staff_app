@@ -18,7 +18,7 @@ class D1ManagerPermissionsScreen extends StatelessWidget {
       ('المدير', 'يشوف كل حاجة · يراجع الإثباتات · يوقف حساب'),
       ('مسؤول الموارد', 'الكتالوج · المصنّعين · سعر اللوح'),
     ];
-    return StaffScaffold(
+    return D1Scaffold(
       appBar: const StaffAppBar(title: 'الصلاحيات', subtitle: 'كل دور ويعمله إيه'),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(D1.gutter, 12, D1.gutter, 12),

@@ -20,7 +20,7 @@ class D1ManagerComplaintScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final data = ref.watch(employeeComplaintsProvider);
-    return StaffScaffold(
+    return D1Scaffold(
       appBar: const StaffAppBar(title: 'شكوى', subtitle: 'التفاصيل والرد'),
       body: data.when(
         loading: () => const D1Loading(),

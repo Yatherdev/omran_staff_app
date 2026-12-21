@@ -20,7 +20,7 @@ class D1PreviewScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final units = ref.watch(employeeOrderUnitsProvider(orderId));
-    return StaffScaffold(
+    return D1Scaffold(
       appBar: const StaffAppBar(title: 'اللي العميل شايفه'),
       body: units.when(
         loading: () => const D1Loading(),

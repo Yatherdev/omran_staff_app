@@ -18,7 +18,7 @@ class D1ProductionNotificationsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final notifs = ref.watch(productionNotificationsProvider);
-    return StaffScaffold(
+    return D1Scaffold(
       appBar: const StaffAppBar(title: 'المهام'),
       body: notifs.when(
         loading: () => const D1Loading(),

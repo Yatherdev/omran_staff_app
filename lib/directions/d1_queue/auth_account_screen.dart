@@ -19,7 +19,7 @@ class D1AccountScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final session = ref.watch(staffSessionProvider);
-    return StaffScaffold(
+    return D1Scaffold(
       appBar: const StaffAppBar(title: 'الحساب', subtitle: 'دورك وإعداداتك'),
       body: session.when(
         loading: () => const D1Loading(rows: 2),

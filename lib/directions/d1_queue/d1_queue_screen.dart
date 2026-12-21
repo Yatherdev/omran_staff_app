@@ -44,7 +44,7 @@ class _D1QueueScreenState extends ConsumerState<D1QueueScreen> {
   @override
   Widget build(BuildContext context) {
     final orders = ref.watch(employeeOrdersProvider);
-    return StaffScaffold(
+    return D1Scaffold(
       appBar: const StaffAppBar(title: 'الشغل', subtitle: 'مرتب بالأولوية'),
       body: orders.when(
         loading: () => const D1Loading(),

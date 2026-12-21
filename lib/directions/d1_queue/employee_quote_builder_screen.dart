@@ -26,7 +26,7 @@ class D1QuoteBuilderScreen extends ConsumerWidget {
     final builder = ref.watch(quoteBuilderProvider(orderId));
     final units = ref.watch(employeeOrderUnitsProvider(orderId));
 
-    return StaffScaffold(
+    return D1Scaffold(
       appBar: const StaffAppBar(
         title: 'تسعير الطلب',
         subtitle: 'كل وحدة و سعرها',

@@ -17,7 +17,7 @@ class D1ReviewSentScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final data = ref.watch(employeeOrdersProvider);
-    return StaffScaffold(
+    return D1Scaffold(
       appBar: const StaffAppBar(title: 'المراجعة اتبعتت', subtitle: 'مستني رد العميل'),
       body: data.when(
         loading: () => const D1Loading(),

@@ -17,7 +17,7 @@ class D1ManagerWarrantiesScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final data = ref.watch(managerWarrantiesProvider);
-    return StaffScaffold(
+    return D1Scaffold(
       appBar: const StaffAppBar(title: 'الضمانات', subtitle: 'ضمان كل وحدة'),
       body: data.when(
         loading: () => const D1Loading(),

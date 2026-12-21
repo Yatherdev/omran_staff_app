@@ -27,7 +27,7 @@ class D1ManagerTaskDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final data = ref.watch(managerTasksProvider);
     final orders = ref.watch(managerOrdersProvider);
-    return StaffScaffold(
+    return D1Scaffold(
       appBar: const StaffAppBar(title: 'مهمة', subtitle: 'مستنية إيه ومين مسؤول'),
       body: data.when(
         loading: () => const D1Loading(),

@@ -14,7 +14,7 @@ class D1ForceUpdateScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return StaffScaffold(
+    return D1Scaffold(
       appBar: const StaffAppBar(title: 'تحديث مطلوب'),
       body: Center(
         child: Padding(

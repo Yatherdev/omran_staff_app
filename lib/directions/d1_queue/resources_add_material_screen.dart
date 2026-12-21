@@ -46,7 +46,7 @@ class _D1ResourcesAddMaterialScreenState
         .cast<Map<String, dynamic>>();
     final margin = _priceValue > 0 && _costValue > 0 ? _priceValue - _costValue : null;
 
-    return StaffScaffold(
+    return D1Scaffold(
       appBar: const StaffAppBar(title: 'خامة جديدة', subtitle: 'الاسم والسعر'),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(D1.gutter, 12, D1.gutter, 12),

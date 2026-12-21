@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../core/formatters.dart';
 import '../../../core/theme/theme.dart';
 import '../../presentation/staff/staff_controls.dart';
+import '../../presentation/staff/staff_scaffold.dart';
 import '../../presentation/staff/staff_toast.dart';
 import 'd1_tokens.dart';
 
@@ -77,13 +78,15 @@ class D1Row extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // المفتاح يمين والقيمة جنبه على طول — مش في آخر الشاشة.
-          Flexible(child: Text(label, style: t.cardKey)),
+          // المفتاح يمين والقيمة في آخر السطر الشمال — جدول بيتقرا على طول.
+          Text(label, style: t.cardKey),
           const SizedBox(width: 12),
           Expanded(
-            child: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: v,
+            child: Text(
+              value.isEmpty ? '—' : value,
+              style: strong ? t.cardValueBold : t.cardValue,
+              textDirection: ltr ? TextDirection.ltr : null,
+              textAlign: TextAlign.end,
             ),
           ),
         ],
@@ -412,5 +415,42 @@ class _D1RunButtonState extends State<D1RunButton> {
             onPressed: _busy ? null : _press,
             child: child,
           );
+  }
+}
+
+/// صفحة الاتجاه: نفس الـscaffold بتاع التطبيق، بس المحتوى بيتوسّط
+/// وبعرض أقصى ٧٢٠ على التابلت — عشان الكروت ماتتمططش على الشاشة كلها.
+class D1Scaffold extends StatelessWidget {
+  const D1Scaffold({
+    super.key,
+    this.appBar,
+    required this.body,
+    this.bottomNavigationBar,
+  });
+
+  final StaffAppBar? appBar;
+  final Widget body;
+  final Widget? bottomNavigationBar;
+
+  /// أقصى عرض للمحتوى على التابلت.
+  static const double maxContent = 720;
+
+  @override
+  Widget build(BuildContext context) {
+    return StaffScaffold(
+      appBar: appBar,
+      body: LayoutBuilder(
+        builder: (context, box) {
+          if (box.maxWidth <= 600) return body;
+          return Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: maxContent),
+              child: body,
+            ),
+          );
+        },
+      ),
+      bottomNavigationBar: bottomNavigationBar,
+    );
   }
 }

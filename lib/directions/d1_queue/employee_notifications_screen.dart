@@ -16,7 +16,7 @@ class D1NotificationsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final data = ref.watch(employeeNotificationsProvider);
-    return StaffScaffold(
+    return D1Scaffold(
       appBar: const StaffAppBar(title: 'الإشعارات', subtitle: 'كل حاجة حصلت على شغلك'),
       body: data.when(
         loading: () => const D1Loading(),

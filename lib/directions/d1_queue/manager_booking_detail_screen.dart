@@ -21,7 +21,7 @@ class D1ManagerBookingDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final data = ref.watch(managerBookingsProvider);
-    return StaffScaffold(
+    return D1Scaffold(
       appBar: const StaffAppBar(title: 'حجز', subtitle: 'التفاصيل والموعد'),
       body: data.when(
         loading: () => const D1Loading(),

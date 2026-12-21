@@ -4,13 +4,14 @@ import 'package:flutter/material.dart';
 
 import '../../presentation/staff/staff_scaffold.dart';
 import 'd1_states.dart';
+import 'd1_widgets.dart';
 
 class D1MaintenanceScreen extends StatelessWidget {
   const D1MaintenanceScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return const StaffScaffold(
+    return const D1Scaffold(
       appBar: StaffAppBar(title: 'صيانة'),
       body: D1Empty(
         title: 'التطبيق تحت الصيانة',

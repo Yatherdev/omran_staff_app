@@ -18,7 +18,7 @@ class D1EmployeeTasksScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final data = ref.watch(employeeTasksProvider);
-    return StaffScaffold(
+    return D1Scaffold(
       appBar: const StaffAppBar(title: 'المهام', subtitle: 'اللي مطلوب منك'),
       body: data.when(
         loading: () => const D1Loading(),

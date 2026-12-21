@@ -17,7 +17,7 @@ class D1ManagerAuditScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final data = ref.watch(auditLogProvider);
-    return StaffScaffold(
+    return D1Scaffold(
       appBar: const StaffAppBar(title: 'سجل الإجراءات', subtitle: 'مين عمل إيه وامتى'),
       body: data.when(
         loading: () => const D1Loading(),

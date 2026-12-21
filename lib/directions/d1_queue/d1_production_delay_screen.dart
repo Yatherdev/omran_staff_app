@@ -18,7 +18,7 @@ class D1ProductionDelayScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final order = ref.watch(productionOrderProvider(orderId));
-    return StaffScaffold(
+    return D1Scaffold(
       appBar: const StaffAppBar(title: 'تسجيل تأخير'),
       body: order.when(
         loading: () => const D1Loading(),

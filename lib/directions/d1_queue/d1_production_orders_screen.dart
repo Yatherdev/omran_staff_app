@@ -20,7 +20,7 @@ class D1ProductionOrdersScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final orders = ref.watch(productionOrdersProvider);
-    return StaffScaffold(
+    return D1Scaffold(
       appBar: const StaffAppBar(title: 'الإنتاج', subtitle: 'مرتب بالأولوية'),
       body: orders.when(
         loading: () => const D1Loading(),

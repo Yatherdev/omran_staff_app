@@ -21,7 +21,7 @@ class D1DeliveryScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final detail = ref.watch(employeeOrderDetailProvider(orderId));
     final units = ref.watch(employeeOrderUnitsProvider(orderId));
-    return StaffScaffold(
+    return D1Scaffold(
       appBar: const StaffAppBar(title: 'التسليم'),
       body: detail.when(
         loading: () => const D1Loading(),

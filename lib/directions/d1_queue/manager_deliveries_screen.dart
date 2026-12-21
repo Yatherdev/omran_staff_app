@@ -17,7 +17,7 @@ class D1ManagerDeliveriesScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final data = ref.watch(managerDeliveriesProvider);
-    return StaffScaffold(
+    return D1Scaffold(
       appBar: const StaffAppBar(title: 'التسليمات', subtitle: 'اللي اتسلّم واللي مستني'),
       body: data.when(
         loading: () => const D1Loading(),

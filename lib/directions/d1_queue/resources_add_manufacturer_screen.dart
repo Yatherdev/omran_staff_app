@@ -34,7 +34,7 @@ class _D1ResourcesAddManufacturerScreenState
 
   @override
   Widget build(BuildContext context) {
-    return StaffScaffold(
+    return D1Scaffold(
       appBar: const StaffAppBar(title: 'مصنع جديد', subtitle: 'الاسم والنوع'),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(D1.gutter, 12, D1.gutter, 12),

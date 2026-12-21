@@ -17,7 +17,7 @@ class D1ManagerStatusGuideScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final data = ref.watch(managerOrdersProvider);
-    return StaffScaffold(
+    return D1Scaffold(
       appBar: const StaffAppBar(title: 'دليل الحالات', subtitle: 'كل حالة ومعناها'),
       body: data.when(
         loading: () => const D1Loading(),

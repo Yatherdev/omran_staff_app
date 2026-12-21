@@ -13,7 +13,7 @@ class D1ProductionOfflineScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return StaffScaffold(
+    return D1Scaffold(
       appBar: const StaffAppBar(title: 'أوفلاين'),
       body: Column(
         children: [

@@ -19,7 +19,7 @@ class D1ChatScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final convo = ref.watch(requestConversationProvider(orderId));
-    return StaffScaffold(
+    return D1Scaffold(
       appBar: const StaffAppBar(title: 'المحادثة'),
       body: convo.when(
         loading: () => const D1Loading(),

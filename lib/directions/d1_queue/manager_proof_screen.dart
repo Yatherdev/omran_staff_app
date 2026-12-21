@@ -21,7 +21,7 @@ class D1ManagerProofScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final data = ref.watch(managerProofsProvider);
-    return StaffScaffold(
+    return D1Scaffold(
       appBar: const StaffAppBar(title: 'إثبات دفع', subtitle: 'الصورة والمبلغ'),
       body: data.when(
         loading: () => const D1Loading(),

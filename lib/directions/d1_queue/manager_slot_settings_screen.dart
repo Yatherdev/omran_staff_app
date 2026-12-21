@@ -18,7 +18,7 @@ class D1ManagerSlotSettingsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final data = ref.watch(managerSlotsProvider);
-    return StaffScaffold(
+    return D1Scaffold(
       appBar: const StaffAppBar(title: 'مواعيد العمل', subtitle: 'الفتحات المتاحة'),
       body: data.when(
         loading: () => const D1Loading(),

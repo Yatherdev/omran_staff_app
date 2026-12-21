@@ -26,7 +26,7 @@ class D1StaffGalleryScreen extends ConsumerWidget {
     final units = ref.watch(employeeOrderUnitsProvider(orderId));
     final detail = ref.watch(employeeOrderDetailProvider(orderId));
 
-    return StaffScaffold(
+    return D1Scaffold(
       appBar: const StaffAppBar(
         title: 'صور الطلب',
         subtitle: 'كل الصور اللي وصلت',

@@ -21,7 +21,7 @@ class D1ContractScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final detail = ref.watch(employeeOrderDetailProvider(orderId));
-    return StaffScaffold(
+    return D1Scaffold(
       appBar: const StaffAppBar(title: 'العقد'),
       body: detail.when(
         loading: () => const D1Loading(),

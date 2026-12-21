@@ -19,7 +19,7 @@ class D1ManagerQuoteDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final data = ref.watch(managerQuotesProvider);
-    return StaffScaffold(
+    return D1Scaffold(
       appBar: const StaffAppBar(title: 'عرض السعر', subtitle: 'بنود العرض وإجماليها'),
       body: data.when(
         loading: () => const D1Loading(),

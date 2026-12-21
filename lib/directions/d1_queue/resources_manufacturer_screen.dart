@@ -20,7 +20,7 @@ class D1ResourcesManufacturerScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final data = ref.watch(resourcesCatalogProvider);
-    return StaffScaffold(
+    return D1Scaffold(
       appBar: const StaffAppBar(title: 'مصنع', subtitle: 'البيانات وخاماته'),
       body: data.when(
         loading: () => const D1Loading(),

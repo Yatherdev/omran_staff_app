@@ -18,7 +18,7 @@ class D1VerificationScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final data = ref.watch(verificationsProvider);
-    return StaffScaffold(
+    return D1Scaffold(
       appBar: const StaffAppBar(title: 'التحقق المالي', subtitle: 'عروض مستنية مراجعة'),
       body: data.when(
         loading: () => const D1Loading(),

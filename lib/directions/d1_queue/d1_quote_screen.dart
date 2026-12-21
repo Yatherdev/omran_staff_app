@@ -26,7 +26,7 @@ class D1QuoteScreen extends ConsumerWidget {
     final units = ref.watch(employeeOrderUnitsProvider(orderId));
     final detail = ref.watch(employeeOrderDetailProvider(orderId));
 
-    return StaffScaffold(
+    return D1Scaffold(
       appBar: const StaffAppBar(title: 'عرض السعر', subtitle: 'كل حاجة في شاشة واحدة'),
       body: units.when(
         loading: () => const D1Loading(),

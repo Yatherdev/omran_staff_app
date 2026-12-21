@@ -19,7 +19,7 @@ class D1ManagerSettingsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final data = ref.watch(appConfigProvider);
-    return StaffScaffold(
+    return D1Scaffold(
       appBar: const StaffAppBar(title: 'الإعدادات', subtitle: 'إعدادات التطبيق'),
       body: data.when(
         loading: () => const D1Loading(),

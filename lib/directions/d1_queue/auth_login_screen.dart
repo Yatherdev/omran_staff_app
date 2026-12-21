@@ -14,7 +14,7 @@ class D1LoginScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return StaffScaffold(
+    return D1Scaffold(
       appBar: const StaffAppBar(title: 'دخول الموظفين'),
       body: Center(
         child: SingleChildScrollView(

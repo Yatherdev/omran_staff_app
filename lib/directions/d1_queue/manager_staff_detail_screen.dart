@@ -17,7 +17,7 @@ class D1ManagerStaffDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final data = ref.watch(managerStaffProvider);
-    return StaffScaffold(
+    return D1Scaffold(
       appBar: const StaffAppBar(title: 'بيانات موظف', subtitle: 'دوره وحالته'),
       body: data.when(
         loading: () => const D1Loading(),

@@ -19,7 +19,7 @@ class D1ManagerMarginDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final data = ref.watch(managerQuoteMarginsProvider);
-    return StaffScaffold(
+    return D1Scaffold(
       appBar: const StaffAppBar(title: 'هوامش البنود', subtitle: 'هامش كل بند'),
       body: data.when(
         loading: () => const D1Loading(),

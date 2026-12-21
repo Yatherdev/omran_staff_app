@@ -21,7 +21,7 @@ class D1EmployeeMoneyScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final data = ref.watch(employeeOrdersProvider);
-    return StaffScaffold(
+    return D1Scaffold(
       appBar: const StaffAppBar(title: 'الفلوس', subtitle: 'المتحصل والمتبقي'),
       body: data.when(
         loading: () => const D1Loading(),

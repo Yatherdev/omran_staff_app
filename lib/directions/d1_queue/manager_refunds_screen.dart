@@ -17,7 +17,7 @@ class D1ManagerRefundsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final data = ref.watch(managerRefundsProvider);
-    return StaffScaffold(
+    return D1Scaffold(
       appBar: const StaffAppBar(title: 'الاسترداد', subtitle: 'المبالغ اللي راجعة للعملاء'),
       body: data.when(
         loading: () => const D1Loading(),

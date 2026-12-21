@@ -19,7 +19,7 @@ class D1ManagerOrderDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final data = ref.watch(managerOrderProvider(orderId));
-    return StaffScaffold(
+    return D1Scaffold(
       appBar: const StaffAppBar(title: 'تفاصيل الطلب', subtitle: 'كل حاجة عن الطلب'),
       body: data.when(
         loading: () => const D1Loading(),
