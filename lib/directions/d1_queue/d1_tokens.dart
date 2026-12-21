@@ -170,6 +170,7 @@ String d1StatusAr(String raw) {
     'retired': 'مسحوب',
     'discontinued': 'مش بينتج',
     'superseded': 'اتبدل',
+    'verification_requested': 'مستني تحقق',
     'awaiting_contract': 'مستني العقد',
     'pending_quote': 'مستني عرض سعر',
     'payment_verified': 'الدفع اتأكد',
