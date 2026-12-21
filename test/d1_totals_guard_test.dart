@@ -153,4 +153,15 @@ void main() {
     expect(asked, contains(staffPhotoKey('request-media', 'a.jpg')),
         reason: 'الصورة لازم تطلب لينك من bucket request-media بالمسار الحقيقي');
   });
+
+  test('هوامش البنود: هوامش البنود + النقل والتركيب = الإجمالي، والنسبة = الهامش ÷ الإيراد', () {
+    final m = sampleQuoteMargins();
+    expect(m.canViewCost, isTrue);
+    // المجموع اللي بيتعرض على الشاشة لازم يساوي الإجمالي اللي جنبه.
+    expect(m.itemsMarginEgp + m.transport + m.installation, closeTo(m.marginEgp!, 0.5));
+    // النسبة لازم تساوي الهامش على الإيراد، مش رقم تاني.
+    expect((m.marginEgp! / m.revenueTotal! * 100).round(), m.marginPercent!.round());
+    // البنود اللي تكلفتها مش مسجلة بتتقال على الشاشة، مش بتتسكت.
+    expect(m.itemsWithoutCost, greaterThan(0));
+  });
 }

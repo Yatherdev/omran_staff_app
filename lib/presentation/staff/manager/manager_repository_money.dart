@@ -163,6 +163,8 @@ class QuoteMargins {
     required this.itemsWithoutCost,
     required this.costCoverage,
     this.items = const [],
+    this.transport = 0,
+    this.installation = 0,
   });
 
   final bool canViewCost;
@@ -178,6 +180,14 @@ class QuoteMargins {
   /// بنود العرض بهوامشها زي ما الدالة بترجّعها في `items`
   /// (item_id, title, qty, line_total, margin_egp, margin_percent, cost_known).
   final List<Map<String, dynamic>> items;
+
+  /// نقل وتركيب: جزء من إجمالي الإيراد ومش هامش بند.
+  final double transport;
+  final double installation;
+
+  /// مجموع هوامش البنود زي ما الدالة بترجّعها.
+  double get itemsMarginEgp => items.fold<double>(
+      0, (a, it) => a + ((it['margin_egp'] is num) ? (it['margin_egp'] as num).toDouble() : 0));
 }
 
 /// قراءة رد `staff_quote_margins` — الدالة بترجّع أرقام ونصوص في نفس الكائن
@@ -204,6 +214,8 @@ QuoteMargins quoteMarginsFromJson(Map<dynamic, dynamic> raw) {
       for (final it in (raw['items'] as List?) ?? const [])
         if (it is Map) it.cast<String, dynamic>(),
     ],
+    transport: numOf(totals['transport']) ?? 0,
+    installation: numOf(totals['installation']) ?? 0,
   );
 }
 

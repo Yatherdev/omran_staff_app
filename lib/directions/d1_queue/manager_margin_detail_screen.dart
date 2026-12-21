@@ -91,16 +91,34 @@ class D1ManagerMarginDetailScreen extends ConsumerWidget {
                       ),
                     ],
                   ),
-                  if (m.itemsWithoutCost > 0) ...[
-                    const SizedBox(height: 8),
-                    D1Card(
-                      child: D1Row(
-                        label: 'بنود من غير تكلفة',
-                        value: formatNumberAr(m.itemsWithoutCost),
-                        strong: true,
-                      ),
+                  const SizedBox(height: 8),
+                  // تسوية ظاهرة عشان الأرقام تتطابق قدام عين المستخدم:
+                  // هوامش البنود + النقل والتركيب = الهامش الكلي.
+                  D1Card(
+                    child: Column(
+                      children: [
+                        D1Row(
+                          label: 'هوامش البنود',
+                          value: formatEgpAr(m.itemsMarginEgp),
+                        ),
+                        if (m.transport + m.installation > 0)
+                          D1Row(
+                            label: 'النقل والتركيب',
+                            value: formatEgpAr(m.transport + m.installation),
+                          ),
+                        D1Row(
+                          label: 'إجمالي الهامش',
+                          value: m.marginEgp == null ? '—' : formatEgpAr(m.marginEgp!),
+                          strong: true,
+                        ),
+                        if (m.itemsWithoutCost > 0)
+                          D1Row(
+                            label: 'بنود من غير تكلفة',
+                            value: '${formatNumberAr(m.itemsWithoutCost)} — هامشها محسوب كامل',
+                          ),
+                      ],
                     ),
-                  ],
+                  ),
                   const SizedBox(height: D1.gap),
                   const D1SectionTitle(title: 'البند وهامشه'),
                   for (final it in m.items) ...[
@@ -143,6 +161,12 @@ class D1ManagerMarginDetailScreen extends ConsumerWidget {
     final qty = it['qty'];
     final price = it['unit_price'];
     final total = it['line_total'];
+    // كمية ١: «١ × ٢٤,٠٠٠ = ٢٤,٠٠٠» بتكرر نفس الرقم — المبلغ بس.
+    if (qty is num && qty == 1) {
+      if (total is num && total > 0) return formatEgpAr(total.toDouble());
+      if (price is num) return formatEgpAr(price.toDouble());
+      return '';
+    }
     final parts = <String>[];
     if (qty is num) parts.add(formatNumberAr(qty));
     if (price is num) parts.add(formatEgpAr(price.toDouble()));
