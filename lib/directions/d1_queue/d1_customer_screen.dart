@@ -1,4 +1,4 @@
-// اتجاه ١ — العميل: مين هو، وليه طلبات قبله، وإيه اللي بينكم.
+// اتجاه ١ — العميل: عمودين (مين هو + تاريخه) و(ملخص الشغل + إجراءات).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,7 +7,9 @@ import '../../../core/formatters.dart';
 import '../../../core/theme/theme.dart';
 import '../../presentation/staff/employee/employee_repository.dart';
 import '../../presentation/staff/staff_scaffold.dart';
+import '../../presentation/staff/staff_labels.dart';
 import '../../presentation/staff/staff_toast.dart';
+import 'd1_split.dart';
 import 'd1_states.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
@@ -29,19 +31,19 @@ class D1CustomerScreen extends ConsumerWidget {
           onRetry: () => ref.invalidate(employeeOrderDetailProvider(orderId)),
         ),
         data: (d) {
+          final o = d.order;
           final prior = d.customerId.isEmpty
               ? null
               : ref.watch(customerPriorOrdersProvider(
                   (customerId: d.customerId, orderId: orderId)));
-          return ListView(
-            padding: const EdgeInsets.fromLTRB(D1.gutter, 12, D1.gutter, 12),
-            children: [
+          return D1Split(
+            primary: [
               D1Card(
                 child: Column(
                   children: [
-                    D1Row(label: 'الاسم', value: d.order.customerName, strong: true),
+                    D1Row(label: 'الاسم', value: o.customerName, strong: true),
                     D1Row(label: 'الموبايل', value: d.phone, ltr: true),
-                    D1Row(label: 'المكان', value: d.order.areaText),
+                    D1Row(label: 'المكان', value: o.areaText),
                     D1Row(
                       label: 'طلبات سابقة',
                       value: prior == null
@@ -60,21 +62,52 @@ class D1CustomerScreen extends ConsumerWidget {
                   ],
                 ),
               ),
-              const SizedBox(height: D1.gap),
+              const D1SectionTitle(title: 'آخر تواصل', hint: 'عشان تعرف تكلمه إزاي'),
               D1Card(
-                child: Row(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(Icons.history, size: 16, color: AppColors.staffLabel),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Text(
-                        'سجل الطلبات القديمة كامل في شاشة العميل الأصلية.',
-                        style: StaffText.of(context)
-                            .s(12, FontWeight.w400, AppColors.staffQuietText),
-                      ),
+                    Text(
+                      o.lastMessage.isEmpty ? 'مفيش رسالة مسجلة' : o.lastMessage,
+                      style: StaffText.of(context).cardBody,
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      o.lastMessageAt == null
+                          ? 'مفيش تاريخ'
+                          : 'آخر رسالة: ${formatDateAr(o.lastMessageAt!.toIso8601String())}',
+                      style: StaffText.of(context).s(11.5, FontWeight.w400, AppColors.staffQuietText),
                     ),
                   ],
                 ),
+              ),
+              const D1SectionTitle(title: 'الطلب الحالي'),
+              D1Card(
+                child: Column(
+                  children: [
+                    D1Row(label: 'رقم الطلب', value: o.orderNumber, ltr: true),
+                    D1Row(label: 'النوع', value: o.categoryName),
+                    D1Row(label: 'المقاس', value: o.sizeText),
+                    D1Row(label: 'المرحلة', value: o.stageLabel),
+                  ],
+                ),
+              ),
+            ],
+            secondary: [
+              D1OrderContext(
+                total: o.total,
+                paid: o.paid,
+                status: statusLabelAr(o.status),
+                customerName: o.customerName,
+                actions: [
+                  ('اتصل بالعميل', Icons.call_outlined,
+                      () => staffToast(context, 'اتجاه تجريبي', kind: StaffToastKind.info)),
+                  ('افتح المحادثة', Icons.chat_bubble_outline,
+                      () => staffToast(context, 'اتجاه تجريبي', kind: StaffToastKind.info)),
+                  ('شوف الطلب', Icons.receipt_long_outlined,
+                      () => staffToast(context, 'اتجاه تجريبي', kind: StaffToastKind.info)),
+                ],
+                note: 'العميل القديم بيشوف كل طلباته في تطبيق العميل — إنت شايف اللي بيخص الشغل.',
               ),
             ],
           );

@@ -1,4 +1,4 @@
-// اتجاه ١ — المدفوعات: الأرقام محسوبة، ومفيش حساب في الدماغ.
+// اتجاه ١ — الفلوس: عمودين (الأرقام) و(السياسة + إجراءات).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,6 +8,7 @@ import '../../../core/theme/theme.dart';
 import '../../presentation/staff/employee/employee_repository.dart';
 import '../../presentation/staff/staff_scaffold.dart';
 import '../../presentation/staff/staff_toast.dart';
+import 'd1_split.dart';
 import 'd1_states.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
@@ -41,9 +42,8 @@ class D1PaymentsScreen extends ConsumerWidget {
           return Column(
             children: [
               Expanded(
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(D1.gutter, 12, D1.gutter, 12),
-                  children: [
+                child: D1Split(
+                  primary: [
                     Row(
                       children: [
                         D1Stat(
@@ -59,7 +59,6 @@ class D1PaymentsScreen extends ConsumerWidget {
                         ),
                       ],
                     ),
-                    const SizedBox(height: D1.gap),
                     const D1SectionTitle(title: 'تفصيل الدفعة', hint: 'مقدم ٤٠٪'),
                     D1Card(
                       child: Column(
@@ -74,22 +73,33 @@ class D1PaymentsScreen extends ConsumerWidget {
                         ],
                       ),
                     ),
-                    const SizedBox(height: D1.gap),
+                  ],
+                  secondary: [
+                    const D1SectionTitle(title: 'إزاي بتتسجل', hint: 'الطريق'),
                     D1Card(
-                      child: Row(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Icon(Icons.info_outline, size: 16, color: AppColors.staffLabel),
-                          const SizedBox(width: 6),
-                          Expanded(
-                            child: Text(
-                              'مراجعة إثبات التحويل بتحصل عند المدير، وبعدها الطلب بيتعلّم مدفوع.',
-                              style: StaffText.of(context)
-                                  .s(12, FontWeight.w400, AppColors.staffQuietText),
-                            ),
-                          ),
+                          Text('١. العميل بيحوّل ويبعت الإثبات',
+                              style: StaffText.of(context).cardBody),
+                          const SizedBox(height: 4),
+                          Text('٢. المدير بيراجع الإثبات',
+                              style: StaffText.of(context).cardBody),
+                          const SizedBox(height: 4),
+                          Text('٣. الطلب بيتعلّم مدفوع وتقدر تكمّل',
+                              style: StaffText.of(context).cardBody),
                         ],
                       ),
                     ),
+                    const D1SectionTitle(title: 'إجراءات سريعة'),
+                    D1QuickActions(actions: [
+                      ('سجّل دفعة', Icons.add_card, () => staffToast(context,
+                          'اتجاه تجريبي', kind: StaffToastKind.info)),
+                      ('ابعت تذكير للعميل', Icons.notifications_outlined, () => staffToast(context,
+                          'اتجاه تجريبي', kind: StaffToastKind.info)),
+                      ('شوف العقد', Icons.description_outlined, () => staffToast(context,
+                          'اتجاه تجريبي', kind: StaffToastKind.info)),
+                    ]),
                   ],
                 ),
               ),
