@@ -1,6 +1,6 @@
 # تغطية اتجاه ١ (الطابور) مقابل كتالوج الشاشات (٨٩)
 
-دفعة ١: الطابور، الطلب، عرض السعر + الحالات · دفعة ٢: ١٠ شاشات الموظف · دفعة ٣: الإنتاج (٨) · دفعة ٤: المدير (١٢).
+دفعة ١: الطابور/الطلب/عرض السعر + الحالات · ٢: ١٠ شاشات الموظف · ٣: الإنتاج (٨) · ٤: المدير (١٢) · ٥: تفصيلية المدير (١٠).
 
 | # | الشاشة | الحالة |
 |---|---|---|
@@ -39,21 +39,21 @@
 | 33 | `manager_orders` | manager_orders_screen |
 | 34 | `manager_tasks` | manager_tasks_screen |
 | 35 | `manager_task_detail` | مش مغطاة بعد |
-| 36 | `manager_order_detail` | مش مغطاة بعد |
+| 36 | `manager_order_detail` | manager_order_detail_screen |
 | 37 | `manager_order_photos` | مش مغطاة بعد |
 | 38 | `manager_order_materials` | مش مغطاة بعد |
-| 39 | `manager_quote_detail` | مش مغطاة بعد |
+| 39 | `manager_quote_detail` | manager_quote_detail_screen |
 | 40 | `manager_status_guide` | مش مغطاة بعد |
-| 41 | `manager_contract` | مش مغطاة بعد |
-| 42 | `manager_review` | مش مغطاة بعد |
+| 41 | `manager_contract` | manager_contract_screen |
+| 42 | `manager_review` | manager_review_screen |
 | 43 | `manager_payments` | manager_payments_screen |
 | 44 | `manager_payments_by_method` | مش مغطاة بعد |
 | 45 | `manager_proofs_log` | manager_proofs_screen |
 | 46 | `manager_proof` | مش مغطاة بعد |
 | 47 | `manager_margins` | manager_margins_screen |
-| 48 | `manager_margin_detail` | مش مغطاة بعد |
+| 48 | `manager_margin_detail` | manager_margin_detail_screen |
 | 49 | `manager_refunds` | manager_refunds_screen |
-| 50 | `manager_production` | مش مغطاة بعد |
+| 50 | `manager_production` | manager_production_screen |
 | 51 | `manager_bookings` | manager_bookings_screen |
 | 52 | `manager_bookings_calendar` | مش مغطاة بعد |
 | 53 | `manager_booking_detail` | مش مغطاة بعد |
@@ -62,17 +62,17 @@
 | 56 | `manager_complaints` | مش مغطاة بعد |
 | 57 | `manager_complaint` | مش مغطاة بعد |
 | 58 | `manager_unpaid_deliveries` | manager_deliveries_screen |
-| 59 | `manager_delivery_review` | مش مغطاة بعد |
-| 60 | `manager_delivered` | مش مغطاة بعد |
+| 59 | `manager_delivery_review` | manager_delivery_review_screen |
+| 60 | `manager_delivered` | manager_delivered_screen |
 | 61 | `manager_warranties` | manager_warranties_screen |
 | 62 | `manager_customers` | manager_customers_screen |
 | 63 | `manager_team` | manager_team_screen |
 | 64 | `manager_permissions` | مش مغطاة بعد |
 | 65 | `manager_create_staff` | مش مغطاة بعد |
 | 66 | `manager_staff_detail` | مش مغطاة بعد |
-| 67 | `manager_settings` | مش مغطاة بعد |
+| 67 | `manager_settings` | manager_settings_screen |
 | 68 | `manager_settings_edit` | مش مغطاة بعد |
-| 69 | `manager_reports` | مش مغطاة بعد |
+| 69 | `manager_reports` | manager_reports_screen |
 | 70 | `manager_audit` | manager_audit_screen |
 | 71 | `production_orders` | d1_production_orders_screen |
 | 72 | `production_order` | d1_production_order_screen |
@@ -94,9 +94,9 @@
 | 88 | `staff_gallery` | مش مغطاة بعد |
 | 89 | `staff_photo_viewer` | مش مغطاة بعد |
 
-**المغطى: 34 من 89** — الباقي 55.
+**المغطى: 44 من 89** — الباقي 45.
 
-## ملاحظات
-- الشاشة الرئيسية الحالية (manager_dashboard) **مااتلمستش** وبتفضل زي ما هي في كل الاتجاهات.
-- شاشات المدير في الدفعة ٤ لسه صفوف قايمة (رقم/عميل/حالة/مبلغ) — محتاجة تفاصيل قرار كل شاشة في دفعة تحسين.
-- الحالات الخمسة (تحميل/فراغ/خطأ/صلاحيات/نجاح) في `d1_states.dart`.
+## ملاحظات صادقة
+- الرئيسية (manager_dashboard) مااتلمستش وبتفضل زي ما هي.
+- شاشات القوايم في الدفعتين ٤ و٥ بتعرض (رقم/عميل/حالة/مبلغ) — التفاصيل الخاصة بكل قرار لسه محتاجة دفعة تحسين.
+- الحالات الخمسة في `d1_states.dart`؛ الترجمة العربية للحالات في `d1StatusAr`.

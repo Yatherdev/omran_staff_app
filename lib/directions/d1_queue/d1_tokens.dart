@@ -135,6 +135,21 @@ String d1StatusAr(String raw) {
     'unpaid': 'غير مدفوع',
     'new': 'جديد',
     'done': 'خلص',
+    'sent': 'متبعت',
+    'accepted': 'مقبول',
+    'draft': 'مسودة',
+    'expired': 'منتهي',
+    'cancelled': 'ملغي',
+    'under_review': 'تحت المراجعة',
+    'awaiting_customer': 'مستني العميل',
+    'in_production': 'في التصنيع',
+    'ready_for_delivery': 'جاهز للتسليم',
+    'delivered': 'اتسلّم',
+    'contracted': 'متعاقد عليه',
+    'quoted': 'عرض سعر',
+    'partial': 'جزئي',
+    'pending_review': 'مستني المراجعة',
+    'ready': 'جاهز',
   };
   final key = raw.trim().toLowerCase();
   return map[key] ?? raw;
