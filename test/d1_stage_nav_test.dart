@@ -110,17 +110,17 @@ void main() {
     expect(cta().onPressed, isNotNull, reason: 'بعد الاختيار الزرار بيتفتح');
   });
 
-  testWidgets('صف العقد بيفتح عقد الطلب', (tester) async {
+  testWidgets('شاشة العقد بتفتح الطلب', (tester) async {
     await pumpStaffScreen(tester, const D1ManagerContractScreen(),
         overrides: sampleOverrides(), size: phoneSize);
 
-    final rows = find.byType(D1RowCard);
-    expect(rows, findsWidgets);
+    final cta = find.text('افتح الطلب');
+    expect(cta, findsWidgets);
 
-    await tester.tap(rows.first);
+    await tester.tap(cta.last);
     await tester.pumpAndSettle();
 
-    expect(find.byType(D1ContractScreen), findsOneWidget);
+    expect(find.byType(D1ManagerOrderDetailScreen), findsOneWidget);
   });
 
   testWidgets('صف التسليم بيفتح تفاصيل الطلب', (tester) async {
