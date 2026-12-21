@@ -323,20 +323,20 @@ class StaffCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Material, not a decorated Container: a Container paints its colour
-    // over the ink of any ListTile/InkWell inside it, and Flutter asserts
-    // in debug ("ListTile background color or ink splashes may be
-    // invisible") which lands on a red screen. Material paints the same
-    // white card and keeps the splash visible.
-    return Material(
-      color: AppColors.staffCard,
-      clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
+    // الشكل زي الأول بالحرف: Container بنفس اللون والحواف والحدود.
+    // جواه Material شفاف (MaterialType.transparency) عشان الـListTile/InkWell
+    // تلاقي Material فوقها — من غيرها Flutter بيعمل assertion في الديبج
+    // («ListTile background color or ink splashes may be invisible») والشاشة
+    // بتبقى حمرا. الشفاف مش بيرسم حاجة، فالشكل مااتغيرش.
+    return Container(
+      padding: padding,
+      decoration: BoxDecoration(
+        color: AppColors.staffCard,
+        border: Border.all(color: AppColors.staffBorder),
         borderRadius: BorderRadius.circular(StaffMetrics.radiusCard),
-        side: BorderSide(color: AppColors.staffBorder),
       ),
-      child: Padding(
-        padding: padding,
+      child: Material(
+        type: MaterialType.transparency,
         child: title == null
             ? child
             : Column(
