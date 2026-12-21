@@ -15,6 +15,7 @@ import '../../presentation/staff/staff_toast.dart';
 import 'd1_states.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
+import 'manager_margin_detail_screen.dart';
 
 class D1ManagerMarginsScreen extends ConsumerWidget {
   const D1ManagerMarginsScreen({super.key});
@@ -56,8 +57,15 @@ class D1ManagerMarginsScreen extends ConsumerWidget {
                     final double p => 'هامش ${formatNumberAr(p.round())}٪',
                   },
                   amount: _total(q['version']),
-                  onTap: () => staffToast(context, 'اتجاه تجريبي: التفاصيل في الشاشة الأصلية',
-                      kind: StaffToastKind.info),
+                  // ضغطة الصف بتفتح هوامش البنود لنفس النسخة — مفيش توست.
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => D1ManagerMarginDetailScreen(
+                        orderId: (q['request_id'] ?? q['id'] ?? '').toString(),
+                        versionId: (q['current_version_id'] ?? '').toString(),
+                      ),
+                    ),
+                  ),
                 ),
                 const SizedBox(height: 8),
               ],
