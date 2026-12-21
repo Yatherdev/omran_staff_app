@@ -195,7 +195,7 @@ what it costs and who decides. Numbers are the finding numbers from the full aud
 | 21 | `managerInsertRefund` inserts with no cap: no check against the payment amount or earlier refunds | A refund larger than what was paid is accepted | Database work (customer repo) — needs central validation |
 | 22 | Reports compute from `limit 500` payments and `limit 100` orders | After a few months the collection rate and monthly revenue are silently wrong | Repo owner — needs aggregation in the database |
 | 25 | Money labels: «تكلفة المواد» shows the sell total, «إيراد الشهر» shows the month's quotes, «الحد الأدنى ٪٢٠» is a fixed string | The owner reads a number as something it is not | Repo owner — wording, plus a real settings key for the margin floor |
-| 38 | Accessibility: one `Tooltip` in the whole app, no `liveRegion` on toasts, tables have no horizontal scroll | Screen reader silence on toasts, and four columns truncate at 360dp | Repo owner |
+| 38 | Accessibility: one `Tooltip` in the whole app | Screen reader has little extra context | Repo owner |
 | 41 | `order_warranties` (per-unit warranty written by `staff_record_delivery`) is read nowhere; the warranty screen uses `deliveries.warranty_end` | Per-unit warranties are invisible to the manager | Database work (customer repo) + screen |
 | 52 | No pagination: progressive rendering only (`StaffProgressive`, `StaffTable(batch:)`), data still capped at 100–600 rows | Old orders quietly disappear | Repo owner — the "no load-more button" rule means this needs a different mechanism |
 
@@ -204,6 +204,8 @@ catalogue screen yet, and the staff preview is labelled as a preview of a screen
 53, 47, 48, 49, 50, 51 and 54 are closed in the audit.
 
 Closed since that audit:
+
+- **38 (جزئيًا)** — التوست بقى `liveRegion` (قارئ الشاشة بيقول الرسالة)، والجداول تحت ٤٣٠px بتتسحب بالعرض بدل ما تقطع الأرقام («٤٨٬... ج.م»). التابلت مااتغيرش.
 
 - **18, 34, 36** — أكواد الأخطاء بقت ثابتة (`server_error`) بدل نص الاستثناء اللي كان بيظهر على شاشة الدخول؛ مفيش `Image.network` في التطبيق (كله `AppImage`)؛ المقاسات كلها بأرقام عربية من `dimensionAr`/`sizeAr` في `core/formatters.dart` بدل ٥ نسخ محلية بتطبع أرقام لاتينية.
 

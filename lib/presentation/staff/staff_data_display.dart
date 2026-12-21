@@ -140,7 +140,7 @@ class _StaffTableState extends State<StaffTable> {
     final selectedIndex = widget.selectedIndex;
     final onRowTap = widget.onRowTap;
     final drawn = _shown < rows.length ? _shown : rows.length;
-    return Container(
+    final table = Container(
       decoration: BoxDecoration(
         color: AppColors.staffCard,
         border: Border.all(color: AppColors.staffBorder),
@@ -193,8 +193,23 @@ class _StaffTableState extends State<StaffTable> {
         ],
       ),
     );
+
+    // على الموبايل الضيق الأعمدة بتتقطع («٤٨٬... ج.م»). بدل ما نخفي أرقام،
+    // الجدول بياخد أقل عرض تتقرا فيه أعمده واللي مش داخل بيتسحب بالعرض.
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth >= _tableMinWidth) return table;
+        return SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: SizedBox(width: _tableMinWidth, child: table),
+        );
+      },
+    );
   }
 }
+
+/// أقل عرض الجدول بيتقرا فيه من غير قطع — تحته بيتسحب بالعرض.
+const double _tableMinWidth = 430;
 
 class _TableRow extends StatelessWidget {
   const _TableRow({
