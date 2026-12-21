@@ -37,7 +37,7 @@ class D1ManagerComplaintScreen extends ConsumerWidget {
             (r) => '${r['id']}' == complaintId,
             orElse: () => rows.first,
           );
-          final photos = (c['photos'] as List?) ?? const [];
+          final photos = (c['photo_paths'] as List?) ?? const [];
           return Column(
             children: [
               Expanded(
@@ -72,7 +72,7 @@ class D1ManagerComplaintScreen extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(height: D1.gap),
-                    const D1SectionTitle(title: 'الشكوى', hint: 'بكلام العميل'),
+                    const D1SectionTitle(title: 'الشكوى', hint: 'كلام العميل'),
                     D1Card(
                       child: Text(
                         '${c['description'] ?? ''}'.trim().isEmpty
@@ -82,6 +82,19 @@ class D1ManagerComplaintScreen extends ConsumerWidget {
                             .s(13, FontWeight.w400, AppColors.staffQuietText),
                       ),
                     ),
+                    if (photos.isNotEmpty) ...[
+                      const SizedBox(height: D1.gap),
+                      const D1SectionTitle(
+                          title: 'صور الشكوى', hint: 'اللي العميل رفعها'),
+                      D1Card(
+                        child: D1PhotoStrip(
+                          paths: [for (final p in photos) '$p'],
+                          onTap: (i) => staffToast(
+                              context, 'بتفتح صورة ${formatNumberAr(i + 1)}',
+                              kind: StaffToastKind.info),
+                        ),
+                      ),
+                    ],
                     if ('${c['staff_note'] ?? ''}'.trim().isNotEmpty) ...[
                       const SizedBox(height: D1.gap),
                       const D1SectionTitle(title: 'ملاحظة الفريق', hint: 'اتكتبت قبل كده'),
@@ -99,6 +112,7 @@ class D1ManagerComplaintScreen extends ConsumerWidget {
               D1NextAction(
                 action: 'رد على الشكوى',
                 reason: '${c['customer_name'] ?? 'عميل'} مستني رد',
+                cta: 'رد',
                 onPressed: () => staffToast(
                   context,
                   'الرد اتبعت',

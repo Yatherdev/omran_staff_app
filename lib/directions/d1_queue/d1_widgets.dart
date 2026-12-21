@@ -103,12 +103,16 @@ class D1NextAction extends StatelessWidget {
     required this.reason,
     this.onPressed,
     this.secondary,
+    this.cta = 'نفّذ',
   });
 
   final String action;
   final String reason;
   final VoidCallback? onPressed;
   final Widget? secondary;
+
+  /// نص الزرار. «نفّذ» مش واضحة في كل السياقات، فكل شاشة بتقول فعلها.
+  final String cta;
 
   @override
   Widget build(BuildContext context) {
@@ -145,7 +149,7 @@ class D1NextAction extends StatelessWidget {
             SizedBox(
               width: 108,
               child: StaffButton(
-                label: 'نفّذ',
+                label: cta,
                 onPressed: onPressed,
               ),
             ),
@@ -452,6 +456,68 @@ class D1Scaffold extends StatelessWidget {
         },
       ),
       bottomNavigationBar: bottomNavigationBar,
+    );
+  }
+}
+
+
+/// شريط صور: مربعات متساوية بعدد الصور الحقيقي (من photo_paths).
+/// مفيش صور = مفيش شريط خالص، عشان الكارت يقصر وميسيبش فراغ.
+class D1PhotoStrip extends StatelessWidget {
+  const D1PhotoStrip({super.key, required this.paths, this.max = 5, this.onTap});
+
+  final List<String> paths;
+  final int max;
+  final void Function(int index)? onTap;
+
+  /// مقاس ثابت للصورة الواحدة — صورة واحدة مش بتاخد الشاشة.
+  static const double _tile = 92;
+
+  @override
+  Widget build(BuildContext context) {
+    if (paths.isEmpty) return const SizedBox.shrink();
+    final shown = paths.take(max).toList();
+    final extra = paths.length - shown.length;
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (var i = 0; i < shown.length; i++)
+          SizedBox(
+            width: _tile,
+            height: _tile,
+            child: InkWell(
+              onTap: onTap == null ? null : () => onTap!(i),
+              borderRadius: BorderRadius.circular(D1.radius),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: AppColors.staffQuiet,
+                  borderRadius: BorderRadius.circular(D1.radius),
+                  border: Border.all(color: AppColors.staffBorder),
+                ),
+                child: Center(
+                  child: Icon(Icons.image_outlined,
+                      size: 22, color: AppColors.staffPlaceholderIcon),
+                ),
+              ),
+            ),
+          ),
+        if (extra > 0)
+          Container(
+            width: _tile,
+            height: _tile,
+            decoration: BoxDecoration(
+              color: AppColors.staffQuiet,
+              borderRadius: BorderRadius.circular(D1.radius),
+              border: Border.all(color: AppColors.staffBorder),
+            ),
+            child: Center(
+              child: Text('+${formatNumberAr(extra)}',
+                  style: StaffText.of(context)
+                      .s(13, FontWeight.w700, AppColors.staffQuietText)),
+            ),
+          ),
+      ],
     );
   }
 }
