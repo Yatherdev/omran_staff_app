@@ -330,6 +330,17 @@ List<Map<String, dynamic>> samplePayments() => [
         'method': 'bank',
         'paid_at': null,
       },
+      // مستحقة لسه — عشان عدّاد «مستحق» يبان ومجموع العدادات يفضل = مجموع الصفوف.
+      {
+        'id': 'p-4',
+        'order_number': 'OM-001151',
+        'customer_name': 'سلمى فؤاد',
+        'amount_egp': 48000,
+        'state': 'due',
+        'kind': 'final',
+        'method': 'instapay',
+        'paid_at': null,
+      },
     ];
 
 List<Map<String, dynamic>> sampleProofs() => [

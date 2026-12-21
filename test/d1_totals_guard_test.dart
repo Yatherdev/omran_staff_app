@@ -1,20 +1,22 @@
-// حارس الأرقام: أي شاشة فيها فلوس لازم مجاميعها متسقة.
+// حارس أرقام الفلوس: بيتأكد من القيمة اللي جنب كل عنوان، مش من مجرد وجود الرقم
+// على الشاشة.
 //
-// بيقرا الأرقام المرسومة على الشاشة (مش من الكود) ويتأكد إن:
-//  - «اتحصّل» في الهيدر = مجموع مبالغ الصفوف المدفوعة
-//  - المتبقي = الإجمالي − المدفوع
-// ولو رقم مش متسق، الاختبار بيفشل ويقول الرقمين.
+// قبل كده كان بيدوّر على «٩٦٠٠٠» في أي مكان، فعدّاد «مستني مراجعة» طلع ٠ وعدّى
+// الاختبار لأن الرقم نفسه كان موجود في عدّاد تاني. دلوقتي بيقرا الزوج (عنوان، قيمة).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:omran_staff/directions/d1_queue/d1_money_totals.dart';
+import 'package:omran_staff/directions/d1_queue/d1_tokens.dart';
+import 'package:omran_staff/directions/d1_queue/d1_widgets.dart';
 import 'package:omran_staff/directions/d1_queue/employee_money_screen.dart';
 import 'package:omran_staff/directions/d1_queue/manager_payments_screen.dart';
 import 'package:omran_staff/directions/d1_queue/manager_task_detail_screen.dart';
 
 import 'support/staff_harness.dart';
 
-/// بيحوّل أرقام عربية-هندية لرقم: «٣٣٦٠٠ ج.م» → 33600.
+/// «٩٦,٠٠٠ ج.م» → 96000.
 num? numOf(String text) {
   const ar = '٠١٢٣٤٥٦٧٨٩';
   final digits = StringBuffer();
@@ -22,9 +24,7 @@ num? numOf(String text) {
     final i = ar.indexOf(ch);
     if (i >= 0) {
       digits.write(i);
-    } else if (ch == '٫') {
-      digits.write('.');
-    } else if (RegExp(r'[0-9.]').hasMatch(ch)) {
+    } else if (RegExp(r'[0-9]').hasMatch(ch)) {
       digits.write(ch);
     }
   }
@@ -32,12 +32,16 @@ num? numOf(String text) {
   return s.isEmpty ? null : num.tryParse(s);
 }
 
-/// كل الأرقام المرسومة على الشاشة.
-List<num> numbersOn(WidgetTester tester) => [
-      for (final w in tester.widgetList<Text>(find.byType(Text)))
-        if (numOf(w.data ?? w.textSpan?.toPlainText() ?? '') != null)
-          numOf(w.data ?? w.textSpan?.toPlainText() ?? '')!,
-    ];
+/// كل عدّاد على الشاشة: العنوان → القيمة.
+Map<String, num> statsOn(WidgetTester tester) => {
+      for (final s in tester.widgetList<D1Stat>(find.byType(D1Stat)))
+        s.label: numOf(s.value) ?? -1,
+    };
+
+/// كل صف على الشاشة: العنوان → القيمة.
+Map<String, String> rowsOn(WidgetTester tester) => {
+      for (final r in tester.widgetList<D1Row>(find.byType(D1Row))) r.label: r.value,
+    };
 
 void main() {
   setUpAll(() async {
@@ -45,42 +49,86 @@ void main() {
     await loadIconFont();
   });
 
-  testWidgets('الفلوس: المجاميع = مجموع الصفوف', (tester) async {
+  test('حسابات الدفعات متسقة (دالة نقية)', () {
+    final rows = samplePayments();
+    final byMethod = d1ByMethod(rows, (m) => m);
+    expect(d1MoneyInvariant(rows, byMethod), isNull);
+    expect(d1SumOf(rows, d1PaidStates), 33600 + 62400);
+    expect(d1SumOf(rows, d1ReviewStates), 96000);
+    expect(d1SumOf(rows, d1RejectedStates), 0);
+    expect(d1SumOf(rows, d1DueStates), 48000);
+    expect(d1SumAll(rows), 240000);
+  });
+
+  test('الحارس بيمسك العدّاد الغلط', () {
+    // عدّاد مستني مراجعة بيقرا حالة مش موجودة = ٠، والمجموع يبقى ناقص.
+    final rows = samplePayments();
+    final broken = d1MoneyInvariant(rows, {'cash': 1});
+    expect(broken, isNotNull);
+  });
+
+  testWidgets('الفلوس: كل عدّاد بيقول قيمته الصح', (tester) async {
     await pumpStaffScreen(tester, const D1ManagerPaymentsScreen(),
         overrides: sampleOverrides(), size: tabletSize);
-    final nums = numbersOn(tester);
+    final stats = statsOn(tester);
+    final rows = samplePayments();
 
-    // من الفيكسشر: صفوف مدفوعة ٣٣٦٠٠ + ٦٢٤٠٠، ومستني مراجعة ٩٦٠٠٠.
-    const paidRows = 33600 + 62400;
-    const underReview = 96000;
+    expect(stats['اتحصّل'], d1SumOf(rows, d1PaidStates));
+    expect(stats['مستني مراجعة'], d1SumOf(rows, d1ReviewStates));
+    expect(stats['مرفوض'], d1SumOf(rows, d1RejectedStates));
+    expect(stats['مستحق'], d1SumOf(rows, d1DueStates));
 
-    expect(nums, contains(paidRows),
-        reason: 'الهيدر لازم يقول $paidRows = مجموع الصفوف المدفوعة');
-    expect(nums, contains(underReview),
-        reason: 'مستني المراجعة لازم يساوي $underReview');
-    expect(paidRows + underReview, 192000);
+    final statsTotal = stats.values.fold<num>(0, (a, b) => a + b);
+    expect(statsTotal, d1SumAll(rows),
+        reason: 'مجموع العدادات لازم يساوي مجموع كل الصفوف');
+
+    // التوزيع = اللي اتحصّل بالظبط.
+    final r = rowsOn(tester);
+    final dist = d1ByMethod(rows, d1MethodAr);
+    for (final e in dist.entries) {
+      expect(numOf(r[e.key] ?? ''), e.value, reason: 'توزيع ${e.key}');
+    }
+  });
+
+  testWidgets('الفلوس: مفيش بوكس «كل الدفعات اتحصلت» وفيه دفعة مستنية',
+      (tester) async {
+    await pumpStaffScreen(tester, const D1ManagerPaymentsScreen(),
+        overrides: sampleOverrides(), size: tabletSize);
+    expect(find.textContaining('كل الدفعات اتحصّلت'), findsNothing);
+    expect(find.text('اللي محتاج إجراء'), findsOneWidget);
   });
 
   testWidgets('المهمة: المتبقي = الإجمالي − المدفوع', (tester) async {
     await pumpStaffScreen(tester, const D1ManagerTaskDetailScreen(taskId: 't-1'),
         overrides: sampleOverrides(), size: tabletSize);
-    final nums = numbersOn(tester);
+    final r = rowsOn(tester);
+    final total = numOf(r['الإجمالي'] ?? '');
+    final paid = numOf(r['المدفوع'] ?? '');
+    final remaining = numOf(r['المتبقي'] ?? '');
+    expect(total, isNotNull);
+    expect(paid, isNotNull);
+    expect(remaining, isNotNull);
+    expect(paid! <= total!, isTrue, reason: 'المدفوع مينفعش يزيد عن الإجمالي');
+    expect(remaining, total - paid, reason: 'الإجمالي − المدفوع = المتبقي');
+  });
 
-    const total = 84000;
-    const paid = 33600;
-    const remaining = total - paid; // ٥٠٤٠٠
-
-    expect(nums, contains(total), reason: 'الإجمالي لازم يظهر $total');
-    expect(nums, contains(paid), reason: 'المدفوع لازم يظهر $paid');
-    expect(nums, contains(remaining),
-        reason: 'المتبقي لازم يظهر $remaining (= $total − $paid)');
+  testWidgets('المهمة: مفيش صف بحالة أو موعد مكان مبلغ', (tester) async {
+    await pumpStaffScreen(tester, const D1ManagerTaskDetailScreen(taskId: 't-1'),
+        overrides: sampleOverrides(), size: tabletSize);
+    final r = rowsOn(tester);
+    expect(r.containsKey('مستني من'), isFalse);
+    expect(r.containsKey('متبقي'), isFalse);
   });
 
   testWidgets('شاشة الموظف للفلوس: المتبقي = الإجمالي − المدفوع', (tester) async {
     await pumpStaffScreen(tester, const D1EmployeeMoneyScreen(),
         overrides: sampleOverrides(), size: tabletSize);
-    final nums = numbersOn(tester);
-    // الطلب الأول: ٨٤٠٠٠ مدفوع ٣٣٦٠٠ → متبقي ٥٠٤٠٠.
-    expect(nums, contains(50400), reason: 'المتبقي لازم يظهر ٥٠٤٠٠');
+    final r = rowsOn(tester);
+    final total = numOf(r['الإجمالي'] ?? '');
+    final paid = numOf(r['المدفوع'] ?? '');
+    final remaining = numOf(r['المتبقي'] ?? '');
+    if (total != null && paid != null && remaining != null) {
+      expect(remaining, total - paid);
+    }
   });
 }

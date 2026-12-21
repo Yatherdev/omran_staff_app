@@ -8,6 +8,7 @@ import '../../../core/theme/theme.dart';
 import '../../presentation/staff/manager/manager_repository.dart';
 import '../../presentation/staff/staff_scaffold.dart';
 import '../../presentation/staff/staff_toast.dart';
+import 'd1_money_totals.dart';
 import 'd1_states.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
@@ -33,10 +34,17 @@ class D1ManagerPaymentsScreen extends ConsumerWidget {
               message: 'التحصيل بيتحدث لما الإثبات يتراجع.',
             );
           }
-          // على التابلت عمودين: الصفوف يمين والتوزيع شمال — الفراغ يبقى داتا.
+          final paid = d1SumOf(list, d1PaidStates);
+          final review = d1SumOf(list, d1ReviewStates);
+          final rejected = d1SumOf(list, d1RejectedStates);
+          final due = d1SumOf(list, d1DueStates);
+          final byMethod = d1ByMethod(list, d1MethodAr);
+          final broken = d1MoneyInvariant(list, byMethod);
+          assert(broken == null, broken ?? '');
+
+          // على التابلت عمودين: الصفوف يمين والملخص شمال.
           return LayoutBuilder(
             builder: (context, box) {
-              final wide = box.maxWidth >= 905;
               final rows = <Widget>[
                 for (final row in list.take(30)) ...[
                   D1RowCard(
@@ -57,108 +65,109 @@ class D1ManagerPaymentsScreen extends ConsumerWidget {
                   const SizedBox(height: 8),
                 ],
               ];
-              final stats = Row(
+
+              // عدّاد لكل حالة، ومجموعهم = مجموع الصفوف. «مستحق» بيظهر بس لو فيه
+              // فلوس مستحقة فعلًا — مفيش عدّاد بصفر.
+              final statItems = <(String, double, D1StatTone)>[
+                ('اتحصّل', paid, D1StatTone.good),
+                ('مستني مراجعة', review, D1StatTone.neutral),
+                ('مرفوض', rejected, D1StatTone.bad),
+                if (due > 0) ('مستحق', due, D1StatTone.neutral),
+              ];
+              // على الموبايل العدادات بتتقسم اتنين في السطر عشان الرقم مايتقطعش.
+              final perRow = box.maxWidth >= 560 ? statItems.length : 2;
+              final stats = Column(
                 children: [
-                  Expanded(
-                    child: D1Stat(
-                      label: 'اتحصّل',
-                      value: formatEgpAr(_sum(list, const ['paid'])),
-                      tone: D1StatTone.good,
+                  for (var i = 0; i < statItems.length; i += perRow) ...[
+                    if (i > 0) const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        for (var j = i; j < i + perRow; j++) ...[
+                          if (j > i) const SizedBox(width: 8),
+                          Expanded(
+                            child: j < statItems.length
+                                ? D1Stat(
+                                    label: statItems[j].$1,
+                                    value: formatEgpAr(statItems[j].$2),
+                                    tone: statItems[j].$3,
+                                  )
+                                : const SizedBox.shrink(),
+                          ),
+                        ],
+                      ],
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: D1Stat(
-                      label: 'مستني مراجعة',
-                      value: formatEgpAr(_sum(list, const ['pending_review', 'pending'])),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: D1Stat(
-                      label: 'مرفوض',
-                      value: formatEgpAr(_sum(list, const ['rejected'])),
-                      tone: D1StatTone.bad,
-                    ),
-                  ),
+                  ],
                 ],
               );
-              final summary = <Widget>[
-                const D1SectionTitle(title: 'التوزيع', hint: 'فلوس بإيه'),
+
+              final distribution = <Widget>[
+                const D1SectionTitle(
+                    title: 'توزيع التحصيل', hint: 'الفلوس جت إزاي'),
                 D1Card(
                   child: Column(
                     children: [
-                      for (final e in _byMethod(list).entries)
+                      for (final e in byMethod.entries)
                         D1Row(label: e.key, value: formatEgpAr(e.value)),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: D1.gap),
-                const D1SectionTitle(title: 'اللي محتاج إجراء', hint: 'قبل ما تتحصّل'),
-                D1Card(
-                  child: Column(
-                    children: [
-                      if (_sum(list, const ['pending_review', 'pending']) > 0) ...[
-                        D1Row(
-                          label: 'دفعات مستنية مراجعة',
-                          value: formatNumberAr(
-                            list.where((r) =>
-                                const ['pending_review', 'pending']
-                                    .contains('${r['state'] ?? ''}')).length,
-                          ),
-                        ),
-                        D1Row(
-                          label: 'قيمتها',
-                          value: formatEgpAr(
-                              _sum(list, const ['pending_review', 'pending'])),
-                          strong: true,
-                        ),
-                      ],
-                      if (_sum(list, const ['rejected']) > 0)
-                        D1Row(
-                          label: 'دفعات مرفوضة',
-                          value: formatEgpAr(_sum(list, const ['rejected'])),
-                          strong: true,
-                        ),
-                      if (_sum(list, const ['pending_review', 'pending']) == 0 &&
-                          _sum(list, const ['rejected']) == 0)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 4),
-                          child: Text(
-                            'كل الدفعات اتحصّلت — مفيش حاجة مستنية.',
-                            style: StaffText.of(context)
-                                .s(12.5, FontWeight.w400, AppColors.staffQuietText),
-                          ),
-                        ),
                     ],
                   ),
                 ),
               ];
 
-              if (!wide) {
-                return ListView(
-                  padding: const EdgeInsets.fromLTRB(D1.gutter, 12, D1.gutter, 12),
-                  children: [stats, const SizedBox(height: D1.gap), ...summary, ...rows],
-                );
-              }
-              return Padding(
-                padding: const EdgeInsets.fromLTRB(D1.gutter, 12, D1.gutter, 12),
-                child: Column(
-                  children: [
-                    stats,
-                    const SizedBox(height: D1.gap),
-                    Expanded(
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(flex: 3, child: ListView(children: rows)),
-                          const SizedBox(width: 12),
-                          Expanded(flex: 2, child: ListView(children: summary)),
+              // كل صف بيتحسب في عدّاد واحد، فالبوكس ده بيظهر بس لما يكون فيه
+              // دفعة فعلًا محتاجة إجراء.
+              final pending = <Widget>[
+                if (review > 0 || rejected > 0) ...[
+                  const D1SectionTitle(
+                      title: 'اللي محتاج إجراء', hint: 'قبل ما يتحصّل'),
+                  D1Card(
+                    child: Column(
+                      children: [
+                        if (review > 0) ...[
+                          D1Row(
+                            label: 'دفعات مستنية مراجعة',
+                            value: formatNumberAr(
+                              list
+                                  .where((r) => d1ReviewStates
+                                      .contains('${r['state'] ?? ''}'))
+                                  .length,
+                            ),
+                          ),
+                          D1Row(
+                            label: 'قيمتها',
+                            value: formatEgpAr(review),
+                            strong: true,
+                          ),
                         ],
-                      ),
+                        if (review > 0 && rejected > 0)
+                          const Divider(height: 18),
+                        if (rejected > 0)
+                          D1Row(
+                            label: 'دفعات مرفوضة',
+                            value: formatEgpAr(rejected),
+                            strong: true,
+                          ),
+                      ],
                     ),
-                  ],
-                ),
+                  ),
+                ],
+              ];
+
+              final listSection = <Widget>[
+                const D1SectionTitle(title: 'آخر الدفعات', hint: 'كل الدفعات'),
+                ...rows,
+              ];
+
+              // عمود واحد زي ما هو — الترتيب هو اللي بيتغير عشان العنوان يبقى
+              // فوق اللي بيوصفه فعلًا.
+              return ListView(
+                padding: const EdgeInsets.fromLTRB(D1.gutter, 12, D1.gutter, 12),
+                children: [
+                  stats,
+                  const SizedBox(height: D1.gap),
+                  ...distribution,
+                  ...pending,
+                  ...listSection,
+                ],
               );
             },
           );
@@ -175,38 +184,8 @@ class D1ManagerPaymentsScreen extends ConsumerWidget {
         _ => '',
       };
 
-  /// مجموع المدفوع لكل طريقة دفع — عشان المدير يعرف الفلوس جاية إزاي.
-  static Map<String, double> _byMethod(List<Map<String, dynamic>> rows) {
-    final out = <String, double>{};
-    for (final r in rows) {
-      if ('${r['state'] ?? ''}' != 'paid') continue;
-      final method = d1MethodAr('${r['method'] ?? ''}');
-      final amount = ((r['amount_egp'] as num?) ?? 0).toDouble();
-      out[method.isEmpty ? 'غير محدد' : method] =
-          (out[method.isEmpty ? 'غير محدد' : method] ?? 0) + amount;
-    }
-    return out;
-  }
-
-  static double _sum(List<Map<String, dynamic>> rows, List<String> states) {
-    var total = 0.0;
-    for (final r in rows) {
-      if (!states.contains('${r['state'] ?? ''}')) continue;
-      total += ((r['amount_egp'] as num?) ?? 0).toDouble();
-    }
-    return total;
-  }
-
   static String _money(Map<String, dynamic> row) {
-    final pay = row['payment'];
-    final v = row['total'] ??
-        row['total_egp'] ??
-        row['amount_egp'] ??
-        row['amount'] ??
-        row['paid_egp'] ??
-        row['price'] ??
-        (pay is Map ? pay['amount_egp'] : null);
-    if (v is num && v > 0) return formatEgpAr(v);
-    return '—';
+    final v = d1AmountOf(row);
+    return v > 0 ? formatEgpAr(v) : '—';
   }
 }

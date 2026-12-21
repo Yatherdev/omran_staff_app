@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:omran_staff/directions/d1_queue/d1_states.dart';
 import 'package:omran_staff/directions/d1_queue/d1_queue_screen.dart';
+import 'package:omran_staff/directions/d1_queue/manager_payments_screen.dart';
 import 'package:omran_staff/directions/d1_queue/manager_task_detail_screen.dart';
 
 import 'support/staff_harness.dart';
@@ -33,6 +34,16 @@ void main() {
       size: phoneSize,
     );
     await expectStaffGolden(tester, 'd1_mobile_queue', dir: 'goldens_d1');
+  });
+
+  testWidgets('d1_mobile_payments', (tester) async {
+    await pumpStaffScreen(
+      tester,
+      const D1ManagerPaymentsScreen(),
+      overrides: sampleOverrides(),
+      size: phoneSize,
+    );
+    await expectStaffGolden(tester, 'd1_mobile_payments', dir: 'goldens_d1');
   });
 
   testWidgets('d1_mobile_task', (tester) async {

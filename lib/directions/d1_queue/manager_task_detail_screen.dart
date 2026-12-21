@@ -104,31 +104,20 @@ class D1ManagerTaskDetailScreen extends ConsumerWidget {
                         ],
                       ),
                     );
-                    final needCard = D1Card(
+                    final orderCard = order == null
+                        ? null
+                        : D1Card(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisAlignment: MainAxisAlignment.start,
                         children: [
                           Text(
-                            'اللي محتاج تدخّل',
+                            'الطلب المرتبط',
                             style: StaffText.of(context)
                                 .s(13, FontWeight.w700, AppColors.heading),
                           ),
                           const SizedBox(height: 6),
-                          D1Row(
-                            label: 'مستني من',
-                            value: d1StatusAr('${t['status'] ?? ''}'),
-                            dense: true,
-                          ),
-                          D1Row(
-                            label: 'متبقي',
-                            value: late ? 'فات الموعد' : _dueAr(due),
-                            strong: late,
-                            dense: true,
-                          ),
-
                           if (order != null) ...[
-                            const Divider(height: 20),
                             D1Row(
                               label: 'العميل',
                               dense: true,
@@ -165,7 +154,13 @@ class D1ManagerTaskDetailScreen extends ConsumerWidget {
                     if (!wide) {
                       return ListView(
                         padding: const EdgeInsets.fromLTRB(D1.gutter, 12, D1.gutter, 12),
-                        children: [taskCard, const SizedBox(height: 12), needCard],
+                        children: [
+                          taskCard,
+                          if (orderCard != null) ...[
+                            const SizedBox(height: 12),
+                            orderCard,
+                          ],
+                        ],
                       );
                     }
                     final siblings = order == null
@@ -186,8 +181,10 @@ class D1ManagerTaskDetailScreen extends ConsumerWidget {
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
                                 taskCard,
-                                const SizedBox(height: D1.gap),
-                                needCard,
+                                if (orderCard != null) ...[
+                                  const SizedBox(height: D1.gap),
+                                  orderCard,
+                                ],
                                 if (siblings.isNotEmpty) ...[
                                   const SizedBox(height: D1.gap),
                                   D1SectionTitle(
