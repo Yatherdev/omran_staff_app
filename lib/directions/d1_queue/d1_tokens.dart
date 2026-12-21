@@ -117,12 +117,17 @@ D1Priority d1PriorityOf({
     default:
       return D1Priority(
         score: 5,
-        label: status.isEmpty ? 'غير معروف' : status,
+        label: status.isEmpty ? 'غير معروف' : d1StatusAr(status),
         reason: 'راجع الطلب',
         action: 'افتح الطلب',
       );
   }
 }
+
+/// الطلب «خلص»: اتسلّم أو اتقفل أو اتلغى أو اترفض.
+/// الطلبات دي مابتقعدش في قايمة الشغل.
+bool d1OrderIsDone(String status) =>
+    const {'delivered', 'closed', 'cancelled', 'rejected'}.contains(status);
 
 /// ترجمة الحالات الخام اللي بتيجي من القاعدة لعربي مفهوم.
 /// أي حالة مش معروفة بترجع زي ما هي — عشان تبان ونصلحها.

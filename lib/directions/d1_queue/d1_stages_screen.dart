@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../presentation/staff/auth/staff_session.dart';
 import '../../presentation/staff/employee/employee_repository.dart';
 import '../../presentation/staff/staff_labels.dart';
 import '../../presentation/staff/staff_scaffold.dart';
@@ -103,13 +104,19 @@ class D1StagesScreen extends ConsumerWidget {
                       status: statusLabelAr(o.status),
                       customerName: o.customerName,
                       actions: [
-                        ('سجّل المرحلة', Icons.playlist_add_check,
-                            () => Navigator.of(context).push(
-                                  MaterialPageRoute(
-                                    builder: (_) => D1ProductionRecordStageScreen(
-                                        orderId: orderId),
-                                  ),
-                                )),
+                        // تسجيل المرحلة محتاج publish_stage_photos — الأدوار
+                        // اللي مش معاها المفتاح بتشوف المراحل من غير زرار.
+                        if (staffSessionNow(ref)
+                                ?.can('publish_stage_photos') ??
+                            false)
+                          ('سجّل المرحلة', Icons.playlist_add_check,
+                              () => Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (_) =>
+                                          D1ProductionRecordStageScreen(
+                                              orderId: orderId),
+                                    ),
+                                  )),
                         ('شوف الوحدات', Icons.inventory_2_outlined,
                             () => _openUnits(context, ref)),
                       ],
@@ -122,7 +129,10 @@ class D1StagesScreen extends ConsumerWidget {
                 cta: 'سجّل المرحلة',
                 action: next == null ? 'الطلب خلص' : 'سجّل مرحلة «$next»',
                 reason: next == null ? 'مفيش مرحلة بعد كده' : 'لما تسجلها العميل بيشوف التحديث',
-                onPressed: next == null
+                onPressed: next == null ||
+                        !(staffSessionNow(ref)
+                                ?.can('publish_stage_photos') ??
+                            false)
                     ? null
                     : () => Navigator.of(context).push(
                           MaterialPageRoute(

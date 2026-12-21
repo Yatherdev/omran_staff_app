@@ -12,11 +12,36 @@ import 'd1_states.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
 
-class D1NotificationsScreen extends ConsumerWidget {
+class D1NotificationsScreen extends ConsumerStatefulWidget {
   const D1NotificationsScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<D1NotificationsScreen> createState() =>
+      _D1NotificationsScreenState();
+}
+
+class _D1NotificationsScreenState extends ConsumerState<D1NotificationsScreen> {
+  bool _marked = false;
+
+  /// الإشعارات اللي ظهرت للموظف بتتعلّم مقروءة — عشان ماتفضلش جديدة للأبد.
+  Future<void> _markRead(List<Map<String, dynamic>> rows) async {
+    if (_marked) return;
+    final unread = [
+      for (final r in rows)
+        if (r['read_at'] == null) '${r['id']}',
+    ];
+    _marked = true;
+    if (unread.isEmpty) return;
+    try {
+      await staffMarkNotificationsRead(unread);
+      if (mounted) ref.invalidate(employeeNotificationsProvider);
+    } catch (_) {
+      _marked = false; // نحاول تاني في المرة الجاية
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final data = ref.watch(employeeNotificationsProvider);
     return D1Scaffold(
       appBar: const StaffAppBar(title: 'الإشعارات', subtitle: 'كل حاجة حصلت على شغلك'),
@@ -31,6 +56,10 @@ class D1NotificationsScreen extends ConsumerWidget {
             for (final r in (raw))
               r.cast<String, dynamic>(),
           ];
+          // أول ما البيانات توصل، علّم المقروء (مرة واحدة لكل فتحة).
+          if (!_marked) {
+            Future.microtask(() => _markRead(rows));
+          }
           if (rows.isEmpty) {
             return const D1Empty(
               title: 'مفيش جديد',

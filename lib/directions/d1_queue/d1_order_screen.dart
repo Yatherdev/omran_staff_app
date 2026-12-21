@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/formatters.dart';
+import '../../../core/phone_call.dart';
 import '../../../core/theme/theme.dart';
 import '../../presentation/staff/auth/staff_session.dart';
 import '../../presentation/staff/employee/employee_repository.dart';
@@ -102,9 +103,16 @@ class D1OrderScreen extends ConsumerWidget {
                             ],
                           ),
                           const SizedBox(height: 4),
-                          Text(
-                            '${o.areaText} · ${d.phone}',
-                            style: StaffText.of(context).s(12, FontWeight.w400, AppColors.staffQuietText),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  '${o.areaText} · ${d.phone}',
+                                  style: StaffText.of(context).s(12, FontWeight.w400, AppColors.staffQuietText),
+                                ),
+                              ),
+                              CallButton(phone: d.phone),
+                            ],
                           ),
                         ],
                       ),
@@ -112,7 +120,7 @@ class D1OrderScreen extends ConsumerWidget {
                     const SizedBox(height: D1.gap),
 
                     // ٢) هو فين في الرحلة
-                    const D1SectionTitle(title: 'هو فين دلوقتي', hint: '٥ مراحل'),
+                    const D1SectionTitle(title: 'هو فين دلوقتي', hint: '٣ مراحل'),
                     D1Card(child: D1StepRail(steps: stepsOf(o.status))),
                     const SizedBox(height: D1.gap),
 
@@ -204,6 +212,7 @@ class D1OrderScreen extends ConsumerWidget {
                       D1RunButton(
                         label: 'اقفل الطلب',
                         filled: _canClose(ref, remaining),
+                        enabled: _canClose(ref, remaining),
                         done: 'الطلب اتقفل',
                         run: () async {
                           await staffCloseOrder(orderId);
@@ -246,7 +255,8 @@ class D1OrderScreen extends ConsumerWidget {
       'in_production' => 0,
       'ready_for_delivery' => 2,
       'delivered' || 'closed' => 3,
-      _ => 0,
+      // قبل التعاقد مفيش مرحلة بدأت — الشريط كله «بعد كده».
+      _ => -1,
     };
     return [
       for (var i = 0; i < stages.length; i++)

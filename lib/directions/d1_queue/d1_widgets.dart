@@ -57,6 +57,7 @@ class D1Row extends StatelessWidget {
     this.strong = false,
     this.ltr = false,
     this.dense = false,
+    this.trailing,
   });
 
   final String label;
@@ -66,6 +67,9 @@ class D1Row extends StatelessWidget {
 
   /// صف مضغوط — للكروت اللي فيها صفوف كتير.
   final bool dense;
+
+  /// ويدجت بيتحط بعد القيمة (زي زرار اتصال). null = مفيش.
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -79,11 +83,22 @@ class D1Row extends StatelessWidget {
           Text(label, style: t.cardKey),
           const SizedBox(width: 12),
           Expanded(
-            child: Text(
-              value.isEmpty ? '—' : value,
-              style: strong ? t.cardValueBold : t.cardValue,
-              textDirection: ltr ? TextDirection.ltr : null,
-              textAlign: TextAlign.end,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                Flexible(
+                  child: Text(
+                    value.isEmpty ? '—' : value,
+                    style: strong ? t.cardValueBold : t.cardValue,
+                    textDirection: ltr ? TextDirection.ltr : null,
+                    textAlign: TextAlign.end,
+                  ),
+                ),
+                if (trailing != null) ...[
+                  const SizedBox(width: 6),
+                  trailing!,
+                ],
+              ],
             ),
           ),
         ],
@@ -393,12 +408,16 @@ class D1RunButton extends StatefulWidget {
     required this.run,
     this.done = 'تم',
     this.filled = true,
+    this.enabled = true,
   });
 
   final String label;
   final Future<void> Function() run;
   final String done;
   final bool filled;
+
+  /// لو false: الزرار مقفول ومش بيتداس — غير `filled` اللي للشكل بس.
+  final bool enabled;
 
   @override
   State<D1RunButton> createState() => _D1RunButtonState();
@@ -431,13 +450,14 @@ class _D1RunButtonState extends State<D1RunButton> {
             child: CircularProgressIndicator(strokeWidth: 2),
           )
         : Text(widget.label);
+    final onPressed = (_busy || !widget.enabled) ? null : _press;
     return widget.filled
         ? FilledButton(
-            onPressed: _busy ? null : _press,
+            onPressed: onPressed,
             child: child,
           )
         : OutlinedButton(
-            onPressed: _busy ? null : _press,
+            onPressed: onPressed,
             child: child,
           );
   }

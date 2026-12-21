@@ -57,7 +57,12 @@ class _D1QueueScreenState extends ConsumerState<D1QueueScreen> {
     );
   }
 
-  Widget _body(List<EmployeeOrder> all) {
+  Widget _body(List<EmployeeOrder> allOrders) {
+    // الطلبات اللي خلصت (اتسلمت/اتقفلت/اتلغت/اترفضت) مابتقعدش في الطابور.
+    final all = [
+      for (final o in allOrders)
+        if (!d1OrderIsDone(o.status)) o,
+    ];
     final rows = [
       for (final o in all)
         (

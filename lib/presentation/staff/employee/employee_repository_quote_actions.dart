@@ -57,9 +57,6 @@ Future<String> staffSaveQuote({
         'p_pay_first_percent': split.first,
         'p_pay_making_percent': split.making,
         'p_pay_delivery_percent': split.delivery,
-        'p_lead_days': leadDays,
-        'p_warranty_months': warrantyMonths,
-        'p_replacement_days': replacementDays,
       })
       .timeout(const Duration(seconds: 25));
   return versionId as String;

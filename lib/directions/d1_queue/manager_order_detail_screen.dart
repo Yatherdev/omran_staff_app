@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/formatters.dart';
+import '../../../core/phone_call.dart';
 import '../../presentation/staff/manager/manager_repository.dart';
 import '../../presentation/staff/staff_labels.dart';
 import '../../presentation/staff/staff_scaffold.dart';
@@ -66,7 +67,12 @@ class D1ManagerOrderDetailScreen extends ConsumerWidget {
                     D1Row(
                         label: 'العميل',
                         value: (m['customer_name'] ?? '—').toString()),
-                    D1Row(label: 'الموبايل', value: (m['phone'] ?? '—').toString(), ltr: true),
+                    D1Row(
+                        label: 'الموبايل',
+                        value: (m['phone'] ?? '—').toString(),
+                        ltr: true,
+                        trailing:
+                            CallButton(phone: (m['phone'] ?? '').toString())),
                     D1Row(label: 'المكان', value: (m['area'] ?? o['area_text'] ?? '—').toString()),
                     D1Row(label: 'التصنيف', value: (m['category_name'] ?? '—').toString()),
                     D1Row(label: 'المقاس', value: sizeText()),

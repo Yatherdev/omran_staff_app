@@ -16,6 +16,7 @@ import '../../directions/d1_queue/employee_complaints_screen.dart';
 import '../../directions/d1_queue/employee_conversations_screen.dart';
 import '../../directions/d1_queue/employee_money_screen.dart';
 import '../../directions/d1_queue/employee_new_orders_screen.dart';
+import '../../directions/d1_queue/employee_quote_builder_screen.dart';
 import '../../directions/d1_queue/employee_notifications_screen.dart';
 import '../../directions/d1_queue/employee_tasks_screen.dart';
 import '../../directions/d1_queue/employee_verification_screen.dart';
@@ -179,7 +180,14 @@ class _StaffRoleHomeState extends ConsumerState<StaffRoleHome> {
       case 'employee':
         return switch (index) {
           0 => D1QueueScreen(
-              onOpenOrder: (id) => _push(context, D1OrderScreen(orderId: id))),
+              onOpenOrder: (id) => _push(
+                  context,
+                  D1OrderScreen(
+                    orderId: id,
+                    // التسعير من الطابور كمان، مش من شاشة الطلب بس.
+                    onOpenQuote: (orderId) => _push(
+                        context, D1QuoteBuilderScreen(orderId: orderId)),
+                  ))),
           1 => const D1NewOrdersScreen(),
           2 => const D1EmployeeMoneyScreen(), // «الفلوس»
           3 => const D1NotificationsScreen(), // «اليوم»

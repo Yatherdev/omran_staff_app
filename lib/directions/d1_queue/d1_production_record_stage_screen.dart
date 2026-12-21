@@ -128,10 +128,12 @@ class _D1ProductionRecordStageScreenState
               if (d is Map) Map<String, dynamic>.from(d),
           ]..sort((a, b) => stageRankAr(a['key']?.toString())
               .compareTo(stageRankAr(b['key']?.toString())));
-          final open = [
+          // المرحلة الجاية بس: أول مرحلة لسه ما اتسجلتش. مفيش تخطي للمراحل.
+          final openAll = [
             for (final d in defs)
               if (!recorded.contains('${d['key']}')) d,
           ];
+          final open = openAll.isEmpty ? openAll : [openAll.first];
           final selected = _stageKey.isNotEmpty
               ? _stageKey
               : (open.isEmpty ? '' : '${open.first['key']}');
