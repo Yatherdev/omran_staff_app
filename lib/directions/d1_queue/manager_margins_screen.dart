@@ -1,4 +1,9 @@
 // اتجاه ١ — الهوامش.
+//
+// managerQuoteMarginsProvider بترجّع Map<quote_id, نسبة الهامش>، مش صفوف.
+// الشاشة القديمة كانت بتتعامل معاها كأنها صفوف، فكانت بتطلع فاضية دايماً.
+// هنا: أرقام الطلبات والعملاء والإجمالي من managerQuotesProvider (أعمدة حقيقية)،
+// والنسبة تتوصل بالـid من خريطة الهوامش.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -16,32 +21,41 @@ class D1ManagerMarginsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final data = ref.watch(managerQuoteMarginsProvider);
+    final quotes = ref.watch(managerQuotesProvider);
+    final margins = ref.watch(managerQuoteMarginsProvider);
+    // نسبة الهامش بتيجي من RPC للمدير بس — لو مش متاحة تفضل «مش معروف».
+    final marginOf = margins.valueOrNull ?? const <String, double?>{};
+
     return D1Scaffold(
       appBar: const StaffAppBar(title: 'الهوامش', subtitle: 'هامش كل عرض سعر'),
-      body: data.when(
+      body: quotes.when(
         loading: () => const D1Loading(),
         error: (e, _) => D1Error(
           message: staffErrorMessage(e),
-          onRetry: () => ref.invalidate(managerQuoteMarginsProvider),
+          onRetry: () => ref.invalidate(managerQuotesProvider),
         ),
-        data: (raw) {
-          final list = _asList(raw);
+        data: (rows) {
+          final list = [
+            for (final q in rows)
+              if (q['current_version_id'] != null) q,
+          ];
           if (list.isEmpty) {
-            return const D1Empty(title: 'مفيش حاجة هنا', message: 'الهامش للمدير بس.');
+            return const D1Empty(title: 'مفيش عروض هنا', message: 'الهامش بيظهر على العروض اللي ليها نسخة.');
           }
           return ListView(
             padding: const EdgeInsets.fromLTRB(D1.gutter, 12, D1.gutter, 12),
             children: [
-              D1Stat(label: 'العدد', value: formatNumberAr(list.length)),
+              D1Stat(label: 'عدد العروض', value: formatNumberAr(list.length)),
               const SizedBox(height: D1.gap),
-              for (final row in list.take(30)) ...[
+              for (final q in list.take(30)) ...[
                 D1RowCard(
-                  title: (row['order_number'] ?? row['title'] ?? row['name'] ?? row['staff_name'] ?? row['label'] ?? row['id'] ?? '—').toString(),
-                  subtitle: (row['customer_name'] ?? row['employee_name'] ?? row['kind'] ?? row['note'] ?? '').toString(),
-                  status: d1StatusAr((row['status'] ?? row['role'] ?? row['stage_name'] ?? '').toString()),
-                  amount: _money(row),
-                  flag: row['is_late'] == true ? 'متأخر' : '',
+                  title: (q['order_number'] ?? '—').toString(),
+                  subtitle: (q['customer_name'] ?? '').toString(),
+                  status: switch (marginOf[q['id']]) {
+                    null => 'الهامش مش معروف',
+                    final double p => 'هامش ${formatNumberAr(p.round())}٪',
+                  },
+                  amount: _total(q['version']),
                   onTap: () => staffToast(context, 'اتجاه تجريبي: التفاصيل في الشاشة الأصلية',
                       kind: StaffToastKind.info),
                 ),
@@ -54,36 +68,10 @@ class D1ManagerMarginsScreen extends ConsumerWidget {
     );
   }
 
-  /// بعض الـproviders بترجّع List وبعضها Map — بنتعامل مع الاتنين.
-  static List<Map<String, dynamic>> _asList(dynamic raw) {
-    if (raw is List) {
-      return [
-        for (final r in raw)
-          if (r is Map) r.cast<String, dynamic>(),
-      ];
-    }
-    if (raw is Map) {
-      for (final v in raw.values) {
-        if (v is List) {
-          return [
-            for (final r in v)
-              if (r is Map) r.cast<String, dynamic>(),
-          ];
-        }
-      }
-    }
-    return const [];
-  }
-
-  static String _money(Map<String, dynamic> row) {
-    final pay = row['payment'];
-    final v = row['total'] ??
-        row['total_egp'] ??
-        row['amount_egp'] ??
-        row['amount'] ??
-        row['paid_egp'] ??
-        row['price'] ??
-        (pay is Map ? pay['amount_egp'] : null);
+  /// إجمالي النسخة الحالية: quote_versions.total.
+  static String _total(dynamic version) {
+    if (version is! Map) return '—';
+    final v = version['total'];
     if (v is num && v > 0) return formatEgpAr(v);
     return '—';
   }
