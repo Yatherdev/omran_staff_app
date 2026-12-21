@@ -204,6 +204,8 @@ catalogue screen yet, and the staff preview is labelled as a preview of a screen
 
 Closed since that audit:
 
+- **فحص الأعمدة** — `tool/schema_snapshot.json` (٦٦ جدول، ٦١٩ عمود) + `test/schema_columns_test.dart`: أي عمود الكود بيسأل عنه ومش موجود في القاعدة بيفشل الاختبار. بيتجدّد بـ`tool/refresh_schema.py ../customer/supabase/migrations`.
+
 - **9** — «طلبات سابقة» بقت بتقرا عدد طلبات العميل من `requests` (`customerPriorOrdersProvider`) بدل شرطة ثابتة: «مفيش» / «طلب واحد» / «طلبين» / «٣ طلبات».
 
 - **38 (جزئيًا)** — التوست بقى `liveRegion` (قارئ الشاشة بيقول الرسالة)، والجداول تحت ٤٣٠px بتتسحب بالعرض بدل ما تقطع الأرقام («٤٨٬... ج.م»). التابلت مااتغيرش.
