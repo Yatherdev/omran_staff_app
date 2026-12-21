@@ -61,7 +61,6 @@ class D1ManagerBookingDetailScreen extends ConsumerWidget {
                                 ? '—'
                                 : '${formatDateAr(at.toIso8601String())} · ${formatTimeAr(at.toIso8601String())}',
                           ),
-                          D1Row(label: 'المكان', value: '${b['address'] ?? '—'}'),
                           D1Row(label: 'الطلب', value: '${b['order_number'] ?? '—'}'),
                           D1Row(label: 'الحالة', value: d1StatusAr('${b['status'] ?? ''}')),
                         ],

@@ -51,10 +51,10 @@ class D1ManagerTasksScreen extends ConsumerWidget {
               const SizedBox(height: D1.gap),
               for (final row in list.take(30)) ...[
                 D1RowCard(
-                  title: '${row['title'] ?? row['kind'] ?? 'مهمة'}',
+                  title: '${row['title'] ?? d1TaskTypeAr('${row['type'] ?? ''}')}',
                   subtitle: [
                     if ('${row['order_number'] ?? ''}'.isNotEmpty) '${row['order_number']}',
-                    if ('${row['kind'] ?? ''}'.isNotEmpty) '${row['kind']}',
+                    if (d1TaskTypeAr('${row['type'] ?? ''}') != '—') d1TaskTypeAr('${row['type'] ?? ''}'),
                     _dueAr('${row['due_at'] ?? ''}'),
                   ].where((x) => x.isNotEmpty).join(' · '),
                   status: d1StatusAr('${row['status'] ?? ''}'),

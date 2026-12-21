@@ -56,7 +56,6 @@ class D1ManagerBookingsScreen extends ConsumerWidget {
                     d1BookingKindAr('${row['kind'] ?? ''}'),
                     formatDateAr('${row['scheduled_at'] ?? ''}'),
                     formatTimeAr('${row['scheduled_at'] ?? ''}'),
-                    if ('${row['address'] ?? ''}'.isNotEmpty) '${row['address']}',
                   ].where((x) => x.isNotEmpty).join(' · '),
                   status: d1StatusAr('${row['status'] ?? ''}'),
                   amount: '',

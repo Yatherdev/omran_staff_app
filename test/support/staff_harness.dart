@@ -276,7 +276,7 @@ List<Map<String, dynamic>> sampleTasks() => [
       {
         'id': 't-1',
         'title': 'دفعة مستنية تأكيد',
-        'kind': 'دفعات',
+        'type': 'payment_due',
         'order_number': 'OM-001149',
         'due_at': '2026-12-19T12:00:00Z',
         'status': 'open',
@@ -284,7 +284,7 @@ List<Map<String, dynamic>> sampleTasks() => [
       {
         'id': 't-2',
         'title': 'عقد مستني إصدار',
-        'kind': 'عقود',
+        'type': 'contract_issue',
         'order_number': 'OM-001152',
         'due_at': '2026-12-22T12:00:00Z',
         'status': 'open',
@@ -292,7 +292,7 @@ List<Map<String, dynamic>> sampleTasks() => [
       {
         'id': 't-3',
         'title': 'شكوى مفتوحة بقالها ٣ أيام',
-        'kind': 'شكاوى',
+        'type': 'complaint_opened',
         'order_number': 'OM-001150',
         'due_at': null,
         'status': 'open',
@@ -461,6 +461,32 @@ List<Map<String, dynamic>> sampleComplaints() => [
         'status': 'open',
         'created_at': '2026-12-17T09:00:00Z',
         'staff_note': null,
+      },
+    ];
+
+// نفس أعمدة notifications: (id, type, payload, read_at, created_at) —
+// العنوان والنص جوّه payload، مفيش أعمدة title/body.
+List<Map<String, dynamic>> sampleNotifications() => [
+      {
+        'id': 1,
+        'type': 'payment_paid',
+        'payload': {
+          'title_ar': 'اتأكدت دفعتك',
+          'body_ar': 'شكرًا، اتأكدت الدفعة والطلب ماشي.',
+          'request_id': 'r-1',
+        },
+        'read_at': null,
+        'created_at': '2026-12-20T10:15:00Z',
+      },
+      {
+        'id': 2,
+        'type': 'request_ready_for_delivery',
+        'payload': {
+          'title_ar': 'طلبك جاهز للتسليم',
+          'body_ar': 'تقدر تحجز موعد استلام من صفحة الطلب.',
+        },
+        'read_at': null,
+        'created_at': '2026-12-19T09:00:00Z',
       },
     ];
 
@@ -1085,7 +1111,8 @@ List<Override> sampleOverrides({StaffSession? session, bool empty = false}) => [
           .overrideWith((ref) async => empty ? const [] : sampleBoardRows()),
       employeeComplaintsProvider.overrideWith((ref) async => empty ? const [] : sampleComplaints()),
       employeeConversationsProvider.overrideWith((ref) async => empty ? const [] : sampleConversations()),
-      employeeNotificationsProvider.overrideWith((ref) async => const []),
+      employeeNotificationsProvider.overrideWith(
+          (ref) async => empty ? const [] : sampleNotifications()),
       employeeTasksProvider.overrideWith((ref) async => empty ? const [] : sampleTasks()),
       verificationsProvider.overrideWith((ref) async => empty ? const [] : sampleVerifications()),
       employeeMaterialsProvider.overrideWith((ref) async => const []),
@@ -1158,7 +1185,8 @@ List<Override> sampleOverrides({StaffSession? session, bool empty = false}) => [
               ],
               'drawings': [],
             }),
-      productionNotificationsProvider.overrideWith((ref) async => const []),
+      productionNotificationsProvider.overrideWith(
+          (ref) async => empty ? const [] : sampleNotifications()),
       resourcesCatalogProvider.overrideWith((ref) async => empty
           ? <String, dynamic>{'manufacturers': const [], 'materials': const []}
           : sampleCatalog()),

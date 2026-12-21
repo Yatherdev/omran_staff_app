@@ -29,10 +29,10 @@ class D1ProductionOrderScreen extends ConsumerWidget {
         ),
         data: (m) {
           final o = (m['order'] as Map?) ?? const {};
-          final stage = (m['stage_name'] ?? o['stage_key'] ?? '').toString();
-          final customer = (o['customer_name'] ?? '').toString();
+          // المرحلة = آخر صف في order_stages، باسمه العربي.
+          final stage = d1CurrentStageAr(m);
+          final customer = (m['customer_name'] ?? '').toString();
           final number = (o['order_number'] ?? '').toString();
-          final isLate = o['is_late'] == true;
           final steps = D1OrderScreen.stepsOf((o['status'] ?? '').toString());
           return Column(
             children: [
@@ -58,7 +58,6 @@ class D1ProductionOrderScreen extends ConsumerWidget {
                         children: [
                           D1Row(label: 'العميل', value: customer),
                           D1Row(label: 'رقم الطلب', value: number, ltr: true),
-                          D1Row(label: 'الحالة', value: isLate ? 'متأخر' : 'في الموعد'),
                         ],
                       ),
                     ),

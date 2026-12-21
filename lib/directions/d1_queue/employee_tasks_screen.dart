@@ -66,11 +66,11 @@ class D1EmployeeTasksScreen extends ConsumerWidget {
                     const SizedBox(height: D1.gap),
                     for (final r in sorted) ...[
                       D1RowCard(
-                        title: '${r['title'] ?? r['kind'] ?? 'مهمة'}',
+                        title: '${r['title'] ?? d1TaskTypeAr('${r['type'] ?? ''}')}',
                         subtitle: [
                           if ('${r['order_number'] ?? ''}'.isNotEmpty)
                             '${r['order_number']}',
-                          if ('${r['kind'] ?? ''}'.isNotEmpty) '${r['kind']}',
+                          if (d1TaskTypeAr('${r['type'] ?? ''}') != '—') d1TaskTypeAr('${r['type'] ?? ''}'),
                           _dueAr(due(r)),
                         ].join(' · '),
                         status: d1StatusAr('${r['status'] ?? ''}'),

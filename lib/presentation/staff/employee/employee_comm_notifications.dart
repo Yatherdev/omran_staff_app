@@ -41,7 +41,7 @@ class _EmployeeNotificationsScreenState
     if (_marked) return;
     final unread = [
       for (final n in list)
-        if (n['read_at'] == null) n['id'] as String,
+        if (n['read_at'] == null) n['id'].toString(),
     ];
     if (unread.isEmpty) return;
     _marked = true;

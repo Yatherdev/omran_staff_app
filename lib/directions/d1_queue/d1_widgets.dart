@@ -577,3 +577,15 @@ class _D1PhotoTile extends ConsumerWidget {
     );
   }
 }
+
+/// المرحلة الحالية للطلب: آخر مرحلة اتسجلت في order_stages باسمها العربي.
+/// المرحلة مش عمود على الطلب — هي صفوف في order_stages.
+String d1CurrentStageAr(Map<dynamic, dynamic> m) {
+  final names = (m['stage_names'] as Map?) ?? const {};
+  final stages = (m['stages'] as List?) ?? const [];
+  if (stages.isEmpty) return '';
+  final last = stages.last;
+  final key = last is Map ? '${last['stage_key'] ?? ''}' : '';
+  final name = names[key];
+  return name == null ? '' : '$name';
+}

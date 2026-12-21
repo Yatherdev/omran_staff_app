@@ -43,7 +43,7 @@ class D1ProductionNotificationsScreen extends ConsumerWidget {
                   onTap: () => staffToast(context, 'اتجاه تجريبي: التفاصيل في الشاشة الأصلية',
                       kind: StaffToastKind.info),
                   child: Text(
-                    (n['title'] ?? n['body'] ?? 'تحديث').toString(),
+                    (_payload(n)['title_ar'] ?? d1StatusAr('${n['type'] ?? ''}')).toString(),
                     style: StaffText.of(context).cardBody,
                   ),
                 ),
@@ -55,4 +55,10 @@ class D1ProductionNotificationsScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// حمولة الإشعار: العنوان جوّه payload.
+Map<String, dynamic> _payload(Map<String, dynamic> row) {
+  final raw = row['payload'];
+  return raw is Map ? raw.cast<String, dynamic>() : const <String, dynamic>{};
 }

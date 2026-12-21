@@ -210,3 +210,30 @@ String d1MethodAr(String raw) => switch (raw.trim().toLowerCase()) {
       'card' => 'بطاقة',
       _ => d1StatusAr(raw),
     };
+
+/// أنواع المهام الحقيقية (tasks.type) بالعربي — العمود اسمه type مش kind.
+String d1TaskTypeAr(String raw) {
+  const map = {
+    'new_request': 'طلب جديد',
+    'payment_proof': 'إثبات دفع للمراجعة',
+    'payment_due': 'دفعة مستحقة',
+    'chat_message': 'رسالة عميل',
+    'complaint_opened': 'شكوى جديدة',
+    'booking_requested': 'طلب حجز',
+    'contract_signed': 'عقد متوقع',
+    'contract_issue': 'عقد مستني إصدار',
+    'delivery_done': 'تسليم تم',
+    'delivery_rated': 'تقييم تسليم',
+    'change_answered': 'رد على تعديل',
+    'quote_accepted': 'عرض سعر مقبول',
+    'quote_rejected': 'عرض سعر مرفوض',
+    'review_reply': 'رد على مراجعة',
+    'final_payment_record_delivery': 'سجّل التسليم',
+    'final_payment_start_production': 'ابدأ التصنيع',
+    'final_payment_move_to_delivery': 'حرّك الطلب للتسليم',
+  };
+  final key = raw.trim().toLowerCase();
+  final hit = map[key];
+  if (hit != null) return hit;
+  return RegExp(r'[A-Za-z]').hasMatch(key) ? 'مهمة' : raw;
+}
