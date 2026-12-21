@@ -10,6 +10,7 @@ import '../../presentation/staff/staff_toast.dart';
 import 'd1_states.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
+import 'manager_order_detail_screen.dart';
 
 class D1ManagerOrdersScreen extends ConsumerWidget {
   const D1ManagerOrdersScreen({super.key});
@@ -67,8 +68,9 @@ class D1ManagerOrdersScreen extends ConsumerWidget {
                   status: d1StatusAr(row.status),
                   amount: row.total > 0 ? formatEgpAr(row.total) : '',
                   flag: row.isLate ? 'متأخر' : '',
-                  onTap: () => staffToast(context, 'بتفتح ${row.orderNumber}',
-                      kind: StaffToastKind.info),
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                      builder: (_) =>
+                          D1ManagerOrderDetailScreen(orderId: row.id))),
                 ),
                 const SizedBox(height: 8),
               ],

@@ -10,6 +10,7 @@ import '../../presentation/staff/staff_toast.dart';
 import 'd1_states.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
+import 'manager_task_detail_screen.dart';
 
 class D1ManagerTasksScreen extends ConsumerWidget {
   const D1ManagerTasksScreen({super.key});
@@ -60,8 +61,9 @@ class D1ManagerTasksScreen extends ConsumerWidget {
                   status: d1StatusAr('${row['status'] ?? ''}'),
                   amount: '',
                   flag: _isLate('${row['due_at'] ?? ''}') ? 'فات موعدها' : '',
-                  onTap: () => staffToast(context, 'بتفتح ${row['title'] ?? 'المهمة'}',
-                      kind: StaffToastKind.info),
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                      builder: (_) => D1ManagerTaskDetailScreen(
+                          taskId: '${row['id'] ?? ''}'))),
                 ),
                 const SizedBox(height: 8),
               ],

@@ -7,6 +7,7 @@ import '../../../core/formatters.dart';
 import '../../presentation/staff/manager/manager_followup_repository.dart';
 import '../../presentation/staff/staff_scaffold.dart';
 import '../../presentation/staff/staff_toast.dart';
+import 'd1_production_order_screen.dart';
 import 'd1_states.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
@@ -63,8 +64,9 @@ class D1ManagerProductionScreen extends ConsumerWidget {
                   status: d1StatusAr('${r['status'] ?? ''}'),
                   amount: '',
                   flag: r['late'] == true ? 'متأخر' : '',
-                  onTap: () => staffToast(context, 'بتفتح ${r['order_number'] ?? ''}',
-                      kind: StaffToastKind.info),
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                      builder: (_) =>
+                          D1ProductionOrderScreen(orderId: '${r['id'] ?? ''}'))),
                 ),
                 const SizedBox(height: 8),
               ],

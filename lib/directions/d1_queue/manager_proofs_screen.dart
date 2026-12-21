@@ -8,6 +8,7 @@ import '../../presentation/staff/manager/manager_repository.dart';
 import '../../presentation/staff/staff_scaffold.dart';
 import '../../presentation/staff/staff_toast.dart';
 import 'd1_states.dart';
+import 'manager_proof_screen.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
 
@@ -70,8 +71,9 @@ class D1ManagerProofsScreen extends ConsumerWidget {
                   status: d1StatusAr('${row['state'] ?? ''}'),
                   amount: _money(row),
                   flag: '${row['state'] ?? ''}' == 'under_review' ? 'مستني قرار' : '',
-                  onTap: () => staffToast(context, 'بتفتح إثبات ${row['order_number'] ?? ''}',
-                      kind: StaffToastKind.info),
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                      builder: (_) =>
+                          D1ManagerProofScreen(proofId: '${row['id'] ?? ''}'))),
                 ),
                 const SizedBox(height: 8),
               ],

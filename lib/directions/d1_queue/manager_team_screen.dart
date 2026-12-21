@@ -9,6 +9,7 @@ import '../../presentation/staff/staff_labels.dart';
 import '../../presentation/staff/staff_scaffold.dart';
 import '../../presentation/staff/staff_toast.dart';
 import 'd1_states.dart';
+import 'manager_staff_detail_screen.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
 
@@ -60,8 +61,9 @@ class D1ManagerTeamScreen extends ConsumerWidget {
                   ].where((x) => x.isNotEmpty).join(' · '),
                   status: row['is_active'] == false ? 'موقوف' : 'شغّال',
                   amount: '',
-                  onTap: () => staffToast(context, 'بتفتح ملف ${row['name'] ?? 'الموظف'}',
-                      kind: StaffToastKind.info),
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                      builder: (_) => D1ManagerStaffDetailScreen(
+                          profileId: '${row['profile_id'] ?? row['id'] ?? ''}'))),
                 ),
                 const SizedBox(height: 8),
               ],

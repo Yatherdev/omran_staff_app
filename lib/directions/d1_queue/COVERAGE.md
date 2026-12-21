@@ -202,3 +202,9 @@
   - `staffCellCode/Name/Text/Amount`: باراميتر `wrap` (من غير `maxLines`/`ellipsis`) — مستخدم في الرئيسية.
 - **التابلت**: نفس التصميم، بس «من عروض السعر الحالية» بقت تظهر كاملة (كانت متقطعة).
 - **التست**: `test/staff_home_phone_test.dart` — على ٣٩٠ بيقيس **الرندر** (`RenderParagraph.didExceedMaxLines`) ويتأكد إن مفيش سطر اتقطع، وإن الأربع لبلات (الطلب/العميل/الحالة/الإجمالي) ظاهرة، وإن عدد المبالغ = ٦ (٣ عدّادات + ٣ طلبات). وجولدن `home_phone` و`home_tablet`.
+
+## صفوف بتفتح شاشتها بدل توست (٢١ ديسمبر)
+- **المشكلة**: ١٢ صف في قوايم اتجاه ١ كان الضغط عليه بيطلّع توست «بتفتح …» — يعني الصف ميت.
+- **اتوصلوا (٥)**: طلبات المدير → `D1ManagerOrderDetailScreen(orderId: row.id)` · مهام المدير → `D1ManagerTaskDetailScreen(taskId)` · إنتاج المدير → `D1ProductionOrderScreen(orderId: r['id'])` (و`id` ده فعلاً `requests.id` — الـprovider بيقرا من `requests`) · إثباتات الدفع → `D1ManagerProofScreen(proofId)` · الفريق → `D1ManagerStaffDetailScreen(profileId: profile_id ?? id)`.
+- **التست**: `test/d1_row_nav_test.dart` — ٥ تستات: كل واحد بيضغط أول كارت وبيتأكد إن الشاشة الصح اتفتحت بالـid الصح.
+- **فاضل ٧ توست**: حجوزات/محادثات/شكاوى/عملاء/ضمانات/استردادات/سجل إجراءات/إعدادات المواعيد — كلهم محتاجين شاشة تفاصيل لسه مش موجودة في اتجاه ١ (مش ربط).
