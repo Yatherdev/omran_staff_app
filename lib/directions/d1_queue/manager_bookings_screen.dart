@@ -77,8 +77,15 @@ class D1ManagerBookingsScreen extends ConsumerWidget {
   }
 
   static String _money(Map<String, dynamic> row) {
-    final v = row['total'] ?? row['total_egp'] ?? row['amount_egp'] ?? row['amount'] ?? row['paid_egp'] ?? row['price'];
+    final pay = row['payment'];
+    final v = row['total'] ??
+        row['total_egp'] ??
+        row['amount_egp'] ??
+        row['amount'] ??
+        row['paid_egp'] ??
+        row['price'] ??
+        (pay is Map ? pay['amount_egp'] : null);
     if (v is num && v > 0) return formatEgpAr(v);
-    return '';
+    return '—';
   }
 }
