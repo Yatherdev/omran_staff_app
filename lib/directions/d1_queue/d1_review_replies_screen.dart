@@ -9,6 +9,7 @@ import '../../presentation/staff/employee/employee_review_replies_screen.dart';
 import '../../presentation/staff/staff_scaffold.dart';
 import '../../presentation/staff/staff_toast.dart';
 import 'd1_states.dart';
+import 'employee_chat_screen.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
 
@@ -72,9 +73,13 @@ class D1ReviewRepliesScreen extends ConsumerWidget {
                 cta: 'رد',
                 action: waiting > 0 ? 'رد على ${formatNumberAr(waiting)} ملاحظة' : 'مفيش حاجة مستنية',
                 reason: waiting > 0 ? 'العميل مستني ردك' : 'كل الردود اتقرت',
+                // الرد على العميل بيتم في المحادثة — نفس مسار الشاشة القديمة.
                 onPressed: waiting > 0
-                    ? () => staffToast(context, 'اتجاه تجريبي: الرد في الشاشة الأصلية',
-                        kind: StaffToastKind.info)
+                    ? () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => D1ChatScreen(orderId: orderId),
+                          ),
+                        )
                     : null,
               ),
             ],
