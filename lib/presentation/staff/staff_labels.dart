@@ -188,10 +188,8 @@ String paymentKindWhenAr(String? kind) => switch (kind) {
 /// ترتيب المراحل الثابت. عمود `position` في القاعدة مش موثوق (اتلاقى
 /// معكوس على الديف)، والمفاتيح هي الحقيقة: ورشة → تصنيع → تشطيب → تجميع → تسليم.
 const stageOrderKeys = [
-  'in_workshop',
   'manufacturing',
   'finishing',
-  'assembly',
   'handover',
 ];
 
@@ -202,10 +200,8 @@ int stageRankAr(String? key) {
 }
 
 String stageNameAr(String? key) => switch (key) {
-      'in_workshop' => 'في الورشة',
       'manufacturing' => 'تصنيع',
       'finishing' => 'تشطيب',
-      'assembly' => 'تجميع',
       'handover' => 'تسليم',
       _ => key ?? '—',
     };

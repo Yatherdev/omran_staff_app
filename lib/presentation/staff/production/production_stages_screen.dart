@@ -17,12 +17,23 @@ import '../../widgets/app_image.dart';
 // P-03 المراحل
 // ---------------------------------------------------------------------------
 
-class ProductionStagesScreen extends ConsumerWidget {
+class ProductionStagesScreen extends ConsumerStatefulWidget {
   const ProductionStagesScreen({super.key, required this.orderId});
   final String orderId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ProductionStagesScreen> createState() =>
+      _ProductionStagesScreenState();
+}
+
+class _ProductionStagesScreenState
+    extends ConsumerState<ProductionStagesScreen> {
+  /// المرحلة اللي النجار اختارها. فاضية = أول مرحلة لسه ما اتسجلتش.
+  String? _picked;
+
+  @override
+  Widget build(BuildContext context) {
+    final orderId = widget.orderId;
     final d = ref.watch(productionOrderProvider(orderId));
     return StaffAsyncScaffold<Map<String, dynamic>>(
       value: d,
@@ -42,17 +53,18 @@ class ProductionStagesScreen extends ConsumerWidget {
         final stagePhotos =
             m['stage_photos'] as Map? ?? const {};
         final names = m['stage_names'] as Map? ?? const {};
-        // next stage = first def without a recorded stage
-        String? nextKey;
-        for (final def in defs) {
-          final key = (def as Map)['key']?.toString() ?? '';
-          if (key.isEmpty) continue;
-          if (!stageByKey.containsKey(key)) {
-            nextKey = key;
-            break;
-          }
-        }
-        final allDone = nextKey == null;
+        // الترتيب عرض مش قاعدة: كل مرحلة لسه ما اتسجلتش متاحة للاختيار،
+        // والسيرفر (`create_order_stage`) مش بيفرض ترتيب أصلًا.
+        final open = <String>[
+          for (final def in defs)
+            if (!stageByKey.containsKey((def as Map)['key']?.toString() ?? ''))
+              (def)['key'].toString(),
+        ]..removeWhere((k) => k.isEmpty);
+        final nextKey = open.isEmpty ? null : open.first;
+        final selected = _picked != null && open.contains(_picked)
+            ? _picked!
+            : nextKey;
+        final allDone = open.isEmpty;
         return [
           StaffCard(
               child: Column(
@@ -132,22 +144,40 @@ class ProductionStagesScreen extends ConsumerWidget {
             const SizedBox(height: 8),
             const StaffNote(
               text:
-                  'كل مرحلة بتتسجل مرة واحدة وبالترتيب · الصور بتوصل للعميل مع المرحلة.',
+                  'كل مرحلة بتتسجل مرة واحدة، وبأي ترتيب تحبه · الصور بتوصل للعميل مع المرحلة.',
             ),
             const SizedBox(height: 16),
-            if (!allDone && nextKey != null)
+            if (!allDone && selected != null) ...[
+              if (open.length > 1) ...[
+                const StaffSectionHeader(title: 'اختار المرحلة'),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final key in open)
+                      StaffChip(
+                        label: names[key]?.toString() ?? stageNameAr(key),
+                        selected: key == selected,
+                        onTap: () => setState(() => _picked = key),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+              ],
               StaffButton(
-                label: 'سجّل ${names[nextKey] ?? stageNameAr(nextKey)}',
+                label: 'سجّل ${names[selected] ?? stageNameAr(selected)}',
                 onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute(
                     builder: (_) => ProductionRecordStageScreen(
                       orderId: orderId,
-                      stageKey: nextKey!,
-                      stageName: names[nextKey]?.toString() ?? stageNameAr(nextKey),
+                      stageKey: selected,
+                      stageName: names[selected]?.toString() ?? stageNameAr(selected),
                     ),
                   ),
                 ),
-              )
+              ),
+            ]
             else
               const StaffNote(
                 kind: StaffNoteKind.green,

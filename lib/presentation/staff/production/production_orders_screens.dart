@@ -27,10 +27,9 @@ class _ProductionOrdersScreenState
   int _chip = 0;
   // المراحل الخمسة كلها موجودة + «مستني البدء» للطلب المتعاقد عليه قبل أول مرحلة.
   static const _chips = [
-    'الكل', 'مستني البدء', 'في الورشة', 'قيد التصنيع', 'التشطيب', 'التجميع',
-    'التسليم', 'متأخر',
+    'الكل', 'مستني البدء', 'قيد التصنيع', 'التشطيب', 'التسليم', 'متأخر',
   ];
-  static const _lateChip = 7;
+  static const _lateChip = 5;
 
   @override
   Widget build(BuildContext context) {

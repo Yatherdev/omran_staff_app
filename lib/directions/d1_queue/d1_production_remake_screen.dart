@@ -91,10 +91,8 @@ class _D1ProductionRemakeScreenState
                     child: Column(
                       children: [
                         for (final st in const [
-                          ('in_workshop', 'في الورشة'),
                           ('manufacturing', 'تصنيع'),
                           ('finishing', 'تشطيب'),
-                          ('assembly', 'تجميع'),
                         ])
                           InkWell(
                             onTap: () => setState(() => _backTo = st.$1),
@@ -169,10 +167,8 @@ class _D1ProductionRemakeScreenState
   }
 
   static String _stageAr(String key) => switch (key) {
-        'in_workshop' => 'في الورشة',
         'manufacturing' => 'تصنيع',
         'finishing' => 'تشطيب',
-        'assembly' => 'تجميع',
         _ => key,
       };
 }

@@ -31,10 +31,8 @@ class D1ProductionStagesScreen extends ConsumerWidget {
         data: (m) {
           final current = (((m['order'] as Map?) ?? const {})['stage_key'] ?? '').toString();
           const stages = [
-            ('in_workshop', 'في الورشة'),
             ('manufacturing', 'تصنيع'),
             ('finishing', 'تشطيب'),
-            ('assembly', 'تجميع'),
             ('handover', 'تسليم'),
           ];
           return ListView(

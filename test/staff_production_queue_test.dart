@@ -23,12 +23,12 @@ void main() {
         overrides: sampleOverrides(), size: phoneSize);
 
     // الطلب المتعاقد عليه ظاهر بمرحلة «مستني البدء» و٠ من ٥ مراحل.
-    expect(find.text('مستني البدء · ٠ من ٥'), findsOneWidget);
+    expect(find.text('مستني البدء · ٠ من ٣'), findsOneWidget);
     // والطلب اللي في التصنيع بيعرض عدّاد المراحل.
-    expect(find.text('قيد التصنيع · ١ من ٥'), findsOneWidget);
+    expect(find.text('قيد التصنيع · ١ من ٣'), findsOneWidget);
     // شرايط المراحل الخمسة كاملة.
     expect(find.text('التسليم'), findsWidgets);
-    expect(find.text('التجميع'), findsOneWidget);
+    expect(find.text('التشطيب'), findsOneWidget);
   });
 
   testWidgets('أوامر الورشة — golden', (tester) async {
@@ -55,7 +55,7 @@ void main() {
     await pumpStaffScreen(
         tester,
         const ProductionRecordStageScreen(
-            orderId: 'po-0', stageKey: 'in_workshop', stageName: 'في الورشة'),
+            orderId: 'po-0', stageKey: 'manufacturing', stageName: 'قيد التصنيع'),
         overrides: sampleOverrides(
             session: staffSessionOf(
                 area: 'production',

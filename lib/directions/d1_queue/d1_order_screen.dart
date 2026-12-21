@@ -197,16 +197,17 @@ class D1OrderScreen extends ConsumerWidget {
     );
   }
 
-  /// المراحل الخمسة: في الورشة ← تصنيع ← تشطيب ← تجميع ← تسليم.
+  /// المراحل التلاتة: قيد التصنيع ← التشطيب ← التسليم.
+  /// («في الورشة» و«التجميع» اتشالوا بقرار أحمد.)
   static List<D1Step> stepsOf(String status) {
-    const stages = ['في الورشة', 'تصنيع', 'تشطيب', 'تجميع', 'تسليم'];
+    const stages = ['قيد التصنيع', 'التشطيب', 'التسليم'];
+    // ملاحظة: 'finishing' و'assembly' مكانوش حالات طلب أصلًا
+    // (requests.status مالهاش القيمتين دول) — اتشالوا.
     final index = switch (status) {
       'contracted' => 0,
-      'in_production' => 1,
-      'finishing' => 2,
-      'assembly' => 3,
-      'ready_for_delivery' => 4,
-      'delivered' => 5,
+      'in_production' => 0,
+      'ready_for_delivery' => 2,
+      'delivered' || 'closed' => 3,
       _ => 0,
     };
     return [
