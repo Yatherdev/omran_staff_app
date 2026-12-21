@@ -91,34 +91,41 @@ class D1ManagerBookingDetailScreen extends ConsumerWidget {
                   top: false,
                   child: Row(
                     children: [
-                      Expanded(
-                        child: D1RunButton(
-                          label: 'ألغي الحجز',
-                          filled: false,
-                          done: 'الحجز اتلغى',
-                          run: () async {
-                            await staffConfirmBooking(
-                              bookingId: '${b['id'] ?? ''}',
-                              confirm: false,
-                            );
-                            ref.invalidate(managerBookingsProvider);
-                          },
+                      // الأساسي (تأكيد) يمين، والإلغاء شمال. والحجز الملغي
+                      // أو اللي خلص مفيش فيه أزرار، والمؤكد مفيش فيه تأكيد تاني.
+                      if (b['status'] != 'confirmed' && !_closedStatus(b['status']))
+                        Expanded(
+                          child: D1RunButton(
+                            label: 'أكّد الحجز',
+                            done: 'الحجز اتأكد',
+                            run: () async {
+                              await staffConfirmBooking(
+                                bookingId: '${b['id'] ?? ''}',
+                                confirm: true,
+                              );
+                              ref.invalidate(managerBookingsProvider);
+                            },
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: D1RunButton(
-                          label: 'أكّد الحجز',
-                          done: 'الحجز اتأكد',
-                          run: () async {
-                            await staffConfirmBooking(
-                              bookingId: '${b['id'] ?? ''}',
-                              confirm: true,
-                            );
-                            ref.invalidate(managerBookingsProvider);
-                          },
+                      if (b['status'] != 'confirmed' &&
+                          !_closedStatus(b['status']) &&
+                          !_closedStatus(b['status']))
+                        const SizedBox(width: 8),
+                      if (!_closedStatus(b['status']))
+                        Expanded(
+                          child: D1RunButton(
+                            label: 'ألغي الحجز',
+                            filled: false,
+                            done: 'الحجز اتلغى',
+                            run: () async {
+                              await staffConfirmBooking(
+                                bookingId: '${b['id'] ?? ''}',
+                                confirm: false,
+                              );
+                              ref.invalidate(managerBookingsProvider);
+                            },
+                          ),
                         ),
-                      ),
                     ],
                   ),
                 ),
@@ -155,3 +162,7 @@ class _Check extends StatelessWidget {
     );
   }
 }
+
+/// الحالتين اللي مفيش بعدهم إجراء: خلص أو اتلغى.
+bool _closedStatus(dynamic status) =>
+    status == 'done' || status == 'cancelled';

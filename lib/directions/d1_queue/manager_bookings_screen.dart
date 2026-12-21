@@ -10,6 +10,7 @@ import '../../presentation/staff/staff_toast.dart';
 import 'd1_states.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
+import 'manager_booking_detail_screen.dart';
 
 class D1ManagerBookingsScreen extends ConsumerWidget {
   const D1ManagerBookingsScreen({super.key});
@@ -41,7 +42,7 @@ class D1ManagerBookingsScreen extends ConsumerWidget {
                     D1Stat(
                       label: 'مستني تأكيد',
                       value: formatNumberAr(
-                        list.where((r) => '${r['status'] ?? ''}' == 'pending').length,
+                        list.where((r) => _waitingAr('${r['status'] ?? ''}')).length,
                       ),
                       tone: D1StatTone.bad,
                     ),
@@ -59,9 +60,15 @@ class D1ManagerBookingsScreen extends ConsumerWidget {
                   ].where((x) => x.isNotEmpty).join(' · '),
                   status: d1StatusAr('${row['status'] ?? ''}'),
                   amount: '',
-                  flag: '${row['status'] ?? ''}' == 'pending' ? 'مستني تأكيد' : '',
-                  onTap: () => staffToast(context, 'بتفتح حجز ${row['customer_name'] ?? ''}',
-                      kind: StaffToastKind.info),
+                  flag: _waitingAr('${row['status'] ?? ''}') ? 'مستني تأكيد' : '',
+                  // الضغط بيفتح الحجز نفسه: التأكيد والإلغاء هناك
+                  // (staffConfirmBooking) — مش توست.
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => D1ManagerBookingDetailScreen(
+                          bookingId: '${row['id'] ?? ''}'),
+                    ),
+                  ),
                 ),
                 const SizedBox(height: 8),
               ],
@@ -93,16 +100,8 @@ class D1ManagerBookingsScreen extends ConsumerWidget {
     return const [];
   }
 
-  static String _money(Map<String, dynamic> row) {
-    final pay = row['payment'];
-    final v = row['total'] ??
-        row['total_egp'] ??
-        row['amount_egp'] ??
-        row['amount'] ??
-        row['paid_egp'] ??
-        row['price'] ??
-        (pay is Map ? pay['amount_egp'] : null);
-    if (v is num && v > 0) return formatEgpAr(v);
-    return '—';
-  }
 }
+
+/// bookings.status في القاعدة: requested / confirmed / done / cancelled.
+/// «pending» مش حالة موجودة — كانت بتخلي عدّاد «مستني تأكيد» صفر دايمًا.
+bool _waitingAr(String status) => status == 'requested' || status == 'pending';

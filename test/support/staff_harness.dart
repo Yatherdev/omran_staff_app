@@ -437,8 +437,17 @@ List<Map<String, dynamic>> sampleBookings() => [
         'customer_name': 'منى عبد الرحمن',
         'kind': 'measurement',
         'scheduled_at': '2026-12-21T11:00:00Z',
-        'status': 'pending',
+        'status': 'requested',
         'address': 'المعادي، القاهرة',
+      },
+      {
+        'id': 'b-3',
+        'order_number': 'OM-001151',
+        'customer_name': 'هشام عادل',
+        'kind': 'workshop_visit',
+        'scheduled_at': '2026-12-18T10:00:00Z',
+        'status': 'cancelled',
+        'address': 'مدينة نصر، القاهرة',
       },
       {
         'id': 'b-2',
