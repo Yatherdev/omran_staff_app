@@ -116,7 +116,7 @@ final employeeOrderUnitsProvider =
         .timeout(const Duration(seconds: 20)),
     client
         .from('request_photos')
-        .select('id, storage_path, sort, created_at, room_id')
+        .select('id, storage_path, kind, sort, created_at, room_id')
         .eq('request_id', orderId)
         .order('sort')
         .order('created_at')
@@ -247,10 +247,11 @@ final employeeOrderUnitsProvider =
             for (final photo in photoRows)
               if (photo['room_id'] == id) photo,
           ];
+    // صور المكان مش تابعة لأوضة بطبيعتها، فمابتتحسبش «صورة بدون وحدة».
     final unlinked = (isFirst && !whole)
         ? [
             for (final photo in photoRows)
-              if (photo['room_id'] == null) photo,
+              if (photo['room_id'] == null && photo['kind'] != 'place') photo,
           ]
         : const <Map<String, dynamic>>[];
     final paths = <String>[];

@@ -18,6 +18,7 @@ import 'employee_review_replies_screen.dart';
 import 'employee_review_screens.dart';
 import 'employee_stages_screens.dart';
 import 'employee_repository.dart';
+import 'employee_space_photos.dart';
 
 /// E-03: الطلبات الجديدة — untouched assigned orders, oldest first.
 class EmployeeNewOrdersScreen extends ConsumerWidget {
@@ -123,9 +124,16 @@ class EmployeeIntakeScreen extends ConsumerWidget {
               StaffFieldGroupsCard(groups: d.fieldGroups),
             ],
             const SizedBox(height: 8),
+            EmployeeSpacePhotosSection(photos: d.photos),
             StaffRemotePhotoGrid(
-              paths: [for (final p in d.photos) p.path],
-              captions: [for (final p in d.photos) p.caption],
+              paths: [
+                for (final p in d.photos)
+                  if (p.kind != 'place') p.path
+              ],
+              captions: [
+                for (final p in d.photos)
+                  if (p.kind != 'place') p.caption
+              ],
               crossAxisCount: 3,
               emptyLabel: 'مفيش صور من العميل على الطلب ده',
             ),
@@ -238,9 +246,16 @@ class EmployeeOrderHubScreen extends ConsumerWidget {
               ),
             ],
             const SizedBox(height: 8),
+            EmployeeSpacePhotosSection(photos: d.photos),
             StaffRemotePhotoGrid(
-              paths: [for (final p in d.photos) p.path],
-              captions: [for (final p in d.photos) p.caption],
+              paths: [
+                for (final p in d.photos)
+                  if (p.kind != 'place') p.path
+              ],
+              captions: [
+                for (final p in d.photos)
+                  if (p.kind != 'place') p.caption
+              ],
               crossAxisCount: 3,
               emptyLabel: 'مفيش صور من العميل على الطلب ده',
             ),

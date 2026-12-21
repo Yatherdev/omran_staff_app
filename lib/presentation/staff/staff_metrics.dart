@@ -35,6 +35,10 @@ abstract final class StaffMetrics {
   static const double radiusPhoto = 9;
   static const double radiusTable = 10;
 
+  /// صور المكان في شاشة الطلب: مقاس المصغّرة والمسافة بينها.
+  static const double photoTile = 64;
+  static const double gap = 8;
+
   /// Content column caps (staff spec RESPONSIVE).
   static const double contentForm = 560;
   static const double contentList = 1100;
