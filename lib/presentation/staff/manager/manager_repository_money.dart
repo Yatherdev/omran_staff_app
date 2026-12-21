@@ -162,6 +162,7 @@ class QuoteMargins {
     required this.revenueTotal,
     required this.itemsWithoutCost,
     required this.costCoverage,
+    this.items = const [],
   });
 
   final bool canViewCost;
@@ -173,6 +174,10 @@ class QuoteMargins {
   /// تغطية التكلفة زي ما الدالة بترجّعها: نسبة، أو نص زي `items_only`
   /// لما التكلفة متسجلة على البنود بس. نص عرض، مش رقم.
   final String? costCoverage;
+
+  /// بنود العرض بهوامشها زي ما الدالة بترجّعها في `items`
+  /// (item_id, title, qty, line_total, margin_egp, margin_percent, cost_known).
+  final List<Map<String, dynamic>> items;
 }
 
 /// قراءة رد `staff_quote_margins` — الدالة بترجّع أرقام ونصوص في نفس الكائن
@@ -195,6 +200,10 @@ QuoteMargins quoteMarginsFromJson(Map<dynamic, dynamic> raw) {
     revenueTotal: numOf(totals['revenue_total']),
     itemsWithoutCost: (totals['items_without_cost'] as num?)?.toInt() ?? 0,
     costCoverage: textOf(totals['cost_coverage']),
+    items: [
+      for (final it in (raw['items'] as List?) ?? const [])
+        if (it is Map) it.cast<String, dynamic>(),
+    ],
   );
 }
 

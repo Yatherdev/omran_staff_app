@@ -375,6 +375,15 @@ List<Map<String, dynamic>> sampleQuotes() => [
         'total': 84000,
         'margin_egp': 18400,
         'margin_percent': 21.9,
+        // الشكل الحقيقي لـmanagerQuotesProvider.
+        'current_version_id': 'v-1',
+        'version': {
+          'id': 'v-1',
+          'quote_id': 'q-1',
+          'status': 'sent',
+          'total': 84000,
+          'version_no': 1,
+        },
       },
       {
         'id': 'q-2',
@@ -386,6 +395,14 @@ List<Map<String, dynamic>> sampleQuotes() => [
         'total': 156000,
         'margin_egp': 31200,
         'margin_percent': 20.0,
+        'current_version_id': 'v-2',
+        'version': {
+          'id': 'v-2',
+          'quote_id': 'q-2',
+          'status': 'accepted',
+          'total': 156000,
+          'version_no': 2,
+        },
       },
     ];
 
@@ -1074,12 +1091,9 @@ List<Override> sampleOverrides({StaffSession? session, bool empty = false}) => [
       managerQuotesProvider.overrideWith((ref) async => empty ? const [] : sampleQuotes()),
       managerQuoteMarginsProvider.overrideWith((ref) async => empty
           ? <String, double?>{}
-          : {
-              'revenue': 240000.0,
-              'cost': 190000.0,
-              'margin': 50000.0,
-              'margin_percent': 20.8,
-            }),
+          : {'q-1': 21.9, 'q-2': 20.0}),
+      quoteMarginsProvider.overrideWith(
+          (ref, versionId) async => empty ? null : sampleQuoteMargins()),
       managerDeliveriesProvider.overrideWith((ref) async => empty ? const [] : sampleDeliveries()),
       managerWarrantiesProvider.overrideWith((ref) async => empty ? const [] : sampleWarranties()),
       managerRefundsProvider.overrideWith((ref) async => empty ? const [] : sampleRefunds()),
@@ -1191,3 +1205,48 @@ List<Override> sampleOverrides({StaffSession? session, bool empty = false}) => [
           ? <String, dynamic>{'manufacturers': const [], 'materials': const []}
           : sampleCatalog()),
     ];
+
+/// رد `staff_quote_margins`: بنود بهوامشها + إجماليات.
+QuoteMargins sampleQuoteMargins() => quoteMarginsFromJson({
+      'version_id': 'v-1',
+      'status': 'sent',
+      'can_view_cost': true,
+      'margin_hidden': null,
+      'items': [
+        {
+          'item_id': 'qi-1',
+          'title': 'دولاب ٣ ضلفة',
+          'qty': 2,
+          'unit_price': 18000,
+          'line_total': 36000,
+          'unit_cost': 13000,
+          'cost_total': 26000,
+          'margin_egp': 10000,
+          'margin_percent': 27.78,
+          'cost_known': true,
+        },
+        {
+          'item_id': 'qi-2',
+          'title': 'مكتبة حائط',
+          'qty': 1,
+          'unit_price': 24000,
+          'line_total': 24000,
+          'unit_cost': null,
+          'cost_total': null,
+          'margin_egp': 24000,
+          'margin_percent': null,
+          'cost_known': false,
+        },
+      ],
+      'totals': {
+        'items_revenue': 60000,
+        'transport': 3000,
+        'installation': 2000,
+        'revenue_total': 65000,
+        'items_cost': 26000,
+        'margin_egp': 39000,
+        'margin_percent': 60.0,
+        'items_without_cost': 1,
+        'cost_coverage': 'items_only',
+      },
+    });
