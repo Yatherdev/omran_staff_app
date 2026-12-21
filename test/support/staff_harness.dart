@@ -9,6 +9,7 @@ import 'package:omran_staff/core/theme/theme.dart';
 import 'package:omran_staff/data/auth_repository.dart';
 import 'package:omran_staff/presentation/staff/auth/staff_session.dart';
 import 'package:omran_staff/presentation/staff/employee/employee_repository.dart';
+import 'package:omran_staff/presentation/staff/employee/employee_review_replies_screen.dart';
 import 'package:omran_staff/presentation/staff/manager/manager_followup_repository.dart';
 import 'package:omran_staff/presentation/staff/manager/manager_more_repository.dart';
 import 'package:omran_staff/presentation/staff/manager/manager_repository.dart';
@@ -138,8 +139,11 @@ Future<void> pumpStaffScreen(
     overrides: overrides,
     size: size,
   ));
-  await tester.pump();
-  await tester.pump(const Duration(milliseconds: 50));
+  // Providers بتحل بعد أول frame، والشاشات اللي بتقرا أكتر من provider
+  // محتاجة frame زيادة. من غير كده الصورة بتطلع فاضية أو ناقصة.
+  for (var i = 0; i < 4; i++) {
+    await tester.pump(const Duration(milliseconds: 120));
+  }
 }
 
 /// Renders [screen] to `test/goldens/<name>.png` when running with
@@ -920,6 +924,53 @@ Map<String, dynamic> sampleQuoteDoc({bool empty = false}) => empty
         'execution_period': '٤ أسابيع من التعاقد',
       };
 
+
+/// وحدة واحدة بكل تفاصيلها.
+EmployeeUnit sampleUnit({bool empty = false}) => EmployeeUnit(
+      id: 'u-1',
+      name: empty ? '' : 'دولاب ٣ ضلفة',
+      orderNumber: 'OM-001149',
+      customerName: 'منى عبد الرحمن',
+      status: 'quoted',
+      sizeText: empty ? '—' : '٢٤٠ × ٦٠ × ٢٢٠',
+      materialText: empty ? '—' : 'WD-101 · مصنع النيل',
+      colorText: empty ? '—' : 'أبيض',
+      customerNote: empty ? '' : 'باب مرايا',
+      staffNote: empty ? '' : 'الخامة أبيض مطفي',
+      unitTotal: empty ? null : 42000,
+      photoPaths: empty ? const [] : const ['a.jpg', 'b.jpg'],
+    );
+
+/// ردود العميل على المراجعة.
+StaffReviewReplies sampleReviewReplies({bool empty = false}) =>
+    StaffReviewReplies(
+      round: 1,
+      reviewedAt: empty ? null : '2026-12-19T10:00:00Z',
+      isReviewer: true,
+      notes: empty
+          ? const []
+          : const [
+              StaffReviewNote(
+                id: 'n-1',
+                position: 1,
+                body: 'العرض ٢٤٠ سم لكن المساحة ٢٣٠',
+                roomName: 'الصالة',
+                replyBody: 'تمام، خليها ٢٢٥',
+                repliedAt: '2026-12-20T12:00:00Z',
+                seen: false,
+              ),
+              StaffReviewNote(
+                id: 'n-2',
+                position: 2,
+                body: 'العمق ٦٠ مش ٥٥',
+                roomName: 'الصالة',
+                replyBody: null,
+                repliedAt: null,
+                seen: false,
+              ),
+            ],
+    );
+
 /// Every data provider the manager/employee/production/resources screens
 /// read, overridden with sample rows. Add to this list when a new provider
 /// lands, so the whole app keeps rendering in tests.
@@ -999,6 +1050,10 @@ List<Override> sampleOverrides({StaffSession? session, bool empty = false}) => [
           .overrideWith((ref, id) async => sampleConversation(empty: empty)),
       generalConversationProvider
           .overrideWith((ref, id) async => sampleConversation(empty: empty)),
+      employeeUnitProvider
+          .overrideWith((ref, unitRef) async => sampleUnit(empty: empty)),
+      staffReviewRepliesProvider
+          .overrideWith((ref, id) async => sampleReviewReplies(empty: empty)),
       unitSpecsProvider.overrideWith((ref, unitRef) async => empty
           ? const UnitSpecs(
               name: 'وحدة', fields: {}, notes: '', staffNote: '', placeReady: '')

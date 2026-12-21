@@ -153,6 +153,10 @@ class _UnitBottomBar extends ConsumerWidget {
 
 /// بيلفّ أي محتوى بنفس عرض وهومش StaffBody، عشان الهيدر والشريط السفلي
 /// يفضلوا متطابقين مع جسم الشاشة على التابلت.
+///
+/// `heightFactor: 1` مهمة: من غيرها الـAlign بياخد أطول ارتفاع متاح. جوه
+/// bottomNavigationBar ده معناه إن الشريط ياخد الشاشة كلها والجسم يبقى ارتفاعه
+/// صفر — الشاشة تطلع فاضية (اتصلح ٢١/١٢/٢٠٢٦).
 class _BodyAligned extends StatelessWidget {
   const _BodyAligned({required this.child});
 
@@ -161,7 +165,9 @@ class _BodyAligned extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bp = StaffBreakpoints.of(context);
-    return Center(
+    return Align(
+      alignment: AlignmentDirectional.center,
+      heightFactor: 1,
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: StaffMetrics.contentList),
         child: Padding(
