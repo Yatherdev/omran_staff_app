@@ -40,6 +40,7 @@ import 'package:omran_staff/presentation/staff/production/production_actions_scr
 import 'package:omran_staff/presentation/staff/production/production_misc_screens.dart';
 import 'package:omran_staff/presentation/staff/production/production_orders_screens.dart';
 import 'package:omran_staff/presentation/staff/production/production_stages_screen.dart';
+import 'package:omran_staff/presentation/staff/production/production_tasks_screen.dart';
 import 'package:omran_staff/presentation/staff/resources/resources_customer_view_screen.dart';
 import 'package:omran_staff/presentation/staff/resources/resources_edit_screens.dart';
 import 'package:omran_staff/presentation/staff/resources/resources_manufacturers_screens.dart';
@@ -132,6 +133,7 @@ Map<String, Widget> staffScreenCatalog() {
     'manager_audit': const ManagerAuditScreen(),
     // Production
     'production_orders': const ProductionOrdersScreen(),
+    'production_tasks': const ProductionTasksScreen(),
     'production_order': const ProductionOrderScreen(orderId: 'r-1'),
     'production_stages': const ProductionStagesScreen(orderId: 'r-1'),
     'production_record_stage': const ProductionRecordStageScreen(

@@ -25,9 +25,12 @@ class ProductionOrdersScreen extends ConsumerStatefulWidget {
 class _ProductionOrdersScreenState
     extends ConsumerState<ProductionOrdersScreen> {
   int _chip = 0;
+  // المراحل الخمسة كلها موجودة + «مستني البدء» للطلب المتعاقد عليه قبل أول مرحلة.
   static const _chips = [
-    'الكل', 'في الورشة', 'قيد التصنيع', 'التشطيب', 'التجميع', 'متأخر'
+    'الكل', 'مستني البدء', 'في الورشة', 'قيد التصنيع', 'التشطيب', 'التجميع',
+    'التسليم', 'متأخر',
   ];
+  static const _lateChip = 7;
 
   @override
   Widget build(BuildContext context) {
@@ -38,10 +41,10 @@ class _ProductionOrdersScreenState
       loadingRows: 6,
       onRetry: () => ref.invalidate(productionOrdersProvider),
       subtitleOf: (all) =>
-          '${all.length} شغالة · ${all.where((o) => o.isLate).length} متأخرين',
+          '${formatCountAr(all.length)} شغالة · ${formatCountAr(all.where((o) => o.isLate).length)} متأخرين',
       children: (all) {
         var list = all;
-        if (_chip == 5) {
+        if (_chip == _lateChip) {
           list = list.where((o) => o.isLate).toList();
         } else if (_chip > 0) {
           list = list.where((o) => o.stageName == _chips[_chip]).toList();
@@ -54,8 +57,8 @@ class _ProductionOrdersScreenState
               onSelect: (i) => setState(() => _chip = i),
             ),
             StaffCountRow(span: staffCountSpan(context, [
-              ('${list.length} أوامر شغالة', true),
-              ('$late متأخرين', late > 0),
+              ('${formatCountAr(list.length)} أوامر شغالة', true),
+              if (late > 0) ('${formatCountAr(late)} متأخرين', true),
             ])),
             StaffTable(
               columns: const [
@@ -72,8 +75,8 @@ class _ProductionOrdersScreenState
                         '${o.categoryName} · ${o.customerName}'),
                     StaffStatusChip(
                       label: o.isLate
-                          ? 'متأخر ${o.daysLate} يوم'
-                          : o.stageName,
+                          ? 'متأخر ${formatCountAr(o.daysLate)} يوم'
+                          : '${o.stageName} · ${formatCountAr(o.stageDone)} من ${formatCountAr(o.stageTotal)}',
                       tone: o.isLate
                           ? StaffChipTone.red
                           : StaffChipTone.blue,

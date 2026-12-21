@@ -28,6 +28,7 @@ import 'manager/manager_team_screens.dart';
 import 'manager/manager_production_screen.dart';
 import 'manager/manager_screens.dart';
 import 'production/production_misc_screens.dart';
+import 'production/production_tasks_screen.dart';
 import 'production/production_orders_screens.dart';
 import 'resources/resources_customer_view_screen.dart';
 import 'resources/resources_manufacturers_screens.dart';
@@ -106,7 +107,7 @@ class _StaffRoleHomeState extends ConsumerState<StaffRoleHome> {
       case 'production':
         return switch (index) {
           0 => const ProductionOrdersScreen(), // «الإنتاج» P-01
-          1 => const ProductionNotificationsScreen(), // «المهام» → P-11
+          1 => const ProductionTasksScreen(), // «المهام» — مهام حقيقية
           _ => const _ProductionMoreHub(), // «المزيد»
         };
       case 'resources':

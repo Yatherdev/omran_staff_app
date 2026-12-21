@@ -681,6 +681,22 @@ List<EmployeeOrderRow> sampleBoardRows() => [
 
 /// أوامر التصنيع.
 List<ProductionOrder> sampleProductionOrders() => [
+      // طلب متعاقد عليه ولسه ما بدأش: لسه مفيش مرحلة مسجلة.
+      ProductionOrder(
+        id: 'po-0',
+        orderNumber: 'OM-001149',
+        customerName: 'منى عبد الرحمن',
+        categoryName: 'صالون',
+        status: 'contracted',
+        stageKey: '',
+        stageName: 'مستني البدء',
+        stageDone: 0,
+        stageTotal: 5,
+        deliveryDate: '2027-01-15T10:00:00Z',
+        isLate: false,
+        daysLate: 0,
+        createdAt: DateTime(2026, 12, 10),
+      ),
       for (var i = 0; i < 4; i++)
         ProductionOrder(
           id: 'po-${i + 1}',
@@ -689,7 +705,9 @@ List<ProductionOrder> sampleProductionOrders() => [
           categoryName: ['مطبخ', 'أثاث', 'غرف نوم'][i % 3],
           status: 'in_production',
           stageKey: ['manufacturing', 'finishing', 'assembly', 'handover'][i],
-          stageName: ['تصنيع', 'تشطيب', 'تجميع', 'تسليم'][i],
+          stageName: ['قيد التصنيع', 'التشطيب', 'التجميع', 'التسليم'][i],
+          stageDone: i + 1,
+          stageTotal: 5,
           deliveryDate: '2026-12-2${i}T10:00:00Z',
           isLate: i == 1,
           daysLate: i == 1 ? 2 : 0,

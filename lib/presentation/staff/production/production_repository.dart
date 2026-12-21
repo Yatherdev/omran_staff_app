@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../data/auth_repository.dart';
+import '../staff_labels.dart';
 import '../staff_realtime.dart';
 
 /// Production data layer — work orders that entered manufacturing
@@ -16,6 +17,8 @@ class ProductionOrder {
     required this.status,
     required this.stageKey,
     required this.stageName,
+    required this.stageDone,
+    required this.stageTotal,
     required this.deliveryDate,
     required this.isLate,
     required this.daysLate,
@@ -29,6 +32,10 @@ class ProductionOrder {
   final String status;
   final String stageKey;
   final String stageName;
+
+  /// كام مرحلة اتسجلت من كام — بيتعرض في الكارت «٢ من ٥».
+  final int stageDone;
+  final int stageTotal;
   final String deliveryDate;
   final bool isLate;
   final int daysLate;
@@ -44,7 +51,11 @@ final productionOrdersProvider =
   final reqs = await client
       .from('requests')
       .select('id, order_number, status, customer_id, category_id, created_at')
-      .inFilter('status', ['in_production', 'ready_for_delivery'])
+      // قرار أحمد: الإنتاج بيشوف من «متعاقد عليه» لحد «اتسلّم».
+      // contracted لازم تبقى هنا: أول مرحلة هي اللي بتنقل الطلب لـin_production،
+      // فلو مخفية الورشة مش هتقدر تسجّل المرحلة الأولى (حلقة مقفولة).
+      .inFilter('status',
+          ['contracted', 'in_production', 'ready_for_delivery', 'delivered'])
       .eq('draft', false);
   if ((reqs as List).isEmpty) return const [];
   final ids = [for (final r in reqs) (r as Map)['id'] as String];
@@ -83,10 +94,14 @@ final productionOrdersProvider =
     for (final d in results[3] as List) (d as Map)['key']: d['name_ar']
   };
   final latestStage = <String, Map>{};
+  final stageDone = <String, int>{};
   for (final s in results[2] as List) {
     final m = s as Map;
     latestStage.putIfAbsent(m['request_id'] as String, () => m);
+    final rid = m['request_id'] as String;
+    stageDone[rid] = (stageDone[rid] ?? 0) + 1;
   }
+  final stageTotal = (results[3] as List).length;
   final delOf = {
     for (final c in results[4] as List)
       (c as Map)['request_id']: (c)['delivery_date']?.toString()
@@ -108,7 +123,13 @@ final productionOrdersProvider =
       categoryName: catName[catOfReq[id]]?.toString() ?? '',
       status: m['status'] as String? ?? '',
       stageKey: st?['stage_key']?.toString() ?? '',
-      stageName: stageNames[st?['stage_key']]?.toString() ?? 'في الورشة',
+      // طلب متعاقد عليه ولسه ما بدأش: مينفعش يتقال «في الورشة».
+      stageName: st == null
+          ? 'مستني البدء'
+          : (stageNames[st['stage_key']]?.toString() ??
+              stageNameAr(st['stage_key']?.toString())),
+      stageDone: stageDone[id] ?? 0,
+      stageTotal: stageTotal,
       deliveryDate: delOf[id] ?? '—',
       isLate: late,
       daysLate: late ? DateTime.now().difference(del).inDays : 0,
