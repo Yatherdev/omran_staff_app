@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/theme.dart';
 import '../../presentation/staff/production/production_repository.dart';
 import '../../presentation/staff/staff_photo_upload.dart';
+import '../../presentation/staff/staff_labels.dart';
 import '../../presentation/staff/staff_scaffold.dart';
 import '../../presentation/staff/staff_toast.dart';
 import 'd1_retry.dart';
@@ -125,8 +126,8 @@ class _D1ProductionRecordStageScreenState
           final defs = [
             for (final d in (m['stage_defs'] as List?) ?? const [])
               if (d is Map) Map<String, dynamic>.from(d),
-          ]..sort((a, b) => ((a['position'] as num?) ?? 0)
-              .compareTo((b['position'] as num?) ?? 0));
+          ]..sort((a, b) => stageRankAr(a['key']?.toString())
+              .compareTo(stageRankAr(b['key']?.toString())));
           final open = [
             for (final d in defs)
               if (!recorded.contains('${d['key']}')) d,

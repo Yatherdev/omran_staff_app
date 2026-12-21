@@ -222,7 +222,10 @@ final productionOrderProvider =
               .timeout(const Duration(seconds: 20)) as List)
             Map<String, dynamic>.from(p as Map),
         ];
-  final defs = results[4] as List;
+  // الترتيب من المفاتيح مش من `position` — الـposition اتلاقى معكوس.
+  final defs = [...(results[4] as List)]
+    ..sort((a, b) => stageRankAr((a as Map)['key']?.toString())
+        .compareTo(stageRankAr((b as Map)['key']?.toString())));
   final stageNames = {
     for (final d in defs) (d as Map)['key']: d['name_ar']
   };

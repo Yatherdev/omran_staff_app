@@ -185,6 +185,22 @@ String paymentKindWhenAr(String? kind) => switch (kind) {
 /// اسم المرحلة بالعربي. القاعدة فيها أسماء المراحل في `production_stage_defs`،
 /// لكن لو صف ناقص أو الاسم مش متحمّل مينفعش الشاشة تعرض مفتاح إنجليزي
 /// زي `finishing` للمستخدم — دي خريطة احتياطية للمراحل الخمسة.
+/// ترتيب المراحل الثابت. عمود `position` في القاعدة مش موثوق (اتلاقى
+/// معكوس على الديف)، والمفاتيح هي الحقيقة: ورشة → تصنيع → تشطيب → تجميع → تسليم.
+const stageOrderKeys = [
+  'in_workshop',
+  'manufacturing',
+  'finishing',
+  'assembly',
+  'handover',
+];
+
+/// رتبة المرحلة: ٠ للأولى … ٤ للأخيرة، و٩٩ لأي مفتاح مش معروف.
+int stageRankAr(String? key) {
+  final i = stageOrderKeys.indexOf(key ?? '');
+  return i < 0 ? 99 : i;
+}
+
 String stageNameAr(String? key) => switch (key) {
       'in_workshop' => 'في الورشة',
       'manufacturing' => 'تصنيع',

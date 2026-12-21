@@ -158,3 +158,4 @@
 - **`deliveries.decision`**: `approved/refused` بس — `pending_review` مش قيمة.
 - **`requests.status`**: `case 'rejected'` في `employee_repository_board.dart:93` فرع ميت (الملغي = `cancelled`).
 - سليم: `order_payments.state/kind/method`، `payment_proofs.state`، `tasks.status/priority`، `complaints.status`، `quote_versions.status/customer_response`، `conversations.status`، `quote_items.kind`، `verification_requests.status`، `staff_roles.role`، `order_stages.stage_key`.
+- **ترتيب المراحل (٢١ ديسمبر)**: كان معكوس — «التسليم» فوق و«في الورشة» تحت. السبب إن الترتيب كان جاي من عمود `position` في `production_stage_defs`، والعمود ده اتلاقى معكوس في الداتا على الديف. بقى الترتيب من **مفاتيح المراحل** (`stageOrderKeys` في `staff_labels.dart`): ورشة → تصنيع → تشطيب → تجميع → تسليم، في الـprovider وفي شاشة المراحل القديمة (اللي على جهاز أحمد) وفي شاشة تسجيل المرحلة في اتجاه ١. `stepsOf` في اتجاه ١ كان صح أصلًا.

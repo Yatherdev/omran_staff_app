@@ -32,7 +32,11 @@ class ProductionStagesScreen extends ConsumerWidget {
       subtitleOf: (m) =>
           '${(m['order'] as Map?)?['order_number'] ?? ''} · ${m['customer_name'] ?? ''}',
       children: (m) {
-        final defs = m['stage_defs'] as List? ?? const [];
+        // الترتيب من المفاتيح مش من `position` — الـposition اتلاقى معكوس
+        // على الديف، فكانت الشاشة بتبدأ بالتسليم وتنتهي بالورشة.
+        final defs = [...(m['stage_defs'] as List? ?? const [])]
+          ..sort((a, b) => stageRankAr((a as Map)['key']?.toString())
+              .compareTo(stageRankAr((b as Map)['key']?.toString())));
         final stageByKey = m['stage_by_key'] as Map? ?? const {};
         final photoCount = m['photo_count_by_stage'] as Map? ?? const {};
         final stagePhotos =

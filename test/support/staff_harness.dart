@@ -1243,18 +1243,26 @@ List<Override> sampleOverrides({StaffSession? session, bool empty = false}) => [
               'order': {'order_number': 'OM-001150', 'status': 'in_production'},
               'customer_name': 'كريم سيد',
               'contract': {'delivery_date': '2026-12-24'},
+              // نفس أسماء القاعدة (migration ٢٣) وبنفس عطل الـposition
+              // المعكوس اللي اتلاقى على الديف — عشان الترتيب يتغطى بالتست.
               'stage_defs': [
-                {'key': 'in_workshop', 'name_ar': 'في الورشة'},
-                {'key': 'manufacturing', 'name_ar': 'تصنيع'},
-                {'key': 'finishing', 'name_ar': 'تشطيب'},
-                {'key': 'assembly', 'name_ar': 'تجميع'},
-                {'key': 'handover', 'name_ar': 'تسليم'},
+                {'key': 'handover', 'name_ar': 'التسليم', 'position': 1},
+                {'key': 'assembly', 'name_ar': 'التجميع', 'position': 2},
+                {'key': 'finishing', 'name_ar': 'التشطيب', 'position': 3},
+                {'key': 'manufacturing', 'name_ar': 'قيد التصنيع', 'position': 4},
+                {'key': 'in_workshop', 'name_ar': 'في الورشة', 'position': 5},
               ],
               'stage_by_key': {
                 'in_workshop': {'stage_key': 'in_workshop', 'happened_on': '2026-12-15'},
                 'manufacturing': {'stage_key': 'manufacturing', 'happened_on': '2026-12-18'},
               },
-              'stage_names': {'in_workshop': 'في الورشة', 'manufacturing': 'تصنيع'},
+              'stage_names': {
+                'in_workshop': 'في الورشة',
+                'manufacturing': 'قيد التصنيع',
+                'finishing': 'التشطيب',
+                'assembly': 'التجميع',
+                'handover': 'التسليم',
+              },
               'photo_count_by_stage': {'in_workshop': 2, 'manufacturing': 4},
               'stage_photos': {'manufacturing': ['a.jpg', 'b.jpg']},
               'items': [
