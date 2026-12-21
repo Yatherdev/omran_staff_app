@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/formatters.dart';
 import '../../../core/theme/theme.dart';
+import '../../presentation/staff/manager/manager_more_repository.dart';
 import '../../presentation/staff/manager/manager_repository.dart';
 import '../../presentation/staff/staff_scaffold.dart';
 import '../../presentation/staff/staff_toast.dart';
@@ -39,6 +40,7 @@ class D1ManagerContractScreen extends ConsumerWidget {
           final deposit = (c?['deposit_egp'] as num?)?.toDouble();
           final balance = (c?['balance_egp'] as num?)?.toDouble();
           final signed = c?['signed_at'] != null;
+          final penalty = ref.watch(latePenaltyPercentProvider).valueOrNull;
           return Column(
             children: [
               Expanded(
@@ -124,8 +126,13 @@ class D1ManagerContractScreen extends ConsumerWidget {
                                 label: 'المتبقي',
                                 value: balance == null ? '—' : formatEgpAr(balance),
                                 strong: true),
-                            const D1Row(
-                                label: 'غرامة التأخير', value: '٪١ أسبوعيًا · حتى ٪١٠'),
+                            // النسبة والقيمة من app_config (late_penalty_percent_per_week)
+                            // — مش هاردكود. لو الإعداد مش متاح، السطر بيقول كده.
+                            D1Row(
+                                label: 'غرامة التأخير',
+                                value: penalty == null
+                                    ? '—'
+                                    : '${formatPercentAr(penalty)} أسبوعيًا · بحد أقصى ${formatPercentAr(10)}'),
                           ],
                         ),
                       ),

@@ -211,3 +211,19 @@ final staffOpenTasksProvider =
       .timeout(const Duration(seconds: 20));
   return (rows as List).length;
 });
+
+/// نسبة غرامة التأخير الأسبوعية من `app_config` (المفتاح اللي الميجريشن
+/// 20261207000020 بيحطه). بترجع null لو الإعداد مش موجود — الشاشة بتقول «—».
+final latePenaltyPercentProvider = FutureProvider<double?>((ref) async {
+  ref.watch(authStateProvider);
+  final row = await Supabase.instance.client
+      .from('app_config')
+      .select('value')
+      .eq('key', 'late_penalty_percent_per_week')
+      .maybeSingle()
+      .timeout(const Duration(seconds: 20));
+  final v = (row as Map?)?['value'];
+  if (v is num) return v.toDouble();
+  if (v is String) return double.tryParse(v);
+  return null;
+});

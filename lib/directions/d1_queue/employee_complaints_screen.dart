@@ -29,30 +29,39 @@ class D1ComplaintsScreen extends ConsumerWidget {
         data: (raw) {
           final rows = _rows(raw);
           if (rows.isEmpty) {
-            return const D1Empty(title: 'مفيش حاجة هنا', message: 'أول ما يوصل شغل هيظهر هنا.');
+            return const D1Empty(
+              title: 'مفيش شكاوى',
+              message: 'أول ما عميل يشتكي على طلب هتلاقيها هنا.',
+            );
           }
+          final open = rows
+              .where((r) => '${r['status']}' == 'open' || '${r['status']}' == 'in_progress')
+              .length;
           return ListView(
             padding: const EdgeInsets.fromLTRB(D1.gutter, 12, D1.gutter, 12),
             children: [
-              D1Stat(label: 'العدد', value: formatNumberAr(rows.length)),
+              D1Stat(
+                label: 'مستنية رد',
+                value: formatNumberAr(open),
+                tone: open > 0 ? D1StatTone.bad : D1StatTone.good,
+              ),
               const SizedBox(height: D1.gap),
-              for (final r in rows.take(40)) ...[
+              for (final r in rows) ...[
                 D1RowCard(
-                  title: (r['order_number'] ?? r['title'] ?? r['name'] ?? r['full_name'] ?? r['id'] ?? '—').toString(),
-                  subtitle: (r['customer_name'] ?? r['body'] ?? r['last_message'] ?? '').toString(),
-                  status: d1StatusAr((r['status'] ?? r['state'] ?? '').toString()),
-                  amount: _money(r),
-                  flag: r['is_late'] == true ? 'متأخر' : '',
-                  // صف الشكوى بيفتح الشكوى نفسها.
-                  onTap: () {
-                    final id = (r['id'] ?? '').toString();
-                    if (id.isEmpty) return;
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => D1ManagerComplaintScreen(complaintId: id),
-                      ),
-                    );
-                  },
+                  title: _kindAr('${r['kind'] ?? ''}'),
+                  subtitle: [
+                    if ('${r['order_number'] ?? ''}'.isNotEmpty)
+                      'طلب ${r['order_number']}',
+                    '${r['description'] ?? ''}',
+                  ].join(' · '),
+                  status: d1StatusAr('${r['status'] ?? ''}'),
+                  amount: _ageAr(r['created_at']),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => D1ManagerComplaintScreen(
+                          complaintId: '${r['id'] ?? ''}'),
+                    ),
+                  ),
                 ),
                 const SizedBox(height: 8),
               ],
@@ -61,6 +70,28 @@ class D1ComplaintsScreen extends ConsumerWidget {
         },
       ),
     );
+  }
+
+  /// نوع الشكوى بالعربي — القيم من `complaints.kind`.
+  static String _kindAr(String kind) => switch (kind) {
+        'quality' => 'عيب صناعة',
+        'delay' => 'تأخير',
+        'delivery' => 'مشكلة تسليم',
+        'price' => 'خلاف على السعر',
+        'other' => 'شكوى عامة',
+        _ => kind.isEmpty ? 'شكوى' : kind,
+      };
+
+  /// عمر الشكوى — اللي بيحدد الاستعجال.
+  static String _ageAr(Object? iso) {
+    final raw = '${iso ?? ''}';
+    if (raw.isEmpty) return '—';
+    final at = DateTime.tryParse(raw);
+    if (at == null) return '—';
+    final days = DateTime.now().difference(at).inDays;
+    if (days <= 0) return 'النهاردة';
+    if (days == 1) return 'امبارح';
+    return 'من ${formatNumberAr(days)} يوم';
   }
 
   static List<Map<String, dynamic>> _rows(dynamic raw) {

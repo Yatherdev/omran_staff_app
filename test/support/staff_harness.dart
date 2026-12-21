@@ -1114,6 +1114,7 @@ List<Override> sampleOverrides({StaffSession? session, bool empty = false}) => [
       managerCustomersProvider.overrideWith((ref) async => empty ? const [] : sampleCustomers()),
       managerStaffProvider.overrideWith((ref) async => empty ? const [] : sampleStaff()),
       staffOpenTasksProvider.overrideWith((ref, id) async => empty ? 0 : 3),
+      latePenaltyPercentProvider.overrideWith((ref) async => empty ? null : 1.0),
       managerProductionProvider.overrideWith((ref) async => empty ? const [] : sampleProduction()),
       managerReportPaymentsProvider.overrideWith((ref) async => empty ? const [] : samplePayments()),
       managerWorkingHoursProvider.overrideWith((ref) async => const []),
