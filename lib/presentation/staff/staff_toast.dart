@@ -165,7 +165,10 @@ class _StaffToastViewState extends State<_StaffToastView>
       child: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
-          child: SlideTransition(
+          child: Semantics(
+            liveRegion: true,
+            container: true,
+            child: SlideTransition(
             position: _slide,
             child: FadeTransition(
               opacity: _fade,
@@ -212,6 +215,7 @@ class _StaffToastViewState extends State<_StaffToastView>
                 ),
               ),
             ),
+          ),
           ),
         ),
       ),
