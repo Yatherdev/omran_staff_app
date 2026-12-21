@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/theme.dart';
 import '../../presentation/staff/production/production_repository.dart';
+import '../../presentation/staff/staff_photo_upload.dart';
 import '../../presentation/staff/staff_scaffold.dart';
 import '../../presentation/staff/staff_toast.dart';
 import 'd1_states.dart';
@@ -30,6 +31,29 @@ class _D1ProductionRecordStageScreenState
   final _note = TextEditingController();
   String _stageKey = '';
   bool _saving = false;
+  bool _uploading = false;
+
+  /// مسارات الصور المرفوعة على `order-stage-photos` (٦ بالكتير في الدالة).
+  final _photos = <String>[];
+
+  Future<void> _addPhoto() async {
+    if (_uploading || _photos.length >= 6) return;
+    setState(() => _uploading = true);
+    try {
+      final path = await StaffPhotoUpload.pickAndUpload(
+        bucket: 'order-stage-photos',
+        folder: widget.orderId,
+      );
+      if (path != null && mounted) setState(() => _photos.add(path));
+    } catch (e) {
+      if (mounted) {
+        staffToast(context, 'فشل رفع الصورة: ${staffErrorMessage(e)}',
+            kind: StaffToastKind.error);
+      }
+    } finally {
+      if (mounted) setState(() => _uploading = false);
+    }
+  }
 
   @override
   void dispose() {
@@ -51,9 +75,10 @@ class _D1ProductionRecordStageScreenState
         stageKey: _stageKey,
         happenedOn: happenedOn,
         noteAr: note,
-        storagePaths: const [],
+        storagePaths: List<String>.from(_photos),
       );
       _note.clear();
+      _photos.clear();
       ref.invalidate(productionOrderProvider(widget.orderId));
       if (mounted) {
         staffToast(context, 'المرحلة اتسجلت', kind: StaffToastKind.ok);
@@ -182,12 +207,54 @@ class _D1ProductionRecordStageScreenState
                       ),
                     ),
                     const SizedBox(height: D1.gap),
+                    const D1SectionTitle(
+                      title: 'صور الشغل',
+                      hint: '٦ صور بالكتير — العميل بيشوفها',
+                    ),
+                    D1Card(
+                      child: Column(
+                        children: [
+                          for (var i = 0; i < _photos.length; i++)
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Text('صورة ${i + 1} مرفوعة',
+                                      style: StaffText.of(context).cardBody),
+                                ),
+                                IconButton(
+                                  icon: const Icon(Icons.close, size: 18),
+                                  onPressed: () =>
+                                      setState(() => _photos.removeAt(i)),
+                                ),
+                              ],
+                            ),
+                          if (_photos.isEmpty)
+                            const D1Row(
+                              label: 'لسه مفيش صور',
+                              value: 'من غير صور العميل مش هيشوف تحديث',
+                            ),
+                          if (_photos.length < 6)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 8),
+                              child: Align(
+                                alignment: AlignmentDirectional.centerStart,
+                                child: TextButton.icon(
+                                  onPressed: _uploading ? null : _addPhoto,
+                                  icon: const Icon(Icons.add_a_photo_outlined, size: 18),
+                                  label: Text(_uploading ? 'بيرفع…' : 'صوّر'),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: D1.gap),
                     const D1SectionTitle(title: 'قبل ما تحفظ'),
                     const D1Card(
                       child: Column(
                         children: [
                           D1Row(label: 'ملاحظة المرحلة', value: 'مطلوبة', strong: true),
-                          D1Row(label: 'صور الشغل', value: 'تترفع من شاشة الصور'),
+                          D1Row(label: 'صور الشغل', value: 'اختيارية — بتترفع من هنا'),
                           D1Row(label: 'التاريخ', value: 'النهاردة'),
                         ],
                       ),
