@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:omran_staff/directions/d1_queue/d1_contract_screen.dart';
 import 'package:omran_staff/directions/d1_queue/manager_contract_screen.dart';
+import 'package:omran_staff/directions/d1_queue/manager_delivered_screen.dart';
+import 'package:omran_staff/directions/d1_queue/manager_order_detail_screen.dart';
 import 'package:omran_staff/directions/d1_queue/d1_production_delay_screen.dart';
 import 'package:omran_staff/directions/d1_queue/d1_status_change_screen.dart';
 import 'package:omran_staff/directions/d1_queue/d1_production_notifications_screen.dart';
@@ -110,5 +112,18 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(D1ContractScreen), findsOneWidget);
+  });
+
+  testWidgets('صف التسليم بيفتح تفاصيل الطلب', (tester) async {
+    await pumpStaffScreen(tester, const D1ManagerDeliveredScreen(),
+        overrides: sampleOverrides(), size: phoneSize);
+
+    final rows = find.byType(D1RowCard);
+    expect(rows, findsWidgets);
+
+    await tester.tap(rows.first);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(D1ManagerOrderDetailScreen), findsOneWidget);
   });
 }

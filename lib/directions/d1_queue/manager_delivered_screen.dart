@@ -8,6 +8,7 @@ import '../../presentation/staff/manager/manager_followup_repository.dart';
 import '../../presentation/staff/staff_scaffold.dart';
 import '../../presentation/staff/staff_toast.dart';
 import 'd1_states.dart';
+import 'manager_order_detail_screen.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
 
@@ -44,8 +45,16 @@ class D1ManagerDeliveredScreen extends ConsumerWidget {
                   subtitle: (r['customer_name'] ?? r['note'] ?? '').toString(),
                   status: d1StatusAr((r['status'] ?? r['state'] ?? '').toString()),
                   amount: _money(r),
-                  onTap: () => staffToast(context, 'اتجاه تجريبي: التفاصيل في الشاشة الأصلية',
-                      kind: StaffToastKind.info),
+                  // صف التسليم بيفتح تفاصيل طلبه.
+                  onTap: () {
+                    final orderId = (r['request_id'] ?? r['id'] ?? '').toString();
+                    if (orderId.isEmpty) return;
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => D1ManagerOrderDetailScreen(orderId: orderId),
+                      ),
+                    );
+                  },
                 ),
                 const SizedBox(height: 8),
               ],
