@@ -64,10 +64,6 @@ class D1ManagerComplaintScreen extends ConsumerWidget {
                           D1Row(
                               label: 'الحالة',
                               value: d1StatusAr('${c['status'] ?? ''}')),
-                          D1Row(
-                              label: 'صور',
-                              value: formatNumberAr(
-                                  ((c['photo_paths'] as List?) ?? const []).length)),
                         ],
                       ),
                     ),
@@ -86,13 +82,11 @@ class D1ManagerComplaintScreen extends ConsumerWidget {
                       const SizedBox(height: D1.gap),
                       const D1SectionTitle(
                           title: 'صور الشكوى', hint: 'اللي العميل رفعها'),
-                      D1Card(
-                        child: D1PhotoStrip(
-                          paths: [for (final p in photos) '$p'],
-                          onTap: (i) => staffToast(
-                              context, 'بتفتح صورة ${formatNumberAr(i + 1)}',
-                              kind: StaffToastKind.info),
-                        ),
+                      D1PhotoStrip(
+                        paths: [for (final p in photos) '$p'],
+                        onTap: (i) => staffToast(
+                            context, 'بتفتح صورة ${formatNumberAr(i + 1)}',
+                            kind: StaffToastKind.info),
                       ),
                     ],
                     if ('${c['staff_note'] ?? ''}'.trim().isNotEmpty) ...[

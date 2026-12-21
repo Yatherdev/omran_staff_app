@@ -14,6 +14,10 @@ import 'package:omran_staff/directions/d1_queue/employee_money_screen.dart';
 import 'package:omran_staff/directions/d1_queue/manager_payments_screen.dart';
 import 'package:omran_staff/directions/d1_queue/manager_task_detail_screen.dart';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:omran_staff/directions/d1_queue/manager_complaint_screen.dart';
+import 'package:omran_staff/presentation/staff/staff_photo_gallery.dart';
+
 import 'support/staff_harness.dart';
 
 /// «٩٦,٠٠٠ ج.م» → 96000.
@@ -130,5 +134,23 @@ void main() {
     if (total != null && paid != null && remaining != null) {
       expect(remaining, total - paid);
     }
+  });
+
+  testWidgets('الشكوى: الصور بتتقري من الستوريج بمفتاحها الصح', (tester) async {
+    final asked = <String>[];
+    await pumpStaffScreen(
+      tester,
+      const D1ManagerComplaintScreen(complaintId: 'cp-1'),
+      overrides: [
+        ...sampleOverrides(),
+        staffSignedUrlProvider.overrideWith((ref, key) {
+          asked.add(key);
+          return Future<String>.error(Exception('no network in test'));
+        }),
+      ],
+      size: tabletSize,
+    );
+    expect(asked, contains(staffPhotoKey('request-media', 'a.jpg')),
+        reason: 'الصورة لازم تطلب لينك من bucket request-media بالمسار الحقيقي');
   });
 }

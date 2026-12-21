@@ -1,11 +1,14 @@
 // مكوّنات اتجاه «الطابور» — كلها بسيطة ومقروءة، وكل واحدة بتعمل حاجة واحدة.
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/formatters.dart';
 import '../../../core/theme/theme.dart';
+import '../../presentation/widgets/app_image.dart';
 import '../../presentation/staff/staff_controls.dart';
 import '../../presentation/staff/staff_scaffold.dart';
+import '../../presentation/staff/staff_photo_gallery.dart';
 import '../../presentation/staff/staff_toast.dart';
 import 'd1_tokens.dart';
 
@@ -463,10 +466,17 @@ class D1Scaffold extends StatelessWidget {
 
 /// شريط صور: مربعات متساوية بعدد الصور الحقيقي (من photo_paths).
 /// مفيش صور = مفيش شريط خالص، عشان الكارت يقصر وميسيبش فراغ.
-class D1PhotoStrip extends StatelessWidget {
-  const D1PhotoStrip({super.key, required this.paths, this.max = 5, this.onTap});
+class D1PhotoStrip extends ConsumerWidget {
+  const D1PhotoStrip({
+    super.key,
+    required this.paths,
+    this.bucket = 'request-media',
+    this.max = 5,
+    this.onTap,
+  });
 
   final List<String> paths;
+  final String bucket;
   final int max;
   final void Function(int index)? onTap;
 
@@ -474,50 +484,96 @@ class D1PhotoStrip extends StatelessWidget {
   static const double _tile = 92;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     if (paths.isEmpty) return const SizedBox.shrink();
     final shown = paths.take(max).toList();
     final extra = paths.length - shown.length;
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: [
-        for (var i = 0; i < shown.length; i++)
-          SizedBox(
-            width: _tile,
-            height: _tile,
-            child: InkWell(
-              onTap: onTap == null ? null : () => onTap!(i),
-              borderRadius: BorderRadius.circular(D1.radius),
-              child: Container(
+    // الكارت بيلفّ حوالين الصور: صورة واحدة = مربع واحد بس.
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: Container(
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          color: AppColors.staffCard,
+          borderRadius: BorderRadius.circular(D1.radius),
+          border: Border.all(color: AppColors.staffBorder),
+        ),
+        child: Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (var i = 0; i < shown.length; i++)
+              _D1PhotoTile(
+                bucket: bucket,
+                path: shown[i],
+                size: _tile,
+                onTap: onTap == null ? null : () => onTap!(i),
+              ),
+            if (extra > 0)
+              Container(
+                width: _tile,
+                height: _tile,
+                alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: AppColors.staffQuiet,
                   borderRadius: BorderRadius.circular(D1.radius),
-                  border: Border.all(color: AppColors.staffBorder),
                 ),
-                child: Center(
-                  child: Icon(Icons.image_outlined,
-                      size: 22, color: AppColors.staffPlaceholderIcon),
+                child: Text('+${formatNumberAr(extra)}',
+                    style: StaffText.of(context)
+                        .s(13, FontWeight.w700, AppColors.staffQuietText)),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// صورة واحدة من الستوريج: بتجيب Signed URL حقيقي وبتعرضها.
+/// وهي بتتحمّل أو لو مفيش شبكة بتفضل مربع هادي — مش أيقونة «صورة مكسورة».
+class _D1PhotoTile extends ConsumerWidget {
+  const _D1PhotoTile({
+    required this.bucket,
+    required this.path,
+    required this.size,
+    this.onTap,
+  });
+
+  final String bucket;
+  final String path;
+  final double size;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final url = ref.watch(staffSignedUrlProvider(staffPhotoKey(bucket, path)));
+    return SizedBox(
+      width: size,
+      height: size,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(D1.radius),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(D1.radius),
+          child: Container(
+            color: AppColors.staffQuiet,
+            child: url.when(
+              data: (u) => AppImage(url: u, memCacheWidth: 320),
+              loading: () => const Center(
+                child: SizedBox(
+                  width: 14,
+                  height: 14,
+                  child: CircularProgressIndicator(strokeWidth: 2),
                 ),
+              ),
+              error: (_, __) => Center(
+                child: Icon(Icons.image_outlined,
+                    size: 20, color: AppColors.staffPlaceholderIcon),
               ),
             ),
           ),
-        if (extra > 0)
-          Container(
-            width: _tile,
-            height: _tile,
-            decoration: BoxDecoration(
-              color: AppColors.staffQuiet,
-              borderRadius: BorderRadius.circular(D1.radius),
-              border: Border.all(color: AppColors.staffBorder),
-            ),
-            child: Center(
-              child: Text('+${formatNumberAr(extra)}',
-                  style: StaffText.of(context)
-                      .s(13, FontWeight.w700, AppColors.staffQuietText)),
-            ),
-          ),
-      ],
+        ),
+      ),
     );
   }
 }
