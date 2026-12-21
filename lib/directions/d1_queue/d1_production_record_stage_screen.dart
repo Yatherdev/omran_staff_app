@@ -12,6 +12,7 @@ import '../../presentation/staff/production/production_repository.dart';
 import '../../presentation/staff/staff_photo_upload.dart';
 import '../../presentation/staff/staff_scaffold.dart';
 import '../../presentation/staff/staff_toast.dart';
+import 'd1_retry.dart';
 import 'd1_states.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
@@ -65,11 +66,11 @@ class _D1ProductionRecordStageScreenState
     final note = _note.text.trim();
     if (_stageKey.isEmpty || note.isEmpty || _saving) return;
     setState(() => _saving = true);
+    final today = DateTime.now();
+    final happenedOn = '${today.year.toString().padLeft(4, '0')}-'
+        '${today.month.toString().padLeft(2, '0')}-'
+        '${today.day.toString().padLeft(2, '0')}';
     try {
-      final today = DateTime.now();
-      final happenedOn = '${today.year.toString().padLeft(4, '0')}-'
-          '${today.month.toString().padLeft(2, '0')}-'
-          '${today.day.toString().padLeft(2, '0')}';
       await createOrderStage(
         requestId: widget.orderId,
         stageKey: _stageKey,
@@ -84,6 +85,17 @@ class _D1ProductionRecordStageScreenState
         staffToast(context, 'المرحلة اتسجلت', kind: StaffToastKind.ok);
       }
     } catch (e) {
+      // المحاولة بتتحفظ بنفس الملاحظة والصور — «جرّب تاني» بيعيدها زي ما هي.
+      ref.read(pendingWriteProvider.notifier).set((
+        label: 'تسجيل مرحلة',
+        run: () => createOrderStage(
+              requestId: widget.orderId,
+              stageKey: _stageKey,
+              happenedOn: happenedOn,
+              noteAr: note,
+              storagePaths: List<String>.from(_photos),
+            ),
+      ));
       if (mounted) {
         staffToast(context, staffErrorMessage(e), kind: StaffToastKind.error);
       }

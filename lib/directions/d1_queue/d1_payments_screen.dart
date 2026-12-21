@@ -12,6 +12,7 @@ import 'd1_money_totals.dart';
 import 'd1_tokens.dart';
 import 'd1_split.dart';
 import 'd1_contract_screen.dart';
+import 'd1_retry.dart';
 import 'd1_states.dart';
 import 'd1_widgets.dart';
 
@@ -173,6 +174,15 @@ class D1PaymentsScreen extends ConsumerWidget {
         staffToast(context, 'اتسجلت الدفعة مدفوعة', kind: StaffToastKind.ok);
       }
     } catch (e) {
+      // فشلت الكتابة: بنحفظ المحاولة بنفس بياناتها عشان «جرّب تاني» في شاشة
+      // مفيش نت يعيدها من غير ما الموظف يعيد الإدخال.
+      ref.read(pendingWriteProvider.notifier).set((
+        label: 'تسجيل دفعة ${_kindAr('${pay['kind']}')}',
+        run: () => staffMarkPaymentPaid(
+              paymentId: '${pay['id']}',
+              method: method,
+            ),
+      ));
       if (context.mounted) {
         staffToast(context, staffErrorMessage(e), kind: StaffToastKind.error);
       }
