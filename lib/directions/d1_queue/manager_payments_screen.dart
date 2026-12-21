@@ -32,55 +32,120 @@ class D1ManagerPaymentsScreen extends ConsumerWidget {
               message: 'التحصيل بيتحدث لما الإثبات يتراجع.',
             );
           }
-          return ListView(
-            padding: const EdgeInsets.fromLTRB(D1.gutter, 12, D1.gutter, 12),
-            children: [
-              // الأرقام بتتقسم على عرض الشاشة — مفيش مستطيل أبيض فاضي.
-              Row(
-                children: [
-                  Expanded(
-                    child: D1Stat(
-                      label: 'اتحصّل',
-                      value: formatEgpAr(_sum(list, const ['paid'])),
-                      tone: D1StatTone.good,
-                    ),
+          // على التابلت عمودين: الصفوف يمين والتوزيع شمال — الفراغ يبقى داتا.
+          return LayoutBuilder(
+            builder: (context, box) {
+              final wide = box.maxWidth >= 905;
+              final rows = <Widget>[
+                for (final row in list.take(30)) ...[
+                  D1RowCard(
+                    title: '${row['order_number'] ?? '—'}',
+                    subtitle: [
+                      '${row['customer_name'] ?? ''}',
+                      _kindAr('${row['kind'] ?? ''}'),
+                      d1MethodAr('${row['method'] ?? ''}'),
+                      formatDateAr('${row['paid_at'] ?? row['created_at'] ?? ''}'),
+                    ].where((x) => x.isNotEmpty && x != '—').join(' · '),
+                    status: d1StatusAr('${row['state'] ?? ''}'),
+                    amount: _money(row),
+                    flag: '${row['state'] ?? ''}' == 'rejected' ? 'مرفوض' : '',
+                    onTap: () => staffToast(
+                        context, 'بتفتح دفعة ${row['order_number'] ?? ''}',
+                        kind: StaffToastKind.info),
                   ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: D1Stat(
-                      label: 'مستني مراجعة',
-                      value: formatEgpAr(_sum(list, const ['pending_review', 'pending'])),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: D1Stat(
-                      label: 'مرفوض',
-                      value: formatEgpAr(_sum(list, const ['rejected'])),
-                      tone: D1StatTone.bad,
-                    ),
-                  ),
+                  const SizedBox(height: 8),
                 ],
-              ),
-              const SizedBox(height: D1.gap),
-              for (final row in list.take(30)) ...[
-                D1RowCard(
-                  title: '${row['order_number'] ?? '—'}',
-                  subtitle: [
-                    '${row['customer_name'] ?? ''}',
-                    _kindAr('${row['kind'] ?? ''}'),
-                    d1MethodAr('${row['method'] ?? ''}'),
-                    formatDateAr('${row['paid_at'] ?? row['created_at'] ?? ''}'),
-                  ].where((x) => x.isNotEmpty && x != '—').join(' · '),
-                  status: d1StatusAr('${row['state'] ?? ''}'),
-                  amount: _money(row),
-                  flag: '${row['state'] ?? ''}' == 'rejected' ? 'مرفوض' : '',
-                  onTap: () => staffToast(context, 'بتفتح دفعة ${row['order_number'] ?? ''}',
-                      kind: StaffToastKind.info),
+              ];
+              final summary = <Widget>[
+                Row(
+                  children: [
+                    Expanded(
+                      child: D1Stat(
+                        label: 'اتحصّل',
+                        value: formatEgpAr(_sum(list, const ['paid'])),
+                        tone: D1StatTone.good,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: D1Stat(
+                        label: 'مستني مراجعة',
+                        value: formatEgpAr(_sum(list, const ['pending_review', 'pending'])),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: D1Stat(
+                        label: 'مرفوض',
+                        value: formatEgpAr(_sum(list, const ['rejected'])),
+                        tone: D1StatTone.bad,
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 8),
-              ],
-            ],
+                const SizedBox(height: D1.gap),
+                const D1SectionTitle(title: 'التوزيع', hint: 'فلوس بإيه'),
+                D1Card(
+                  child: Column(
+                    children: [
+                      for (final e in _byMethod(list).entries)
+                        D1Row(label: e.key, value: formatEgpAr(e.value)),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: D1.gap),
+                const D1SectionTitle(title: 'اللي محتاج إجراء', hint: 'قبل ما تتحصّل'),
+                D1Card(
+                  child: Column(
+                    children: [
+                      D1Row(
+                        label: 'دفعات مستنية مراجعة',
+                        value: formatNumberAr(
+                          list.where((r) =>
+                              const ['pending_review', 'pending']
+                                  .contains('${r['state'] ?? ''}')).length,
+                        ),
+                      ),
+                      D1Row(
+                        label: 'قيمتها',
+                        value: formatEgpAr(
+                            _sum(list, const ['pending_review', 'pending'])),
+                      ),
+                      D1Row(
+                        label: 'دفعات مرفوضة',
+                        value: formatNumberAr(
+                          list.where((r) => '${r['state'] ?? ''}' == 'rejected').length,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ];
+
+              if (!wide) {
+                return ListView(
+                  padding: const EdgeInsets.fromLTRB(D1.gutter, 12, D1.gutter, 12),
+                  children: [...summary, const SizedBox(height: D1.gap), ...rows],
+                );
+              }
+              return Padding(
+                padding: const EdgeInsets.fromLTRB(D1.gutter, 12, D1.gutter, 12),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      flex: 3,
+                      child: ListView(children: rows),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      flex: 2,
+                      child: ListView(children: summary),
+                    ),
+                  ],
+                ),
+              );
+            },
           );
         },
       ),
@@ -94,6 +159,19 @@ class D1ManagerPaymentsScreen extends ConsumerWidget {
         'installment' => 'قسط',
         _ => '',
       };
+
+  /// مجموع المدفوع لكل طريقة دفع — عشان المدير يعرف الفلوس جاية إزاي.
+  static Map<String, double> _byMethod(List<Map<String, dynamic>> rows) {
+    final out = <String, double>{};
+    for (final r in rows) {
+      if ('${r['state'] ?? ''}' != 'paid') continue;
+      final method = d1MethodAr('${r['method'] ?? ''}');
+      final amount = ((r['amount_egp'] as num?) ?? 0).toDouble();
+      out[method.isEmpty ? 'غير محدد' : method] =
+          (out[method.isEmpty ? 'غير محدد' : method] ?? 0) + amount;
+    }
+    return out;
+  }
 
   static double _sum(List<Map<String, dynamic>> rows, List<String> states) {
     var total = 0.0;

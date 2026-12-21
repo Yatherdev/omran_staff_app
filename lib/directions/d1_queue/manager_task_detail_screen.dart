@@ -59,6 +59,8 @@ class D1ManagerTaskDetailScreen extends ConsumerWidget {
                     final taskCard = D1Card(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment:
+                            wide ? MainAxisAlignment.spaceBetween : MainAxisAlignment.start,
                         children: [
                           Text(
                             '${t['title'] ?? 'مهمة'}',
@@ -74,6 +76,56 @@ class D1ManagerTaskDetailScreen extends ConsumerWidget {
                             strong: late,
                           ),
                           D1Row(label: 'الحالة', value: d1StatusAr('${t['status'] ?? ''}')),
+                          const SizedBox(height: 8),
+                          Text(
+                            'خطواتها',
+                            style: StaffText.of(context)
+                                .s(12, FontWeight.w600, AppColors.staffLabel),
+                          ),
+                          const SizedBox(height: 6),
+                          for (final step in _stepsAr('${t['kind'] ?? ''}'))
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 3),
+                              child: Row(
+                                children: [
+                                  Icon(Icons.circle_outlined,
+                                      size: 12, color: AppColors.staffLabel),
+                                  const SizedBox(width: 6),
+                                  Expanded(
+                                    child: Text(
+                                      step,
+                                      style: StaffText.of(context)
+                                          .s(12.5, FontWeight.w400, AppColors.heading),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                        ],
+                      ),
+                    );
+                    final needCard = D1Card(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment:
+                            wide ? MainAxisAlignment.spaceBetween : MainAxisAlignment.start,
+                        children: [
+                          Text(
+                            'اللي محتاج تدخّل',
+                            style: StaffText.of(context)
+                                .s(13, FontWeight.w700, AppColors.heading),
+                          ),
+                          const SizedBox(height: 6),
+                          D1Row(
+                            label: 'مستني من',
+                            value: d1StatusAr('${t['status'] ?? ''}'),
+                          ),
+                          D1Row(
+                            label: 'متبقي',
+                            value: late ? 'فات الموعد' : _dueAr(due),
+                            strong: late,
+                          ),
+
                           if (order != null) ...[
                             const Divider(height: 20),
                             D1Row(
@@ -104,68 +156,57 @@ class D1ManagerTaskDetailScreen extends ConsumerWidget {
                         ],
                       ),
                     );
-                    final needCard = D1Card(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'اللي محتاج تدخّل',
-                            style: StaffText.of(context)
-                                .s(13, FontWeight.w700, AppColors.heading),
-                          ),
-                          const SizedBox(height: 6),
-                          D1Row(
-                            label: 'مستني من',
-                            value: d1StatusAr('${t['status'] ?? ''}'),
-                          ),
-                          D1Row(
-                            label: 'متبقي',
-                            value: late ? 'فات الموعد' : _dueAr(due),
-                            strong: late,
-                          ),
-                          const SizedBox(height: 10),
-                          Text(
-                            'خطواتها',
-                            style: StaffText.of(context)
-                                .s(12, FontWeight.w600, AppColors.staffLabel),
-                          ),
-                          const SizedBox(height: 6),
-                          for (final step in _stepsAr('${t['kind'] ?? ''}'))
-                            Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 3),
-                              child: Row(
-                                children: [
-                                  Icon(Icons.circle_outlined,
-                                      size: 12, color: AppColors.staffLabel),
-                                  const SizedBox(width: 6),
-                                  Expanded(
-                                    child: Text(
-                                      step,
-                                      style: StaffText.of(context).s(
-                                          12.5, FontWeight.w400, AppColors.heading),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                        ],
-                      ),
-                    );
                     if (!wide) {
                       return ListView(
                         padding: const EdgeInsets.fromLTRB(D1.gutter, 12, D1.gutter, 12),
                         children: [taskCard, const SizedBox(height: 12), needCard],
                       );
                     }
-                    // الكروت بتتمدد بالطول كله — مفيش فراغ أبيض تحت.
+                    final siblings = order == null
+                        ? const <EmployeeOrder>[]
+                        : (orders.valueOrNull ?? const <EmployeeOrder>[])
+                            .where((o) =>
+                                o.customerName == order.customerName &&
+                                o.id != order.id)
+                            .toList();
                     return Padding(
                       padding: const EdgeInsets.fromLTRB(D1.gutter, 12, D1.gutter, 12),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Expanded(flex: 3, child: taskCard),
-                          const SizedBox(width: 12),
-                          Expanded(flex: 2, child: needCard),
+                          SizedBox(
+                            height: box.maxHeight - 24,
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Expanded(flex: 3, child: taskCard),
+                                const SizedBox(width: 12),
+                                Expanded(flex: 2, child: needCard),
+                              ],
+                            ),
+                          ),
+                          if (siblings.isNotEmpty) ...[
+                            const SizedBox(height: D1.gap),
+                            D1SectionTitle(
+                              title: 'شغل تاني لنفس العميل',
+                              hint: '${formatNumberAr(siblings.length)} طلب',
+                            ),
+                            for (final o in siblings) ...[
+                              D1RowCard(
+                                title: o.orderNumber,
+                                subtitle: [
+                                  o.stageLabel,
+                                  if (o.remaining > 0)
+                                    'متبقي ${formatEgpAr(o.remaining)}',
+                                ].where((x) => x.isNotEmpty).join(' · '),
+                                status: d1StatusAr(o.status),
+                                amount: o.total > 0 ? formatEgpAr(o.total) : '',
+                                onTap: () => staffToast(context, 'بتفتح ${o.orderNumber}',
+                                    kind: StaffToastKind.info),
+                              ),
+                              const SizedBox(height: 8),
+                            ],
+                          ],
                         ],
                       ),
                     );

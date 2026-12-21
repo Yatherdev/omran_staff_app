@@ -71,13 +71,8 @@ String isoDateOnly(DateTime d) =>
 /// Western digits + thousands separator + ج.م
 String formatEgp(num? amount) {
   if (amount == null) return '';
-  final s = amount.round().toString();
-  final buf = StringBuffer();
-  for (var i = 0; i < s.length; i++) {
-    if (i > 0 && (s.length - i) % 3 == 0) buf.write(',');
-    buf.write(s[i]);
-  }
-  return '${buf.toString()} ج.م';
+  // من غير فواصل آلاف (قاعدة أحمد) — 156000 ج.م.
+  return '${amount.round()} ج.م';
 }
 
 /// LTR isolate marks so dimension strings like 300x260x60 never reverse.
@@ -88,19 +83,9 @@ String ltrIsolate(String text) => '⁦${text}⁩';
 // decimal separator «٫» (staff spec GLOBAL COPY RULES).
 // ---------------------------------------------------------------------------
 
-const String _arabicThousands = '٬';
 const String _arabicDecimal = '٫';
 
-String _arGroup(String intPart) {
-  final buf = StringBuffer();
-  for (var i = 0; i < intPart.length; i++) {
-    if (i > 0 && (intPart.length - i) % 3 == 0) buf.write(_arabicThousands);
-    buf.write(intPart[i]);
-  }
-  return buf.toString();
-}
-
-/// 65400 -> «٦٥٬٤٠٠»; 1234.5 -> «١٬٢٣٤٫٥» (Arabic-Indic digits).
+/// 65400 -> «٦٥٤٠٠»; 1234.5 -> «١٢٣٤٫٥» (Arabic-Indic digits, no thousands separator).
 /// بيلزق أجزاء بفاصل بينهم، وبيتجاهل أي جزء فاضي أو null.
 /// الفايدة: ما نطبعش كلمة «null» على الشاشة لما حقل يبقى ناقص.
 String joinParts(List<Object?> parts, {String sep = ' · '}) {
@@ -130,7 +115,8 @@ String formatNumberAr(num? n, {int decimals = 0}) {
   final dot = s.indexOf('.');
   final intPart = dot < 0 ? s : s.substring(0, dot);
   final fracPart = dot < 0 ? '' : s.substring(dot + 1);
-  var out = _arGroup(intPart);
+  // قاعدة أحمد: مفيش فواصل آلاف في تطبيق الموظفين — ١٥٦٠٠٠ مش ١٥٦٬٠٠٠.
+  var out = intPart;
   if (fracPart.isNotEmpty) {
     out += _arabicDecimal + toArabicDigits(fracPart);
   }
