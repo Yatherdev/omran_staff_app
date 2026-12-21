@@ -29,7 +29,7 @@ class ManagerOrderDetailScreen extends ConsumerWidget {
     final o0 = m0['order'] as Map? ?? const {};
     return StaffAsyncScaffold<Map<String, dynamic>>(
       value: d,
-      title: 'طلب · ${o0['order_number']}',
+      title: joinParts(['طلب', o0['order_number']]),
       subtitle: statusLabelAr(o0['status']?.toString()),
       loadingRows: 4,
       onRetry: () => ref.invalidate(managerOrderProvider(orderId)),

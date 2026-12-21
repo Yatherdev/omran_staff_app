@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/formatters.dart';
 import '../../../core/theme/theme.dart';
 import '../staff_async.dart';
 import '../staff_controls.dart';
@@ -353,7 +354,10 @@ class EmployeeReviewSentScreen extends ConsumerWidget {
                   for (final c in changes)
                     StaffKeyValue(
                       label:
-                          '${(c as Map)['from_ar']} → ${(c)['to_ar']}',
+                          joinParts(
+                            [(c as Map)['from_ar'], c['to_ar']],
+                            sep: ' → ',
+                          ),
                       value: changeDecisionAr(
                         c['state'] as String?,
                         c['decided_note'] as String?,

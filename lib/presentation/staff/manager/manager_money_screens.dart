@@ -306,7 +306,7 @@ class ManagerMarginDetailScreen extends ConsumerWidget {
     return StaffAsyncScaffold<Map<String, dynamic>>(
       value: d,
       title: 'الهوامش · البنود',
-      subtitle: '$cat0 · ${o0['order_number']}',
+      subtitle: joinParts([cat0, o0['order_number']]),
       loadingRows: 4,
       children: (m) {
         final v = m['version'] as Map?;

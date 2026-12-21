@@ -71,7 +71,7 @@ class ManagerQuoteDetailScreen extends ConsumerWidget {
     return StaffAsyncScaffold<Map<String, dynamic>>(
       value: d,
       title: 'عرض سعر',
-      subtitle: '${m0['customer_name'] ?? ''} · ${o0['order_number']}',
+      subtitle: joinParts([m0['customer_name'], o0['order_number']]),
       loadingRows: 4,
       children: (m) {
         final v = m['version'] as Map?;

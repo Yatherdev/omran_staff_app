@@ -101,6 +101,15 @@ String _arGroup(String intPart) {
 }
 
 /// 65400 -> «٦٥٬٤٠٠»; 1234.5 -> «١٬٢٣٤٫٥» (Arabic-Indic digits).
+/// بيلزق أجزاء بفاصل بينهم، وبيتجاهل أي جزء فاضي أو null.
+/// الفايدة: ما نطبعش كلمة «null» على الشاشة لما حقل يبقى ناقص.
+String joinParts(List<Object?> parts, {String sep = ' · '}) {
+  final clean = parts
+      .map((p) => p == null ? '' : p.toString().trim())
+      .where((s) => s.isNotEmpty);
+  return clean.join(sep);
+}
+
 String formatNumberAr(num? n, {int decimals = 0}) {
   if (n == null) return '';
   var s = n.toStringAsFixed(decimals);

@@ -123,7 +123,7 @@ class EmployeeContractScreen extends ConsumerWidget {
                   StaffKeyValue(
                       label: 'العقد',
                       value:
-                          '${c['contract_number']} · ${o?.orderNumber ?? ''}'),
+                          joinParts([c['contract_number'], o?.orderNumber])),
                   StaffKeyValue(
                       label: 'الحالة',
                       value: signed ? 'موقّع' : 'بانتظار توقيع العميل'),
