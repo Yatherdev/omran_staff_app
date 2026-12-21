@@ -10,6 +10,7 @@ import '../../presentation/staff/staff_scaffold.dart';
 import '../../presentation/staff/staff_toast.dart';
 import 'd1_states.dart';
 import 'd1_tokens.dart';
+import 'd1_production_order_screen.dart';
 import 'd1_widgets.dart';
 
 class D1ProductionNotificationsScreen extends ConsumerWidget {
@@ -40,8 +41,19 @@ class D1ProductionNotificationsScreen extends ConsumerWidget {
               const SizedBox(height: D1.gap),
               for (final n in list) ...[
                 D1Card(
-                  onTap: () => staffToast(context, 'اتجاه تجريبي: التفاصيل في الشاشة الأصلية',
-                      kind: StaffToastKind.info),
+                  // الإشعار بيروح لأمر الشغل بتاعه من payload.request_id.
+                  onTap: () {
+                    final orderId = (_payload(n)['request_id'] ??
+                            n['request_id'] ??
+                            '')
+                        .toString();
+                    if (orderId.isEmpty) return;
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => D1ProductionOrderScreen(orderId: orderId),
+                      ),
+                    );
+                  },
                   child: Text(
                     (_payload(n)['title_ar'] ?? d1StatusAr('${n['type'] ?? ''}')).toString(),
                     style: StaffText.of(context).cardBody,

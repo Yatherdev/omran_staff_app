@@ -3,6 +3,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:omran_staff/directions/d1_queue/d1_production_notifications_screen.dart';
+import 'package:omran_staff/directions/d1_queue/d1_production_order_screen.dart';
 import 'package:omran_staff/directions/d1_queue/d1_production_record_stage_screen.dart';
 import 'package:omran_staff/directions/d1_queue/d1_production_stages_screen.dart';
 import 'package:omran_staff/directions/d1_queue/d1_stages_screen.dart';
@@ -41,5 +43,18 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(D1ProductionRecordStageScreen), findsOneWidget);
+  });
+
+  testWidgets('إشعار الإنتاج بيفتح أمر الشغل', (tester) async {
+    await pumpStaffScreen(tester, const D1ProductionNotificationsScreen(),
+        overrides: sampleOverrides(), size: phoneSize);
+
+    final cards = find.byType(D1Card);
+    expect(cards, findsWidgets);
+
+    await tester.tap(cards.first);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(D1ProductionOrderScreen), findsOneWidget);
   });
 }
