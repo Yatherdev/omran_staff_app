@@ -9,6 +9,7 @@ import '../../presentation/staff/employee/employee_repository.dart';
 import '../../presentation/staff/staff_scaffold.dart';
 import '../../presentation/staff/staff_toast.dart';
 import 'd1_states.dart';
+import 'd1_unit_specs_screen.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
 
@@ -74,8 +75,15 @@ class D1UnitScreen extends ConsumerWidget {
                 cta: 'عدّل',
                 action: missing.isEmpty ? 'عدّل المواصفات' : 'كمّل ${missing.join(' و ')}',
                 reason: missing.isEmpty ? 'كل البيانات موجودة' : 'الوحدة ناقصة بيانات',
-                onPressed: () => staffToast(context, 'اتجاه تجريبي: التعديل في الشاشة الأصلية',
-                    kind: StaffToastKind.info),
+                // التعديل بيتم في شاشة مواصفات الوحدة (ملاحظة الورشة).
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => D1UnitSpecsScreen(
+                      orderId: orderId,
+                      unitId: unitId,
+                    ),
+                  ),
+                ),
               ),
             ],
           );
