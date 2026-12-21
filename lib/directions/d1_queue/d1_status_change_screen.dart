@@ -161,6 +161,8 @@ class _D1StatusChangeScreenState extends ConsumerState<D1StatusChangeScreen> {
           ],
         'ready_for_delivery' => [
             ('delivered', 'لما تسلّم فعلًا'),
+            // «closed» مش هنا بقصد: الإغلاق من زرار «اقفل الطلب» بعد
+            // ما الرصيد يبقى صفر ومفيش شكوى مفتوحة (staff_close_order).
           ],
         _ => const [],
       };

@@ -227,3 +227,13 @@ final latePenaltyPercentProvider = FutureProvider<double?>((ref) async {
   if (v is String) return double.tryParse(v);
   return null;
 });
+
+/// إغلاق الطلب بعد التسليم — القاعدة هي الحكم:
+/// `staff_close_order` بترفض لو الحالة مش delivered، أو فيه التزام دفع
+/// مفتوح، أو باقي على التسليم، أو شكوى مفتوحة. الأخطاء بترجع بالكود
+/// والسبب العربي، والشاشة بتعرضه زي ما هو.
+Future<void> staffCloseOrder(String requestId) async {
+  await Supabase.instance.client
+      .rpc('staff_close_order', params: {'p_request_id': requestId})
+      .timeout(const Duration(seconds: 20));
+}

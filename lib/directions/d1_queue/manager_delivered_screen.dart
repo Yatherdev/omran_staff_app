@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/formatters.dart';
 import '../../presentation/staff/manager/manager_followup_repository.dart';
+import '../../presentation/staff/staff_controls.dart';
 import '../../presentation/staff/staff_scaffold.dart';
 import '../../presentation/staff/staff_toast.dart';
 import 'd1_states.dart';
@@ -12,13 +13,23 @@ import 'manager_order_detail_screen.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
 
-class D1ManagerDeliveredScreen extends ConsumerWidget {
+class D1ManagerDeliveredScreen extends ConsumerStatefulWidget {
   const D1ManagerDeliveredScreen({super.key, this.orderId = 'r-1'});
 
   final String orderId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<D1ManagerDeliveredScreen> createState() =>
+      _D1ManagerDeliveredScreenState();
+}
+
+class _D1ManagerDeliveredScreenState
+    extends ConsumerState<D1ManagerDeliveredScreen> {
+  /// ٠ = اتسلّم · ١ = مقفولة.
+  int _chip = 0;
+
+  @override
+  Widget build(BuildContext context) {
     final data = ref.watch(managerDeliveriesProvider);
     return D1Scaffold(
       appBar: const StaffAppBar(title: 'اتسلّم', subtitle: 'الطلبات المسلّمة'),
@@ -29,8 +40,15 @@ class D1ManagerDeliveredScreen extends ConsumerWidget {
           onRetry: () => ref.invalidate(managerDeliveriesProvider),
         ),
         data: (raw) {
-          final rows = _rows(raw);
-          if (rows.isEmpty) {
+          final all = _rows(raw);
+          final rows = [
+            for (final r in all)
+              if (_chip == 1
+                  ? r['request_status'] == 'closed'
+                  : r['request_status'] != 'closed')
+                r,
+          ];
+          if (all.isEmpty) {
             return const D1Empty(
               title: 'مفيش تسليمات',
               message: 'أول ما تسلّم طلب هيظهر هنا.',
@@ -62,6 +80,13 @@ class D1ManagerDeliveredScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 10),
               D1Stat(label: 'رصيد ناقص على التسليمات', value: formatEgpAr(outstanding)),
+              const SizedBox(height: D1.gap),
+              // تابين: اللي اتسلّم ولسه شغال، واللي اتقفل وخرج من الشغل.
+              StaffFilterChips(
+                options: const ['اتسلّم', 'مقفولة'],
+                selectedIndex: _chip,
+                onSelect: (i) => setState(() => _chip = i),
+              ),
               const SizedBox(height: D1.gap),
               for (final r in rows) ...[
                 D1RowCard(

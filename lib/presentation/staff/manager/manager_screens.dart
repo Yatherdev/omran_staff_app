@@ -344,7 +344,7 @@ class _ManagerOrdersScreenState extends ConsumerState<ManagerOrdersScreen> {
     }
     final open = all
         .where((o) =>
-            !const {'delivered', 'cancelled', 'rejected'}.contains(o.status))
+            !const {'delivered', 'closed', 'cancelled', 'rejected'}.contains(o.status))
         .length;
     final quoted = all.where((o) => o.status == 'quoted').length;
     return StaffAsyncScaffold<List<EmployeeOrder>>(

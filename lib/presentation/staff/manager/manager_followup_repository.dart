@@ -146,12 +146,18 @@ final managerConversationsProvider =
   final results = await Future.wait([
     reqIds.isEmpty
         ? Future.value(<dynamic>[])
-        : client.from('requests').select('id, order_number').inFilter('id', reqIds),
+        : client
+            .from('requests')
+            .select('id, order_number, status')
+            .inFilter('id', reqIds),
     custIds.isEmpty
         ? Future.value(<dynamic>[])
         : client.from('profiles').select('id, full_name').inFilter('id', custIds),
   ]);
   final numOf = {for (final r in results[0]) (r as Map)['id']: r['order_number']};
+  final statusOf = {
+    for (final r in results[0]) (r as Map)['id']: r['status']
+  };
   final nameOf = {for (final p in results[1]) (p as Map)['id']: p['full_name']};
   return [
     for (final c in list)
@@ -202,6 +208,7 @@ final managerDeliveriesProvider =
             .inFilter('request_id', reqIds),
   ]);
   final numOf = {for (final r in results[0]) (r as Map)['id']: r['order_number']};
+  final statusOf = {for (final r in results[0]) (r as Map)['id']: r['status']};
   final nameOf = {for (final p in results[1]) (p as Map)['id']: p['full_name']};
   final contractTotal = {
     for (final c in results[3] as List)
@@ -222,6 +229,8 @@ final managerDeliveriesProvider =
         ...d,
         'order_number': numOf[d['request_id']],
         'customer_name': nameOf[d['customer_id']],
+        // حالة الطلب نفسه — التابين («اتسلّم» و«مقفولة») بيفرّقوا بيها.
+        'request_status': statusOf[d['request_id']],
         'paid': paidOf[d['request_id']] ?? 0,
         'contract_total': contractTotal[d['request_id']],
       }

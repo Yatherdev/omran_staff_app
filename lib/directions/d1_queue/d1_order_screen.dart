@@ -8,7 +8,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/formatters.dart';
 import '../../../core/theme/theme.dart';
+import '../../presentation/staff/auth/staff_session.dart';
 import '../../presentation/staff/employee/employee_repository.dart';
+import '../../presentation/staff/manager/manager_more_repository.dart';
+import '../../presentation/staff/manager/manager_repository.dart';
 import '../../presentation/staff/staff_scaffold.dart';
 import '../../presentation/staff/staff_toast.dart';
 import 'd1_review_screen.dart';
@@ -177,6 +180,37 @@ class D1OrderScreen extends ConsumerWidget {
                   ],
                 ),
               ),
+              // إغلاق الطلب: بعد التسليم بس، والرصيد صفر، ومفيش شكوى مفتوحة.
+              // لو شرط ناقص، الزرار مقفول ومكتوب السبب — مفيش قفل صامت.
+              if (o.status == 'delivered') ...[
+                const SizedBox(height: D1.gap),
+                D1Card(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('إغلاق الطلب',
+                          style: StaffText.of(context)
+                              .s(14, FontWeight.w700, AppColors.heading)),
+                      const SizedBox(height: 4),
+                      Text(
+                        _closeBlockReason(ref, remaining),
+                        style: StaffText.of(context).cardBody,
+                      ),
+                      const SizedBox(height: 8),
+                      D1RunButton(
+                        label: 'اقفل الطلب',
+                        filled: _canClose(ref, remaining),
+                        done: 'الطلب اتقفل',
+                        run: () async {
+                          await staffCloseOrder(orderId);
+                          ref.invalidate(employeeOrderDetailProvider(orderId));
+                          ref.invalidate(managerOrdersProvider);
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              ],
               D1NextAction(
                 cta: 'افتح',
                 action: priority.action,
@@ -222,4 +256,19 @@ class D1OrderScreen extends ConsumerWidget {
         ),
     ];
   }
+}
+
+/// مين يقدر يقفل: مفتاح `close_order` من role_permissions (owner + management).
+bool _canClose(WidgetRef ref, double remaining) {
+  if (remaining > 0) return false;
+  return staffSessionNow(ref)?.can('close_order') ?? false;
+}
+
+/// سبب قفل الزرار — بيتكتب دايمًا، حتى لو الزرار شغال.
+String _closeBlockReason(WidgetRef ref, double remaining) {
+  if (remaining > 0) return 'لسه فيه باقي ${formatEgpAr(remaining)} — الإغلاق بعد ما الرصيد يبقى صفر.';
+  if (!(staffSessionNow(ref)?.can('close_order') ?? false)) {
+    return 'الإغلاق من صلاحيات المدير. لو فيه شكوى مفتوحة، القاعدة هترفض وتقول السبب.';
+  }
+  return 'الرصيد صفر. لو فيه شكوى مفتوحة، القاعدة هترفض وتقول السبب.';
 }

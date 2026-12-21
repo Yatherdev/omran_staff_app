@@ -85,7 +85,7 @@ final managerDashboardProvider =
   // open orders count + recent rows joined to profiles
   final openCount = allReq.where((r) {
     final s = (r as Map)['status']?.toString() ?? '';
-    return !const {'delivered', 'cancelled', 'rejected'}.contains(s);
+    return !const {'delivered', 'closed', 'cancelled', 'rejected'}.contains(s);
   }).length;
 
   final custIds = [

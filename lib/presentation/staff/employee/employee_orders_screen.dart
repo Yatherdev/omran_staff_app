@@ -78,7 +78,7 @@ bool _belongsToTab(EmployeeOrderRow order, int tab) {
     case 6:
       return order.isLate;
     case 7:
-      return order.status == 'delivered';
+      return order.status == 'delivered'; // المقفول بياخد تاب «مقفولة» لوحده
     case 8:
       return order.status == 'closed' ||
           order.status == 'cancelled' ||

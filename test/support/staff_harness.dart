@@ -418,6 +418,19 @@ List<Map<String, dynamic>> sampleDeliveries() => [
         'outstanding_amount_egp': 50400,
         'review_requested_at': '2026-12-16T10:05:00Z',
         'decision': null,
+        'request_status': 'delivered',
+      },
+      {
+        'id': 'd-3',
+        'request_id': 'r-9',
+        'order_number': 'OM-001140',
+        'customer_name': 'هشام عادل',
+        'delivered_at': '2026-12-05T10:00:00Z',
+        'outstanding_amount_egp': 0,
+        'warranty_end': '2027-12-05',
+        'review_requested_at': null,
+        'decision': 'approved',
+        'request_status': 'closed',
       },
       {
         'id': 'd-2',
@@ -428,6 +441,7 @@ List<Map<String, dynamic>> sampleDeliveries() => [
         'warranty_end': '2027-12-10',
         'review_requested_at': null,
         'decision': null,
+        'request_status': 'delivered',
       },
     ];
 
@@ -786,8 +800,9 @@ Map<String, dynamic> sampleCatalog() => {
 
 
 /// تفاصيل الطلب — الشاشة الأهم للموظف.
-EmployeeOrderDetail sampleOrderDetail({bool empty = false}) {
-  final order = sampleOrder();
+EmployeeOrderDetail sampleOrderDetail(
+    {bool empty = false, EmployeeOrder? orderOverride}) {
+  final order = orderOverride ?? sampleOrder();
   if (empty) {
     return EmployeeOrderDetail(
       order: order,
@@ -1180,8 +1195,17 @@ List<Override> sampleOverrides({StaffSession? session, bool empty = false}) => [
             }),
       employeeOrdersProvider.overrideWith((ref) async => empty ? const [] : sampleOrders()),
       customerPriorOrdersProvider.overrideWith((ref, key) async => 2),
-      employeeOrderDetailProvider.overrideWith(
-          (ref, id) async => sampleOrderDetail(empty: empty)),
+      employeeOrderDetailProvider.overrideWith((ref, id) async =>
+          sampleOrderDetail(
+              empty: empty,
+              orderOverride: id == 'r-delivered'
+                  ? sampleOrder(
+                      id: 'r-delivered',
+                      number: 'OM-001164',
+                      status: 'delivered',
+                      total: 84000,
+                      paid: 84000)
+                  : null)),
       employeeOrderUnitsProvider.overrideWith(
           (ref, id) async => sampleOrderUnits(empty: empty)),
       employeeOrdersBoardProvider
