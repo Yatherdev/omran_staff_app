@@ -1,0 +1,123 @@
+// اتجاه ١ — «الطابور»: كل شاشة بتجاوب «إيه اللي المفروض أعمله دلوقتي؟».
+//
+// المنطق مختلف، مش الألوان: نفس هوية الرئيسية (جوزي + رمادي دافي + كروت
+// بيضا)، بس الترتيب والتنقل مبنيين على أولوية الشغل مش على قوائم.
+//
+// الملف ده فيه المقاسات الخاصة بالاتجاه بس. الألوان والخط من
+// core/theme/app_colors.dart و app_typography.dart زي باقي التطبيق.
+
+
+abstract final class D1 {
+  /// مسافة الشاشة الجانبية (نفس قاعدة الرئيسية).
+  static const double gutter = 16;
+
+  /// ارتفاع سطر «الخطوة الجاية» اللي بيفضل ثابت تحت.
+  static const double nextActionHeight = 64;
+
+  /// نصف قطر الكروت في الاتجاه (نفس كارت الرئيسية).
+  static const double radius = 10;
+
+  /// أقصى عرض للمحتوى — نفس قاعدة الرئيسية عشان الشاشة ماتفرش.
+  static const double contentMax = 1100;
+
+  /// مسافة بين أقسام الشاشة.
+  static const double gap = 12;
+}
+
+/// خطوة واحدة في مسار الطلب — بتتعلّم (تمّت/حالية/جاية).
+enum D1StepState { done, current, next }
+
+class D1Step {
+  const D1Step(this.label, this.state);
+  final String label;
+  final D1StepState state;
+}
+
+/// أولوية صف في الطابور — الرقم الأصغر بيظهر الأول.
+class D1Priority {
+  const D1Priority({
+    required this.score,
+    required this.label,
+    required this.reason,
+    required this.action,
+  });
+
+  /// ٠ = مستني مني دلوقتي، وكل ما يكبر بيقلّ الاستعجال.
+  final int score;
+  final String label;
+  final String reason;
+  final String action;
+}
+
+/// أعلى أولوية: متأخر > مستني رد مني > محتاج تسعير > شغال > مفيش إجراء.
+D1Priority d1PriorityOf({
+  required bool isLate,
+  required int daysLate,
+  required String status,
+  required double total,
+  required double paid,
+  required DateTime? lastMessageAt,
+  required DateTime? staffFirstActionAt,
+}) {
+  if (isLate) {
+    return D1Priority(
+      score: 0,
+      label: 'متأخر',
+      reason: daysLate > 0 ? 'فات الموعد $daysLate يوم' : 'فات الموعد',
+      action: 'كلّم العميل وحدّد موعد جديد',
+    );
+  }
+  switch (status) {
+    case 'new':
+    case 'submitted':
+      return const D1Priority(
+        score: 1,
+        label: 'جديد',
+        reason: 'محدش رد على العميل لسه',
+        action: 'راجع الطلب وابعت له رد',
+      );
+    case 'awaiting_customer':
+      return const D1Priority(
+        score: 3,
+        label: 'مستني العميل',
+        reason: 'مستني رد العميل — مش مستني منك حاجة',
+        action: 'ابعت تذكير',
+      );
+    case 'quoted':
+      return D1Priority(
+        score: 2,
+        label: 'عرض سعر',
+        reason: total > 0 ? 'العرض اتبعت، مستني موافقة' : 'محتاج تسعير',
+        action: total > 0 ? 'تابع مع العميل' : 'افتح عرض السعر',
+      );
+    case 'contracted':
+    case 'in_production':
+      return D1Priority(
+        score: paid > 0 ? 4 : 2,
+        label: 'شغال',
+        reason: paid > 0 ? 'الدفعة وصلت' : 'محتاج تحصيل ٤٠٪',
+        action: paid > 0 ? 'تابع المرحلة' : 'سجّل الدفعة',
+      );
+    case 'ready_for_delivery':
+      return const D1Priority(
+        score: 2,
+        label: 'جاهز للتسليم',
+        reason: 'العميل مستني التسليم',
+        action: 'رتّب التسليم',
+      );
+    case 'delivered':
+      return const D1Priority(
+        score: 9,
+        label: 'اتسلّم',
+        reason: 'خلص',
+        action: 'مفيش إجراء',
+      );
+    default:
+      return D1Priority(
+        score: 5,
+        label: status.isEmpty ? 'غير معروف' : status,
+        reason: 'راجع الطلب',
+        action: 'افتح الطلب',
+      );
+  }
+}

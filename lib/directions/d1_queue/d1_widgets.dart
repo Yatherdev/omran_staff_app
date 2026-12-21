@@ -1,0 +1,264 @@
+// مكوّنات اتجاه «الطابور» — كلها بسيطة ومقروءة، وكل واحدة بتعمل حاجة واحدة.
+
+import 'package:flutter/material.dart';
+
+import '../../../core/formatters.dart';
+import '../../../core/theme/theme.dart';
+import '../../presentation/staff/staff_controls.dart';
+import 'd1_tokens.dart';
+
+/// كارت أبيض بحد رفيع — نفس شكل كارت الرئيسية.
+class D1Card extends StatelessWidget {
+  const D1Card({
+    super.key,
+    required this.child,
+    this.padding = const EdgeInsets.all(14),
+    this.onTap,
+  });
+
+  final Widget child;
+  final EdgeInsets padding;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final card = Container(
+      decoration: BoxDecoration(
+        color: AppColors.staffCard,
+        border: Border.all(color: AppColors.staffBorder),
+        borderRadius: BorderRadius.circular(D1.radius),
+      ),
+      padding: padding,
+      child: Material(
+        type: MaterialType.transparency,
+        child: child,
+      ),
+    );
+    if (onTap == null) return card;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(D1.radius),
+      child: card,
+    );
+  }
+}
+
+/// سطر بيانات: ليبل رمادي صغير على الشمال، القيمة على اليمين.
+class D1Row extends StatelessWidget {
+  const D1Row({
+    super.key,
+    required this.label,
+    required this.value,
+    this.strong = false,
+    this.ltr = false,
+  });
+
+  final String label;
+  final String value;
+  final bool strong;
+  final bool ltr;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = StaffText.of(context);
+    final v = Text(
+      value.isEmpty ? '—' : value,
+      style: strong ? t.cardValueBold : t.cardValue,
+      textDirection: ltr ? TextDirection.ltr : null,
+      textAlign: ltr ? TextAlign.right : null,
+    );
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 7),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(child: Text(label, style: t.cardKey)),
+          const SizedBox(width: 12),
+          Flexible(child: v),
+        ],
+      ),
+    );
+  }
+}
+
+/// سطر «الخطوة الجاية» — الشريط اللي بيفضل ثابت تحت كل شاشة في الاتجاه.
+class D1NextAction extends StatelessWidget {
+  const D1NextAction({
+    super.key,
+    required this.action,
+    required this.reason,
+    this.onPressed,
+    this.secondary,
+  });
+
+  final String action;
+  final String reason;
+  final VoidCallback? onPressed;
+  final Widget? secondary;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = StaffText.of(context);
+    return Container(
+      decoration: const BoxDecoration(
+        color: AppColors.staffCard,
+        border: Border(top: BorderSide(color: AppColors.staffBorder)),
+      ),
+      padding: const EdgeInsets.fromLTRB(D1.gutter, 10, D1.gutter, 12),
+      child: SafeArea(
+        top: false,
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text('الخطوة الجاية', style: t.s(11, FontWeight.w400, AppColors.staffLabel)),
+                  const SizedBox(height: 2),
+                  Text(action,
+                      style: t.s(14, FontWeight.w700, AppColors.heading),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis),
+                  Text(reason,
+                      style: t.s(11, FontWeight.w400, AppColors.staffQuietText),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis),
+                ],
+              ),
+            ),
+            if (secondary != null) ...[secondary!, const SizedBox(width: 8)],
+            SizedBox(
+              width: 108,
+              child: StaffButton(
+                label: 'نفّذ',
+                onPressed: onPressed,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// مسار الطلب: ٥ خطوات، الحالية واضحة واللي بعدها رمادية.
+class D1StepRail extends StatelessWidget {
+  const D1StepRail({super.key, required this.steps});
+
+  final List<D1Step> steps;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = StaffText.of(context);
+    return Wrap(
+      spacing: 6,
+      runSpacing: 6,
+      children: [
+        for (var i = 0; i < steps.length; i++)
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            decoration: BoxDecoration(
+              color: switch (steps[i].state) {
+                D1StepState.done => AppColors.staffQuiet,
+                D1StepState.current => AppColors.primary,
+                D1StepState.next => AppColors.staffCard,
+              },
+              border: Border.all(color: AppColors.staffBorder),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Text(
+              '${formatNumberAr(i + 1)} · ${steps[i].label}',
+              style: t.s(
+                11.5,
+                steps[i].state == D1StepState.current
+                    ? FontWeight.w700
+                    : FontWeight.w400,
+                steps[i].state == D1StepState.current
+                    ? AppColors.staffOnAccent
+                    : AppColors.staffLabel,
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// شريط أرقام صغير: ليبل + قيمة، بيتكرر في كل شاشة.
+class D1Stat extends StatelessWidget {
+  const D1Stat({
+    super.key,
+    required this.label,
+    required this.value,
+    this.tone = D1StatTone.neutral,
+  });
+
+  final String label;
+  final String value;
+  final D1StatTone tone;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = StaffText.of(context);
+    final color = switch (tone) {
+      D1StatTone.good => AppColors.staffOkText,
+      D1StatTone.bad => AppColors.staffBadText,
+      D1StatTone.neutral => AppColors.heading,
+    };
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: AppColors.staffQuiet,
+        borderRadius: BorderRadius.circular(D1.radius),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(label, style: t.s(11, FontWeight.w400, AppColors.staffLabel)),
+          const SizedBox(height: 2),
+          Text(value, style: t.s(17, FontWeight.w700, color)),
+        ],
+      ),
+    );
+  }
+}
+
+enum D1StatTone { neutral, good, bad }
+
+/// عنوان قسم في الاتجاه: رقم الخطوة + اسم القسم + اللي المفروض يحصل.
+class D1SectionTitle extends StatelessWidget {
+  const D1SectionTitle({
+    super.key,
+    required this.title,
+    this.hint,
+  });
+
+  final String title;
+  final String? hint;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = StaffText.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8, top: 4),
+      child: Row(
+        children: [
+          Text(title, style: t.s(16, FontWeight.w700, AppColors.heading)),
+          if (hint != null) ...[
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(
+                hint!,
+                style: t.s(12, FontWeight.w400, AppColors.staffQuietText),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
