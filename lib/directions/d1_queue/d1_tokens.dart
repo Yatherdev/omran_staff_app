@@ -150,7 +150,63 @@ String d1StatusAr(String raw) {
     'partial': 'جزئي',
     'pending_review': 'مستني المراجعة',
     'ready': 'جاهز',
+    'confirmed': 'مؤكد',
+    'completed': 'خلص',
+    'in_progress': 'شغال',
+    'in_review': 'تحت المراجعة',
+    'in_workshop': 'في الورشة',
+    'manufacturing': 'تصنيع',
+    'finishing': 'تشطيب',
+    'assembly': 'تجميع',
+    'handover': 'تسليم',
+    'scheduled': 'محدد',
+    'no_show': 'محدش جه',
+    'delayed': 'متأخر',
+    'overdue': 'فات موعده',
+    'submitted': 'متبعت',
+    'requested': 'مطلوب',
+    'resolved': 'اتحل',
+    'uploaded': 'مرفوع',
+    'active': 'شغّال',
+    'inactive': 'موقوف',
+    'retired': 'مسحوب',
+    'discontinued': 'مش بينتج',
+    'superseded': 'اتبدل',
+    'awaiting_contract': 'مستني العقد',
+    'pending_quote': 'مستني عرض سعر',
+    'payment_verified': 'الدفع اتأكد',
+    'waiting_customer': 'مستني العميل',
+    'waiting_staff': 'مستني الموظف',
+    'negotiating': 'تفاوض',
+    'parsed': 'اتقرأ',
+    'failed': 'فشل',
+    'due': 'مستحق',
+    'upcoming': 'جاي',
   };
   final key = raw.trim().toLowerCase();
-  return map[key] ?? raw;
+  final hit = map[key];
+  if (hit != null) return hit;
+  // ممنوع تطلع قيمة إنجليزية للعرض — اللي مش معروف بيتكتب «—».
+  final latin = RegExp(r'[A-Za-z]');
+  return latin.hasMatch(key) ? '—' : raw;
 }
+
+/// نوع الموعد/الحجز بالعربي.
+String d1BookingKindAr(String raw) => switch (raw.trim().toLowerCase()) {
+      'measurement' || 'visit' => 'معاينة',
+      'delivery' => 'تسليم',
+      'installation' => 'تركيب',
+      'pickup' => 'استلام',
+      'consultation' => 'استشارة',
+      _ => d1StatusAr(raw),
+    };
+
+/// طريقة الدفع بالعربي.
+String d1MethodAr(String raw) => switch (raw.trim().toLowerCase()) {
+      'instapay' => 'إنستاباي',
+      'cash' => 'كاش',
+      'transfer' || 'bank_transfer' => 'تحويل بنكي',
+      'wallet' || 'vodafone_cash' => 'محفظة',
+      'card' => 'بطاقة',
+      _ => d1StatusAr(raw),
+    };

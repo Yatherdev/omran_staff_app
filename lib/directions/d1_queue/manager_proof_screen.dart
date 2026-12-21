@@ -1,0 +1,108 @@
+// اتجاه ١ — إثبات دفع واحد: المبلغ، الطريقة، والصورة اللي اترفعت.
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/formatters.dart';
+import '../../../core/theme/theme.dart';
+import '../../presentation/staff/manager/manager_repository.dart';
+import '../../presentation/staff/staff_scaffold.dart';
+import '../../presentation/staff/staff_toast.dart';
+import 'd1_states.dart';
+import 'd1_tokens.dart';
+import 'd1_widgets.dart';
+
+class D1ManagerProofScreen extends ConsumerWidget {
+  const D1ManagerProofScreen({super.key, this.proofId = ''});
+
+  final String proofId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final data = ref.watch(managerProofsProvider);
+    return StaffScaffold(
+      appBar: const StaffAppBar(title: 'إثبات دفع', subtitle: 'الصورة والمبلغ'),
+      body: data.when(
+        loading: () => const D1Loading(),
+        error: (e, _) => D1Error(
+          message: staffErrorMessage(e),
+          onRetry: () => ref.invalidate(managerProofsProvider),
+        ),
+        data: (rows) {
+          if (rows.isEmpty) {
+            return const D1Empty(title: 'مفيش إثباتات', message: 'مفيش إثباتات دفع مستنية.');
+          }
+          final p = rows.firstWhere(
+            (r) => '${r['id']}' == proofId,
+            orElse: () => rows.first,
+          );
+          final payment = (p['payment'] as Map?)?.cast<String, dynamic>() ?? const {};
+          final amount = (payment['amount_egp'] as num?)?.toDouble() ?? 0;
+          return Column(
+            children: [
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(D1.gutter, 12, D1.gutter, 12),
+                  children: [
+                    D1Card(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            amount > 0 ? formatEgpAr(amount) : '—',
+                            style: StaffText.of(context)
+                                .s(22, FontWeight.w700, AppColors.heading),
+                          ),
+                          const SizedBox(height: 6),
+                          D1Row(
+                            label: 'الطريقة',
+                            value: d1MethodAr('${payment['method'] ?? ''}'),
+                          ),
+                          D1Row(
+                            label: 'النوع',
+                            value: '${payment['kind'] ?? '—'}' == 'deposit'
+                                ? 'مقدم'
+                                : '${payment['kind'] ?? '—'}',
+                          ),
+                          D1Row(label: 'المرجع', value: '${p['reference'] ?? '—'}', ltr: true),
+                          D1Row(label: 'العميل', value: '${p['customer_name'] ?? '—'}'),
+                          D1Row(label: 'الطلب', value: '${p['order_number'] ?? '—'}'),
+                          D1Row(label: 'الحالة', value: d1StatusAr('${p['state'] ?? ''}')),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: D1.gap),
+                    const D1SectionTitle(title: 'الصورة', hint: 'اللي اترفعت'),
+                    Container(
+                      height: 220,
+                      decoration: BoxDecoration(
+                        color: AppColors.staffQuiet,
+                        borderRadius: BorderRadius.circular(D1.radius),
+                      ),
+                      child: Center(
+                        child: Icon(
+                          Icons.receipt_long_outlined,
+                          size: 32,
+                          color: AppColors.staffPlaceholderIcon,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              D1NextAction(
+                action: 'أكّد الإثبات',
+                reason: amount > 0 ? formatEgpAr(amount) : 'مفيش مبلغ',
+                onPressed: () => staffToast(
+                  context,
+                  'الإثبات اتأكد',
+                  kind: StaffToastKind.ok,
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}

@@ -14,6 +14,7 @@ import 'package:omran_staff/presentation/staff/manager/manager_followup_reposito
 import 'package:omran_staff/presentation/staff/manager/manager_more_repository.dart';
 import 'package:omran_staff/presentation/staff/manager/manager_repository.dart';
 import 'package:omran_staff/presentation/staff/production/production_repository.dart';
+import 'package:omran_staff/presentation/staff/employee/employee_repository.dart';
 import 'package:omran_staff/presentation/staff/resources/resources_repository.dart';
 import 'package:omran_staff/presentation/staff/staff_journey_v2.dart';
 import 'package:omran_staff/presentation/staff/staff_photo_gallery.dart';
@@ -174,6 +175,7 @@ EmployeeOrder sampleOrder({
   bool late = false,
   int daysLate = 0,
   String lastMessage = 'مستنية العرض النهائي',
+  bool untouched = false,
 }) =>
     EmployeeOrder(
       id: id,
@@ -190,7 +192,7 @@ EmployeeOrder sampleOrder({
       lastMessageAt: DateTime(2026, 12, 20, 18, 30),
       isLate: late,
       daysLate: daysLate,
-      staffFirstActionAt: DateTime(2026, 12, 18, 10),
+      staffFirstActionAt: untouched ? null : DateTime(2026, 12, 18, 10),
       createdAt: DateTime(2026, 12, 17, 9, 15),
     );
 
@@ -227,6 +229,17 @@ List<EmployeeOrder> sampleOrders() => [
         total: 240000,
         paid: 96000,
         lastMessage: 'العقد اتوافق عليه',
+      ),
+      sampleOrder(
+        id: 'r-5',
+        number: 'OM-001153',
+        customer: 'نور الدين حسن',
+        category: 'مكتب',
+        status: 'new',
+        total: 0,
+        paid: 0,
+        lastMessage: 'بعت المقاسات ومستني رد',
+        untouched: true,
       ),
     ];
 
@@ -436,6 +449,39 @@ List<Map<String, dynamic>> sampleComplaints() => [
         'created_at': '2026-12-17T09:00:00Z',
         'photos': ['a.jpg'],
       },
+    ];
+
+List<Map<String, dynamic>> sampleSlots() => [
+      for (var i = 0; i < 7; i++)
+        {
+          'day': '2026-12-${21 + i}',
+          'capacity': 4,
+          'booked': i.isEven ? 3 : 0,
+          'free': i.isEven ? 1 : 4,
+        },
+    ];
+
+List<VerificationItem> sampleVerifications() => [
+      VerificationItem(
+        id: 'v-1',
+        status: 'pending',
+        createdAt: DateTime.utc(2026, 12, 20, 10),
+        orderNumber: 'OM-001149',
+        requestId: 'r-1',
+        requestedBy: 'منى عبد الرحمن',
+        versionNo: 2,
+        total: 84000,
+      ),
+      VerificationItem(
+        id: 'v-2',
+        status: 'approved',
+        createdAt: DateTime.utc(2026, 12, 18, 9),
+        orderNumber: 'OM-001150',
+        requestId: 'r-2',
+        requestedBy: 'كريم سيد',
+        versionNo: 1,
+        total: 56000,
+      ),
     ];
 
 List<Map<String, dynamic>> sampleCustomers() => [
@@ -999,7 +1045,7 @@ List<Override> sampleOverrides({StaffSession? session, bool empty = false}) => [
       managerWarrantiesProvider.overrideWith((ref) async => empty ? const [] : sampleWarranties()),
       managerRefundsProvider.overrideWith((ref) async => empty ? const [] : sampleRefunds()),
       managerBookingsProvider.overrideWith((ref) async => empty ? const [] : sampleBookings()),
-      managerSlotsProvider.overrideWith((ref) async => const []),
+      managerSlotsProvider.overrideWith((ref) async => empty ? const [] : sampleSlots()),
       managerConversationsProvider.overrideWith((ref) async => empty ? const [] : sampleConversations()),
       managerCustomersProvider.overrideWith((ref) async => empty ? const [] : sampleCustomers()),
       managerStaffProvider.overrideWith((ref) async => empty ? const [] : sampleStaff()),
@@ -1027,7 +1073,8 @@ List<Override> sampleOverrides({StaffSession? session, bool empty = false}) => [
       employeeComplaintsProvider.overrideWith((ref) async => empty ? const [] : sampleComplaints()),
       employeeConversationsProvider.overrideWith((ref) async => empty ? const [] : sampleConversations()),
       employeeNotificationsProvider.overrideWith((ref) async => const []),
-      employeeTasksProvider.overrideWith((ref) async => const []),
+      employeeTasksProvider.overrideWith((ref) async => empty ? const [] : sampleTasks()),
+      verificationsProvider.overrideWith((ref) async => empty ? const [] : sampleVerifications()),
       employeeMaterialsProvider.overrideWith((ref) async => const []),
       orderPhotoCountProvider.overrideWith((ref, id) async => 3),
       orderFlowProvider.overrideWith((ref, id) async => sampleOrderFlow(empty: empty)),

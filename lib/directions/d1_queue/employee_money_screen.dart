@@ -1,0 +1,109 @@
+// اتجاه ١ — الفلوس: كام دخل، وكام لسه على العملاء.
+//
+// القرار: «أحصّل من مين، وكام؟» — فالشاشة بتعرض المتبقي على كل طلب
+// بالأولوية، مش قايمة أرقام محتاجة حسب في الدماغ.
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/formatters.dart';
+import '../../../core/theme/theme.dart';
+import '../../presentation/staff/employee/employee_repository.dart';
+import '../../presentation/staff/staff_scaffold.dart';
+import '../../presentation/staff/staff_toast.dart';
+import 'd1_states.dart';
+import 'd1_tokens.dart';
+import 'd1_widgets.dart';
+
+class D1EmployeeMoneyScreen extends ConsumerWidget {
+  const D1EmployeeMoneyScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final data = ref.watch(employeeOrdersProvider);
+    return StaffScaffold(
+      appBar: const StaffAppBar(title: 'الفلوس', subtitle: 'المتحصل والمتبقي'),
+      body: data.when(
+        loading: () => const D1Loading(),
+        error: (e, _) => D1Error(
+          message: staffErrorMessage(e),
+          onRetry: () => ref.invalidate(employeeOrdersProvider),
+        ),
+        data: (orders) {
+          final withMoney = orders.where((o) => o.total > 0).toList();
+          final due = withMoney.where((o) => o.remaining > 0).toList()
+            ..sort((a, b) => b.remaining.compareTo(a.remaining));
+          final collected = withMoney.fold<double>(0, (s, o) => s + o.paid);
+          final remaining = due.fold<double>(0, (s, o) => s + o.remaining);
+
+          if (withMoney.isEmpty) {
+            return const D1Empty(
+              title: 'مفيش فلوس متسجلة',
+              message: 'لسه مفيش طلب عليه مبلغ.',
+            );
+          }
+
+          return Column(
+            children: [
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(D1.gutter, 12, D1.gutter, 12),
+                  children: [
+                    D1Card(
+                      child: Row(
+                        children: [
+                          D1Stat(label: 'اتحصّل', value: formatEgpAr(collected)),
+                          const SizedBox(width: 18),
+                          D1Stat(label: 'متبقي', value: formatEgpAr(remaining)),
+                          const SizedBox(width: 18),
+                          D1Stat(label: 'طلبات عليها فلوس', value: formatNumberAr(due.length)),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: D1.gap),
+                    const D1SectionTitle(title: 'مستني تحصيل', hint: 'الأكبر الأول'),
+                    if (due.isEmpty)
+                      const D1Empty(
+                        title: 'كله متحصّل',
+                        message: 'مفيش مبالغ متبقية على أي طلب.',
+                      )
+                    else
+                      for (final o in due) ...[
+                        D1RowCard(
+                          title: o.orderNumber.isEmpty ? 'طلب' : o.orderNumber,
+                          subtitle: [
+                            if (o.customerName.isNotEmpty) o.customerName,
+                            'مدفوع ${formatEgpAr(o.paid)} من ${formatEgpAr(o.total)}',
+                          ].join(' · '),
+                          status: d1StatusAr(o.status),
+                          amount: formatEgpAr(o.remaining),
+                          flag: o.isLate ? 'متأخر' : '',
+                          onTap: () => staffToast(
+                            context,
+                            'بتفتح دفعات ${o.orderNumber}',
+                            kind: StaffToastKind.info,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                      ],
+                  ],
+                ),
+              ),
+              D1NextAction(
+                action: 'تابع التحصيل',
+                reason: due.isEmpty
+                    ? 'مفيش مبالغ متبقية'
+                    : '${formatEgpAr(remaining)} على ${formatNumberAr(due.length)} طلب',
+                onPressed: () => staffToast(
+                  context,
+                  'بتفتح دفعات ${due.isEmpty ? '' : due.first.orderNumber}',
+                  kind: StaffToastKind.info,
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}

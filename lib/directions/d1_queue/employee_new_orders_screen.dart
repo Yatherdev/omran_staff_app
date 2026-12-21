@@ -1,0 +1,99 @@
+// اتجاه ١ — طلبات جديدة: اللي محدش رد على العميل فيها لسه.
+//
+// القرار: «أبدأ بأنهي طلب، وده اللي العميل مستني مني فيه؟»
+// الطلبات اللي لسه محدش لمسها بتيجي الأول، وبعدها اللي في التصنيع.
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/formatters.dart';
+import '../../../core/theme/theme.dart';
+import '../../presentation/staff/employee/employee_repository.dart';
+import '../../presentation/staff/staff_scaffold.dart';
+import '../../presentation/staff/staff_toast.dart';
+import 'd1_states.dart';
+import 'd1_tokens.dart';
+import 'd1_widgets.dart';
+
+class D1NewOrdersScreen extends ConsumerWidget {
+  const D1NewOrdersScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final data = ref.watch(employeeOrdersProvider);
+    return StaffScaffold(
+      appBar: const StaffAppBar(title: 'طلبات جديدة', subtitle: 'اللي محدش رد عليه'),
+      body: data.when(
+        loading: () => const D1Loading(),
+        error: (e, _) => D1Error(
+          message: staffErrorMessage(e),
+          onRetry: () => ref.invalidate(employeeOrdersProvider),
+        ),
+        data: (orders) {
+          final rows = orders.where((o) => o.untouched).toList()
+            ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
+          if (rows.isEmpty) {
+            return const D1Empty(
+              title: 'مفيش طلبات مستنية',
+              message: 'كل الطلبات اللي وصلت حد رد عليها.',
+            );
+          }
+          return Column(
+            children: [
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(D1.gutter, 12, D1.gutter, 12),
+                  children: [
+                    D1Card(
+                      child: Row(
+                        children: [
+                          D1Stat(label: 'مستني رد', value: formatNumberAr(rows.length)),
+                          const SizedBox(width: 18),
+                          D1Stat(
+                            label: 'أقدم طلب من',
+                            value: '${formatNumberAr(DateTime.now().difference(rows.first.createdAt).inDays)} يوم',
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: D1.gap),
+                    for (final o in rows) ...[
+                      D1RowCard(
+                        title: o.orderNumber.isEmpty ? 'طلب' : o.orderNumber,
+                        subtitle: [
+                          if (o.customerName.isNotEmpty) o.customerName,
+                          if (o.categoryName.isNotEmpty) o.categoryName,
+                          if (o.sizeText.isNotEmpty) o.sizeText,
+                        ].join(' · '),
+                        status: d1StatusAr(o.status),
+                        amount: o.total > 0 ? formatEgpAr(o.total) : '—',
+                        flag: o.isLate ? 'متأخر' : '',
+                        onTap: () => staffToast(
+                          context,
+                          'بتفتح الطلب ${o.orderNumber}',
+                          kind: StaffToastKind.info,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                    ],
+                  ],
+                ),
+              ),
+              D1NextAction(
+                action: 'ردّ على أقدم طلب',
+                reason: rows.first.customerName.isEmpty
+                    ? 'العميل مستني رد من أول يوم'
+                    : '${rows.first.customerName} مستني رد',
+                onPressed: () => staffToast(
+                  context,
+                  'بتفتح الطلب ${rows.first.orderNumber}',
+                  kind: StaffToastKind.info,
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}

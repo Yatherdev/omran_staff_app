@@ -72,9 +72,15 @@ class D1Row extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(child: Text(label, style: t.cardKey)),
+          // المفتاح يمين والقيمة جنبه على طول — مش في آخر الشاشة.
+          Flexible(child: Text(label, style: t.cardKey)),
           const SizedBox(width: 12),
-          Flexible(child: v),
+          Expanded(
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: v,
+            ),
+          ),
         ],
       ),
     );
