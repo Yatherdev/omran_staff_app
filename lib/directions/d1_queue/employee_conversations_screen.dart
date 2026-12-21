@@ -48,13 +48,19 @@ class D1ConversationsScreen extends ConsumerWidget {
                   ].where((x) => x.isNotEmpty).join(' · '),
                   status: d1StatusAr('${r['status'] ?? ''}'),
                   amount: '',
-                  // الصف بيفتح المحادثة نفسها على الطلب بتاعها.
+                  // الصف بيفتح المحادثة نفسها: محادثة الطلب بالطلب،
+                  // والمحادثة العامة «كلمنا من غير طلب» بالمعرف — قبل كده
+                  // الصفوف العامة كانت بتتضغط من غير أي حاجة تحصل، فرسايل
+                  // العميل العامة كانت بتضيع من غير رد.
                   onTap: () {
                     final requestId = '${r['request_id'] ?? ''}';
-                    if (requestId.isEmpty) return;
+                    final convId = '${r['id'] ?? ''}';
+                    if (requestId.isEmpty && convId.isEmpty) return;
                     Navigator.of(context).push(
                       MaterialPageRoute(
-                        builder: (_) => D1ChatScreen(orderId: requestId),
+                        builder: (_) => requestId.isNotEmpty
+                            ? D1ChatScreen(orderId: requestId)
+                            : D1ChatScreen(conversationId: convId),
                       ),
                     );
                   },

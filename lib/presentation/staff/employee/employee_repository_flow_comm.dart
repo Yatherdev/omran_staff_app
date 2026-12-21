@@ -247,11 +247,20 @@ final employeeConversationsProvider =
         .order('created_at', ascending: false)
         .limit(500)
         .timeout(const Duration(seconds: 20));
+    final custOfGeneral = {
+      for (final c in generalRows) c['id'] as String: c['customer_id']?.toString(),
+    };
     for (final m in generalMsgs as List) {
       final row = m as Map;
       if (row['internal'] == true) continue;
-      lastByConv.putIfAbsent(row['conversation_id'] as String,
-          () => Map<String, dynamic>.from(row));
+      final cid = row['conversation_id'] as String;
+      lastByConv.putIfAbsent(cid, () => Map<String, dynamic>.from(row));
+      // غير المقروء في المحادثة العامة كمان، مش صفر دايمًا.
+      if (row['read_at'] == null &&
+          custOfGeneral[cid] != null &&
+          row['sender_id'] == custOfGeneral[cid]) {
+        unreadByConv[cid] = (unreadByConv[cid] ?? 0) + 1;
+      }
     }
     final custs = [
       for (final c in generalRows)
@@ -287,7 +296,7 @@ final employeeConversationsProvider =
       'last_body': last?['body'],
       'last_kind': last?['kind'],
       'last_at': last?['created_at'],
-      'unread': 0,
+      'unread': unreadByConv[c['id']] ?? 0,
       'is_general': true,
     });
   }
