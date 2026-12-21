@@ -48,7 +48,7 @@ class D1ManagerDeliveryReviewScreen extends ConsumerWidget {
                       D1Row(label: 'العميل', value: '${r['customer_name'] ?? '—'}'),
                       D1Row(
                         label: 'الرصيد المتبقي',
-                        value: formatEgpAr(((r['balance_egp'] as num?) ?? 0).toDouble()),
+                        value: formatEgpAr(((r['outstanding_amount_egp'] as num?) ?? 0).toDouble()),
                         strong: true,
                       ),
                       D1Row(

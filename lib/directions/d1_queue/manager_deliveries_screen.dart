@@ -61,7 +61,7 @@ class D1ManagerDeliveriesScreen extends ConsumerWidget {
                     _ageAr('${row['delivered_at'] ?? ''}'),
                   ].where((x) => x.isNotEmpty).join(' · '),
                   status: d1StatusAr('${row['state'] ?? row['status'] ?? ''}'),
-                  amount: formatEgpAr(((row['balance_egp'] as num?) ?? 0).toDouble()),
+                  amount: formatEgpAr(((row['outstanding_amount_egp'] as num?) ?? 0).toDouble()),
                   flag: '${row['state'] ?? ''}' == 'pending_review' ? 'مستني مراجعة' : '',
                   onTap: () => staffToast(context, 'بتفتح تسليم ${row['order_number'] ?? ''}',
                       kind: StaffToastKind.info),
@@ -99,7 +99,7 @@ class D1ManagerDeliveriesScreen extends ConsumerWidget {
   static double _sumBalance(List<Map<String, dynamic>> rows) {
     var total = 0.0;
     for (final r in rows) {
-      total += ((r['balance_egp'] as num?) ?? 0).toDouble();
+      total += ((r['outstanding_amount_egp'] as num?) ?? 0).toDouble();
     }
     return total;
   }
