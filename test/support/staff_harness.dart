@@ -1197,16 +1197,36 @@ List<Override> sampleOverrides({StaffSession? session, bool empty = false}) => [
       orderFlowProvider.overrideWith((ref, id) async => sampleOrderFlow(empty: empty)),
       staffQuoteDocForVersionProvider
           .overrideWith((ref, id) async => sampleQuoteDoc(empty: empty)),
+      // نفس شكل employeeReviewProvider الحقيقي: review + notes + changes.
       employeeReviewProvider.overrideWith((ref, id) async => empty
           ? <String, dynamic>{}
           : {
-              'id': 'rv-1',
-              'status': 'draft',
+              'review': {
+                'id': 'rv-1',
+                'round': 2,
+                'reviewed_at': '2026-12-19T10:00:00Z',
+              },
               'notes': [
                 {'position': 1, 'body_ar': 'المقاسات متسقة والمساحة كافية'},
+                {'position': 2, 'body_ar': 'اللون غامق عن اللي في الصورة'},
               ],
               'changes': [
-                {'label': 'عرض الدولاب', 'value': '٢٤٠ سم'},
+                {
+                  'from_ar': 'عرض الدولاب ٢٠٠ سم',
+                  'to_ar': 'عرض الدولاب ٢٤٠ سم',
+                  'saving_egp': 0,
+                  'state': 'pending',
+                  'decided_at': null,
+                  'decided_note': null,
+                },
+                {
+                  'from_ar': 'خامة MDF',
+                  'to_ar': 'خامة كونتر',
+                  'saving_egp': 1500,
+                  'state': 'accepted',
+                  'decided_at': '2026-12-20T09:00:00Z',
+                  'decided_note': 'العميل وافق',
+                },
               ],
             }),
       quoteVersionChecksProvider
