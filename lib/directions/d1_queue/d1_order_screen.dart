@@ -20,6 +20,7 @@ import 'd1_contract_screen.dart';
 import 'd1_stages_screen.dart';
 import 'd1_delivery_screen.dart';
 import 'd1_payments_screen.dart';
+import 'd1_space_photos.dart';
 import 'd1_states.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
@@ -155,6 +156,9 @@ class D1OrderScreen extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(height: D1.gap),
+
+                    // ٤ب) صور المكان اللي العميل رفعها بنفسه
+                    D1SpacePhotos(photos: d.photos),
 
                     // ٥) العقد والتسليم والضمان
                     const D1SectionTitle(title: 'العقد والتسليم', hint: 'الحالة والضمان'),
