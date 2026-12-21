@@ -30,7 +30,10 @@ class D1EmployeeMoneyScreen extends ConsumerWidget {
           onRetry: () => ref.invalidate(employeeOrdersProvider),
         ),
         data: (orders) {
-          final withMoney = orders.where((o) => o.total > 0).toList();
+          // الطلبات اللي خلصت (اتسلمت/اتقفلت/اتلغت/اترفضت) مابتدخلش قايمة
+          // التحصيل — الباقي عليها بيتسجل في تاريخها مش في شغل مفتوح.
+          final open = orders.where((o) => !d1OrderIsDone(o.status)).toList();
+          final withMoney = open.where((o) => o.total > 0).toList();
           final due = withMoney.where((o) => o.remaining > 0).toList()
             ..sort((a, b) => b.remaining.compareTo(a.remaining));
           final collected = withMoney.fold<double>(0, (s, o) => s + o.paid);
