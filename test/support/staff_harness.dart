@@ -424,9 +424,10 @@ List<Map<String, dynamic>> sampleDeliveries() => [
         'order_number': 'OM-001150',
         'customer_name': 'كريم سيد',
         'delivered_at': '2026-12-10T10:00:00Z',
-        'balance_egp': 0,
+        'outstanding_amount_egp': 0,
         'warranty_end': '2027-12-10',
-        'state': 'delivered',
+        'review_requested_at': null,
+        'decision': null,
       },
     ];
 

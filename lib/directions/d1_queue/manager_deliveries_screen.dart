@@ -10,6 +10,7 @@ import '../../presentation/staff/staff_toast.dart';
 import 'd1_states.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
+import 'manager_delivery_review_screen.dart';
 
 class D1ManagerDeliveriesScreen extends ConsumerWidget {
   const D1ManagerDeliveriesScreen({super.key});
@@ -60,11 +61,18 @@ class D1ManagerDeliveriesScreen extends ConsumerWidget {
                     'اتسلّم ${formatDateArOr('${row['delivered_at'] ?? ''}')}',
                     _ageAr('${row['delivered_at'] ?? ''}'),
                   ].where((x) => x.isNotEmpty).join(' · '),
-                  status: d1StatusAr('${row['state'] ?? row['status'] ?? ''}'),
+                  // deliveries مالهاش عمود state/status. الحالة بتتشتق من
+                  // decision + review_requested_at — قبل كده كانت المقارنة
+                  // بـ'pending_review' فكانت العلامة مستحيل تظهر.
+                  status: _deliveryStateAr(row),
                   amount: formatEgpAr(((row['outstanding_amount_egp'] as num?) ?? 0).toDouble()),
-                  flag: '${row['state'] ?? ''}' == 'pending_review' ? 'مستني مراجعة' : '',
-                  onTap: () => staffToast(context, 'بتفتح تسليم ${row['order_number'] ?? ''}',
-                      kind: StaffToastKind.info),
+                  flag: _waitingReview(row) ? 'مستني مراجعة' : '',
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => D1ManagerDeliveryReviewScreen(
+                          orderId: '${row['request_id'] ?? ''}'),
+                    ),
+                  ),
                 ),
                 const SizedBox(height: 8),
               ],
@@ -134,4 +142,16 @@ class D1ManagerDeliveriesScreen extends ConsumerWidget {
     if (v is num && v > 0) return formatEgpAr(v);
     return '—';
   }
+}
+
+/// مستني مراجعة: اتطلب مراجعة ومفيش قرار لسه.
+bool _waitingReview(Map<String, dynamic> row) =>
+    row['review_requested_at'] != null && row['decision'] == null;
+
+String _deliveryStateAr(Map<String, dynamic> row) {
+  final d = row['decision']?.toString();
+  if (d == 'approved') return 'اتقبل';
+  if (d == 'refused') return 'اترفض';
+  if (_waitingReview(row)) return 'مستني المراجعة';
+  return 'اتسلّم';
 }

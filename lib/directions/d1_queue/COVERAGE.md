@@ -151,3 +151,10 @@
 - **مسار الصلاحية متأكد**: `create_order_stage` في آخر نسخة (`20261222000027:39`) بتطلب `has_permission('publish_stage_photos')`، والنجار وعامل الورشة عندهم المفتاح ده (`20261222000024:18-19`). والانتقال `contracted → in_production` بيحصل جوه نفس الدالة.
 - **تأكيد/إلغاء الحجوزات (قدرة كانت هتضيع في التحويل)**: قايمة الحجوزات في اتجاه ١ كانت بتطلّع توست «بتفتح حجز …»؛ بقت تفتح `D1ManagerBookingDetailScreen` اللي فيه `staffConfirmBooking`. والأزرار بقت حسب الحالة: الملغي/الخلص مفيش فيه أزرار، والمؤكد مفيش فيه «أكّد» تاني. والأساسي (تأكيد) يمين.
 - **`pending` مش حالة في `bookings`**: القاعدة `requested/confirmed/done/cancelled`. عدّاد «مستني تأكيد» كان بيقارن بـ`pending` فكان صفر دايمًا على الداتا الحقيقية — اتصلح وبيقبل الاتنين.
+
+## جرد قيم الحالات مقابل القاعدة (٢١ ديسمبر)
+- **`bookings.status`**: `requested/confirmed/done/cancelled`. الكود كان بيقارن بـ`pending` → عدّاد «مستني تأكيد» صفر دايمًا. اتصلح.
+- **`deliveries`**: مفيش عمود `state` ولا `status` خالص. شاشة التسليمات كانت بتقارن `state == 'pending_review'` → علامة «مستني مراجعة» مستحيل تظهر. بقت مشتقة من `review_requested_at != null && decision == null`، والحالة من `decision`.
+- **`deliveries.decision`**: `approved/refused` بس — `pending_review` مش قيمة.
+- **`requests.status`**: `case 'rejected'` في `employee_repository_board.dart:93` فرع ميت (الملغي = `cancelled`).
+- سليم: `order_payments.state/kind/method`، `payment_proofs.state`، `tasks.status/priority`، `complaints.status`، `quote_versions.status/customer_response`، `conversations.status`، `quote_items.kind`، `verification_requests.status`، `staff_roles.role`، `order_stages.stage_key`.
