@@ -312,7 +312,7 @@ final managerOrderProvider =
         ? Future.value(const <dynamic>[])
         : client
             .from('quote_versions')
-            .select('id, status, total, valid_until, deposit_percent, deposit_egp')
+            .select('id, version_no, status, total, valid_until, deposit_percent, deposit_egp')
             .inFilter('quote_id', quoteIds),
     client.from('order_payments')
         .select('id, request_id, kind, amount_egp, method, state, paid_at')

@@ -1101,6 +1101,8 @@ List<Override> sampleOverrides({StaffSession? session, bool empty = false}) => [
       managerOrdersProvider.overrideWith((ref) async => empty ? const [] : sampleOrders()),
       managerOrderProvider.overrideWith(
           (ref, id) async => empty ? <String, dynamic>{} : sampleManagerOrder()),
+      quoteItemsProvider.overrideWith(
+          (ref, versionId) async => empty ? const [] : sampleQuoteItems()),
       managerTasksProvider.overrideWith((ref) async => empty ? const [] : sampleTasks()),
       managerPaymentsProvider.overrideWith((ref) async => empty ? const [] : samplePayments()),
       managerProofsProvider.overrideWith((ref) async => empty ? const [] : sampleProofs()),
@@ -1284,6 +1286,46 @@ QuoteMargins sampleQuoteMargins() => quoteMarginsFromJson({
       },
     });
 
+/// نفس شكل quoteItemsProvider: quote_items للنسخة + تكلفة الوحدة للمدير.
+List<Map<String, dynamic>> sampleQuoteItems() => [
+      {
+        'id': 'qi-1',
+        'kind': 'material',
+        'title': 'خشب MDF ١٨ مم',
+        'qty': 4,
+        'unit': 'لوح',
+        'unit_price': 1200,
+        'line_total': 4800,
+        'color_id': null,
+        'availability_status': 'available_in_stock',
+        'feasibility_status': 'feasible',
+      },
+      {
+        'id': 'qi-2',
+        'kind': 'material',
+        'title': 'قماش كتان',
+        'qty': 12,
+        'unit': 'متر',
+        'unit_price': 450,
+        'line_total': 5400,
+        'color_id': null,
+        'availability_status': 'available_from_supplier',
+        'feasibility_status': 'feasible',
+      },
+      {
+        'id': 'qi-3',
+        'kind': 'installation',
+        'title': 'تركيب وفك',
+        'qty': 1,
+        'unit': 'خدمة',
+        'unit_price': 3500,
+        'line_total': 3500,
+        'color_id': null,
+        'availability_status': null,
+        'feasibility_status': 'feasible',
+      },
+    ];
+
 /// نفس شكل managerOrderProvider: order + category_name + customer_name +
 /// phone + area + quote_total + paid + payments + photos + booking.
 Map<String, dynamic> sampleManagerOrder() => {
@@ -1314,16 +1356,36 @@ Map<String, dynamic> sampleManagerOrder() => {
       'customer_name': 'منى عبد الرحمن',
       'phone': '01000000001',
       'area': 'شقة ١٢٠ م',
-      'quote': {'id': 'q-1', 'current_version_id': 'v-1'},
+      'quote': {'id': 'q-1', 'current_version_id': 'v-2'},
       'version': {
-        'id': 'v-1',
+        'id': 'v-2',
+        'version_no': 2,
         'status': 'sent',
         'total': 84000,
         'valid_until': '2026-12-30',
         'deposit_percent': 40,
         'deposit_egp': 33600,
       },
-      'versions': const [],
+      'versions': [
+        {
+          'id': 'v-2',
+          'version_no': 2,
+          'status': 'sent',
+          'total': 84000,
+          'valid_until': '2026-12-30',
+          'deposit_percent': 40,
+          'deposit_egp': 33600,
+        },
+        {
+          'id': 'v-1',
+          'version_no': 1,
+          'status': 'superseded',
+          'total': 88000,
+          'valid_until': '2026-12-10',
+          'deposit_percent': 40,
+          'deposit_egp': 35200,
+        },
+      ],
       'quote_total': 84000.0,
       'paid': 33600.0,
       'payments': [
