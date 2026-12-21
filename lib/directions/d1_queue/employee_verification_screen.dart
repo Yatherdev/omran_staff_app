@@ -7,6 +7,7 @@ import '../../../core/formatters.dart';
 import '../../presentation/staff/employee/employee_repository.dart';
 import '../../presentation/staff/staff_scaffold.dart';
 import '../../presentation/staff/staff_toast.dart';
+import 'd1_quote_screen.dart';
 import 'd1_states.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
@@ -64,10 +65,11 @@ class D1VerificationScreen extends ConsumerWidget {
                         ].join(' · '),
                         status: d1StatusAr(i.status),
                         amount: i.total > 0 ? formatEgpAr(i.total) : '—',
-                        onTap: () => staffToast(
-                          context,
-                          'بتفتح تحقق ${i.orderNumber}',
-                          kind: StaffToastKind.info,
+                        // التحقق بيفتح عرض السعر اللي مستني القرار.
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => D1QuoteScreen(orderId: i.requestId),
+                          ),
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -81,11 +83,14 @@ class D1VerificationScreen extends ConsumerWidget {
                 reason: open.isEmpty
                     ? 'مفيش حاجة مستنية قرار'
                     : '${formatNumberAr(open.length)} عرض مستني قرار',
-                onPressed: () => staffToast(
-                  context,
-                  'بتفتح التحقق',
-                  kind: StaffToastKind.info,
-                ),
+                onPressed: open.isEmpty
+                    ? null
+                    : () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) =>
+                                D1QuoteScreen(orderId: open.first.requestId),
+                          ),
+                        ),
               ),
             ],
           );

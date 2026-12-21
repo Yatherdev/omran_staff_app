@@ -83,23 +83,30 @@ class D1Row extends StatelessWidget {
           Text(label, style: t.cardKey),
           const SizedBox(width: 12),
           Expanded(
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                Flexible(
-                  child: Text(
+            // مفيش trailing: نفس الشكل القديم بالحرف (الاختبارات الذهبية
+            // بتقارن البكسل، فأي صف من غير زرار لازم يفضل زي ما هو).
+            child: trailing == null
+                ? Text(
                     value.isEmpty ? '—' : value,
                     style: strong ? t.cardValueBold : t.cardValue,
                     textDirection: ltr ? TextDirection.ltr : null,
                     textAlign: TextAlign.end,
+                  )
+                : Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          value.isEmpty ? '—' : value,
+                          style: strong ? t.cardValueBold : t.cardValue,
+                          textDirection: ltr ? TextDirection.ltr : null,
+                          textAlign: TextAlign.end,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      trailing!,
+                    ],
                   ),
-                ),
-                if (trailing != null) ...[
-                  const SizedBox(width: 6),
-                  trailing!,
-                ],
-              ],
-            ),
           ),
         ],
       ),

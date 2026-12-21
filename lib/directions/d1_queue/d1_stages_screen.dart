@@ -3,7 +3,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../presentation/staff/auth/staff_session.dart';
 import '../../presentation/staff/employee/employee_repository.dart';
 import '../../presentation/staff/staff_labels.dart';
 import '../../presentation/staff/staff_scaffold.dart';
@@ -74,7 +73,14 @@ class D1StagesScreen extends ConsumerWidget {
           final o = d.order;
           final steps = D1OrderScreen.stepsOf(o.status);
           final current = steps.indexWhere((s) => s.state == D1StepState.current);
-          final next = current >= 0 && current < steps.length - 1 ? steps[current + 1].label : null;
+          // قبل التعاقد مفيش مرحلة شغالة (current = -1)، فالجاية هي الأولى.
+          final next = steps.isEmpty
+              ? null
+              : current < 0
+                  ? steps.first.label
+                  : current < steps.length - 1
+                      ? steps[current + 1].label
+                      : null;
           return Column(
             children: [
               Expanded(
@@ -88,7 +94,9 @@ class D1StagesScreen extends ConsumerWidget {
                         children: [
                           D1Row(
                             label: 'الحالية',
-                            value: current >= 0 ? steps[current].label : 'غير معروفة',
+                            value: current >= 0
+                                ? steps[current].label
+                                : 'لسه ما بدأتش',
                             strong: true,
                           ),
                           D1Row(label: 'اللي بعدها', value: next ?? 'آخر مرحلة'),
@@ -104,19 +112,13 @@ class D1StagesScreen extends ConsumerWidget {
                       status: statusLabelAr(o.status),
                       customerName: o.customerName,
                       actions: [
-                        // تسجيل المرحلة محتاج publish_stage_photos — الأدوار
-                        // اللي مش معاها المفتاح بتشوف المراحل من غير زرار.
-                        if (staffSessionNow(ref)
-                                ?.can('publish_stage_photos') ??
-                            false)
-                          ('سجّل المرحلة', Icons.playlist_add_check,
-                              () => Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder: (_) =>
-                                          D1ProductionRecordStageScreen(
-                                              orderId: orderId),
-                                    ),
-                                  )),
+                        ('سجّل المرحلة', Icons.playlist_add_check,
+                            () => Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (_) => D1ProductionRecordStageScreen(
+                                        orderId: orderId),
+                                  ),
+                                )),
                         ('شوف الوحدات', Icons.inventory_2_outlined,
                             () => _openUnits(context, ref)),
                       ],
@@ -129,10 +131,7 @@ class D1StagesScreen extends ConsumerWidget {
                 cta: 'سجّل المرحلة',
                 action: next == null ? 'الطلب خلص' : 'سجّل مرحلة «$next»',
                 reason: next == null ? 'مفيش مرحلة بعد كده' : 'لما تسجلها العميل بيشوف التحديث',
-                onPressed: next == null ||
-                        !(staffSessionNow(ref)
-                                ?.can('publish_stage_photos') ??
-                            false)
+                onPressed: next == null
                     ? null
                     : () => Navigator.of(context).push(
                           MaterialPageRoute(

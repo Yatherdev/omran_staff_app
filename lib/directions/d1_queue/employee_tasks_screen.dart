@@ -7,6 +7,7 @@ import '../../../core/formatters.dart';
 import '../../presentation/staff/employee/employee_repository.dart';
 import '../../presentation/staff/staff_scaffold.dart';
 import '../../presentation/staff/staff_toast.dart';
+import 'd1_order_screen.dart';
 import 'd1_states.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
@@ -75,11 +76,16 @@ class D1EmployeeTasksScreen extends ConsumerWidget {
                         status: d1StatusAr('${r['status'] ?? ''}'),
                         amount: '',
                         flag: (due(r)?.isBefore(now) ?? false) ? 'فات موعدها' : '',
-                        onTap: () => staffToast(
-                          context,
-                          'بتفتح ${r['title'] ?? 'المهمة'}',
-                          kind: StaffToastKind.info,
-                        ),
+                        // المهمة بتفتح الطلب بتاعها لو مربوطة بطلب.
+                        onTap: () {
+                          final requestId = '${r['request_id'] ?? ''}';
+                          if (requestId.isEmpty) return;
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => D1OrderScreen(orderId: requestId),
+                            ),
+                          );
+                        },
                       ),
                       const SizedBox(height: 8),
                     ],
@@ -92,11 +98,17 @@ class D1EmployeeTasksScreen extends ConsumerWidget {
                 reason: late.isEmpty
                     ? 'مفيش حاجة فات موعدها'
                     : '${formatNumberAr(late.length)} مهمة فات موعدها',
-                onPressed: () => staffToast(
-                  context,
-                  'بتفتح ${sorted.isEmpty ? '' : sorted.first['title'] ?? 'المهمة'}',
-                  kind: StaffToastKind.info,
-                ),
+                onPressed: () {
+                  final requestId = sorted.isEmpty
+                      ? ''
+                      : '${sorted.first['request_id'] ?? ''}';
+                  if (requestId.isEmpty) return;
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => D1OrderScreen(orderId: requestId),
+                    ),
+                  );
+                },
               ),
             ],
           );

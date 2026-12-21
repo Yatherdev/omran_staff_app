@@ -7,6 +7,7 @@ import '../../../core/formatters.dart';
 import '../../presentation/staff/employee/employee_repository.dart';
 import '../../presentation/staff/staff_scaffold.dart';
 import '../../presentation/staff/staff_toast.dart';
+import 'employee_chat_screen.dart';
 import 'd1_states.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
@@ -47,7 +48,16 @@ class D1ConversationsScreen extends ConsumerWidget {
                   ].where((x) => x.isNotEmpty).join(' · '),
                   status: d1StatusAr('${r['status'] ?? ''}'),
                   amount: '',
-                  onTap: () => staffToast(context, 'بتفتح محادثة ${r['customer_name'] ?? ''}', kind: StaffToastKind.info),
+                  // الصف بيفتح المحادثة نفسها على الطلب بتاعها.
+                  onTap: () {
+                    final requestId = '${r['request_id'] ?? ''}';
+                    if (requestId.isEmpty) return;
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => D1ChatScreen(orderId: requestId),
+                      ),
+                    );
+                  },
                 ),
                 const SizedBox(height: 8),
               ],

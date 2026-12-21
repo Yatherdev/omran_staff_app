@@ -11,13 +11,22 @@ import 'd1_states.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
 
-class D1ReviewScreen extends ConsumerWidget {
+class D1ReviewScreen extends ConsumerStatefulWidget {
   const D1ReviewScreen({super.key, required this.orderId});
 
   final String orderId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<D1ReviewScreen> createState() => _D1ReviewScreenState();
+}
+
+class _D1ReviewScreenState extends ConsumerState<D1ReviewScreen> {
+  /// منع الإرسال مرتين: أول دوسة بتقفل الزرار لحد ما الرد يرجع.
+  bool _sending = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final orderId = widget.orderId;
     final detail = ref.watch(employeeOrderDetailProvider(orderId));
     return D1Scaffold(
       appBar: const StaffAppBar(title: 'المراجعة'),
@@ -101,6 +110,8 @@ class D1ReviewScreen extends ConsumerWidget {
                 reason: unclear.isEmpty ? 'مفيش نواقص' : 'عشان ماتسعّرش على بيانات ناقصة',
                 // بيبعت المراجعة فعلًا: النواقص بتتحول أسئلة للعميل.
                 onPressed: () async {
+                  if (_sending) return;
+                  setState(() => _sending = true);
                   try {
                     await staffSubmitOrderReview(
                       requestId: orderId,
@@ -118,6 +129,8 @@ class D1ReviewScreen extends ConsumerWidget {
                     if (!context.mounted) return;
                     staffToast(context, 'فشل: ${staffErrorMessage(e)}',
                         kind: StaffToastKind.error);
+                  } finally {
+                    if (mounted) setState(() => _sending = false);
                   }
                 },
               ),
