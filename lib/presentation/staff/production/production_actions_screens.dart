@@ -161,6 +161,9 @@ class _ProductionRecordStageScreenState
           child: TextField(
             controller: _note,
             maxLines: 3,
+            // من غير setState ده الزرار بيفضل مقفول وانت بتكتب الملاحظة،
+            // فالنجار ما يقدرش يبعت أول مرحلة أبدًا.
+            onChanged: (_) => setState(() {}),
             decoration: const InputDecoration(
               hintText: 'ملاحظة المرحلة (إلزامية)',
             ),

@@ -4,8 +4,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:omran_staff/presentation/staff/production/production_actions_screens.dart';
 import 'package:omran_staff/presentation/staff/production/production_orders_screens.dart';
 import 'package:omran_staff/presentation/staff/production/production_tasks_screen.dart';
+import 'package:omran_staff/presentation/staff/staff_controls.dart';
 
 import 'support/staff_harness.dart';
 
@@ -47,5 +49,31 @@ void main() {
     await pumpStaffScreen(tester, const ProductionTasksScreen(),
         overrides: sampleOverrides(), size: tabletSize);
     await expectStaffGolden(tester, 'p_tasks');
+  });
+
+  testWidgets('زرار «ابعت المرحلة» بيفتح لما النجار يكتب الملاحظة', (tester) async {
+    await pumpStaffScreen(
+        tester,
+        const ProductionRecordStageScreen(
+            orderId: 'po-0', stageKey: 'in_workshop', stageName: 'في الورشة'),
+        overrides: sampleOverrides(
+            session: staffSessionOf(
+                area: 'production',
+                roles: ['carpenter'],
+                permissions: {'publish_stage_photos'})),
+        size: phoneSize);
+
+    final send = find.ancestor(
+      of: find.text('ابعت المرحلة'),
+      matching: find.byType(StaffButton),
+    );
+    // قبل الكتابة: مقفول لأن الملاحظة إلزامية.
+    expect(tester.widget<StaffButton>(send).onPressed, isNull);
+
+    await tester.enterText(find.byType(TextField).first, 'بدأنا القص');
+    await tester.pump();
+
+    // بعد الكتابة: بيفتح — ده اللي كان مستحيل قبل الإصلاح.
+    expect(tester.widget<StaffButton>(send).onPressed, isNotNull);
   });
 }
