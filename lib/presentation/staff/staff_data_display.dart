@@ -32,12 +32,42 @@ class StaffKpiStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final decoration = BoxDecoration(
+      color: AppColors.staffCard,
+      border: Border.all(color: AppColors.staffGrid),
+      borderRadius: BorderRadius.circular(StaffMetrics.radiusCard),
+    );
+    // موبايل ضيق: أربع خانات في سطر = كل لبلة ورقم بيتقصّوا. خانتين في سطر،
+    // بنفس الترتيب ونفس الشكل — مفيش معلومة تختفي ومفيش قص.
+    if (StaffBreakpoints.of(context) == StaffBreakpoint.compact &&
+        items.length > 2) {
+      final rows = <Widget>[];
+      for (var i = 0; i < items.length; i += 2) {
+        final pair = items.sublist(i, i + 2 > items.length ? items.length : i + 2);
+        rows.add(Row(
+          children: [
+            for (var j = 0; j < 2; j++) ...[
+              if (j > 0) Container(width: 1, color: AppColors.staffGrid),
+              Expanded(
+                child: j < pair.length
+                    ? _KpiCell(item: pair[j])
+                    : const SizedBox.shrink(),
+              ),
+            ],
+          ],
+        ));
+        if (i + 2 < items.length) {
+          rows.add(Container(height: 1, color: AppColors.staffGrid));
+        }
+      }
+      return Container(
+        decoration: decoration,
+        clipBehavior: Clip.antiAlias,
+        child: Column(mainAxisSize: MainAxisSize.min, children: rows),
+      );
+    }
     return Container(
-      decoration: BoxDecoration(
-        color: AppColors.staffCard,
-        border: Border.all(color: AppColors.staffGrid),
-        borderRadius: BorderRadius.circular(StaffMetrics.radiusCard),
-      ),
+      decoration: decoration,
       clipBehavior: Clip.antiAlias,
       child: Row(
         children: [
@@ -73,8 +103,6 @@ class _KpiCell extends StatelessWidget {
           Text(
             item.label,
             style: StaffText.of(context).kpiLabel,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
           ),
           const SizedBox(height: 3),
           Text(item.value, style: StaffText.of(context).kpiValue),
@@ -83,8 +111,6 @@ class _KpiCell extends StatelessWidget {
             Text(
               item.detail!,
               style: StaffText.of(context).kpiDetail.copyWith(color: detailColor),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
             ),
           ],
         ],
@@ -114,6 +140,7 @@ class StaffTable extends StatefulWidget {
     this.selectedIndex,
     this.onRowTap,
     this.batch = 50,
+    this.cardsOnCompact = false,
   });
 
   final List<StaffTableColumn> columns;
@@ -125,6 +152,10 @@ class StaffTable extends StatefulWidget {
 
   /// عدد الصفوف اللي بتترسم قبل ما يتحمّل اللي بعده.
   final int batch;
+
+  /// على الموبايل الضيق: بدل ما الأعمدة تتسحب بالعرض (فعمود كامل يغيب)،
+  /// كل صف بيبقى كارت بنفس المعلومات ونفس الترتيب.
+  final bool cardsOnCompact;
 
   @override
   State<StaffTable> createState() => _StaffTableState();
@@ -194,6 +225,25 @@ class _StaffTableState extends State<StaffTable> {
       ),
     );
 
+    if (widget.cardsOnCompact &&
+        StaffBreakpoints.of(context) == StaffBreakpoint.compact) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var r = 0; r < drawn; r++)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: _CompactRowCard(
+                columns: columns,
+                cells: rows[r],
+                selected: r == selectedIndex,
+                onTap: onRowTap == null ? null : () => onRowTap!(r),
+              ),
+            ),
+        ],
+      );
+    }
+
     // على الموبايل الضيق الأعمدة بتتقطع («٤٨٬... ج.م»). بدل ما نخفي أرقام،
     // الجدول بياخد أقل عرض تتقرا فيه أعمده واللي مش داخل بيتسحب بالعرض.
     return LayoutBuilder(
@@ -210,6 +260,66 @@ class _StaffTableState extends State<StaffTable> {
 
 /// أقل عرض الجدول بيتقرا فيه من غير قطع — تحته بيتسحب بالعرض.
 const double _tableMinWidth = 430;
+
+/// صف جدول على الموبايل: كارت فيه نفس الأعمدة بنفس الترتيب، اللبلة جنب القيمة.
+/// مفيش عمود بيغيب ومفيش قيمة بتتقص.
+class _CompactRowCard extends StatelessWidget {
+  const _CompactRowCard({
+    required this.columns,
+    required this.cells,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final List<StaffTableColumn> columns;
+  final List<Widget> cells;
+  final bool selected;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = StaffText.of(context);
+    final body = Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+      decoration: BoxDecoration(
+        color: selected ? AppColors.staffSelectedFill : AppColors.staffCard,
+        border: Border.all(color: AppColors.staffBorder),
+        borderRadius: BorderRadius.circular(StaffMetrics.radiusTable),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var i = 0; i < columns.length && i < cells.length; i++)
+            Padding(
+              padding: EdgeInsets.only(top: i == 0 ? 0 : 6),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(
+                    width: 82,
+                    child: Text(columns[i].header, style: t.tableHeader),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(child: cells[i]),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+    if (onTap == null) return body;
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(StaffMetrics.radiusTable),
+        child: body,
+      ),
+    );
+  }
+}
 
 class _TableRow extends StatelessWidget {
   const _TableRow({
@@ -267,19 +377,22 @@ class _TableRow extends StatelessWidget {
 // ---------------------------------------------------------------------------
 
 /// Code cell: 13/700, LTR, right-aligned in its cell (WD-1038, Q-318…).
-Widget staffCellCode(BuildContext context, String code) =>
-    StaffLtrText(code, style: StaffText.of(context).tableCode);
+Widget staffCellCode(BuildContext context, String code, {bool wrap = false}) =>
+    StaffLtrText(code,
+        style: StaffText.of(context).tableCode, maxLines: wrap ? null : 1);
 
 /// Name cell: 13.5 one line ellipsis, optional 11 quiet secondary line.
-Widget staffCellName(BuildContext context, String name, {String? secondary}) => Column(
+Widget staffCellName(BuildContext context, String name,
+        {String? secondary, bool wrap = false}) =>
+    Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
           name,
           style: StaffText.of(context).tableName,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
+          maxLines: wrap ? null : 1,
+          overflow: wrap ? null : TextOverflow.ellipsis,
         ),
         if (secondary != null)
           Text(
@@ -292,15 +405,21 @@ Widget staffCellName(BuildContext context, String name, {String? secondary}) => 
     );
 
 /// Amount cell: 13.5/700, LTR, left-aligned.
-Widget staffCellAmount(BuildContext context, String amount) =>
-    StaffLtrText(amount, style: StaffText.of(context).tableAmount, align: TextAlign.left);
+Widget staffCellAmount(BuildContext context, String amount,
+        {bool wrap = false}) =>
+    StaffLtrText(amount,
+        style: StaffText.of(context).tableAmount,
+        align: TextAlign.left,
+        maxLines: wrap ? null : 1);
 
 /// Plain body cell.
-Widget staffCellText(BuildContext context, String text, {int maxLines = 1}) => Text(
+Widget staffCellText(BuildContext context, String text,
+        {int maxLines = 1, bool wrap = false}) =>
+    Text(
       text,
       style: StaffText.of(context).tableBody,
-      maxLines: maxLines,
-      overflow: maxLines == 1 ? TextOverflow.ellipsis : null,
+      maxLines: wrap ? null : maxLines,
+      overflow: wrap ? null : (maxLines == 1 ? TextOverflow.ellipsis : null),
     );
 
 // ---------------------------------------------------------------------------
@@ -558,8 +677,7 @@ class StaffSectionHeader extends StatelessWidget {
                   ),
               ],
             ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+            // عنوان القسم ما بيتقصّش: لو ضاق المكان بيلف سطر تاني.
           ),
         ),
         if (action != null) ...[

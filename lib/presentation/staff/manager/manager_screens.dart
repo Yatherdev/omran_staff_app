@@ -64,6 +64,7 @@ class ManagerDashboardScreen extends ConsumerWidget {
               const StaffEmptyState(title: 'مفيش طلبات')
             else
               StaffTable(
+                cardsOnCompact: true,
                 columns: const [
                   StaffTableColumn(header: 'الطلب', flex: 2),
                   StaffTableColumn(header: 'العميل', flex: 3),
@@ -73,12 +74,16 @@ class ManagerDashboardScreen extends ConsumerWidget {
                 rows: [
                   for (final r in recent.take(6))
                     [
-                      staffCellCode(context, r['order_number']?.toString() ?? ''),
-                      staffCellName(context, 
-                          r['customer_name']?.toString() ?? '—'),
-                      staffCellText(context, statusLabelAr(r['status'])),
+                      staffCellCode(context, r['order_number']?.toString() ?? '',
+                          wrap: true),
+                      staffCellName(context,
+                          r['customer_name']?.toString() ?? '—',
+                          wrap: true),
+                      staffCellText(context, statusLabelAr(r['status']),
+                          wrap: true),
                       staffCellAmount(
-                          context, staffMoneyAr(r['total_egp'] as num?)),
+                          context, staffMoneyAr(r['total_egp'] as num?),
+                          wrap: true),
                     ],
                 ],
               ),
