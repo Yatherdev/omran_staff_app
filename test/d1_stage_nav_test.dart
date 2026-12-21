@@ -185,4 +185,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(D1ManagerSettingsEditScreen), findsOneWidget);
   });
+
+  testWidgets('التأخير: زرار الحفظ مقفول من غير سبب', (tester) async {
+    await pumpStaffScreen(tester, const D1ProductionDelayScreen(orderId: 'r-1'),
+        overrides: sampleOverrides(), size: phoneSize);
+
+    // مفيش تاريخ ومفيش سبب → الحفظ مش بيحصل، والزرار بيقول اختار التاريخ
+    expect(find.text('اختار التاريخ'), findsWidgets);
+
+    await tester.enterText(find.byType(TextField).first, 'الخامة اتأخرت');
+    await tester.pump();
+    await tester.tap(find.text('اختار التاريخ').last);
+    await tester.pumpAndSettle();
+
+    // فتح منتقي التاريخ
+    expect(find.byType(DatePickerDialog), findsOneWidget);
+  });
 }

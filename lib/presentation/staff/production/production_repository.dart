@@ -165,7 +165,7 @@ final productionOrderProvider =
             .inFilter('version_id', versionIds),
     client.from('request_photos').select('id').eq('request_id', id),
     client.from('order_stages')
-        .select('id, stage_key, happened_on, note_ar, created_by, created_at')
+        .select('id, stage_key, happened_on, note_ar, created_by, created_at, expected_on, delay_reason')
         .eq('request_id', id)
         .order('created_at'),
     client.from('production_stage_defs').select('key, name_ar, position').order('position'),
