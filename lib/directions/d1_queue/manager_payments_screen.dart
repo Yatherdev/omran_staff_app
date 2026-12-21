@@ -35,27 +35,32 @@ class D1ManagerPaymentsScreen extends ConsumerWidget {
           return ListView(
             padding: const EdgeInsets.fromLTRB(D1.gutter, 12, D1.gutter, 12),
             children: [
-              D1Card(
-                child: Row(
-                  children: [
-                    D1Stat(
+              // الأرقام بتتقسم على عرض الشاشة — مفيش مستطيل أبيض فاضي.
+              Row(
+                children: [
+                  Expanded(
+                    child: D1Stat(
                       label: 'اتحصّل',
                       value: formatEgpAr(_sum(list, const ['paid'])),
                       tone: D1StatTone.good,
                     ),
-                    const SizedBox(width: 12),
-                    D1Stat(
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: D1Stat(
                       label: 'مستني مراجعة',
                       value: formatEgpAr(_sum(list, const ['pending_review', 'pending'])),
                     ),
-                    const SizedBox(width: 12),
-                    D1Stat(
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: D1Stat(
                       label: 'مرفوض',
                       value: formatEgpAr(_sum(list, const ['rejected'])),
                       tone: D1StatTone.bad,
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
               const SizedBox(height: D1.gap),
               for (final row in list.take(30)) ...[
@@ -66,7 +71,7 @@ class D1ManagerPaymentsScreen extends ConsumerWidget {
                     _kindAr('${row['kind'] ?? ''}'),
                     d1MethodAr('${row['method'] ?? ''}'),
                     formatDateAr('${row['paid_at'] ?? row['created_at'] ?? ''}'),
-                  ].where((x) => x.isNotEmpty).join(' · '),
+                  ].where((x) => x.isNotEmpty && x != '—').join(' · '),
                   status: d1StatusAr('${row['state'] ?? ''}'),
                   amount: _money(row),
                   flag: '${row['state'] ?? ''}' == 'rejected' ? 'مرفوض' : '',

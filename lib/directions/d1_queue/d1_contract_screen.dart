@@ -10,6 +10,7 @@ import '../../presentation/staff/staff_scaffold.dart';
 import '../../presentation/staff/staff_toast.dart';
 import 'd1_split.dart';
 import 'd1_states.dart';
+import 'd1_tokens.dart';
 import 'd1_widgets.dart';
 
 class D1ContractScreen extends ConsumerWidget {
@@ -106,15 +107,39 @@ class D1ContractScreen extends ConsumerWidget {
                   ],
                 ),
               ),
-              D1NextAction(
-                action: ready ? 'ابعت العقد للعميل' : 'كمّل الناقص الأول',
-                reason: ready
-                    ? (d.contractSigned ? 'مستني توقيع العميل' : 'كل البيانات موجودة')
-                    : 'فيه ${missing.length} حاجة ناقصة',
-                onPressed: () => staffToast(
-                  context,
-                  ready ? 'اتجاه تجريبي: الإرسال في الشاشة الأصلية' : 'كمّل الناقص الأول',
-                  kind: ready ? StaffToastKind.info : StaffToastKind.error,
+              Container(
+                decoration: const BoxDecoration(
+                  color: AppColors.staffCard,
+                  border: Border(top: BorderSide(color: AppColors.staffBorder)),
+                ),
+                padding: const EdgeInsets.fromLTRB(D1.gutter, 10, D1.gutter, 12),
+                child: SafeArea(
+                  top: false,
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          ready ? 'الخطوة الجاية: إصدار العقد' : 'كمّل الناقص الأول',
+                          style: StaffText.of(context)
+                              .s(13, FontWeight.w600, AppColors.heading),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      SizedBox(
+                        width: 150,
+                        child: ready
+                            ? D1RunButton(
+                                label: 'أصدر العقد',
+                                done: 'العقد اتصدر',
+                                run: () async {
+                                  await staffIssueOrderContract(orderId);
+                                  ref.invalidate(employeeOrderDetailProvider(orderId));
+                                },
+                              )
+                            : const SizedBox.shrink(),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ],

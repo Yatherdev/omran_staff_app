@@ -53,9 +53,10 @@ class D1ManagerTaskDetailScreen extends ConsumerWidget {
           return Column(
             children: [
               Expanded(
-                child: D1Split(
-                  primary: [
-                    D1Card(
+                child: LayoutBuilder(
+                  builder: (context, box) {
+                    final wide = box.maxWidth >= 905;
+                    final taskCard = D1Card(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -73,19 +74,8 @@ class D1ManagerTaskDetailScreen extends ConsumerWidget {
                             strong: late,
                           ),
                           D1Row(label: 'الحالة', value: d1StatusAr('${t['status'] ?? ''}')),
-                        ],
-                      ),
-                    ),
-                    const D1SectionTitle(title: 'الطلب المرتبط', hint: 'عشان تتابع بدقة'),
-                    if (order == null)
-                      const D1Empty(
-                        title: 'مفيش طلب مرتبط',
-                        message: 'المهمة دي مش مربوطة بطلب.',
-                      )
-                    else
-                      D1Card(
-                        child: Column(
-                          children: [
+                          if (order != null) ...[
+                            const Divider(height: 20),
                             D1Row(
                               label: 'العميل',
                               value: order.customerName.isEmpty ? '—' : order.customerName,
@@ -99,21 +89,31 @@ class D1ManagerTaskDetailScreen extends ConsumerWidget {
                               value: order.total > 0 ? formatEgpAr(order.total) : '—',
                             ),
                             D1Row(
+                              label: 'المدفوع',
+                              value: order.paid > 0 ? formatEgpAr(order.paid) : '—',
+                            ),
+                            D1Row(
                               label: 'المتبقي',
                               value: order.remaining > 0
                                   ? formatEgpAr(order.remaining)
                                   : 'متغطي',
                               strong: order.remaining > 0,
                             ),
+                            D1Row(label: 'آخر رسالة', value: order.lastMessage),
                           ],
-                        ),
+                        ],
                       ),
-                  ],
-                  secondary: [
-                    const D1SectionTitle(title: 'اللي محتاج تدخّل', hint: 'قرار واحد'),
-                    D1Card(
+                    );
+                    final needCard = D1Card(
                       child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
+                          Text(
+                            'اللي محتاج تدخّل',
+                            style: StaffText.of(context)
+                                .s(13, FontWeight.w700, AppColors.heading),
+                          ),
+                          const SizedBox(height: 6),
                           D1Row(
                             label: 'مستني من',
                             value: d1StatusAr('${t['status'] ?? ''}'),
@@ -123,14 +123,53 @@ class D1ManagerTaskDetailScreen extends ConsumerWidget {
                             value: late ? 'فات الموعد' : _dueAr(due),
                             strong: late,
                           ),
-                          D1Row(
-                            label: 'آخر رسالة',
-                            value: order?.lastMessage ?? '—',
+                          const SizedBox(height: 10),
+                          Text(
+                            'خطواتها',
+                            style: StaffText.of(context)
+                                .s(12, FontWeight.w600, AppColors.staffLabel),
                           ),
+                          const SizedBox(height: 6),
+                          for (final step in _stepsAr('${t['kind'] ?? ''}'))
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 3),
+                              child: Row(
+                                children: [
+                                  Icon(Icons.circle_outlined,
+                                      size: 12, color: AppColors.staffLabel),
+                                  const SizedBox(width: 6),
+                                  Expanded(
+                                    child: Text(
+                                      step,
+                                      style: StaffText.of(context).s(
+                                          12.5, FontWeight.w400, AppColors.heading),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
                         ],
                       ),
-                    ),
-                  ],
+                    );
+                    if (!wide) {
+                      return ListView(
+                        padding: const EdgeInsets.fromLTRB(D1.gutter, 12, D1.gutter, 12),
+                        children: [taskCard, const SizedBox(height: 12), needCard],
+                      );
+                    }
+                    // الكروت بتتمدد بالطول كله — مفيش فراغ أبيض تحت.
+                    return Padding(
+                      padding: const EdgeInsets.fromLTRB(D1.gutter, 12, D1.gutter, 12),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Expanded(flex: 3, child: taskCard),
+                          const SizedBox(width: 12),
+                          Expanded(flex: 2, child: needCard),
+                        ],
+                      ),
+                    );
+                  },
                 ),
               ),
               Container(
@@ -186,6 +225,15 @@ class D1ManagerTaskDetailScreen extends ConsumerWidget {
       ),
     );
   }
+
+  /// خطوات المهمة حسب نوعها — نفس اللي الموظف بيعمله فعلًا.
+  static List<String> _stepsAr(String kind) => switch (kind) {
+        'دفعات' => ['راجع الإثبات', 'أكّد الدفعة', 'بلّغ العميل'],
+        'عقود' => ['راجع بيانات العقد', 'أصدر العقد', 'استلم التوقيع'],
+        'تسليم' => ['حدّد الميعاد', 'راجع الرصيد', 'سجّل التسليم'],
+        'شكاوى' => ['اقرأ الشكوى', 'رد على العميل', 'اقفل الشكوى'],
+        _ => ['راجع التفاصيل', 'نفّذ المطلوب', 'اقفل المهمة'],
+      };
 
   static String _dueAr(DateTime? d) {
     if (d == null) return 'من غير موعد';

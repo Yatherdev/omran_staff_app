@@ -30,6 +30,17 @@ class _D1QueueScreenState extends ConsumerState<D1QueueScreen> {
   /// فلتر سريع: الكل / متأخر / مستني مني.
   int _filter = 0;
 
+  /// أعداد الفلاتر من نفس البيانات اللي بتتعرض.
+  int _late = 0;
+  int _mine = 0;
+  int _allCount = 0;
+
+  int _countOf(String filter) => switch (filter) {
+        'متأخر' => _late,
+        'مستني مني' => _mine,
+        _ => _allCount,
+      };
+
   @override
   Widget build(BuildContext context) {
     final orders = ref.watch(employeeOrdersProvider);
@@ -69,8 +80,9 @@ class _D1QueueScreenState extends ConsumerState<D1QueueScreen> {
       _ => rows,
     };
 
-    final late = rows.where((r) => r.priority.score == 0).length;
-    final mine = rows.where((r) => r.priority.score <= 2).length;
+    _allCount = all.length;
+    _late = rows.where((r) => r.priority.score == 0).length;
+    _mine = rows.where((r) => r.priority.score <= 2).length;
 
     if (all.isEmpty) {
       return const D1Empty(
@@ -85,31 +97,14 @@ class _D1QueueScreenState extends ConsumerState<D1QueueScreen> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(D1.gutter, 12, D1.gutter, 12),
             children: [
-              Row(
-                children: [
-                  D1Stat(
-                    label: 'متأخر',
-                    value: formatNumberAr(late),
-                    tone: late > 0 ? D1StatTone.bad : D1StatTone.neutral,
-                  ),
-                  const SizedBox(width: 8),
-                  D1Stat(
-                    label: 'مستني مني',
-                    value: formatNumberAr(mine),
-                    tone: mine > 0 ? D1StatTone.good : D1StatTone.neutral,
-                  ),
-                  const SizedBox(width: 8),
-                  D1Stat(label: 'الكل', value: formatNumberAr(all.length)),
-                ],
-              ),
-              const SizedBox(height: D1.gap),
+              // فلتر واحد بس: العدد جوه الشريحة نفسها، مش صف أرقام وصف شرائح.
               Row(
                 children: [
                   for (final f in ['الكل', 'متأخر', 'مستني مني'])
                     Padding(
                       padding: const EdgeInsets.only(left: 6),
                       child: StaffChip(
-                        label: f,
+                        label: '$f (${formatNumberAr(_countOf(f))})',
                         selected: _filter == ['الكل', 'متأخر', 'مستني مني'].indexOf(f),
                         onTap: () => setState(
                           () => _filter = ['الكل', 'متأخر', 'مستني مني'].indexOf(f),
@@ -118,6 +113,7 @@ class _D1QueueScreenState extends ConsumerState<D1QueueScreen> {
                     ),
                 ],
               ),
+              const SizedBox(height: 8),
               const SizedBox(height: D1.gap),
               for (final r in filtered) ...[
                 _QueueCard(
