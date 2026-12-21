@@ -166,3 +166,17 @@
 - **اتشال التجاوز**: «closed» اتشال من `d1_status_change_screen` — الإغلاق من الزرار بس.
 - **القوايم**: `closed` اتضاف لاستثناءات عدّاد «الطلبات المفتوحة» (`manager_repository.dart:88`, `manager_screens.dart:347`)، و`managerDeliveriesProvider` بقى بيرجّع `request_status` فشاشة «اتسلّم» بقت تابين: «اتسلّم» و«مقفولة».
 - **مهام الورشة في اتجاه ١** (`d1_production_tasks_screen.dart`): نسخة بصرية من `ProductionTasksScreen` بنفس السلوك بالحرف — نفس الـprovider (`employeeTasksProvider` / `staff_list_tasks` بحالة open)، نفس العدّادات (مهام + مستعجلة لو فيه)، نفس الكروت (عنوان + أولوية + «طلب … · مستحقة …»)، والضغط بيفتح أمر الإنتاج. الشاشة القديمة مااتلمستش. الـfixture بتاع المهام كان ناقص `request_id` و`priority` (أعمدة حقيقية في `tasks`) — اتصلح، فالضغط بقى متغطي بتست.
+
+## التبديل للاتجاه ١ في الراوتر (٢١ ديسمبر)
+- **الملف**: `lib/presentation/staff/staff_router.dart`. التابات كلها بقت على شاشات `lib/directions/d1_queue/`، **ما عدا «اليوم» عند المدير** — `ManagerDashboardScreen` القديمة زي ما هي (قرار أحمد: الرئيسية متتلمسش).
+- **الخريطة**:
+  - مدير: اليوم = قديمة · الطلبات = `D1ManagerOrdersScreen` · الفلوس = `D1ManagerPaymentsScreen` · المتابعة/المزيد = hubs بنودها اتجاه ١.
+  - موظف: الطلبات = `D1QueueScreen` · التانية = `D1NewOrdersScreen` · الفلوس = `D1EmployeeMoneyScreen` · اليوم = `D1NotificationsScreen`.
+  - إنتاج: الإنتاج = `D1ProductionOrdersScreen` · المهام = `D1ProductionTasksScreen`.
+  - موارد: الكتالوج = `D1ResourcesMaterialsScreen` · المصنّعين = `D1ResourcesManufacturersScreen`.
+  - الملف والحساب في كل الـhubs = `D1AccountScreen`.
+- **الـhubs (٢٥ بند)**: كل بند بقى على شاشته في اتجاه ١: المهام، التحقق، الحجوزات، تقويم الورشة، إعدادات المواعيد، المحادثات، الشكاوى، طلبات فيها باقي (`D1ManagerDeliveriesScreen`)، تم التسليم، الضمانات، إثباتات الدفع، الدفع حسب الوسيلة، الاستردادات، دليل الحالات، الهوامش، العملاء، الفريق، موظف جديد، الصلاحيات، الإعدادات، التقارير، سجل الإجراءات، إشعارات الإنتاج، بدون اتصال، الكتالوج للعميل.
+- **الضغط على الصف**: `D1QueueScreen(onOpenOrder:)` بيفتح `D1OrderScreen`، و`D1ProductionOrdersScreen(onOpen:)` بيفتح `D1ProductionOrderScreen`. من غير الربط ده الصف كان هيبقى ميت (الشاشتين `onTap: null` من غير callback).
+- **الرجوع**: `_legacyTabBody` + نسخ `_Legacy*Hub` في نفس الملف — الرجوع سطر واحد: `return _legacyTabBody(session, index);` أول `_tabBody`. كل الشاشات القديمة لسه في الريبو وبتتجمّع (مفيش import ميت، `flutter analyze` نضيف).
+- **التست**: `test/d1_router_switch_test.dart` — بيبني `StaffRoleHome` بدور حقيقي وبيتأكد إن كل تاب بيفتح شاشة اتجاه ١ الصح وإن «اليوم» عند المدير لسه `ManagerDashboardScreen`، وبيطلّع ١١ جولدن (`r_*` في `test/goldens_d1/`) — رندر widget-test مش محاكي، والأرقام كلها fixtures.
+- **العدّادات**: ٥٧٩ (`staff_*`) + ٢٢٨ (`d1_*`) كلها خضراء، `flutter analyze lib` = ٠ أخطاء و٠ تحذيرات.

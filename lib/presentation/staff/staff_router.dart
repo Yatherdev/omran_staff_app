@@ -4,6 +4,48 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../data/auth_repository.dart';
+import '../../directions/d1_queue/auth_account_screen.dart';
+import '../../directions/d1_queue/d1_order_screen.dart';
+import '../../directions/d1_queue/d1_production_notifications_screen.dart';
+import '../../directions/d1_queue/d1_production_offline_screen.dart';
+import '../../directions/d1_queue/d1_production_order_screen.dart';
+import '../../directions/d1_queue/d1_production_orders_screen.dart';
+import '../../directions/d1_queue/d1_production_tasks_screen.dart';
+import '../../directions/d1_queue/d1_queue_screen.dart';
+import '../../directions/d1_queue/employee_complaints_screen.dart';
+import '../../directions/d1_queue/employee_conversations_screen.dart';
+import '../../directions/d1_queue/employee_money_screen.dart';
+import '../../directions/d1_queue/employee_new_orders_screen.dart';
+import '../../directions/d1_queue/employee_notifications_screen.dart';
+import '../../directions/d1_queue/employee_tasks_screen.dart';
+import '../../directions/d1_queue/employee_verification_screen.dart';
+import '../../directions/d1_queue/manager_audit_screen.dart';
+import '../../directions/d1_queue/manager_bookings_calendar_screen.dart';
+import '../../directions/d1_queue/manager_bookings_screen.dart';
+import '../../directions/d1_queue/manager_complaints_screen.dart';
+import '../../directions/d1_queue/manager_conversations_screen.dart';
+import '../../directions/d1_queue/manager_create_staff_screen.dart';
+import '../../directions/d1_queue/manager_customers_screen.dart';
+import '../../directions/d1_queue/manager_delivered_screen.dart';
+import '../../directions/d1_queue/manager_deliveries_screen.dart';
+import '../../directions/d1_queue/manager_orders_screen.dart';
+import '../../directions/d1_queue/manager_payments_screen.dart';
+import '../../directions/d1_queue/manager_permissions_screen.dart';
+import '../../directions/d1_queue/manager_production_screen.dart';
+import '../../directions/d1_queue/manager_reports_screen.dart';
+import '../../directions/d1_queue/manager_settings_screen.dart';
+import '../../directions/d1_queue/manager_slot_settings_screen.dart';
+import '../../directions/d1_queue/manager_tasks_screen.dart';
+import '../../directions/d1_queue/manager_team_screen.dart';
+import '../../directions/d1_queue/manager_warranties_screen.dart';
+import '../../directions/d1_queue/resources_customer_view_screen.dart';
+import '../../directions/d1_queue/resources_manufacturers_screen.dart';
+import '../../directions/d1_queue/resources_materials_screen.dart';
+import '../../directions/d1_queue/manager_margins_screen.dart';
+import '../../directions/d1_queue/manager_payments_by_method_screen.dart';
+import '../../directions/d1_queue/manager_proofs_screen.dart';
+import '../../directions/d1_queue/manager_refunds_screen.dart';
+import '../../directions/d1_queue/manager_status_guide_screen.dart';
 import 'auth/staff_account_screen.dart';
 import 'auth/staff_login_screen.dart';
 import 'auth/staff_session.dart';
@@ -46,13 +88,13 @@ class StaffRoleHome extends ConsumerStatefulWidget {
   const StaffRoleHome({super.key, required this.session});
   final StaffSession session;
 
-  static const _labels = {
+  static const labels = {
     'employee': ['الطلبات', 'المتابعة', 'الفلوس', 'اليوم', 'المزيد'],
     'manager': ['اليوم', 'الطلبات', 'الفلوس', 'المتابعة', 'المزيد'],
     'production': ['الإنتاج', 'المهام', 'المزيد'],
     'resources': ['الكتالوج', 'المصنّعين', 'المزيد'],
   };
-  static const _icons = {
+  static const icons = {
     'employee': [
       Icons.assignment_outlined,
       Icons.event_note_outlined,
@@ -86,7 +128,15 @@ class StaffRoleHome extends ConsumerStatefulWidget {
 class _StaffRoleHomeState extends ConsumerState<StaffRoleHome> {
   int _index = 0;
 
-  Widget _tabBody(StaffSession session, int index) {
+  void _push(BuildContext context, Widget screen) {
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen));
+  }
+
+  /// النسخة القديمة (شاشات `presentation/staff/**`).
+  /// الرجوع للاتجاه القديم = سطر واحد: `return _legacyTabBody(session, index);`
+  /// في أول `_tabBody`. الشاشات القديمة كلها لسه في الريبو وبتتجمّع عادي.
+  // ignore: unused_element
+  Widget _legacyTabBody(StaffSession session, int index) {
     switch (session.area) {
       case 'employee':
         return switch (index) {
@@ -94,26 +144,67 @@ class _StaffRoleHomeState extends ConsumerState<StaffRoleHome> {
           1 => const EmployeeNewOrdersScreen(),
           2 => const EmployeeMoneyScreen(), // «الفلوس»
           3 => const EmployeeNotificationsScreen(), // «اليوم»
-          _ => const _EmployeeMoreHub(), // «المزيد»
+          _ => const _LegacyEmployeeMoreHub(), // «المزيد»
         };
       case 'manager':
         return switch (index) {
           0 => const ManagerDashboardScreen(), // «اليوم» M-09
           1 => const ManagerOrdersScreen(), // «الطلبات» M-12
           2 => const ManagerPaymentsScreen(), // «الفلوس» M-27
-          3 => const _ManagerFollowUpHub(), // «المتابعة»
-          _ => const _ManagerMoreHub(), // «المزيد»
+          3 => const _LegacyManagerFollowUpHub(), // «المتابعة»
+          _ => const _LegacyManagerMoreHub(), // «المزيد»
         };
       case 'production':
         return switch (index) {
           0 => const ProductionOrdersScreen(), // «الإنتاج» P-01
           1 => const ProductionTasksScreen(), // «المهام» — مهام حقيقية
-          _ => const _ProductionMoreHub(), // «المزيد»
+          _ => const _LegacyProductionMoreHub(), // «المزيد»
         };
       case 'resources':
         return switch (index) {
           0 => const ResourcesMaterialsScreen(), // «الكتالوج» R-01
           1 => const ResourcesManufacturersScreen(), // «المصنّعين» R-06
+          _ => const _LegacyResourcesMoreHub(), // «المزيد»
+        };
+      default:
+        // منطقة مش معروفة: نفس شاشة «كلّم المسؤول» بتاعة `_tabBody`.
+        return _tabBody(session, index);
+    }
+  }
+
+  Widget _tabBody(StaffSession session, int index) {
+    switch (session.area) {
+      // الاتجاه ١: كل التابات على شاشات `lib/directions/`،
+      // ما عدا «اليوم» عند المدير — الرئيسية قديمة بقرار أحمد.
+      case 'employee':
+        return switch (index) {
+          0 => D1QueueScreen(
+              onOpenOrder: (id) => _push(context, D1OrderScreen(orderId: id))),
+          1 => const D1NewOrdersScreen(),
+          2 => const D1EmployeeMoneyScreen(), // «الفلوس»
+          3 => const D1NotificationsScreen(), // «اليوم»
+          _ => const _EmployeeMoreHub(), // «المزيد»
+        };
+      case 'manager':
+        return switch (index) {
+          0 => const ManagerDashboardScreen(), // «اليوم» — قديمة بقرار أحمد
+          1 => const D1ManagerOrdersScreen(), // «الطلبات»
+          2 => const D1ManagerPaymentsScreen(), // «الفلوس»
+          3 => const _ManagerFollowUpHub(), // «المتابعة»
+          _ => const _ManagerMoreHub(), // «المزيد»
+        };
+      case 'production':
+        return switch (index) {
+          0 => D1ProductionOrdersScreen(
+              onOpen: (id) =>
+                  _push(context, D1ProductionOrderScreen(orderId: id))),
+          1 => const D1ProductionTasksScreen(), // «المهام»
+          _ => const _ProductionMoreHub(), // «المزيد»
+        };
+      case 'resources':
+        return switch (index) {
+          0 => const D1ResourcesMaterialsScreen(), // «الكتالوج»
+          1 => const D1ResourcesManufacturersScreen(), // «المصنّعين»
           _ => const _ResourcesMoreHub(), // «المزيد»
         };
       default:
@@ -141,11 +232,11 @@ class _StaffRoleHomeState extends ConsumerState<StaffRoleHome> {
       return _tabBody(widget.session, 0);
     }
     final labels =
-        StaffRoleHome._labels[widget.session.area] ??
-        StaffRoleHome._labels['employee']!;
+        StaffRoleHome.labels[widget.session.area] ??
+        StaffRoleHome.labels['employee']!;
     final icons =
-        StaffRoleHome._icons[widget.session.area] ??
-        StaffRoleHome._icons['employee']!;
+        StaffRoleHome.icons[widget.session.area] ??
+        StaffRoleHome.icons['employee']!;
     return StaffShell(
       destinations: [
         for (var i = 0; i < labels.length; i++)
@@ -366,8 +457,270 @@ final staffRouterProvider = Provider<GoRouter>((ref) {
 });
 
 /// Employee «المزيد» — conversations, complaints, account.
+// ─────────────────────────────────────────────────────────────────────────
+// نسخ قديمة من الـhubs (شاشات `presentation/staff/**`) — متجمّعة وبتتستورد
+// بس مش مستخدمة. للرجوع: بدّل سطر واحد في `_tabBody`.
+// ─────────────────────────────────────────────────────────────────────────
+
 class _EmployeeMoreHub extends StatelessWidget {
   const _EmployeeMoreHub();
+
+  @override
+  Widget build(BuildContext context) {
+    return StaffHubScreen(
+      title: 'المزيد',
+      subtitle: 'المحادثات والشكاوى والحساب',
+      items: [
+        StaffHubItem(
+          label: 'المهام',
+          subtitle: 'طلبات ودفعات ورسائل محتاجة إجراء',
+          screen: const D1EmployeeTasksScreen(),
+        ),
+        StaffHubItem(
+          label: 'طلبات التحقق',
+          subtitle: 'عروض سعر مستنية مراجعة',
+          screen: const D1VerificationScreen(),
+        ),
+        StaffHubItem(
+          label: 'الحجوزات',
+          subtitle: 'المعاينات والقياسات المستنية تأكيد',
+          screen: const D1ManagerBookingsScreen(),
+        ),
+        StaffHubItem(
+          label: 'المحادثات',
+          subtitle: 'محادثات طلباتك مع العملاء',
+          screen: const D1ConversationsScreen(),
+        ),
+        StaffHubItem(
+          label: 'الشكاوى',
+          subtitle: 'شكاوى العملاء',
+          screen: const D1ComplaintsScreen(),
+        ),
+        StaffHubItem(
+          label: 'الملف والحساب',
+          subtitle: 'بياناتك وتسجيل الخروج',
+          screen: const D1AccountScreen(),
+        ),
+      ],
+    );
+  }
+}
+
+/// «المتابعة» hub — production, bookings, conversations, complaints,
+/// deliveries, warranties, refunds, margins (M-31..M-48).
+class _ManagerFollowUpHub extends StatelessWidget {
+  const _ManagerFollowUpHub();
+
+  @override
+  Widget build(BuildContext context) {
+    return StaffHubScreen(
+      title: 'المتابعة',
+      subtitle: 'الإنتاج والحجوزات والمتابعة',
+      items: [
+        StaffHubItem(
+          label: 'المهام',
+          subtitle: 'طلبات ودفعات ورسائل محتاجة إجراء',
+          screen: const D1ManagerTasksScreen(),
+        ),
+        StaffHubItem(
+          label: 'الإنتاج',
+          subtitle: 'أوامر التصنيع المفتوحة',
+          screen: const D1ManagerProductionScreen(),
+        ),
+        StaffHubItem(
+          label: 'إعدادات المواعيد',
+          subtitle: 'مواعيد الحجز المتاحة للعملاء',
+          screen: const D1ManagerSlotSettingsScreen(),
+        ),
+        StaffHubItem(
+          label: 'الحجوزات',
+          subtitle: 'المعاينات والقياسات والتسليم',
+          screen: const D1ManagerBookingsScreen(),
+        ),
+        StaffHubItem(
+          label: 'تقويم الورشة',
+          subtitle: 'مواعيد الشهر على التقويم',
+          screen: const D1ManagerBookingsCalendarScreen(),
+        ),
+        StaffHubItem(
+          label: 'المحادثات',
+          subtitle: 'محادثات الطلبات مع العملاء',
+          screen: const D1ManagerConversationsScreen(),
+        ),
+        StaffHubItem(
+          label: 'الشكاوى',
+          subtitle: 'شكاوى العملاء',
+          screen: const D1ManagerComplaintsScreen(),
+        ),
+        StaffHubItem(
+          label: 'طلبات فيها باقي',
+          subtitle: 'تسليمات مستنية مراجعتك',
+          screen: const D1ManagerDeliveriesScreen(),
+        ),
+        StaffHubItem(
+          label: 'تم التسليم',
+          subtitle: 'سجل التسليمات',
+          screen: const D1ManagerDeliveredScreen(),
+        ),
+        StaffHubItem(
+          label: 'الضمانات',
+          subtitle: 'الضمانات السارية',
+          screen: const D1ManagerWarrantiesScreen(),
+        ),
+        StaffHubItem(
+          label: 'سجل إثباتات الدفع',
+          subtitle: 'كل التحويلات اللي العميل بعتها',
+          screen: const D1ManagerProofsScreen(),
+        ),
+        StaffHubItem(
+          label: 'الدفع حسب الوسيلة',
+          subtitle: 'تحصيل كل وسيلة دفع',
+          screen: const D1ManagerPaymentsByMethodScreen(),
+        ),
+        StaffHubItem(
+          label: 'الاستردادات',
+          subtitle: 'استردادات المدفوعات',
+          screen: const D1ManagerRefundsScreen(),
+        ),
+        StaffHubItem(
+          label: 'دليل الحالات',
+          subtitle: 'كل حالة معناها وإجراءها',
+          screen: const D1ManagerStatusGuideScreen(),
+        ),
+        StaffHubItem(
+          permission: 'view_margin',
+          label: 'الهوامش',
+          subtitle: 'هامش كل طلب',
+          screen: const D1ManagerMarginsScreen(),
+        ),
+      ],
+    );
+  }
+}
+
+/// «المزيد» hub — customers, team, permissions, settings, reports,
+/// audit (M-49..M-61).
+class _ManagerMoreHub extends StatelessWidget {
+  const _ManagerMoreHub();
+
+  @override
+  Widget build(BuildContext context) {
+    return StaffHubScreen(
+      title: 'المزيد',
+      subtitle: 'العملاء والفريق والإعدادات والتقارير',
+      items: [
+        StaffHubItem(
+          label: 'العملاء',
+          subtitle: 'كل عملاء التطبيق',
+          permission: 'view_all_customers',
+          screen: const D1ManagerCustomersScreen(),
+        ),
+        StaffHubItem(
+          label: 'إدارة الفريق',
+          subtitle: 'الموظفين والأدوار',
+          permission: 'manage_staff',
+          screen: const D1ManagerTeamScreen(),
+        ),
+        StaffHubItem(
+          label: 'موظف جديد',
+          subtitle: 'إنشاء حساب موظف (المالك)',
+          permission: 'manage_staff',
+          screen: const D1ManagerCreateStaffScreen(),
+        ),
+        StaffHubItem(
+          label: 'مصفوفة الصلاحيات',
+          subtitle: 'صلاحيات كل دور',
+          permission: 'manage_staff',
+          screen: const D1ManagerPermissionsScreen(),
+        ),
+        StaffHubItem(
+          label: 'الإعدادات',
+          subtitle: 'إعدادات الشركة والشروط والتواصل',
+          screen: const D1ManagerSettingsScreen(),
+        ),
+        StaffHubItem(
+          label: 'التقارير',
+          subtitle: 'الإيراد والتحصيل والهوامش',
+          permission: 'view_financials',
+          screen: const D1ManagerReportsScreen(),
+        ),
+        StaffHubItem(
+          label: 'سجل الإجراءات',
+          subtitle: 'audit log',
+          screen: const D1ManagerAuditScreen(),
+        ),
+        StaffHubItem(
+          label: 'الملف والحساب',
+          subtitle: 'بياناتك وتسجيل الخروج',
+          screen: const D1AccountScreen(),
+        ),
+      ],
+    );
+  }
+}
+
+/// Production «المزيد» — offline queue + notifications entry.
+class _ProductionMoreHub extends StatelessWidget {
+  const _ProductionMoreHub();
+
+  @override
+  Widget build(BuildContext context) {
+    return StaffHubScreen(
+      title: 'المزيد',
+      subtitle: 'الإشعارات والطابور',
+      items: [
+        StaffHubItem(
+          label: 'الإشعارات',
+          subtitle: 'إشعارات الأوامر',
+          screen: const D1ProductionNotificationsScreen(),
+        ),
+        StaffHubItem(
+          label: 'بدون اتصال',
+          subtitle: 'طابور المراحل والصور',
+          screen: const D1ProductionOfflineScreen(),
+        ),
+        StaffHubItem(
+          label: 'الملف والحساب',
+          subtitle: 'بياناتك وتسجيل الخروج',
+          screen: const D1AccountScreen(),
+        ),
+      ],
+    );
+  }
+}
+
+/// Resources «المزيد» — customer view preview.
+class _ResourcesMoreHub extends StatelessWidget {
+  const _ResourcesMoreHub();
+
+  @override
+  Widget build(BuildContext context) {
+    return StaffHubScreen(
+      title: 'المزيد',
+      subtitle: 'معاينة العميل',
+      items: [
+        StaffHubItem(
+          label: 'الكتالوج زي ما هيظهر للعميل',
+          subtitle: 'الخامات اللي هتظهر في الكتالوج',
+          screen: const D1ResourcesCustomerViewScreen(),
+        ),
+        StaffHubItem(
+          label: 'الملف والحساب',
+          subtitle: 'بياناتك وتسجيل الخروج',
+          screen: const D1AccountScreen(),
+        ),
+      ],
+    );
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// نسخ قديمة من الـhubs (شاشات `presentation/staff/**`) — متجمّعة وبتتستورد
+// بس مش مستخدمة. للرجوع: بدّل سطر واحد في `_tabBody`.
+// ─────────────────────────────────────────────────────────────────────────
+
+class _LegacyEmployeeMoreHub extends StatelessWidget {
+  const _LegacyEmployeeMoreHub();
 
   @override
   Widget build(BuildContext context) {
@@ -388,7 +741,7 @@ class _EmployeeMoreHub extends StatelessWidget {
         StaffHubItem(
           label: 'الحجوزات',
           subtitle: 'المعاينات والقياسات المستنية تأكيد',
-          screen: const ManagerBookingsScreen(readOnly: false),
+          screen: const ManagerBookingsScreen(),
         ),
         StaffHubItem(
           label: 'المحادثات',
@@ -412,8 +765,8 @@ class _EmployeeMoreHub extends StatelessWidget {
 
 /// «المتابعة» hub — production, bookings, conversations, complaints,
 /// deliveries, warranties, refunds, margins (M-31..M-48).
-class _ManagerFollowUpHub extends StatelessWidget {
-  const _ManagerFollowUpHub();
+class _LegacyManagerFollowUpHub extends StatelessWidget {
+  const _LegacyManagerFollowUpHub();
 
   @override
   Widget build(BuildContext context) {
@@ -504,8 +857,8 @@ class _ManagerFollowUpHub extends StatelessWidget {
 
 /// «المزيد» hub — customers, team, permissions, settings, reports,
 /// audit (M-49..M-61).
-class _ManagerMoreHub extends StatelessWidget {
-  const _ManagerMoreHub();
+class _LegacyManagerMoreHub extends StatelessWidget {
+  const _LegacyManagerMoreHub();
 
   @override
   Widget build(BuildContext context) {
@@ -564,8 +917,8 @@ class _ManagerMoreHub extends StatelessWidget {
 }
 
 /// Production «المزيد» — offline queue + notifications entry.
-class _ProductionMoreHub extends StatelessWidget {
-  const _ProductionMoreHub();
+class _LegacyProductionMoreHub extends StatelessWidget {
+  const _LegacyProductionMoreHub();
 
   @override
   Widget build(BuildContext context) {
@@ -594,8 +947,8 @@ class _ProductionMoreHub extends StatelessWidget {
 }
 
 /// Resources «المزيد» — customer view preview.
-class _ResourcesMoreHub extends StatelessWidget {
-  const _ResourcesMoreHub();
+class _LegacyResourcesMoreHub extends StatelessWidget {
+  const _LegacyResourcesMoreHub();
 
   @override
   Widget build(BuildContext context) {
