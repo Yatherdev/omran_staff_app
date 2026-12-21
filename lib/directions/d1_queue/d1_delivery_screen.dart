@@ -15,6 +15,7 @@ import '../../presentation/staff/production/production_repository.dart';
 import '../../presentation/staff/staff_photo_upload.dart';
 import '../../presentation/staff/staff_scaffold.dart';
 import '../../presentation/staff/staff_toast.dart';
+import 'd1_retry.dart';
 import 'd1_states.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
@@ -62,6 +63,13 @@ class _D1DeliveryScreenState extends ConsumerState<D1DeliveryScreen> {
             kind: StaffToastKind.ok);
       }
     } catch (e) {
+      // إعادة المحاولة بتعيد تسجيل التسليم بنفس بياناته؛ القاعدة بترفض
+      // التكرار بـalready_recorded لو التسليم كان اتسجل فعلًا.
+      ref.read(pendingWriteProvider.notifier).set((
+        label: 'تسجيل تسليم',
+        run: () => staffRecordDelivery(widget.orderId,
+            warrantyMonths: warrantyMonths),
+      ));
       if (mounted) {
         staffToast(context, staffErrorMessage(e), kind: StaffToastKind.error);
       }

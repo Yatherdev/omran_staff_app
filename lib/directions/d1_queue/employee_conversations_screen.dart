@@ -38,11 +38,14 @@ class D1ConversationsScreen extends ConsumerWidget {
               for (final r in rows.take(40)) ...[
                 D1RowCard(
                   title: (r['customer_name'] ?? r['full_name'] ?? r['order_number'] ?? '—').toString(),
+                  // الأعمدة الحقيقية: conversations(id, request_id, status,
+                  // updated_at) + order_number من الطلب.
                   subtitle: [
-                    if ('${r['last_message'] ?? ''}'.isNotEmpty) '${r['last_message']}',
-                    if ('${r['order_number'] ?? ''}'.isNotEmpty) '${r['order_number']}',
-                  ].join(' · '),
-                  status: _unreadAr(r),
+                    if ('${r['order_number'] ?? ''}'.isNotEmpty) 'طلب ${r['order_number']}',
+                    if ('${r['updated_at'] ?? ''}'.isNotEmpty)
+                      'آخر حركة ${formatDateAr('${r['updated_at']}')}',
+                  ].where((x) => x.isNotEmpty).join(' · '),
+                  status: d1StatusAr('${r['status'] ?? ''}'),
                   amount: '',
                   onTap: () => staffToast(context, 'بتفتح محادثة ${r['customer_name'] ?? ''}', kind: StaffToastKind.info),
                 ),

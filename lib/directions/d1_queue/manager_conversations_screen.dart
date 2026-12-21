@@ -39,9 +39,9 @@ class D1ManagerConversationsScreen extends ConsumerWidget {
                     D1Stat(label: 'محادثات', value: formatNumberAr(rows.length)),
                     const SizedBox(width: 12),
                     D1Stat(
-                      label: 'فيها رسايل جديدة',
+                      label: 'مفتوحة',
                       value: formatNumberAr(
-                        rows.where((r) => ((r['unread'] as num?) ?? 0) > 0).length,
+                        rows.where((r) => '${r['status'] ?? ''}' == 'open').length,
                       ),
                       tone: D1StatTone.bad,
                     ),
@@ -52,15 +52,14 @@ class D1ManagerConversationsScreen extends ConsumerWidget {
               for (final r in rows.take(40)) ...[
                 D1RowCard(
                   title: '${r['customer_name'] ?? r['full_name'] ?? '—'}',
+                  // الأعمدة الحقيقية: conversations(id, request_id, customer_id,
+                  // status, updated_at) + order_number + customer_name.
                   subtitle: [
-                    if ('${r['last_message'] ?? r['body'] ?? ''}'.isNotEmpty)
-                      '${r['last_message'] ?? r['body']}',
-                    if ('${r['order_number'] ?? ''}'.isNotEmpty) '${r['order_number']}',
-                    formatTimeAr('${r['last_message_at'] ?? ''}'),
+                    if ('${r['order_number'] ?? ''}'.isNotEmpty) 'طلب ${r['order_number']}',
+                    if ('${r['updated_at'] ?? ''}'.isNotEmpty)
+                      'آخر حركة ${formatDateAr('${r['updated_at']}')}',
                   ].where((x) => x.isNotEmpty).join(' · '),
-                  status: ((r['unread'] as num?) ?? 0) > 0
-                      ? '${formatNumberAr((r['unread'] as num).toInt())} جديد'
-                      : 'مقروء',
+                  status: d1StatusAr('${r['status'] ?? ''}'),
                   amount: '',
                   onTap: () => staffToast(context, 'بتفتح محادثة ${r['customer_name'] ?? ''}',
                       kind: StaffToastKind.info),

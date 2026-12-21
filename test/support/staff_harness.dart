@@ -452,21 +452,23 @@ List<Map<String, dynamic>> sampleBookings() => [
     ];
 
 List<Map<String, dynamic>> sampleConversations() => [
+      // نفس أعمدة provider المحادثات: conversations(id, request_id,
+      // customer_id, status, updated_at) + order_number + customer_name.
       {
         'id': 'c-1',
+        'request_id': 'r-1',
         'order_number': 'OM-001149',
         'customer_name': 'منى عبد الرحمن',
-        'last_message': 'مستنية العرض النهائي',
-        'last_message_at': '2026-12-20T18:30:00Z',
-        'unread': 2,
+        'status': 'open',
+        'updated_at': '2026-12-20T18:30:00Z',
       },
       {
         'id': 'c-2',
+        'request_id': 'r-2',
         'order_number': 'OM-001150',
         'customer_name': 'كريم سيد',
-        'last_message': 'عايز أعرف مرحلة التصنيع',
-        'last_message_at': '2026-12-20T16:10:00Z',
-        'unread': 0,
+        'status': 'closed',
+        'updated_at': '2026-12-20T16:10:00Z',
       },
     ];
 
