@@ -129,6 +129,11 @@ class StaffRoleHome extends ConsumerStatefulWidget {
 class _StaffRoleHomeState extends ConsumerState<StaffRoleHome> {
   int _index = 0;
 
+  /// التابات اللي اتفتحت مرة على الأقل. الـIndexedStack بيفضل حاططها عايشة،
+  /// لكن اللي مفتحش بعد لسه مش موجود — عشان فتح التطبيق مايشغّلش بيانات
+  /// خمس تابات مع بعض.
+  final Set<int> _visited = {0};
+
 
   void _push(BuildContext context, Widget screen) {
     Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen));
@@ -251,8 +256,23 @@ class _StaffRoleHomeState extends ConsumerState<StaffRoleHome> {
           StaffDestination(label: labels[i], icon: icons[i]),
       ],
       currentIndex: _index,
-      onDestinationSelected: (i) => setState(() => _index = i),
-      child: _tabBody(widget.session, _index),
+      onDestinationSelected: (i) => setState(() {
+        _index = i;
+        _visited.add(i);
+      }),
+      // التاب بيفضل عايش بعد ما يتفتح: الرجوع له مش بيعيد بناء الشاشة من
+      // الأول، ومكان السكرول والفلتر بيفضلوا زي ما هم.
+      child: IndexedStack(
+        index: _index,
+        sizing: StackFit.expand,
+        children: [
+          for (var i = 0; i < labels.length; i++)
+            if (_visited.contains(i))
+              _tabBody(widget.session, i)
+            else
+              const SizedBox.shrink(),
+        ],
+      ),
     );
   }
 }
