@@ -27,6 +27,7 @@ class D1Split extends StatelessWidget {
         final wide = constraints.maxWidth >= 905;
         if (!wide) {
           return ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(D1.gutter, 12, D1.gutter, 12),
             children: [..._spaced(primary), ..._spaced(secondary)],
           );
@@ -37,6 +38,7 @@ class D1Split extends StatelessWidget {
             Expanded(
               flex: primaryFlex,
               child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.fromLTRB(D1.gutter, 12, 6, 12),
                 children: _spaced(primary),
               ),
@@ -44,6 +46,7 @@ class D1Split extends StatelessWidget {
             Expanded(
               flex: secondaryFlex,
               child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.fromLTRB(6, 12, D1.gutter, 12),
                 children: _spaced(secondary),
               ),

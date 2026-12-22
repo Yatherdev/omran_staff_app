@@ -44,6 +44,15 @@ class _D1QueueScreenState extends ConsumerState<D1QueueScreen> {
     final board = ref.watch(d1BoardProvider);
     return D1Scaffold(
       appBar: const StaffAppBar(title: 'الشغل', subtitle: 'مرتب بالأولوية'),
+      // السحب لتحت بيجيب الطابور من الأول.
+      onRefresh: () async {
+        ref.invalidate(employeeOrdersProvider);
+        try {
+          await ref.read(employeeOrdersProvider.future);
+        } catch (_) {
+          // الخطأ بيظهر في حالة الشاشة نفسها.
+        }
+      },
       body: board.when(
         loading: () => const D1Loading(),
         error: (e, _) => D1Error(
@@ -68,6 +77,7 @@ class _D1QueueScreenState extends ConsumerState<D1QueueScreen> {
     // الفرق إن كل صف بيتبني وقت ما يظهر على الشاشة بدل ما الـ٣٠٠ كلهم
     // يتبنوا مع كل إعادة رسم.
     return ListView.builder(
+      physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(D1.gutter, 12, D1.gutter, 12),
       itemCount: 1 + rows.length + (rows.isEmpty ? 1 : 0),
       itemBuilder: (context, index) {

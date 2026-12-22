@@ -64,6 +64,14 @@ class D1StagesScreen extends ConsumerWidget {
     final detail = ref.watch(employeeOrderDetailProvider(orderId));
     return D1Scaffold(
       appBar: const StaffAppBar(title: 'المراحل'),
+      onRefresh: () async {
+        ref.invalidate(employeeOrderDetailProvider(orderId));
+        try {
+          await ref.read(employeeOrderDetailProvider(orderId).future);
+        } catch (_) {
+          // الخطأ بيظهر في حالة الشاشة نفسها.
+        }
+      },
       body: detail.when(
         loading: () => const D1Loading(),
         error: (e, _) => D1Error(

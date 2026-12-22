@@ -478,26 +478,41 @@ class D1Scaffold extends StatelessWidget {
     this.appBar,
     required this.body,
     this.bottomNavigationBar,
+    this.onRefresh,
   });
 
   final StaffAppBar? appBar;
   final Widget body;
   final Widget? bottomNavigationBar;
 
+  /// السحب لتحت لتحديث الشاشة. نفس ألوان التطبيق ونفس سلوك StaffBody:
+  /// المحتوى القديم بيفضل ظاهر لحد ما الجديد يوصل.
+  final Future<void> Function()? onRefresh;
+
   /// أقصى عرض للمحتوى على التابلت.
   static const double maxContent = 720;
 
   @override
   Widget build(BuildContext context) {
+    final refresh = onRefresh;
     return StaffScaffold(
       appBar: appBar,
       body: LayoutBuilder(
         builder: (context, box) {
-          if (box.maxWidth <= 600) return body;
+          Widget content = body;
+          if (refresh != null) {
+            content = RefreshIndicator(
+              onRefresh: refresh,
+              color: AppColors.primary,
+              backgroundColor: AppColors.staffCard,
+              child: content,
+            );
+          }
+          if (box.maxWidth <= 600) return content;
           return Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: maxContent),
-              child: body,
+              child: content,
             ),
           );
         },
