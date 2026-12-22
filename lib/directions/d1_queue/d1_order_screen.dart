@@ -108,8 +108,11 @@ class D1OrderScreen extends ConsumerWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Expanded(
-                                flex: 3,
-                                child: Column(children: [
+                                flex: 1,
+                                child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
                                                       // ── ٠) الطلب الواقف على التحقق: لازم يبقى ليه مخرج ──────
                                                       if (o.status == 'verification_requested')
                                                         _VerificationExit(orderId: orderId),
@@ -267,8 +270,11 @@ class D1OrderScreen extends ConsumerWidget {
                               ),
                               const SizedBox(width: 16),
                               Expanded(
-                                flex: 2,
-                                child: Column(children: [
+                                flex: 1,
+                                child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
                                                       // ── ٤) بعد العرض: الفلوس والعقد والضمان ────────────────
                                                       const D1SectionTitle(title: 'بعد العرض', hint: 'الفلوس والعقد'),
                                                       D1Card(
