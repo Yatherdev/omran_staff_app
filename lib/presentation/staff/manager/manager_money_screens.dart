@@ -269,7 +269,7 @@ class ManagerMarginsScreen extends ConsumerWidget {
                     staffCellCode(context, q['order_number']?.toString() ?? '—'),
                     staffCellName(context, q['customer_name']?.toString() ?? '—'),
                     staffCellAmount(context, formatEgpAr(
-                        ((q['version'] as Map?)?['total'] as num?)
+                        numOrNull((q['version'] as Map?)?['total'])
                             ?.toDouble())),
                     staffCellText(context, margins[q['id']?.toString()] != null
                         ? formatPercentAr(margins[q['id'].toString()]!,

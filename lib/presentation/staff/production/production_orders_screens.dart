@@ -9,6 +9,7 @@ import '../staff_data_display.dart';
 import '../staff_feedback.dart';
 import 'production_repository.dart';
 import 'production_stages_screen.dart';
+import '../../../core/num_parse.dart';
 
 // ---------------------------------------------------------------------------
 // P-01 أوامر التصنيع
@@ -195,7 +196,7 @@ class ProductionOrderScreen extends ConsumerWidget {
   static String _sizeText(Map o) {
     if (o['size_mode'] == 'exact') {
       final size = sizeAr(
-          o['width_cm'] as num?, o['depth_cm'] as num?, o['height_cm'] as num?);
+          numOrNull(o['width_cm']), numOrNull(o['depth_cm']), numOrNull(o['height_cm']));
       return size.isEmpty ? '—' : '$size سم';
     }
     return o['area_text']?.toString() ?? '—';
