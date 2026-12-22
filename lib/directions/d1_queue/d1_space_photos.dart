@@ -43,7 +43,7 @@ class D1SpacePhotos extends ConsumerWidget {
       children: [
         D1SectionTitle(
           title: 'صور المكان',
-          hint: '${formatCountAr(place.length)} صور · اضغط تكبر',
+          hint: '${_photoCountAr(place.length)} · اضغط تكبر',
         ),
         D1Card(
           child: Row(
@@ -133,3 +133,149 @@ class _D1SpaceThumb extends ConsumerWidget {
     );
   }
 }
+
+
+/// كارط صور بعنوان وعدد ومصغّرات — نفس الشكل بالحرف لكارت المكان وكارت
+/// التصميم، عشان الموظف يقرا الاتنين بنفس الطريقة وميفرقش بينهم غير بالعنوان.
+///
+/// لو النوع ده مفيهوش صور، الكارت بيقول «مفيش» — مبيختفيش. الغياب معلومة
+/// للموظف، ومش من حقنا نخبيها عنه.
+class D1PhotoCard extends ConsumerWidget {
+  const D1PhotoCard({
+    super.key,
+    required this.title,
+    required this.icon,
+    required this.photos,
+    this.bucket = 'request-media',
+  });
+
+  final String title;
+  final IconData icon;
+  final List<OrderPhoto> photos;
+  final String bucket;
+
+  /// أقصى صور بتظهر مصغّرة — الباقي بيتلم في «+٢» على آخر صورة.
+  static const int maxTiles = 4;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final paths = <String>[for (final p in photos) p.path];
+    final captions = <String?>[for (final p in photos) p.caption];
+    final shown = photos.length < maxTiles ? photos.length : maxTiles;
+    return D1Card(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Icon(icon, size: 18, color: AppColors.staffLabel),
+              const SizedBox(width: 8),
+              Text(
+                title,
+                style: StaffText.of(context)
+                    .s(12.5, FontWeight.w700, AppColors.labelSection),
+              ),
+              const Spacer(),
+              Text(
+                photos.isEmpty ? 'مفيش' : _photoCountAr(photos.length),
+                style: StaffText.of(context)
+                    .s(12, FontWeight.w600, AppColors.staffBodyStrong),
+              ),
+            ],
+          ),
+          if (photos.isEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(
+                'العميل مبعتش صور من النوع ده.',
+                style: StaffText.of(context)
+                    .s(12, FontWeight.w400, AppColors.staffQuietText),
+              ),
+            )
+          else ...[
+            const SizedBox(height: 8),
+            LayoutBuilder(
+              builder: (context, c) {
+                // تلات صور في السطر مهما كان عددهم — المصغّرة الواحدة
+                // بتفضل بنفس مقاسها بدل ما تتمطّط بعرض الكارت كله.
+                final tile = (c.maxWidth - StaffMetrics.gap * 2) / 3;
+                return Row(
+                  children: [
+                    for (var i = 0; i < shown; i++) ...[
+                      if (i > 0) const SizedBox(width: StaffMetrics.gap),
+                      SizedBox(
+                        width: tile,
+                        height: StaffMetrics.photoTile,
+                        child: StaffPhotoSlot(
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => StaffPhotoViewerScreen(
+                                paths: paths,
+                                captions: captions,
+                                initialIndex: i,
+                              ),
+                            ),
+                          ),
+                          child: _D1SpaceThumb(
+                            path: photos[i].path,
+                            more: i == maxTiles - 1
+                                ? photos.length - maxTiles
+                                : 0,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                );
+              },
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// صور الطلب مقسومة زي ما العميل بعتها: المكان اللي هنشتغل فيه، والصور
+/// المرجعية (التصميم). كارتين منفصلين، كل واحد بعدده.
+class D1OrderPhotos extends StatelessWidget {
+  const D1OrderPhotos({super.key, required this.photos});
+
+  final List<OrderPhoto> photos;
+
+  static List<OrderPhoto> placeOf(List<OrderPhoto> photos) =>
+      D1SpacePhotos.placeOf(photos);
+
+  /// صور التصميم/المراجع — كل حاجة مش صورة مكان ومش صورة بعتها إحنا.
+  static List<OrderPhoto> designOf(List<OrderPhoto> photos) => <OrderPhoto>[
+        for (final p in photos)
+          if (p.kind != 'place' && p.kind != 'expert_request') p,
+      ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        D1PhotoCard(
+          title: 'صور المكان',
+          icon: Icons.photo_camera_outlined,
+          photos: placeOf(photos),
+        ),
+        const SizedBox(height: 8),
+        D1PhotoCard(
+          title: 'صور التصميم',
+          icon: Icons.design_services_outlined,
+          photos: designOf(photos),
+        ),
+      ],
+    );
+  }
+}
+
+/// عدد الصور بالعربي الصح: واحدة، اتنين، تلاتة…
+String _photoCountAr(int n) => switch (n) {
+      1 => 'صورة واحدة',
+      2 => 'صورتين',
+      _ => '${formatCountAr(n)} صور',
+    };

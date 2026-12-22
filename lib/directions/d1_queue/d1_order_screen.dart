@@ -11,9 +11,11 @@ import '../../../core/phone_call.dart';
 import '../../../core/theme/theme.dart';
 import '../../presentation/staff/auth/staff_session.dart';
 import '../../presentation/staff/employee/employee_repository.dart';
+import '../../presentation/staff/employee/employee_review_screens.dart';
 import '../../presentation/staff/manager/manager_more_repository.dart';
 import '../../presentation/staff/manager/manager_repository.dart';
 import '../../presentation/staff/staff_controls.dart';
+import '../../presentation/staff/staff_journey_v2.dart';
 import '../../presentation/staff/staff_scaffold.dart';
 import '../../presentation/staff/staff_toast.dart';
 import 'd1_review_replies_screen.dart';
@@ -87,60 +89,166 @@ class D1OrderScreen extends ConsumerWidget {
             staffFirstActionAt: o.staffFirstActionAt,
           );
           final remaining = o.total - o.paid;
+          final canIssue = staffSessionNow(ref)?.can('issue_quote') ?? false;
           return Column(
             children: [
+              // قرارين الطلب الاتنين تحت الهيدر على طول — مش مستنيين حاجة،
+              // ومش مخفيين. «معاينة» اللي العميل هيشوفه، و«عرض سعر» للموظف
+              // اللي معاه صلاحية العرض. لو مش معاه، الزرار ظاهر ومقفول
+              // ومكتوب السبب — مفيش قفل صامت.
+              _ActionBar(orderId: orderId, canIssue: canIssue),
               Expanded(
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(D1.gutter, 12, D1.gutter, 12),
                   children: [
-                    // ١) مين الطلب
+                    // ── ١) كل اللي العميل بعته في بلوك واحد ────────────────
+                    const D1SectionTitle(
+                        title: 'اللي العميل بعته', hint: 'كله في مكان واحد'),
                     D1Card(
                       child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  o.customerName.isEmpty ? 'عميل' : o.customerName,
-                                  style: StaffText.of(context).s(16, FontWeight.w700, AppColors.heading),
-                                ),
-                              ),
-                              Text(
-                                o.orderNumber,
-                                style: StaffText.of(context).s(12, FontWeight.w700, AppColors.staffQuietText),
-                                textDirection: TextDirection.ltr,
-                              ),
-                            ],
+                          D1Row(
+                            label: 'الاسم',
+                            value: o.customerName.isEmpty ? 'عميل' : o.customerName,
                           ),
-                          const SizedBox(height: 4),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  '${o.areaText} · ${d.phone}',
-                                  style: StaffText.of(context).s(12, FontWeight.w400, AppColors.staffQuietText),
-                                ),
-                              ),
-                              CallButton(phone: d.phone),
-                            ],
+                          D1Row(
+                            label: 'الموبايل',
+                            value: d.phone,
+                            ltr: true,
+                            trailing: CallButton(phone: d.phone),
+                          ),
+                          D1Row(label: 'المنطقة', value: o.areaText),
+                          D1Row(
+                            label: 'رقم الطلب',
+                            value: o.orderNumber,
+                            ltr: true,
+                          ),
+                          D1Row(
+                            label: 'اتقدم في',
+                            value: formatDateAr(o.createdAt.toIso8601String()),
                           ),
                         ],
                       ),
                     ),
+                    const SizedBox(height: 8),
+
+                    // الوحدة والمقاسات: كل رقم بيقول هو إيه.
+                    _block(context, 'الوحدة والمقاسات', [
+                      D1Row(
+                        label: 'الوحدة',
+                        value: o.categoryName.isEmpty ? 'مش متحدد' : o.categoryName,
+                      ),
+                      D1Row(
+                        label: 'المقاسات',
+                        value: _sizeText(d),
+                      ),
+                      D1Row(label: 'المستوى', value: journeyLevelAr(d.level) ?? 'مش متحدد'),
+                      D1Row(
+                        label: 'الميزانية',
+                        value: journeyBudgetAr(d.budgetBand) ?? 'مش متحدد',
+                      ),
+                      D1Row(
+                        label: 'جاهزية المكان',
+                        value: journeyPlaceAr(d.placeReady) ?? 'مش متحدد',
+                      ),
+                      if (d.materials.isNotEmpty)
+                        D1Row(
+                          label: 'الخامات',
+                          value: [
+                            for (final m in d.materials) m.label,
+                          ].join(' · '),
+                        ),
+                    ]),
+                    const SizedBox(height: 8),
+
+                    // اللي طلبه والأولويات: حاجاته مش أرقام في دماغ الموظف.
+                    _block(context, 'اللي طلبه', [
+                      if (d.needs.isEmpty)
+                        _quiet(context, 'مفيش حاجات محددة.')
+                      else
+                        _tags(context, d.needs),
+                      if (d.priorities.isNotEmpty) ...[
+                        const SizedBox(height: 10),
+                        _label(context, 'الأولويات'),
+                        const SizedBox(height: 6),
+                        _tags(context, d.priorities),
+                      ],
+                    ]),
+                    const SizedBox(height: 8),
+
+                    _block(context, 'ملاحظاته', [
+                      Text(
+                        d.notes.trim().isEmpty ? 'مفيش ملاحظات.' : d.notes.trim(),
+                        style: StaffText.of(context)
+                            .s(13, FontWeight.w400, AppColors.staffBodyStrong),
+                      ),
+                    ]),
+                    const SizedBox(height: 8),
+
+                    // إجابات الفورم: اللي العميل جاوب عليه، سؤال سؤال.
+                    if (d.fieldGroups.isNotEmpty) ...[
+                      _block(context, 'إجابات الفورم', [
+                        for (var g = 0; g < d.fieldGroups.length; g++) ...[
+                          if (g > 0) const SizedBox(height: 10),
+                          if (d.fieldGroups[g].title.isNotEmpty)
+                            _label(context, d.fieldGroups[g].title),
+                          for (final row in d.fieldGroups[g].rows)
+                            D1Row(
+                              label: row.label,
+                              value: row.valueCm == null
+                                  ? 'مش معروف'
+                                  : '${formatNumberAr(row.valueCm)} سم · ${journeySourceAr(row.source)}',
+                            ),
+                        ],
+                      ]),
+                      const SizedBox(height: 8),
+                    ],
+
+                    // ── ٢) الصور: كارتين، كل واحد بعدده ────────────────────
+                    D1OrderPhotos(photos: d.photos),
                     const SizedBox(height: D1.gap),
 
-                    // ٢) هو فين في الرحلة
-                    const D1SectionTitle(title: 'هو فين دلوقتي', hint: '٣ مراحل'),
-                    D1Card(child: D1StepRail(steps: stepsOf(o.status))),
+                    // ── ٣) اللي ناقص: معلومة للموظف، مش قفل على الشغل ──────
+                    const D1SectionTitle(
+                        title: 'اللي ناقص', hint: 'للعلم بس — مش بيمنع حاجة'),
+                    _missingNote(context, d),
                     const SizedBox(height: D1.gap),
 
-                    // ٣) الفلوس
-                    const D1SectionTitle(title: 'الفلوس', hint: 'من غير حساب في الدماغ'),
+                    // ── ٤) بعد العرض: الفلوس والعقد والضمان ────────────────
+                    const D1SectionTitle(title: 'بعد العرض', hint: 'الفلوس والعقد'),
                     D1Card(
                       child: Column(
                         children: [
-                          D1Row(label: 'الإجمالي', value: formatEgpAr(o.total), strong: true),
+                          D1Row(
+                            label: 'حالة العرض',
+                            value: d1StatusAr(o.status),
+                            strong: true,
+                          ),
+                          D1Row(label: 'المرحلة', value: o.stageLabel),
+                          D1Row(
+                            label: 'العقد',
+                            value: d.contractSigned
+                                ? 'متوقّع · ${d.contractDate}'
+                                : 'لسه مااتوقّعش',
+                          ),
+                          D1Row(
+                            label: 'الضمان',
+                            value: (d.warrantyMonths == 0 || d.warrantyMonths == null)
+                                ? 'مش متحدد'
+                                : '${formatNumberAr(d.warrantyMonths)} شهر',
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    D1Card(
+                      child: Column(
+                        children: [
+                          D1Row(
+                            label: 'الإجمالي',
+                            value: formatEgpAr(o.total),
+                            strong: true,
+                          ),
                           D1Row(label: 'المدفوع', value: formatEgpAr(o.paid)),
                           D1Row(
                             label: 'الناقص',
@@ -150,25 +258,30 @@ class D1OrderScreen extends ConsumerWidget {
                         ],
                       ),
                     ),
-                    const SizedBox(height: D1.gap),
+                    const SizedBox(height: 8),
 
-                    // ٤) الوحدات (باختصار — التفاصيل في شاشة العرض)
-                    const D1SectionTitle(title: 'الوحدات', hint: 'كل وحدة بسعرها'),
+                    // الوحدات: كل وحدة بسعرها.
                     units.when(
                       loading: () => const D1Card(child: Text('بنجيب الوحدات…')),
                       error: (e, _) => D1Card(
                         child: Text(
                           'الوحدات ماجتش',
-                          style: StaffText.of(context).s(12.5, FontWeight.w400, AppColors.staffLabel),
+                          style: StaffText.of(context)
+                              .s(12.5, FontWeight.w400, AppColors.staffLabel),
                         ),
                       ),
                       data: (u) => D1Card(
                         child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
+                            _label(context, 'الوحدات'),
+                            const SizedBox(height: 4),
                             for (final unit in u.units)
                               D1Row(
                                 label: unit.name.isEmpty ? 'وحدة' : unit.name,
-                                value: unit.price == null ? 'من غير سعر' : formatEgpAr(unit.price),
+                                value: unit.price == null
+                                    ? 'من غير سعر'
+                                    : formatEgpAr(unit.price),
                               ),
                           ],
                         ),
@@ -176,10 +289,15 @@ class D1OrderScreen extends ConsumerWidget {
                     ),
                     const SizedBox(height: D1.gap),
 
-                    // ٤ج) رد العميل على العرض — طلب تعديل أو سؤال، وله شاشة رد.
+                    // ── ٥) هو فين في الرحلة ────────────────────────────────
+                    const D1SectionTitle(title: 'هو فين دلوقتي', hint: '٣ مراحل'),
+                    D1Card(child: D1StepRail(steps: stepsOf(o.status))),
+
+                    // ── ٦) رد العميل على العرض (لما يكون فيه عرض) ───────────
                     if (o.status == 'quoted' ||
                         o.status == 'negotiating' ||
                         o.status == 'verification_requested') ...[
+                      const SizedBox(height: D1.gap),
                       const D1SectionTitle(
                           title: 'رد العميل', hint: 'طلبات التعديل والأسئلة'),
                       D1Card(
@@ -206,33 +324,7 @@ class D1OrderScreen extends ConsumerWidget {
                           ],
                         ),
                       ),
-                      const SizedBox(height: D1.gap),
                     ],
-
-                    // ٤ب) صور المكان اللي العميل رفعها بنفسه
-                    D1SpacePhotos(photos: d.photos),
-
-                    // ٥) العقد والتسليم والضمان
-                    const D1SectionTitle(title: 'العقد والتسليم', hint: 'الحالة والضمان'),
-                    D1Card(
-                      child: Column(
-                        children: [
-                          D1Row(
-                            label: 'العقد',
-                            value: d.contractSigned
-                                ? 'متوقّع · ${d.contractDate}'
-                                : 'لسه مااتوقّعش',
-                          ),
-                          D1Row(
-                            label: 'الضمان',
-                            value: (d.warrantyMonths == 0)
-                                ? 'مش متحدد'
-                                : '${formatNumberAr(d.warrantyMonths)} شهر',
-                          ),
-                          D1Row(label: 'المرحلة', value: o.stageLabel),
-                        ],
-                      ),
-                    ),
                   ],
                 ),
               ),
@@ -240,91 +332,48 @@ class D1OrderScreen extends ConsumerWidget {
               // لو شرط ناقص، الزرار مقفول ومكتوب السبب — مفيش قفل صامت.
               if (o.status == 'delivered') ...[
                 const SizedBox(height: D1.gap),
-                D1Card(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('إغلاق الطلب',
-                          style: StaffText.of(context)
-                              .s(14, FontWeight.w700, AppColors.heading)),
-                      const SizedBox(height: 4),
-                      Text(
-                        _closeBlockReason(ref, remaining),
-                        style: StaffText.of(context).cardBody,
-                      ),
-                      const SizedBox(height: 8),
-                      D1RunButton(
-                        label: 'اقفل الطلب',
-                        filled: _canClose(ref, remaining),
-                        enabled: _canClose(ref, remaining),
-                        done: 'الطلب اتقفل',
-                        run: () async {
-                          await staffCloseOrder(orderId);
-                          ref.invalidate(employeeOrderDetailProvider(orderId));
-                          ref.invalidate(managerOrdersProvider);
-                        },
-                      ),
-                    ],
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: D1.gutter),
+                  child: D1Card(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('إغلاق الطلب',
+                            style: StaffText.of(context)
+                                .s(14, FontWeight.w700, AppColors.heading)),
+                        const SizedBox(height: 4),
+                        Text(
+                          _closeBlockReason(ref, remaining),
+                          style: StaffText.of(context).cardBody,
+                        ),
+                        const SizedBox(height: 8),
+                        D1RunButton(
+                          label: 'اقفل الطلب',
+                          filled: _canClose(ref, remaining),
+                          enabled: _canClose(ref, remaining),
+                          done: 'الطلب اتقفل',
+                          run: () async {
+                            await staffCloseOrder(orderId);
+                            ref.invalidate(employeeOrderDetailProvider(orderId));
+                            ref.invalidate(managerOrdersProvider);
+                          },
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ],
-              // عرض السعر: القرار للموظف. الزرار بيبان لو عنده صلاحية
-              // إصدار عرض، ولو لسه مش وقته بيتقفل ويقول السبب بكلام واضح.
-              _quoteAction(context, ref, o.status),
               D1NextAction(
                 cta: 'افتح',
                 action: priority.action,
                 reason: priority.reason,
-                // «افتح» بيفتح الشاشة اللي الخطوة الجاية بتتم فيها.
                 // «افتح» بيفتح شاشة الخطوة الجاية بالظبط زي ما مكتوب —
-                // مفيش تحويل صامت للتسعير، وقرار عرض السعر له زراره تحت.
+                // مفيش تحويل صامت للتسعير، وقرار عرض السعر له زراره فوق.
                 onPressed: () => _openNext(context, o.status),
               ),
             ],
           );
         },
-      ),
-    );
-  }
-
-  /// قرار عرض السعر: ظاهر دايمًا لصاحب الصلاحية، والموظف هو اللي يقرر.
-  /// لو لسه مش وقته، الزرار مقفول ومكتوب السبب — مش مخفي ولا بيفتح حاجة تانية.
-  Widget _quoteAction(BuildContext context, WidgetRef ref, String status) {
-    final canIssue = staffSessionNow(ref)?.can('issue_quote') ?? false;
-    if (!canIssue) return const SizedBox.shrink();
-    const needsReview = {'new', 'submitted', 'in_review', 'awaiting_customer'};
-    final blocked = needsReview.contains(status);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(D1.gutter, 0, D1.gutter, D1.gap),
-      child: D1Card(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'عرض السعر',
-              style:
-                  StaffText.of(context).s(14, FontWeight.w700, AppColors.heading),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              blocked
-                  ? 'مش متاح قبل ما تخلص المراجعة الفنية — بعدها تقدر تعمل عرض سعر.'
-                  : 'انت اللي بتقرر: افتح المحرر واكتب البنود والأسعار.',
-              style: StaffText.of(context).cardBody,
-            ),
-            const SizedBox(height: 8),
-            StaffButton(
-              label: blocked ? 'اعمل عرض سعر' : 'افتح محرر عرض السعر',
-              onPressed: blocked
-                  ? null
-                  : () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => D1QuoteScreen(orderId: orderId),
-                        ),
-                      ),
-            ),
-          ],
-        ),
       ),
     );
   }
@@ -370,4 +419,188 @@ String _closeBlockReason(WidgetRef ref, double remaining) {
     return 'الإغلاق من صلاحيات المدير. لو فيه شكوى مفتوحة، القاعدة هترفض وتقول السبب.';
   }
   return 'الرصيد صفر. لو فيه شكوى مفتوحة، القاعدة هترفض وتقول السبب.';
+}
+
+
+/// شريط الإجراءين تحت الهيدر: «معاينة» و«عرض سعر» — الاتنين ظاهرين مع بعض
+/// على طول، والقرار للموظف. لو الدور مش معاه صلاحية عرض السعر، الزرار بيبان
+/// مقفول وتحته السبب بالكلام — مفيش زرار بيختفي في السكات.
+class _ActionBar extends StatelessWidget {
+  const _ActionBar({required this.orderId, required this.canIssue});
+
+  final String orderId;
+  final bool canIssue;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: AppColors.staffCard,
+      padding: const EdgeInsets.fromLTRB(D1.gutter, 10, D1.gutter, 10),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 620),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: StaffButton(
+                      label: 'معاينة',
+                      icon: Icons.visibility_outlined,
+                      kind: StaffButtonKind.secondary,
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) =>
+                              EmployeePreviewScreen(orderId: orderId),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: StaffButton(
+                      label: 'عرض سعر',
+                      icon: Icons.request_quote_outlined,
+                      onPressed: canIssue
+                          ? () => Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => D1QuoteScreen(orderId: orderId),
+                                ),
+                              )
+                          : null,
+                    ),
+                  ),
+                ],
+              ),
+              if (!canIssue)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(
+                    'عرض السعر بيتعمل من حد عنده صلاحية عرض سعر — اطلبه من المدير.',
+                    style: StaffText.of(context)
+                        .s(11.5, FontWeight.w400, AppColors.staffQuietText),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// كارت بعنوان جوه الكارت — كل بلوك في الشاشة بيقرا من فوق لتحت.
+Widget _block(BuildContext context, String title, List<Widget> children) {
+  return D1Card(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _label(context, title),
+        const SizedBox(height: 6),
+        ...children,
+      ],
+    ),
+  );
+}
+
+Widget _label(BuildContext context, String text) => Text(
+      text,
+      style: StaffText.of(context).s(12.5, FontWeight.w700, AppColors.labelSection),
+    );
+
+Widget _quiet(BuildContext context, String text) => Text(
+      text,
+      style: StaffText.of(context).s(12.5, FontWeight.w400, AppColors.staffQuietText),
+    );
+
+/// وسوم ثابتة للحاجات والأولويات — مش أزرار، عشان مفيش زرار بيعمل حاجة.
+Widget _tags(BuildContext context, List<String> values) {
+  final t = StaffText.of(context);
+  return Wrap(
+    spacing: 6,
+    runSpacing: 6,
+    children: [
+      for (final v in values)
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+          decoration: BoxDecoration(
+            color: AppColors.inputFill,
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(color: AppColors.staffBorder),
+          ),
+          child: Text(
+            v,
+            style: t.s(12, FontWeight.w500, AppColors.staffBodyStrong),
+          ),
+        ),
+    ],
+  );
+}
+
+/// المقاسات بسطر واحد مفهوم، ولو ناقصة بتقول الناقص بالاسم.
+String _sizeText(EmployeeOrderDetail d) {
+  final parts = <String>[
+    if (d.widthCm != null) 'العرض ${formatNumberAr(d.widthCm)}',
+    if (d.depthCm != null) 'العمق ${formatNumberAr(d.depthCm)}',
+    if (d.heightCm != null) 'الارتفاع ${formatNumberAr(d.heightCm)}',
+  ];
+  if (parts.isEmpty) return 'مفيش مقاسات مسجلة';
+  return '${parts.join(' · ')} سم';
+}
+
+/// «اللي ناقص»: معلومة للموظف بس. بتقول إيه الناقص ومش بتمنع أي إجراء —
+/// الموظف هو اللي يقرر يعمل عرض سعر دلوقتي ولا يستنى.
+Widget _missingNote(BuildContext context, EmployeeOrderDetail d) {
+  final missing = <String>[
+    if (d.widthCm == null && d.depthCm == null && d.heightCm == null)
+      'مفيش مقاسات مسجلة للوحدة.',
+    if (D1OrderPhotos.placeOf(d.photos).isEmpty) 'مفيش صور للمكان.',
+    if (D1OrderPhotos.designOf(d.photos).isEmpty) 'مفيش صور تصميم أو مراجع.',
+    if (d.budgetBand == null) 'العميل مختارش ميزانية.',
+    if (d.level == null) 'مستوى التشطيب مش متحدد.',
+    if (d.notes.trim().isEmpty) 'مفيش ملاحظات مكتوبة من العميل.',
+  ];
+  return D1Card(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            const Icon(Icons.info_outline, size: 16, color: AppColors.accent),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                missing.isEmpty
+                    ? 'كل حاجة العميل بعتها موجودة.'
+                    : '${formatCountAr(missing.length)} حاجات ناقصة',
+                style: StaffText.of(context)
+                    .s(12.5, FontWeight.w600, AppColors.heading),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        if (missing.isNotEmpty)
+          for (final m in missing)
+            Padding(
+              padding: const EdgeInsets.only(top: 3),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('• ',
+                      style: StaffText.of(context)
+                          .s(12.5, FontWeight.w400, AppColors.staffQuietText)),
+                  Expanded(child: _quiet(context, m)),
+                ],
+              ),
+            ),
+        const SizedBox(height: 8),
+        _quiet(
+          context,
+          'ده للعلم بس. انت اللي بتقرر — تقدر تعمل عرض سعر دلوقتي أو تستنى، زي ما تحب.',
+        ),
+      ],
+    ),
+  );
 }
