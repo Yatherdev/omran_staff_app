@@ -13,8 +13,10 @@ import '../../presentation/staff/auth/staff_session.dart';
 import '../../presentation/staff/employee/employee_repository.dart';
 import '../../presentation/staff/manager/manager_more_repository.dart';
 import '../../presentation/staff/manager/manager_repository.dart';
+import '../../presentation/staff/staff_controls.dart';
 import '../../presentation/staff/staff_scaffold.dart';
 import '../../presentation/staff/staff_toast.dart';
+import 'd1_review_replies_screen.dart';
 import 'd1_review_screen.dart';
 import 'd1_quote_screen.dart';
 import 'd1_contract_screen.dart';
@@ -173,6 +175,39 @@ class D1OrderScreen extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(height: D1.gap),
+
+                    // ٤ج) رد العميل على العرض — طلب تعديل أو سؤال، وله شاشة رد.
+                    if (o.status == 'quoted' ||
+                        o.status == 'negotiating' ||
+                        o.status == 'verification_requested') ...[
+                      const D1SectionTitle(
+                          title: 'رد العميل', hint: 'طلبات التعديل والأسئلة'),
+                      D1Card(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              o.status == 'negotiating'
+                                  ? 'العميل طلب تعديل — الرد بعرض جديد من شاشة العرض.'
+                                  : 'لو العميل رد على العرض أو طلب تعديل، الردود بتظهر هنا.',
+                              style: StaffText.of(context).cardBody,
+                            ),
+                            const SizedBox(height: 8),
+                            StaffButton(
+                              label: 'افتح ردود العميل',
+                              kind: StaffButtonKind.secondary,
+                              onPressed: () => Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) =>
+                                      D1ReviewRepliesScreen(orderId: orderId),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: D1.gap),
+                    ],
 
                     // ٤ب) صور المكان اللي العميل رفعها بنفسه
                     D1SpacePhotos(photos: d.photos),
