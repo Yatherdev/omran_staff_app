@@ -9,7 +9,7 @@ Future<void> staffCloseConversation(String conversationId) {
   return Supabase.instance.client.rpc('close_conversation', params: {
     'p_conversation_id': conversationId,
     'p_reason': null,
-  }).timeout(const Duration(seconds: 20));
+  }).timeout(const Duration(seconds: 10));
 }
 
 /// يبعت رسالة في محادثة. [kind]/[mediaPath] للصور والملفات، ونص عادي من غيرهم.
@@ -31,7 +31,7 @@ Future<void> staffSendChatMessage({
   if (mediaPath != null) params['p_media_path'] = mediaPath;
   return Supabase.instance.client
       .rpc('send_chat_message', params: params)
-      .timeout(const Duration(seconds: 20));
+      .timeout(const Duration(seconds: 10));
 }
 
 /// يرفع مرفق محادثة على chat-media ويرجّع مساره.
@@ -55,7 +55,7 @@ Future<void> staffMarkConversationRead(String conversationId) {
   return Supabase.instance.client
       .rpc('mark_conversation_read',
           params: {'p_conversation_id': conversationId})
-      .timeout(const Duration(seconds: 20));
+      .timeout(const Duration(seconds: 10));
 }
 
 /// يحدّث حالة شكوى («staff_update_complaint»).
@@ -68,19 +68,19 @@ Future<void> staffUpdateComplaint({
     'p_complaint_id': complaintId,
     'p_status': status,
     'p_note': note,
-  }).timeout(const Duration(seconds: 20));
+  }).timeout(const Duration(seconds: 10));
 }
 
 /// يعلّم إشعارات مقروءة دفعة واحدة («mark_notifications_read»).
 Future<void> staffMarkNotificationsRead(List<String> ids) {
   return Supabase.instance.client
       .rpc('mark_notifications_read', params: {'p_ids': ids})
-      .timeout(const Duration(seconds: 20));
+      .timeout(const Duration(seconds: 10));
 }
 
 /// يقفل مهمة («staff_close_task»).
 Future<void> staffCloseTask(String taskId) {
   return Supabase.instance.client
       .rpc('staff_close_task', params: {'p_task_id': taskId})
-      .timeout(const Duration(seconds: 20));
+      .timeout(const Duration(seconds: 10));
 }

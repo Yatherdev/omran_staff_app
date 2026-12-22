@@ -16,7 +16,7 @@ Future<String> staffCreateQuote({
         'p_room_name': roomName,
         'p_request_room_id': requestRoomId,
       })
-      .timeout(const Duration(seconds: 20));
+      .timeout(const Duration(seconds: 10));
   return id as String;
 }
 
@@ -73,7 +73,7 @@ Future<void> staffSendQuote(String versionId) {
 Future<void> staffNewQuoteVersion(String quoteId) {
   return Supabase.instance.client
       .rpc<dynamic>('staff_new_quote_version', params: {'p_quote_id': quoteId})
-      .timeout(const Duration(seconds: 20));
+      .timeout(const Duration(seconds: 10));
 }
 
 class QuoteRoomOption {
@@ -123,14 +123,14 @@ Future<void> staffSetItemCheck({
     'p_quote_item_id': itemId,
     'p_kind': kind,
     'p_status': status,
-  }).timeout(const Duration(seconds: 20));
+  }).timeout(const Duration(seconds: 10));
 }
 
 /// يصدر عقد الطلب من العرض المقبول («issue_order_contract»).
 Future<void> staffIssueOrderContract(String orderId) {
   return Supabase.instance.client
       .rpc('issue_order_contract', params: {'p_request_id': orderId})
-      .timeout(const Duration(seconds: 20));
+      .timeout(const Duration(seconds: 10));
 }
 
 /// يبعت تذكير توقيع العقد للعميل في محادثة الطلب.
@@ -157,7 +157,7 @@ Future<void> staffReviewPaymentProof({
     'p_proof_id': proofId,
     'p_approve': approve,
     'p_reason': approve ? null : reason,
-  }).timeout(const Duration(seconds: 20));
+  }).timeout(const Duration(seconds: 10));
 }
 
 /// يسجّل تقييم العميل على الطلب («submit_order_review»).
@@ -192,5 +192,5 @@ Future<void> staffMarkPaymentPaid({
   return Supabase.instance.client.rpc('staff_mark_payment_paid', params: {
     'p_payment_id': paymentId,
     'p_method': method,
-  }).timeout(const Duration(seconds: 20));
+  }).timeout(const Duration(seconds: 10));
 }

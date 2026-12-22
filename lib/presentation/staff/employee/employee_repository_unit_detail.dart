@@ -289,7 +289,7 @@ final unitSpecsProvider =
       .select('id, sort, room_key, notes_ar, staff_note_ar, place_ready')
       .eq('id', unitRef.unitId)
       .eq('request_id', unitRef.orderId)
-      .limit(1).timeout(const Duration(seconds: 20));
+      .limit(1).timeout(const Duration(seconds: 10));
   final room = (roomRows as List).isEmpty
       ? const <String, dynamic>{}
       : Map<String, dynamic>.from(roomRows.first as Map);
@@ -298,7 +298,7 @@ final unitSpecsProvider =
       .from('requests')
       .select('rooms')
       .eq('id', unitRef.orderId)
-      .limit(1).timeout(const Duration(seconds: 20));
+      .limit(1).timeout(const Duration(seconds: 10));
   final rooms = (reqRows as List).isEmpty
       ? const <dynamic>[]
       : ((reqRows.first as Map)['rooms'] as List? ?? const []);

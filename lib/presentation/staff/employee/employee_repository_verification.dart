@@ -50,7 +50,7 @@ final verificationsProvider =
       ''')
       .inFilter('status', ['pending', 'in_progress'])
       .order('created_at')
-      .timeout(const Duration(seconds: 20));
+      .timeout(const Duration(seconds: 10));
 
   return [
     for (final r in rows as List)
@@ -77,5 +77,5 @@ Future<void> resolveVerification(String id, String note) async {
   await Supabase.instance.client.rpc<dynamic>(
     'staff_resolve_verification',
     params: {'p_verification_id': id, 'p_note': note},
-  ).timeout(const Duration(seconds: 20));
+  ).timeout(const Duration(seconds: 10));
 }

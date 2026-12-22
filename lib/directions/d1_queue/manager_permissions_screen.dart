@@ -18,7 +18,7 @@ final staffPermissionMatrixProvider =
     FutureProvider<Map<String, dynamic>>((ref) async {
   final res = await Supabase.instance.client
       .rpc<dynamic>('staff_permission_matrix')
-      .timeout(const Duration(seconds: 20));
+      .timeout(const Duration(seconds: 10));
   if (res is Map) return Map<String, dynamic>.from(res);
   return const <String, dynamic>{};
 });

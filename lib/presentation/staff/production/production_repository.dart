@@ -88,7 +88,7 @@ final productionOrdersProvider =
       : await client
           .from('categories')
           .select('id, name_ar')
-          .inFilter('id', catOfReq.values.whereType<String>().toList()).timeout(const Duration(seconds: 20));
+          .inFilter('id', catOfReq.values.whereType<String>().toList()).timeout(const Duration(seconds: 10));
   final catName = {for (final c in cats) (c as Map)['id']: c['name_ar']};
   final stageNames = {
     for (final d in results[3] as List) (d as Map)['key']: d['name_ar']
@@ -161,14 +161,14 @@ final productionOrderProvider =
         profiles!requests_customer_id_fkey(full_name, phone, area)
       ''')
       .eq('id', id)
-      .single().timeout(const Duration(seconds: 20));
+      .single().timeout(const Duration(seconds: 10));
 
   // بنود كل عروض الطلب (عرض لكل أوضة)، مش عرض واحد.
   final quoteRows = await client
       .from('quotes')
       .select('current_version_id')
       .eq('request_id', id)
-      .timeout(const Duration(seconds: 20));
+      .timeout(const Duration(seconds: 10));
   final versionIds = [
     for (final q in quoteRows as List)
       if ((q as Map)['current_version_id'] != null)
@@ -219,7 +219,7 @@ final productionOrderProvider =
               .from('order_stage_photos')
               .select('id, stage_id, storage_path')
               .inFilter('stage_id', stageIds)
-              .timeout(const Duration(seconds: 20)) as List)
+              .timeout(const Duration(seconds: 10)) as List)
             Map<String, dynamic>.from(p as Map),
         ];
   // الترتيب من المفاتيح مش من `position` — الـposition اتلاقى معكوس.
@@ -282,7 +282,7 @@ final productionNotificationsProvider =
       .select('id, type, payload, read_at, created_at')
       .eq('user_id', uid)
       .order('created_at', ascending: false)
-      .limit(50).timeout(const Duration(seconds: 20));
+      .limit(50).timeout(const Duration(seconds: 10));
   return [for (final r in rows as List) Map<String, dynamic>.from(r as Map)];
 });
 
@@ -291,7 +291,7 @@ Future<void> deleteStagePhoto(String photoId) async {
   await Supabase.instance.client.rpc<dynamic>(
     'delete_order_stage_photo',
     params: {'p_photo_id': photoId},
-  ).timeout(const Duration(seconds: 20));
+  ).timeout(const Duration(seconds: 10));
 }
 
 /// يسجّل مرحلة تنفيذ جديدة («create_order_stage») — مع صور اختيارية.
@@ -308,7 +308,7 @@ Future<void> createOrderStage({
     'p_happened_on': happenedOn,
     'p_note_ar': noteAr,
     'p_storage_paths': storagePaths,
-  }).timeout(const Duration(seconds: 20));
+  }).timeout(const Duration(seconds: 10));
 }
 
 /// يحدّث موعد/سبب تأخير أحدث مرحلة للطلب.
@@ -320,5 +320,5 @@ Future<void> updateStageSchedule({
   return Supabase.instance.client.from('order_stages').update({
         'expected_on': expectedOn,
         'delay_reason': delayReason,
-      }).eq('id', stageId).timeout(const Duration(seconds: 20));
+      }).eq('id', stageId).timeout(const Duration(seconds: 10));
 }

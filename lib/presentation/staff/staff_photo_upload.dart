@@ -58,7 +58,7 @@ class StaffPhotoUpload {
           path,
           bytes,
           fileOptions: FileOptions(contentType: mime, upsert: false),
-        ).timeout(const Duration(seconds: 20));
+        ).timeout(const Duration(seconds: 10));
     return path;
   }
 }

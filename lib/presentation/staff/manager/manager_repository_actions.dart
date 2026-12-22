@@ -22,7 +22,7 @@ Future<void> adminCreateStaff({
         'p_role': role,
         'p_employee_code': employeeCode,
       })
-      .timeout(const Duration(seconds: 20));
+      .timeout(const Duration(seconds: 10));
 }
 
 /// يحدّث حساب موظف («admin_update_staff»).
@@ -47,7 +47,7 @@ Future<void> adminUpdateStaff({
         'p_phone': phone,
         'p_roles': roles,
       })
-      .timeout(const Duration(seconds: 20));
+      .timeout(const Duration(seconds: 10));
 }
 
 /// يفعّل/يعطّل حساب موظف.
@@ -56,7 +56,7 @@ Future<void> staffSetMemberActive(String profileId, bool active) {
       .from('staff_members')
       .update({'is_active': active})
       .eq('profile_id', profileId)
-      .timeout(const Duration(seconds: 20));
+      .timeout(const Duration(seconds: 10));
 }
 
 /// يلاقي طلب برقم الطلب.
@@ -67,7 +67,7 @@ Future<Map<String, dynamic>?> managerFindRequestByOrderNumber(
       .select('id, order_number')
       .eq('order_number', orderNumber)
       .maybeSingle()
-      .timeout(const Duration(seconds: 20));
+      .timeout(const Duration(seconds: 10));
   return req == null ? null : Map<String, dynamic>.from(req);
 }
 
@@ -79,7 +79,7 @@ Future<List<Map<String, dynamic>>> managerPaidPaymentsForRequest(
       .select('id, kind, amount_egp, state')
       .eq('request_id', requestId)
       .eq('state', 'paid')
-      .timeout(const Duration(seconds: 20));
+      .timeout(const Duration(seconds: 10));
   return [
     for (final r in rows as List) Map<String, dynamic>.from(r as Map),
   ];
@@ -97,7 +97,7 @@ Future<void> managerInsertRefund({
         'amount_egp': amount,
         'reason': reason,
         'created_by': createdBy,
-      }).timeout(const Duration(seconds: 20));
+      }).timeout(const Duration(seconds: 10));
 }
 
 /// يأكّد أو يلغي حجز («staff_confirm_booking»).
@@ -145,5 +145,5 @@ Future<void> resolvePasswordReset({
         'p_request_id': requestId,
         'p_new_password': newPassword,
       })
-      .timeout(const Duration(seconds: 20));
+      .timeout(const Duration(seconds: 10));
 }

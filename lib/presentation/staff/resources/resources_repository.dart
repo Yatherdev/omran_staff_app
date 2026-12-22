@@ -74,7 +74,7 @@ final resourcesMaterialProvider =
         price_unit, added_at
       ''')
       .eq('id', id)
-      .single().timeout(const Duration(seconds: 20));
+      .single().timeout(const Duration(seconds: 10));
   // المصنع بقى اختياري (وبطّلنا نستخدمه) — بنقراه بس لو موجود.
   final mfrId = color['manufacturer_id'];
   final mfr = mfrId == null
@@ -90,7 +90,7 @@ final resourcesMaterialProvider =
       .eq('color_id', id)
       .order('valid_from', ascending: false)
       .limit(1)
-      .maybeSingle().timeout(const Duration(seconds: 20));
+      .maybeSingle().timeout(const Duration(seconds: 10));
   return {
     'color': color,
     'manufacturer': mfr,
@@ -108,12 +108,12 @@ final resourcesManufacturerProvider =
       .from('manufacturers')
       .select('id, name, kind, price_tier, catalog_year, logo_path')
       .eq('id', id)
-      .single().timeout(const Duration(seconds: 20));
+      .single().timeout(const Duration(seconds: 10));
   final colors = await client
       .from('material_colors')
       .select('id, code, name_ar, board_price, price_unit, thickness_mm')
       .eq('manufacturer_id', id)
-      .order('code').timeout(const Duration(seconds: 20));
+      .order('code').timeout(const Duration(seconds: 10));
   return {'manufacturer': mfr, 'colors': colors};
 });
 
@@ -128,7 +128,7 @@ Future<void> saveMaterialColor({
           .from('material_colors')
           .update(data)
           .eq('id', colorId);
-  return q.timeout(const Duration(seconds: 20));
+  return q.timeout(const Duration(seconds: 10));
 }
 
 /// يوقف خامة أو يرجّعها — مفيش حذف، عشان العروض القديمة تفضل مفهومة.
@@ -137,7 +137,7 @@ Future<void> setMaterialActive(String colorId, bool active) {
       .from('material_colors')
       .update({'is_active': active})
       .eq('id', colorId)
-      .timeout(const Duration(seconds: 20));
+      .timeout(const Duration(seconds: 10));
 }
 
 /// ينشئ مصنع («manufacturers»).
@@ -153,7 +153,7 @@ Future<void> createManufacturer({
         'price_tier': priceTier,
         'catalog_year': catalogYear,
         'status': 'approved',
-      }).timeout(const Duration(seconds: 20));
+      }).timeout(const Duration(seconds: 10));
 }
 
 /// يعدّل بيانات مصنع («manufacturers»).
@@ -169,7 +169,7 @@ Future<void> updateManufacturer({
         'kind': kind,
         'price_tier': priceTier,
         'catalog_year': catalogYear,
-      }).eq('id', id).timeout(const Duration(seconds: 20));
+      }).eq('id', id).timeout(const Duration(seconds: 10));
 }
 
 /// يوقف مصنع أو يرجّعه، ومعاه خاماته.
@@ -179,10 +179,10 @@ Future<void> setManufacturerActive(String manufacturerId, bool active) async {
       .from('manufacturers')
       .update({'is_active': active})
       .eq('id', manufacturerId)
-      .timeout(const Duration(seconds: 20));
+      .timeout(const Duration(seconds: 10));
   await client
       .from('material_colors')
       .update({'is_active': active})
       .eq('manufacturer_id', manufacturerId)
-      .timeout(const Duration(seconds: 20));
+      .timeout(const Duration(seconds: 10));
 }

@@ -72,7 +72,7 @@ final generalConversationProvider =
       .select('id, status, rating, rated_at, request_id')
       .eq('id', convId)
       .maybeSingle()
-      .timeout(const Duration(seconds: 20));
+      .timeout(const Duration(seconds: 10));
   if (conv == null) return null;
   final msgs = await client
       .from('messages')
@@ -80,7 +80,7 @@ final generalConversationProvider =
           'id, sender_id, kind, body, media_path, internal, created_at, read_at')
       .eq('conversation_id', convId)
       .order('created_at')
-      .timeout(const Duration(seconds: 20));
+      .timeout(const Duration(seconds: 10));
   return {'id': convId, 'status': conv['status'], 'messages': msgs};
 });
 
@@ -98,11 +98,11 @@ final requestConversationProvider =
       .select('id, status, rating, rated_at')
       .eq('request_id', orderId)
       .eq('type', 'request')
-      .maybeSingle().timeout(const Duration(seconds: 20));
+      .maybeSingle().timeout(const Duration(seconds: 10));
   if (conv == null) {
     // الـRPC بيرجع uuid (نص)، مش صف — تحويله لـMap كان بيوقع الشات.
     final created = await client.rpc('ensure_request_conversation',
-        params: {'p_request_id': orderId}).timeout(const Duration(seconds: 20));
+        params: {'p_request_id': orderId}).timeout(const Duration(seconds: 10));
     if (created == null) return null;
     conv = {'id': created.toString(), 'status': 'open'};
   }
@@ -113,7 +113,7 @@ final requestConversationProvider =
       .select('id, sender_id, kind, body, media_path, internal, created_at, '
           'read_at')
       .eq('conversation_id', id)
-      .order('created_at').timeout(const Duration(seconds: 20));
+      .order('created_at').timeout(const Duration(seconds: 10));
   return {'id': id, 'status': conv['status'], 'messages': msgs};
 });
 
@@ -136,7 +136,7 @@ Future<void> sendStaffMessage({
     'kind': 'text',
     'body': body,
     'internal': false,
-  }).timeout(const Duration(seconds: 20));
+  }).timeout(const Duration(seconds: 10));
 }
 
 /// E-24: محادثة واحدة لكل طلب (مش لكل شخص).
@@ -154,7 +154,7 @@ final employeeConversationsProvider =
           'created_at, categories(name_ar)')
       .eq('draft', false)
       .order('created_at', ascending: false)
-      .timeout(const Duration(seconds: 20));
+      .timeout(const Duration(seconds: 10));
   final rows = [for (final r in reqs as List) Map<String, dynamic>.from(r as Map)];
   if (rows.isEmpty) return const [];
   final ids = [for (final r in rows) r['id'] as String];
@@ -165,7 +165,7 @@ final employeeConversationsProvider =
       .inFilter('request_id', ids)
       .eq('type', 'request')
       .order('updated_at', ascending: false)
-      .timeout(const Duration(seconds: 20));
+      .timeout(const Duration(seconds: 10));
   final convByRequest = <String, Map<String, dynamic>>{};
   for (final c in convs as List) {
     final m = Map<String, dynamic>.from(c as Map);
@@ -185,7 +185,7 @@ final employeeConversationsProvider =
         .from('profiles')
         .select('id, full_name')
         .inFilter('id', peopleIds.toList())
-        .timeout(const Duration(seconds: 20));
+        .timeout(const Duration(seconds: 10));
     for (final p in profiles as List) {
       final m = p as Map;
       final name = (m['full_name'] as String?)?.trim() ?? '';
@@ -210,7 +210,7 @@ final employeeConversationsProvider =
         .inFilter('conversation_id', custOfConv.keys.toList())
         .order('created_at', ascending: false)
         .limit(2000)
-        .timeout(const Duration(seconds: 20));
+        .timeout(const Duration(seconds: 10));
     for (final m in msgs as List) {
       final row = m as Map;
       final cid = row['conversation_id'] as String;
@@ -233,7 +233,7 @@ final employeeConversationsProvider =
       .eq('type', 'general')
       .order('updated_at', ascending: false)
       .limit(100)
-      .timeout(const Duration(seconds: 20));
+      .timeout(const Duration(seconds: 10));
   final generalRows = [
     for (final c in generalConvs as List) Map<String, dynamic>.from(c as Map),
   ];
@@ -246,7 +246,7 @@ final employeeConversationsProvider =
         .inFilter('conversation_id', [for (final c in generalRows) c['id']])
         .order('created_at', ascending: false)
         .limit(500)
-        .timeout(const Duration(seconds: 20));
+        .timeout(const Duration(seconds: 10));
     final custOfGeneral = {
       for (final c in generalRows) c['id'] as String: c['customer_id']?.toString(),
     };
@@ -271,7 +271,7 @@ final employeeConversationsProvider =
           .from('profiles')
           .select('id, full_name')
           .inFilter('id', custs)
-          .timeout(const Duration(seconds: 20));
+          .timeout(const Duration(seconds: 10));
       for (final p in profiles as List) {
         final m = p as Map;
         generalNames[m['id'] as String] = m['full_name']?.toString() ?? '';
@@ -338,7 +338,7 @@ final employeeComplaintsProvider =
       .from('complaints')
       .select('id, kind, order_number, description, photo_paths, status, created_at, staff_note')
       .order('created_at', ascending: false)
-      .limit(50).timeout(const Duration(seconds: 20));
+      .limit(50).timeout(const Duration(seconds: 10));
   return [for (final r in rows as List) Map<String, dynamic>.from(r as Map)];
 });
 
@@ -355,7 +355,7 @@ final employeeNotificationsProvider =
       .select('id, type, payload, read_at, created_at')
       .eq('user_id', uid)
       .order('created_at', ascending: false)
-      .limit(50).timeout(const Duration(seconds: 20));
+      .limit(50).timeout(const Duration(seconds: 10));
   return [for (final r in rows as List) Map<String, dynamic>.from(r as Map)];
 });
 
@@ -367,7 +367,7 @@ final employeeTasksProvider =
   final client = Supabase.instance.client;
   final rows = await client
       .rpc('staff_list_tasks', params: {'p_status': 'open'})
-      .timeout(const Duration(seconds: 20));
+      .timeout(const Duration(seconds: 10));
   final tasks = [for (final r in rows as List) Map<String, dynamic>.from(r as Map)];
   // staff_list_tasks بترجّع أعمدة tasks بس — مفيش order_number.
   // بنجيبه من requests زي مهام المدير، عشان الموظف يشوف رقم الطلب.
@@ -379,7 +379,7 @@ final employeeTasksProvider =
   final reqs = await client
       .from('requests')
       .select('id, order_number')
-      .inFilter('id', reqIds).timeout(const Duration(seconds: 20));
+      .inFilter('id', reqIds).timeout(const Duration(seconds: 10));
   final numOf = {
     for (final r in reqs as List) (r as Map)['id']: r['order_number']
   };
@@ -394,7 +394,7 @@ Future<void> rejectEmployeeRequest(String requestId, String reason) async {
   await Supabase.instance.client.rpc<dynamic>('reject_request', params: {
     'p_request_id': requestId,
     'p_reason': reason,
-  }).timeout(const Duration(seconds: 20));
+  }).timeout(const Duration(seconds: 10));
 }
 
 /// يطلب مراجعة المدير على تسليم فيه باقي («staff_request_delivery_review»).
@@ -409,7 +409,7 @@ Future<void> staffRequestDeliveryReview({
     'p_outstanding_amount_egp': outstanding,
     'p_unpaid_authoriser': authoriserId,
     'p_unpaid_reason': reason,
-  }).timeout(const Duration(seconds: 20));
+  }).timeout(const Duration(seconds: 10));
 }
 
 /// القرار النهائي للموظف على تسليم فيه باقي («staff_decide_unpaid_delivery»).
@@ -422,7 +422,7 @@ Future<void> staffDecideUnpaidDelivery({
     'p_delivery_id': deliveryId,
     'p_decision': approve ? 'approved' : 'refused',
     'p_reason': approve ? null : reason,
-  }).timeout(const Duration(seconds: 20));
+  }).timeout(const Duration(seconds: 10));
 }
 
 /// عدد صور مرحلة التسليم (`handover`) بس — دي اللي بتترفع من الموقع وقت
@@ -436,7 +436,7 @@ final orderPhotoCountProvider =
       .select('id')
       .eq('request_id', orderId)
       .eq('stage_key', 'handover')
-      .timeout(const Duration(seconds: 20));
+      .timeout(const Duration(seconds: 10));
   final ids = [
     for (final s in stages as List)
       if (s is Map && s['id'] != null) s['id'].toString(),
@@ -446,6 +446,6 @@ final orderPhotoCountProvider =
       .from('order_stage_photos')
       .select('id')
       .inFilter('stage_id', ids)
-      .timeout(const Duration(seconds: 20));
+      .timeout(const Duration(seconds: 10));
   return (photos as List).length;
 });

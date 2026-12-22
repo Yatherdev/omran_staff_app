@@ -90,7 +90,7 @@ class AuthRepository {
       await _client.auth.verifyOTP(
         type: type,
         tokenHash: tokenHash,
-      ).timeout(const Duration(seconds: 20));
+      ).timeout(const Duration(seconds: 10));
       if (type == OtpType.recovery) recoverySessionActive = true;
       return true;
     } catch (_) {
@@ -142,7 +142,7 @@ class AuthRepository {
         .select(
             'id, kind, full_name, phone, area, email, birth_date, language, notification_prefs')
         .eq('id', userId)
-        .maybeSingle().timeout(const Duration(seconds: 20));
+        .maybeSingle().timeout(const Duration(seconds: 10));
     return row;
   }
 

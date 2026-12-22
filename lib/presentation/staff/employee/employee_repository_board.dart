@@ -198,7 +198,7 @@ final employeeOrdersBoardProvider =
       .eq('draft', false)
       .order('created_at', ascending: false)
       .range(0, page * staffOrdersPageSize - 1)
-      .timeout(const Duration(seconds: 20)) as List;
+      .timeout(const Duration(seconds: 10)) as List;
 
   if (requestRows.isEmpty) return const [];
   final ids = [for (final r in requestRows) (r as Map)['id'] as String];
@@ -214,7 +214,7 @@ final employeeOrdersBoardProvider =
       .from('quotes')
       .select('id, request_id, current_version_id')
       .inFilter('request_id', ids)
-      .timeout(const Duration(seconds: 20));
+      .timeout(const Duration(seconds: 10));
   final quoteIds = [
     for (final q in quoteRows as List) (q as Map)['id'] as String,
   ];

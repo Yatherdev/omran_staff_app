@@ -116,7 +116,7 @@ final quoteBuilderProvider =
       .select('id, rooms, customer_id')
       .eq('id', orderId)
       .maybeSingle()
-      .timeout(const Duration(seconds: 20));
+      .timeout(const Duration(seconds: 10));
 
   // Staff read profiles for the customers they work with (20261208000029).
   var customerName = '';
@@ -127,7 +127,7 @@ final quoteBuilderProvider =
         .select('full_name')
         .eq('id', customerId)
         .maybeSingle()
-        .timeout(const Duration(seconds: 20));
+        .timeout(const Duration(seconds: 10));
     customerName = (p?['full_name'] as String? ?? '').trim();
   }
 
@@ -138,7 +138,7 @@ final quoteBuilderProvider =
         .select('id, sort, categories(name_ar)')
         .eq('request_id', orderId)
         .order('sort')
-        .timeout(const Duration(seconds: 20));
+        .timeout(const Duration(seconds: 10));
     for (final r in rows) {
       final cat = (r['categories'] as Map?)?.cast<String, dynamic>();
       final name = (cat?['name_ar'] as String? ?? '').trim();
@@ -166,7 +166,7 @@ final quoteBuilderProvider =
       .select('id, room_name, current_version_id, created_at')
       .eq('request_id', orderId)
       .order('created_at')
-      .timeout(const Duration(seconds: 20));
+      .timeout(const Duration(seconds: 10));
   if (qRows.isNotEmpty) {
     final ids = [for (final q in qRows) q['id'] as String];
     final vRows = await client
@@ -174,7 +174,7 @@ final quoteBuilderProvider =
         .select('id, quote_id, status, offer_number, total, version_no')
         .inFilter('quote_id', ids)
         .order('version_no')
-        .timeout(const Duration(seconds: 20));
+        .timeout(const Duration(seconds: 10));
     for (final q in qRows) {
       final qid = q['id'] as String;
       final current = q['current_version_id'] as String?;
@@ -220,7 +220,7 @@ final quoteDraftProvider =
       .select('id, room_name, current_version_id')
       .eq('id', quoteId)
       .maybeSingle()
-      .timeout(const Duration(seconds: 20));
+      .timeout(const Duration(seconds: 10));
   final versionId = q?['current_version_id'] as String?;
 
   Map<String, dynamic>? v;
@@ -233,7 +233,7 @@ final quoteDraftProvider =
             'lead_days, warranty_months, replacement_days')
         .eq('id', versionId)
         .maybeSingle()
-        .timeout(const Duration(seconds: 20));
+        .timeout(const Duration(seconds: 10));
   }
 
   final items = <QuoteDraftItem>[];
@@ -245,7 +245,7 @@ final quoteDraftProvider =
             'unit_price, storeys, sort')
         .eq('version_id', versionId)
         .order('sort')
-        .timeout(const Duration(seconds: 20));
+        .timeout(const Duration(seconds: 10));
     for (final r in iRows) {
       items.add(QuoteDraftItem(
         title: r['title'] as String? ?? '',
@@ -263,7 +263,7 @@ final quoteDraftProvider =
         .select('name_ar, code, kind, sort')
         .eq('version_id', versionId)
         .order('sort')
-        .timeout(const Duration(seconds: 20));
+        .timeout(const Duration(seconds: 10));
     for (final r in mRows) {
       materials.add(QuoteDraftMaterial(
         name: r['name_ar'] as String? ?? '',
@@ -306,7 +306,7 @@ final quoteNumbersProvider =
       .select('lead_days, warranty_months, replacement_days')
       .eq('id', versionId)
       .maybeSingle()
-      .timeout(const Duration(seconds: 20));
+      .timeout(const Duration(seconds: 10));
   return {
     'lead_days': (row?['lead_days'] as num?)?.toInt(),
     'warranty_months': (row?['warranty_months'] as num?)?.toInt(),

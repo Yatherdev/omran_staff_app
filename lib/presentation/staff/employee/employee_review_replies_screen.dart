@@ -320,7 +320,7 @@ class StaffReviewRepliesScreen extends ConsumerWidget {
     try {
       await Supabase.instance.client
           .rpc<void>('staff_ack_review_reply', params: {'p_note_id': noteId})
-          .timeout(const Duration(seconds: 20));
+          .timeout(const Duration(seconds: 10));
       ref.invalidate(staffReviewRepliesProvider(orderId));
     } catch (e) {
       if (context.mounted) {

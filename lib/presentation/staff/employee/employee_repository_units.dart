@@ -110,39 +110,39 @@ final employeeOrderUnitsProvider =
             'profiles!requests_customer_id_fkey(full_name, phone, area)')
         .eq('id', orderId)
         .single()
-        .timeout(const Duration(seconds: 20)),
+        .timeout(const Duration(seconds: 10)),
     client
         .rpc('staff_unit_rooms', params: {'p_request_id': orderId})
-        .timeout(const Duration(seconds: 20)),
+        .timeout(const Duration(seconds: 10)),
     client
         .from('request_photos')
         .select('id, storage_path, kind, sort, created_at, room_id')
         .eq('request_id', orderId)
         .order('sort')
         .order('created_at')
-        .timeout(const Duration(seconds: 20)),
+        .timeout(const Duration(seconds: 10)),
     client
         .from('request_field_values')
         .select('field_key, label_ar, value_cm, source, sort')
         .eq('request_id', orderId)
         .order('sort')
-        .timeout(const Duration(seconds: 20)),
+        .timeout(const Duration(seconds: 10)),
     client
         .from('request_material_choices')
         .select('room_id, material_colors(code, name_ar, manufacturers(name))')
         .eq('request_id', orderId)
-        .timeout(const Duration(seconds: 20)),
+        .timeout(const Duration(seconds: 10)),
     client
         .from('order_payments')
         .select('amount_egp, state')
         .eq('request_id', orderId)
-        .timeout(const Duration(seconds: 20)),
+        .timeout(const Duration(seconds: 10)),
     client
         .from('order_contracts')
         .select('signed_at')
         .eq('request_id', orderId)
         .maybeSingle()
-        .timeout(const Duration(seconds: 20)),
+        .timeout(const Duration(seconds: 10)),
   ]);
 
   final request = rows[0] as Map<String, dynamic>;
@@ -174,7 +174,7 @@ final employeeOrderUnitsProvider =
       .from('quotes')
       .select('current_version_id')
       .eq('request_id', orderId)
-      .timeout(const Duration(seconds: 20));
+      .timeout(const Duration(seconds: 10));
   final versionIds = [
     for (final q in quoteRows as List)
       if ((q as Map)['current_version_id'] != null)
@@ -187,7 +187,7 @@ final employeeOrderUnitsProvider =
         .from('quote_versions')
         .select('total')
         .inFilter('id', versionIds)
-        .timeout(const Duration(seconds: 20));
+        .timeout(const Duration(seconds: 10));
     var sum = 0.0;
     for (final v in versions as List) {
       sum += ((v as Map)['total'] as num?)?.toDouble() ?? 0;
@@ -197,7 +197,7 @@ final employeeOrderUnitsProvider =
         .from('quote_items')
         .select('room_id, line_total')
         .inFilter('version_id', versionIds)
-        .timeout(const Duration(seconds: 20));
+        .timeout(const Duration(seconds: 10));
     for (final item in items as List) {
       final line = item as Map;
       final roomId = line['room_id'] as String?;
@@ -288,7 +288,7 @@ final employeeOrderUnitsProvider =
         .select('name_ar')
         .eq('id', requestCategoryId)
         .maybeSingle()
-        .timeout(const Duration(seconds: 20));
+        .timeout(const Duration(seconds: 10));
     requestCategoryName = category?['name_ar'] as String? ?? '';
   }
 

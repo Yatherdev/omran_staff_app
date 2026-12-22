@@ -14,7 +14,7 @@ final employeeReviewProvider =
       .select('id, round, reviewed_at')
       .eq('request_id', orderId)
       .order('round', ascending: false)
-      .limit(1).timeout(const Duration(seconds: 20));
+      .limit(1).timeout(const Duration(seconds: 10));
   if ((reviews as List).isEmpty) return {'review': null, 'notes': [], 'changes': []};
   final review = reviews.first as Map;
   final rid = review['id'] as String;
@@ -22,12 +22,12 @@ final employeeReviewProvider =
       .from('order_review_notes')
       .select('position, body_ar')
       .eq('review_id', rid)
-      .order('position').timeout(const Duration(seconds: 20));
+      .order('position').timeout(const Duration(seconds: 10));
   final changes = await client
       .from('order_change_requests')
       .select('from_ar, to_ar, saving_egp, state, decided_at, decided_note')
       .eq('request_id', orderId)
-      .order('created_at').timeout(const Duration(seconds: 20));
+      .order('created_at').timeout(const Duration(seconds: 10));
   return {'review': review, 'notes': notes, 'changes': changes};
 });
 // ---------------------------------------------------------------------------
@@ -46,7 +46,7 @@ final staffQuoteDocForVersionProvider =
   if (versionId.isEmpty) return const {};
   final raw = await Supabase.instance.client
       .rpc<dynamic>('staff_get_quote', params: {'p_version_id': versionId})
-      .timeout(const Duration(seconds: 20));
+      .timeout(const Duration(seconds: 10));
   return raw is Map ? Map<String, dynamic>.from(raw) : const {};
 });
 
@@ -61,7 +61,7 @@ final quoteVersionChecksProvider =
       .from('quote_items')
       .select('id, title, availability_status, feasibility_status')
       .eq('version_id', versionId)
-      .order('sort').timeout(const Duration(seconds: 20));
+      .order('sort').timeout(const Duration(seconds: 10));
   return [for (final r in rows as List) Map<String, dynamic>.from(r as Map)];
 });
 
@@ -74,6 +74,6 @@ final employeeMaterialsProvider = FutureProvider<List<Map<String, dynamic>>>((re
       .from('material_colors')
       .select('id, code, name_ar, manufacturer_id, board_price, price_unit')
       .eq('is_active', true)
-      .order('code').timeout(const Duration(seconds: 20));
+      .order('code').timeout(const Duration(seconds: 10));
   return [for (final r in rows as List) Map<String, dynamic>.from(r as Map)];
 });

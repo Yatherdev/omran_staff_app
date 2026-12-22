@@ -326,7 +326,7 @@ Future<bool?> _trySession(Ref ref) async {
   try {
     return await ref
         .read(staffSessionProvider.future)
-        .timeout(const Duration(seconds: 15))
+        .timeout(const Duration(seconds: 10))
         .then((s) => s != null);
   } catch (_) {
     return null;

@@ -18,7 +18,7 @@ Future<void> staffAddPhotoAnnotation({
         'p_y': y,
         'p_text': text,
       })
-      .timeout(const Duration(seconds: 20));
+      .timeout(const Duration(seconds: 10));
 }
 
 /// يبعت ملاحظات وحدة للعميل: رسالة واحدة بمحتوى كل الدبابيس + تعليم

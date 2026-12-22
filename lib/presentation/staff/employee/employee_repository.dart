@@ -84,7 +84,7 @@ final employeeOrdersProvider = FutureProvider<List<EmployeeOrder>>((ref) async {
       .eq('draft', false)
       .order('created_at', ascending: false)
       .limit(300)
-      .timeout(const Duration(seconds: 20));
+      .timeout(const Duration(seconds: 10));
 
   if ((rows as List).isEmpty) return const [];
   final ids = [for (final r in rows) (r as Map)['id'] as String];
@@ -105,7 +105,7 @@ final employeeOrdersProvider = FutureProvider<List<EmployeeOrder>>((ref) async {
         .from('quotes')
         .select('id, request_id, current_version_id')
         .inFilter('request_id', ids)
-        .timeout(const Duration(seconds: 20)),
+        .timeout(const Duration(seconds: 10)),
     custIds.isEmpty
         ? Future.value(const <Map<String, dynamic>>[])
         : client.from('profiles').select('id, full_name, area').inFilter('id', custIds),
@@ -140,7 +140,7 @@ final employeeOrdersProvider = FutureProvider<List<EmployeeOrder>>((ref) async {
             .from('quote_versions')
             .select('id, quote_id, status, total')
             .inFilter('quote_id', quoteIds)
-            .timeout(const Duration(seconds: 20)),
+            .timeout(const Duration(seconds: 10)),
     convIds.isEmpty
         ? Future.value(const <dynamic>[])
         : client
@@ -149,7 +149,7 @@ final employeeOrdersProvider = FutureProvider<List<EmployeeOrder>>((ref) async {
             .inFilter('conversation_id', convIds)
             .order('created_at', ascending: false)
             .limit(600)
-            .timeout(const Duration(seconds: 20)),
+            .timeout(const Duration(seconds: 10)),
   ]);
 
   final profiles = {for (final p in head[1] as List) (p as Map)['id']: p};
@@ -383,7 +383,7 @@ final employeeOrderDetailProvider =
         profiles!requests_customer_id_fkey(full_name, phone, area)
       ''')
       .eq('id', id)
-      .single().timeout(const Duration(seconds: 20));
+      .single().timeout(const Duration(seconds: 10));
 
   final orders = await ref.watch(employeeOrdersProvider.future);
   EmployeeOrder order;
@@ -422,7 +422,7 @@ final employeeOrderDetailProvider =
       .eq('request_id', id)
       .order('sort')
       .order('created_at')
-      .timeout(const Duration(seconds: 20));
+      .timeout(const Duration(seconds: 10));
   final photos = [
     for (final r in photoRows as List)
       OrderPhoto(
@@ -437,14 +437,14 @@ final employeeOrderDetailProvider =
       .from('order_contracts')
       .select('signed_at, delivery_date')
       .eq('request_id', id)
-      .maybeSingle().timeout(const Duration(seconds: 20));
+      .maybeSingle().timeout(const Duration(seconds: 10));
 
   final stages = await client
       .from('order_stages')
       .select('stage_key, created_at')
       .eq('request_id', id)
-      .order('created_at').timeout(const Duration(seconds: 20));
-  final defs = await client.from('production_stage_defs').select('key, name_ar, position').order('position').timeout(const Duration(seconds: 20));
+      .order('created_at').timeout(const Duration(seconds: 10));
+  final defs = await client.from('production_stage_defs').select('key, name_ar, position').order('position').timeout(const Duration(seconds: 10));
   final names = {for (final d in defs as List) (d as Map)['key']: d['name_ar']};
   final done = {
     for (final s in stages as List) (s as Map)['stage_key'] as String?,
@@ -455,12 +455,12 @@ final employeeOrderDetailProvider =
       .from('request_field_values')
       .select('field_key, label_ar, value_cm, source, sort')
       .eq('request_id', id)
-      .order('sort').timeout(const Duration(seconds: 20));
+      .order('sort').timeout(const Duration(seconds: 10));
   final rooms = await client
       .from('request_rooms')
       .select('sort, category_id, categories(name_ar)')
       .eq('request_id', id)
-      .order('sort').timeout(const Duration(seconds: 20));
+      .order('sort').timeout(const Duration(seconds: 10));
   final fieldGroups = buildRequestFieldGroups(
     fieldValues as List, rooms as List);
 
@@ -469,7 +469,7 @@ final employeeOrderDetailProvider =
       .select('id, note, sample_requested, '
           'material_colors(code, name_ar, manufacturers(name))')
       .eq('request_id', id)
-      .timeout(const Duration(seconds: 20));
+      .timeout(const Duration(seconds: 10));
   final materials = [
     for (final r in materialRows as List)
       OrderMaterial(

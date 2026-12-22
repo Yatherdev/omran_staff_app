@@ -108,7 +108,7 @@ class _StaffLoginScreenState extends ConsumerState<StaffLoginScreen> {
       final auth = ref.read(authRepositoryProvider);
       final email = await auth
           .staffLoginEmailFor(_identifier.text)
-          .timeout(const Duration(seconds: 20));
+          .timeout(const Duration(seconds: 10));
       if (email == null) {
         // نفس الرسالة للاسم المش موجود وللحساب الموقوف: مفيش تفريق.
         if (mounted) {
@@ -123,7 +123,7 @@ class _StaffLoginScreenState extends ConsumerState<StaffLoginScreen> {
       }
       await auth
           .signInWithEmail(email, _password.text)
-          .timeout(const Duration(seconds: 20));
+          .timeout(const Duration(seconds: 10));
       // Gate check: the provider auto-rebuilds on the auth change, but
       // an invalidate mid-flight can orphan the .future — retry once,
       // then let the router//home gate decide instead of hanging.
@@ -131,12 +131,12 @@ class _StaffLoginScreenState extends ConsumerState<StaffLoginScreen> {
       try {
         session = await ref
             .read(staffSessionProvider.future)
-            .timeout(const Duration(seconds: 20));
+            .timeout(const Duration(seconds: 10));
       } on TimeoutException {
         ref.invalidate(staffSessionProvider);
         session = await ref
             .read(staffSessionProvider.future)
-            .timeout(const Duration(seconds: 20));
+            .timeout(const Duration(seconds: 10));
       }
       if (!mounted) return;
       if (session == null) {
