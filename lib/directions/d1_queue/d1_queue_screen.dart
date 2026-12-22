@@ -12,6 +12,7 @@ import '../../presentation/staff/employee/employee_repository.dart';
 import '../../presentation/staff/staff_controls.dart';
 import '../../presentation/staff/staff_toast.dart';
 import '../../presentation/staff/staff_scaffold.dart';
+import 'd1_board.dart';
 import 'd1_states.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
@@ -27,92 +28,62 @@ class D1QueueScreen extends ConsumerStatefulWidget {
 }
 
 class _D1QueueScreenState extends ConsumerState<D1QueueScreen> {
+  static const _filters = ['الكل', 'متأخر', 'مستني مني'];
+
   /// فلتر سريع: الكل / متأخر / مستني مني.
   int _filter = 0;
 
-  /// أعداد الفلاتر من نفس البيانات اللي بتتعرض.
-  int _late = 0;
-  int _mine = 0;
-  int _allCount = 0;
-
-  int _countOf(String filter) => switch (filter) {
-        'متأخر' => _late,
-        'مستني مني' => _mine,
-        _ => _allCount,
+  int _countOf(D1Board board, String filter) => switch (filter) {
+        'متأخر' => board.late,
+        'مستني مني' => board.mine,
+        _ => board.all,
       };
 
   @override
   Widget build(BuildContext context) {
-    final orders = ref.watch(employeeOrdersProvider);
+    final board = ref.watch(d1BoardProvider);
     return D1Scaffold(
       appBar: const StaffAppBar(title: 'الشغل', subtitle: 'مرتب بالأولوية'),
-      body: orders.when(
+      body: board.when(
         loading: () => const D1Loading(),
         error: (e, _) => D1Error(
           message: staffErrorMessage(e),
           onRetry: () => ref.invalidate(employeeOrdersProvider),
         ),
-        data: (list) => _body(list),
+        data: _body,
       ),
     );
   }
 
-  Widget _body(List<EmployeeOrder> allOrders) {
-    // الطلبات اللي خلصت (اتسلمت/اتقفلت/اتلغت/اترفضت) مابتقعدش في الطابور.
-    final all = [
-      for (final o in allOrders)
-        if (!d1OrderIsDone(o.status)) o,
-    ];
-    final rows = [
-      for (final o in all)
-        (
-          order: o,
-          priority: d1PriorityOf(
-            isLate: o.isLate,
-            daysLate: o.daysLate,
-            status: o.status,
-            total: o.total,
-            paid: o.paid,
-            lastMessageAt: o.lastMessageAt,
-            staffFirstActionAt: o.staffFirstActionAt,
-          ),
-        ),
-    ]..sort((a, b) => a.priority.score.compareTo(b.priority.score));
-
-    final filtered = switch (_filter) {
-      1 => rows.where((r) => r.priority.score == 0).toList(),
-      2 => rows.where((r) => r.priority.score <= 2).toList(),
-      _ => rows,
-    };
-
-    _allCount = all.length;
-    _late = rows.where((r) => r.priority.score == 0).length;
-    _mine = rows.where((r) => r.priority.score <= 2).length;
-
-    if (all.isEmpty) {
+  Widget _body(D1Board board) {
+    if (board.all == 0) {
       return const D1Empty(
         title: 'مفيش شغل دلوقتي',
         message: 'أول ما يوصل طلب جديد هيظهر هنا على طول.',
       );
     }
 
-    return Column(
-      children: [
-        Expanded(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(D1.gutter, 12, D1.gutter, 12),
+    final rows = board.filtered(_filter);
+    // نفس الشكل بالحرف: شريط الفلاتر أول عنصر جوه القايمة، وتحته الكروت.
+    // الفرق إن كل صف بيتبني وقت ما يظهر على الشاشة بدل ما الـ٣٠٠ كلهم
+    // يتبنوا مع كل إعادة رسم.
+    return ListView.builder(
+      padding: const EdgeInsets.fromLTRB(D1.gutter, 12, D1.gutter, 12),
+      itemCount: 1 + rows.length + (rows.isEmpty ? 1 : 0),
+      itemBuilder: (context, index) {
+        if (index == 0) {
+          return Column(
             children: [
-              // فلتر واحد بس: العدد جوه الشريحة نفسها، مش صف أرقام وصف شرائح.
               Row(
                 children: [
-                  for (final f in ['الكل', 'متأخر', 'مستني مني'])
+                  for (final f in _filters)
                     Padding(
                       padding: const EdgeInsets.only(left: 6),
                       child: StaffChip(
-                        label: '$f (${formatNumberAr(_countOf(f))})',
-                        selected: _filter == ['الكل', 'متأخر', 'مستني مني'].indexOf(f),
+                        label: '$f (${formatNumberAr(_countOf(board, f))})',
+                        selected: _filter == _filters.indexOf(f),
                         onTap: () => setState(
-                          () => _filter = ['الكل', 'متأخر', 'مستني مني'].indexOf(f),
+                          () => _filter = _filters.indexOf(f),
                         ),
                       ),
                     ),
@@ -120,23 +91,25 @@ class _D1QueueScreenState extends ConsumerState<D1QueueScreen> {
               ),
               const SizedBox(height: 8),
               const SizedBox(height: D1.gap),
-              for (final r in filtered) ...[
-                _QueueCard(
-                  order: r.order,
-                  priority: r.priority,
-                  onTap: () => widget.onOpenOrder?.call(r.order.id),
-                ),
-                const SizedBox(height: 8),
-              ],
-              if (filtered.isEmpty)
-                const D1Empty(
-                  title: 'مفيش حاجة في الفلتر ده',
-                  message: 'جرّب «الكل».',
-                ),
             ],
+          );
+        }
+        if (index > rows.length) {
+          return const D1Empty(
+            title: 'مفيش حاجة في الفلتر ده',
+            message: 'جرّب «الكل».',
+          );
+        }
+        final row = rows[index - 1];
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: _QueueCard(
+            order: row.order,
+            priority: row.priority,
+            onTap: () => widget.onOpenOrder?.call(row.order.id),
           ),
-        ),
-      ],
+        );
+      },
     );
   }
 }

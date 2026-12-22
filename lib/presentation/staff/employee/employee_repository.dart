@@ -77,7 +77,7 @@ final employeeOrdersProvider = FutureProvider<List<EmployeeOrder>>((ref) async {
   final rows = await client
       .from('requests')
       .select('''
-        id, order_number, status, category_id,
+        id, order_number, status, category_id, customer_id,
         size_mode, width_cm, depth_cm, height_cm, area_text,
         staff_first_action_at, created_at, submitted_at
       ''')
@@ -89,43 +89,27 @@ final employeeOrdersProvider = FutureProvider<List<EmployeeOrder>>((ref) async {
   if ((rows as List).isEmpty) return const [];
   final ids = [for (final r in rows) (r as Map)['id'] as String];
 
-  // requests.customer_id wasn't selected — fetch it first so the
-  // profiles lookup below uses real ids (an empty-string uuid would
-  // make PostgREST reject the whole query).
-  final custRows = await client
-      .from('requests')
-      .select('id, customer_id')
-      .inFilter('id', ids).timeout(const Duration(seconds: 20));
+  // customer_id بييجي مع نفس النداء. قبل كده كان بيتقرا بنداء تاني كامل
+  // لمجرد العمود ده — RTT زيادة على كل فتح للطابور.
   final custOf = {
-    for (final r in custRows as List) (r as Map)['id']: (r)['customer_id'],
+    for (final r in rows) (r as Map)['id']: (r as Map)['customer_id'],
   };
   final custIds = [
     for (final c in custOf.values)
       if (c is String && c.isNotEmpty) c,
   ];
 
-  // نسخ العروض بتتقرا لعروض الطلبات المعروضة بس.
-  final quoteRows = await client
-      .from('quotes')
-      .select('id, request_id, current_version_id')
-      .inFilter('request_id', ids)
-      .timeout(const Duration(seconds: 20));
-  final quoteIds = [
-    for (final q in quoteRows as List) (q as Map)['id'] as String,
-  ];
-
-  final results = await Future.wait([
+  // نداء واحد لكل حاجة متعلقة بمعرّفات الطلبات المعروضة.
+  final head = await Future.wait([
+    client
+        .from('quotes')
+        .select('id, request_id, current_version_id')
+        .inFilter('request_id', ids)
+        .timeout(const Duration(seconds: 20)),
     custIds.isEmpty
         ? Future.value(const <Map<String, dynamic>>[])
         : client.from('profiles').select('id, full_name, area').inFilter('id', custIds),
     client.from('categories').select('id, name_ar'),
-    Future.value(quoteRows),
-    quoteIds.isEmpty
-        ? Future.value(const <dynamic>[])
-        : client
-            .from('quote_versions')
-            .select('id, quote_id, status, total')
-            .inFilter('quote_id', quoteIds),
     client.from('order_payments')
         .select('request_id, amount_egp, state')
         .inFilter('request_id', ids),
@@ -143,30 +127,37 @@ final employeeOrdersProvider = FutureProvider<List<EmployeeOrder>>((ref) async {
     client.from('production_stage_defs').select('key, name_ar, position').order('position'),
   ]);
 
-  // آخر رسالة لكل محادثة من محادثات الطلبات المعروضة بس.
-  final convIds = [
-    for (final c in results[6]) (c as Map)['id'] as String,
-  ];
-  final msgRows = convIds.isEmpty
-      ? const <Map<String, dynamic>>[]
-      : [
-          for (final m in await client
-              .from('messages')
-              .select('conversation_id, body, created_at')
-              .inFilter('conversation_id', convIds)
-              .order('created_at', ascending: false)
-              .limit(600)
-              .timeout(const Duration(seconds: 20)) as List)
-            Map<String, dynamic>.from(m as Map),
-        ];
+  final quoteRows = head[0] as List;
+  final quoteIds = [for (final q in quoteRows) (q as Map)['id'] as String];
+  final convIds = [for (final c in head[5] as List) (c as Map)['id'] as String];
 
-  final profiles = {for (final p in results[0]) (p as Map)['id']: p};
-  final cats = {for (final c in results[1]) (c as Map)['id']: c};
-  final quotes = results[2];
-  final versions = results[3];
+  // نسخ العروض وآخر الرسايل محتاجين معرّفات من النداء اللي فات، فبيتعملوا
+  // مع بعض في نداء واحد بدل ما يكونوا اتنين ورا بعض.
+  final tail = await Future.wait([
+    quoteIds.isEmpty
+        ? Future.value(const <dynamic>[])
+        : client
+            .from('quote_versions')
+            .select('id, quote_id, status, total')
+            .inFilter('quote_id', quoteIds)
+            .timeout(const Duration(seconds: 20)),
+    convIds.isEmpty
+        ? Future.value(const <dynamic>[])
+        : client
+            .from('messages')
+            .select('conversation_id, body, created_at')
+            .inFilter('conversation_id', convIds)
+            .order('created_at', ascending: false)
+            .limit(600)
+            .timeout(const Duration(seconds: 20)),
+  ]);
+
+  final profiles = {for (final p in head[1] as List) (p as Map)['id']: p};
+  final cats = {for (final c in head[2] as List) (c as Map)['id']: c};
+  final versions = tail[0];
   // الطلب ممكن يكون فيه عرض لكل أوضة، فالإجمالي مجموع نسخ العروض كلها.
   final quotesByRequest = <String, List>{};
-  for (final q in quotes) {
+  for (final q in quoteRows) {
     final m = q as Map;
     quotesByRequest
         .putIfAbsent(m['request_id'] as String, () => [])
@@ -177,7 +168,7 @@ final employeeOrdersProvider = FutureProvider<List<EmployeeOrder>>((ref) async {
       e.key: sumCurrentVersionTotals(e.value, versions),
   };
   final paidByReq = <String, double>{};
-  for (final p in results[4]) {
+  for (final p in head[3] as List) {
     final m = p as Map;
     if (m['state'] == 'paid') {
       paidByReq[m['request_id'] as String] =
@@ -186,27 +177,28 @@ final employeeOrdersProvider = FutureProvider<List<EmployeeOrder>>((ref) async {
     }
   }
   final deliveryByReq = {
-    for (final c in results[5])
+    for (final c in head[4] as List)
       (c as Map)['request_id'] as String:
           DateTime.tryParse('${(c)['delivery_date']}'),
   };
   final contractByReq = {
-    for (final c in results[5])
+    for (final c in head[4] as List)
       (c as Map)['request_id'] as String: Map<String, dynamic>.from(c),
   };
   final convByReq = {
-    for (final c in results[6]) (c as Map)['request_id']: (c)['id'],
+    for (final c in head[5] as List) (c as Map)['request_id']: (c)['id'],
   };
   final lastMsgByConv = <String, Map<String, dynamic>>{};
-  for (final mm in msgRows) {
+  for (final m in tail[1]) {
+    final mm = Map<String, dynamic>.from(m as Map);
     lastMsgByConv.putIfAbsent(mm['conversation_id'] as String, () => mm);
   }
   final stageByReq = <String, String>{};
   final stageNames = {
-    for (final d in results[8])
+    for (final d in head[7] as List)
       (d as Map)['key']: (d)['name_ar'],
   };
-  for (final s in results[7]) {
+  for (final s in head[6] as List) {
     final m = s as Map;
     stageByReq.putIfAbsent(m['request_id'] as String, () {
       final name = stageNames[m['stage_key']];
