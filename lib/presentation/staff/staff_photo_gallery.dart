@@ -19,11 +19,28 @@ final staffSignedUrlProvider =
     return Supabase.instance.client.storage
         .from(bucket)
         .createSignedUrl(path, 600)
-        .timeout(const Duration(seconds: 20));
+        .timeout(const Duration(seconds: 10));
   },
 );
 
 String staffPhotoKey(String bucket, String path) => '$bucket|$path';
+
+/// Signed URLs لدفعة صور في نداء واحد. الشبكة كانت بتعمل نداء لكل صورة
+/// (٩ صور = ٩ رحلات قبل ما أول صورة تظهر)؛ دلوقتي نداء واحد للشبكة كلها.
+final staffSignedUrlsProvider = FutureProvider.autoDispose
+    .family<Map<String, String>, ({String bucket, List<String> paths})>(
+  (ref, key) async {
+    if (key.paths.isEmpty) return const {};
+    final rows = await Supabase.instance.client.storage
+        .from(key.bucket)
+        .createSignedUrls(key.paths, 600)
+        .timeout(const Duration(seconds: 10));
+    return {
+      for (var i = 0; i < key.paths.length && i < rows.length; i++)
+        key.paths[i]: rows[i].signedUrl,
+    };
+  },
+);
 
 /// شبكة صور حقيقية من أي bucket الموظف مسموح له يقراه.
 /// الضغط على أي صورة يفتح شاشة كاملة بتكبير.
@@ -49,6 +66,12 @@ class StaffRemotePhotoGrid extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     if (paths.isEmpty) return StaffNote(text: emptyLabel);
 
+    // نداء واحد لكل صور الشبكة بدل نداء لكل صورة.
+    final urls = ref.watch(
+      staffSignedUrlsProvider((bucket: bucket, paths: paths)),
+    );
+    final byPath = urls.valueOrNull ?? const <String, String>{};
+
     final rows = <Widget>[];
     for (var i = 0; i < paths.length; i += crossAxisCount) {
       final end = (i + crossAxisCount).clamp(0, paths.length);
@@ -66,6 +89,8 @@ class StaffRemotePhotoGrid extends ConsumerWidget {
                     child: _StaffRemotePhotoTile(
                       bucket: bucket,
                       path: paths[c],
+                      url: byPath[paths[c]],
+                      loading: urls.isLoading,
                       onTap: () => Navigator.of(context).push(
                         MaterialPageRoute(
                           builder: (_) => StaffPhotoViewerScreen(
@@ -94,39 +119,42 @@ class StaffRemotePhotoGrid extends ConsumerWidget {
   }
 }
 
-class _StaffRemotePhotoTile extends ConsumerWidget {
+class _StaffRemotePhotoTile extends StatelessWidget {
   const _StaffRemotePhotoTile({
     required this.bucket,
     required this.path,
     required this.onTap,
+    required this.url,
+    required this.loading,
   });
 
   final String bucket;
   final String path;
   final VoidCallback onTap;
 
+  /// اللينك الجاهز من نداء الشبكة الواحد؛ null معناها لسه أو فشل.
+  final String? url;
+  final bool loading;
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final url = ref.watch(staffSignedUrlProvider(staffPhotoKey(bucket, path)));
+  Widget build(BuildContext context) {
     return StaffPhotoSlot(
       onTap: onTap,
-      child: url.when(
-        data: (u) => ClipRRect(
-          borderRadius: BorderRadius.circular(StaffMetrics.radiusPhoto),
-          child: AppImage(url: u, memCacheWidth: 400),
-        ),
-        loading: () => const Center(
-          child: SizedBox(
-            width: 16,
-            height: 16,
-            child: CircularProgressIndicator(strokeWidth: 2),
-          ),
-        ),
-        error: (_, __) => const Center(
-          child: Icon(Icons.broken_image_outlined,
-              size: 18, color: AppColors.staffPlaceholderIcon),
-        ),
-      ),
+      child: url != null
+          ? ClipRRect(
+              borderRadius: BorderRadius.circular(StaffMetrics.radiusPhoto),
+              child: AppImage(url: url!, memCacheWidth: 400),
+            )
+          : Center(
+              child: loading
+                  ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.broken_image_outlined,
+                      size: 18, color: AppColors.staffPlaceholderIcon),
+            ),
     );
   }
 }
