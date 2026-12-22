@@ -49,45 +49,53 @@ class D1EmployeeMoneyScreen extends ConsumerWidget {
           return Column(
             children: [
               Expanded(
-                child: ListView(
+                // الصفوف بتتبني وقت ما تظهر، مش كلها مع كل إعادة رسم.
+                child: ListView.builder(
                   padding: const EdgeInsets.fromLTRB(D1.gutter, 12, D1.gutter, 12),
-                  children: [
-                    D1Card(
-                      child: Row(
-                        children: [
-                          D1Stat(label: 'اتحصّل', value: formatEgpAr(collected)),
-                          const SizedBox(width: 18),
-                          D1Stat(label: 'متبقي', value: formatEgpAr(remaining)),
-                          const SizedBox(width: 18),
-                          D1Stat(label: 'طلبات عليها فلوس', value: formatNumberAr(due.length)),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: D1.gap),
-                    const D1SectionTitle(title: 'مستني تحصيل', hint: 'الأكبر الأول'),
-                    if (due.isEmpty)
-                      const D1Empty(
+                  itemCount: 3 + (due.isEmpty ? 1 : due.length),
+                  itemBuilder: (context, index) {
+                    if (index == 0) {
+                      return D1Card(
+                        child: Row(
+                          children: [
+                            D1Stat(label: 'اتحصّل', value: formatEgpAr(collected)),
+                            const SizedBox(width: 18),
+                            D1Stat(label: 'متبقي', value: formatEgpAr(remaining)),
+                            const SizedBox(width: 18),
+                            D1Stat(label: 'طلبات عليها فلوس', value: formatNumberAr(due.length)),
+                          ],
+                        ),
+                      );
+                    }
+                    if (index == 1) return const SizedBox(height: D1.gap);
+                    if (index == 2) {
+                      return const D1SectionTitle(
+                          title: 'مستني تحصيل', hint: 'الأكبر الأول');
+                    }
+                    if (due.isEmpty) {
+                      return const D1Empty(
                         title: 'كله متحصّل',
                         message: 'مفيش مبالغ متبقية على أي طلب.',
-                      )
-                    else
-                      for (final o in due) ...[
-                        D1RowCard(
-                          title: o.orderNumber.isEmpty ? 'طلب' : o.orderNumber,
-                          subtitle: o.customerName,
-                          money: 'مدفوع ${formatEgpAr(o.paid)} من ${formatEgpAr(o.total)}',
-                          status: d1StatusAr(o.status),
-                          amount: formatEgpAr(o.remaining),
-                          flag: o.isLate ? 'متأخر' : '',
-                          onTap: () => Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) => D1PaymentsScreen(orderId: o.id),
-                            ),
+                      );
+                    }
+                    final o = due[index - 3];
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: D1RowCard(
+                        title: o.orderNumber.isEmpty ? 'طلب' : o.orderNumber,
+                        subtitle: o.customerName,
+                        money: 'مدفوع ${formatEgpAr(o.paid)} من ${formatEgpAr(o.total)}',
+                        status: d1StatusAr(o.status),
+                        amount: formatEgpAr(o.remaining),
+                        flag: o.isLate ? 'متأخر' : '',
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => D1PaymentsScreen(orderId: o.id),
                           ),
                         ),
-                        const SizedBox(height: 8),
-                      ],
-                  ],
+                      ),
+                    );
+                  },
                 ),
               ),
               D1NextAction(

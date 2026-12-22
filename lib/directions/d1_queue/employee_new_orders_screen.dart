@@ -47,24 +47,30 @@ class D1NewOrdersScreen extends ConsumerWidget {
           return Column(
             children: [
               Expanded(
-                child: ListView(
+                // الصفوف بتتبني وقت ما تظهر، مش كلها مع كل إعادة رسم.
+                child: ListView.builder(
                   padding: const EdgeInsets.fromLTRB(D1.gutter, 12, D1.gutter, 12),
-                  children: [
-                    D1Card(
-                      child: Row(
-                        children: [
-                          D1Stat(label: 'مستني رد', value: formatNumberAr(rows.length)),
-                          const SizedBox(width: 18),
-                          D1Stat(
-                            label: 'أقدم طلب من',
-                            value: '${formatNumberAr((now ?? appNow()).difference(rows.first.createdAt).inDays)} يوم',
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: D1.gap),
-                    for (final o in rows) ...[
-                      D1RowCard(
+                  itemCount: 2 + rows.length,
+                  itemBuilder: (context, index) {
+                    if (index == 0) {
+                      return D1Card(
+                        child: Row(
+                          children: [
+                            D1Stat(label: 'مستني رد', value: formatNumberAr(rows.length)),
+                            const SizedBox(width: 18),
+                            D1Stat(
+                              label: 'أقدم طلب من',
+                              value: '${formatNumberAr((now ?? appNow()).difference(rows.first.createdAt).inDays)} يوم',
+                            ),
+                          ],
+                        ),
+                      );
+                    }
+                    if (index == 1) return const SizedBox(height: D1.gap);
+                    final o = rows[index - 2];
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: D1RowCard(
                         title: o.orderNumber.isEmpty ? 'طلب' : o.orderNumber,
                         subtitle: [
                           if (o.customerName.isNotEmpty) o.customerName,
@@ -80,9 +86,8 @@ class D1NewOrdersScreen extends ConsumerWidget {
                           ),
                         ),
                       ),
-                      const SizedBox(height: 8),
-                    ],
-                  ],
+                    );
+                  },
                 ),
               ),
               D1NextAction(
