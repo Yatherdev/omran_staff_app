@@ -112,8 +112,25 @@ class StaffGateResult {
   final String code;    // كود قصير للتشخيص: not_staff / inactive / no_role / customer / error
 }
 
+/// سقف انتظار كل قراءة في البوابة.
+const _gateTimeout = Duration(seconds: 15);
+
+/// بتقرا القيمة أو الخطأ من غير ما ترمي، عشان الخمس قراءات يشتغلوا مع بعض
+/// وبعدين نقيّمهم بنفس ترتيب البوابات.
+Future<(T?, Object?)> _attempt<T>(Future<T> Function() read) async {
+  try {
+    return (await read(), null);
+  } catch (error) {
+    return (null, error);
+  }
+}
+
 /// Resolves the signed-in user's staff session, or null when the
 /// account is not active staff. Re-evaluates on every auth change.
+///
+/// الخمس قراءات كلها محتاجة `userId` بس ومستقلة عن بعض، فبتتعمل في نفس
+/// الوقت بدل طابور: قبل كده كل واحدة كانت بتضيف RTT كامل على فتح التطبيق.
+/// نفس ترتيب البوابات ونفس رسايل الرفض بالحرف.
 final staffGateProvider = FutureProvider<StaffGateResult>((ref) async {
   ref.watch(authStateProvider);
   final auth = ref.watch(authRepositoryProvider);
@@ -126,19 +143,47 @@ final staffGateProvider = FutureProvider<StaffGateResult>((ref) async {
     return const StaffGateResult.failed('مش مسجّل دخول', code: 'signed_out');
   }
 
+  final kindRead = _attempt<dynamic>(
+    () => client.rpc<dynamic>('my_app_kind').timeout(_gateTimeout),
+  );
+  final memberRead = _attempt<Map<String, dynamic>?>(
+    () => client
+        .from('staff_members')
+        .select('profile_id, employee_code')
+        .eq('profile_id', userId)
+        .eq('is_active', true)
+        .maybeSingle()
+        .timeout(_gateTimeout),
+  );
+  final rolesRead = _attempt<List<Map<String, dynamic>>>(
+    () => client
+        .from('staff_roles')
+        .select('role')
+        .eq('staff_id', userId)
+        .timeout(_gateTimeout),
+  );
+  final profileRead = _attempt<Map<String, dynamic>?>(
+    () => client
+        .from('profiles')
+        .select('full_name, email, phone')
+        .eq('id', userId)
+        .maybeSingle()
+        .timeout(_gateTimeout),
+  );
+  final permissionsRead = _attempt<dynamic>(
+    () => client.rpc<dynamic>('staff_my_permissions').timeout(_gateTimeout),
+  );
+
   // Gate 1: the app-kind RPC must say staff.
-  String kind;
-  try {
-    final res = await client
-        .rpc<dynamic>('my_app_kind')
-        .timeout(const Duration(seconds: 15));
-    kind = res is String ? res : (res?.toString() ?? '');
-  } catch (_) {
+  final kind = await kindRead;
+  if (kind.$2 != null) {
     return StaffGateResult.failed('مش قادرين نسأل السيرفر عن نوع الحساب',
         code: 'server_error');
   }
-  if (kind != 'staff') {
-    return kind == 'customer'
+  final kindValue =
+      kind.$1 is String ? kind.$1 as String : (kind.$1?.toString() ?? '');
+  if (kindValue != 'staff') {
+    return kindValue == 'customer'
         ? const StaffGateResult.failed('الحساب ده مسجّل كعميل، مش موظف',
             code: 'customer')
         : const StaffGateResult.failed('مفيش حساب موظف بالبيانات دي',
@@ -146,20 +191,12 @@ final staffGateProvider = FutureProvider<StaffGateResult>((ref) async {
   }
 
   // Gate 2: an ACTIVE staff_members row must exist.
-  Map<String, dynamic>? member;
-  try {
-    member = await client
-        .from('staff_members')
-        .select('profile_id, employee_code')
-        .eq('profile_id', userId)
-        .eq('is_active', true)
-        .maybeSingle()
-        .timeout(const Duration(seconds: 15));
-  } catch (_) {
+  final member = await memberRead;
+  if (member.$2 != null) {
     return StaffGateResult.failed('مش قادرين نقرا بيانات الموظف',
         code: 'server_error');
   }
-  if (member == null) {
+  if (member.$1 == null) {
     // نفرّق بين «مفيش صف» و«الصف موجود بس متوقف».
     Map<String, dynamic>? anyRow;
     try {
@@ -168,7 +205,7 @@ final staffGateProvider = FutureProvider<StaffGateResult>((ref) async {
           .select('is_active')
           .eq('profile_id', userId)
           .maybeSingle()
-          .timeout(const Duration(seconds: 15));
+          .timeout(_gateTimeout);
     } catch (_) {
       anyRow = null;
     }
@@ -180,55 +217,38 @@ final staffGateProvider = FutureProvider<StaffGateResult>((ref) async {
   }
 
   // Gate 3: roles.
-  List<String> roles;
-  try {
-    final roleRows = await client
-        .from('staff_roles')
-        .select('role')
-        .eq('staff_id', userId)
-        .timeout(const Duration(seconds: 15));
-    roles = [
-      for (final r in roleRows as List)
-        if (r is Map && r['role'] is String) r['role'] as String,
-    ];
-  } catch (_) {
+  final rolesResult = await rolesRead;
+  if (rolesResult.$2 != null) {
     return StaffGateResult.failed('مش قادرين نقرا أدوار الموظف',
         code: 'server_error');
   }
+  final roles = [
+    for (final r in rolesResult.$1 ?? const <Map<String, dynamic>>[])
+      if (r['role'] is String) r['role'] as String,
+  ];
   if (roles.isEmpty) {
     return const StaffGateResult.failed('الموظف موجود بس مالوش دور في staff_roles',
         code: 'no_role');
   }
 
   // Gate 4: profile (لو فاضي بنكمّل عادي).
-  Map<String, dynamic>? profile;
-  try {
-    profile = await client
-        .from('profiles')
-        .select('full_name, email, phone')
-        .eq('id', userId)
-        .maybeSingle()
-        .timeout(const Duration(seconds: 15));
-  } catch (_) {
-    profile = null;
-  }
+  final profile = (await profileRead).$1;
 
   // الصلاحيات: قراءة واحدة مع الجلسة. لو فشلت القراءة بنكمّل بمنطقة
   // الموظف زي الأول بدل ما نقفل الشاشات على حد.
+  final permissionsResult = await permissionsRead;
   var permissions = const <String>{};
   var permissionsLoaded = true;
-  try {
-    final res = await client
-        .rpc<dynamic>('staff_my_permissions')
-        .timeout(const Duration(seconds: 15));
+  if (permissionsResult.$2 != null) {
+    permissionsLoaded = false;
+    debugPrint('[staff] staff_my_permissions failed — read-only mode');
+  } else {
+    final res = permissionsResult.$1;
     permissions = {
       if (res is List)
         for (final p in res)
           if (p is String) p,
     };
-  } catch (_) {
-    permissionsLoaded = false;
-    debugPrint('[staff] staff_my_permissions failed — read-only mode');
   }
   if (permissionsLoaded && permissions.isEmpty) {
     debugPrint('[staff] staff_my_permissions returned no keys for roles '
@@ -243,7 +263,7 @@ final staffGateProvider = FutureProvider<StaffGateResult>((ref) async {
     email: (profile?['email'] as String?) ??
         auth.client.auth.currentUser?.email ??
         '',
-    employeeCode: (member['employee_code'] as String?) ?? '',
+    employeeCode: (member.$1!['employee_code'] as String?) ?? '',
     roles: roles,
     area: _areaFor(roles),
     phone: (profile?['phone'] as String?) ?? '',

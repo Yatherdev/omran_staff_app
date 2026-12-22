@@ -80,6 +80,7 @@ import 'staff_data_display.dart';
 import 'staff_gallery.dart';
 import 'staff_scaffold.dart';
 import 'staff_shell.dart';
+import 'staff_splash.dart';
 
 /// Phase-1 role home: the shell with the role's nav exists; each tab
 /// body is filled by its phase (2 employee, 3 manager, 4 production,
@@ -127,6 +128,7 @@ class StaffRoleHome extends ConsumerStatefulWidget {
 
 class _StaffRoleHomeState extends ConsumerState<StaffRoleHome> {
   int _index = 0;
+
 
   void _push(BuildContext context, Widget screen) {
     Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen));
@@ -255,18 +257,13 @@ class _StaffRoleHomeState extends ConsumerState<StaffRoleHome> {
   }
 }
 
+/// أثناء قراءة بوابة الموظف: نفس شاشة الإقلاع بالحرف، مش سبينر — عشان
+/// الانتقال من شاشة النظام للتطبيق مايبانش.
 class _SessionGateLoading extends StatelessWidget {
   const _SessionGateLoading();
 
   @override
-  Widget build(BuildContext context) {
-    return StaffScaffold(
-      appBar: StaffAppBar(title: '…', onClose: () {}),
-      body: const StaffBody(
-        children: [Center(child: CircularProgressIndicator())],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => const StaffSplash();
 }
 
 /// Shown when the staff gate fails or returns no session on /home —
@@ -316,18 +313,13 @@ Future<bool?> _trySession(Ref ref) async {
   }
 }
 
-/// True when the settings switch the app to maintenance. A failed read
-/// never blocks the staff from working.
-Future<bool> _inMaintenance(Ref ref) async {
-  try {
-    final message = await ref
-        .refresh(staffMaintenanceProvider.future)
-        .timeout(const Duration(seconds: 6));
-    return message != null;
-  } catch (_) {
-    return false;
-  }
-}
+/// True when the settings switch the app to maintenance.
+///
+/// بيقرا من الكاش بس: مفيش أي نداء شبكة في مسار التنقل. التحديث بيحصل في
+/// الخلفية عند فتح التطبيق وعند الرجوع له (main.dart)، وأي قراءة ناقصة
+/// معناها «كمّل عادي» — مفيش قفل بالغلط.
+bool _inMaintenance(Ref ref) =>
+    ref.read(staffMaintenanceProvider).valueOrNull != null;
 
 /// نسخة التطبيق اللي شغالة دلوقتي — بتتقري مرة واحدة.
 final staffAppVersionProvider = FutureProvider<PackageInfo?>((ref) async {
@@ -350,36 +342,30 @@ int _compareVersions(String a, String b) {
   return 0;
 }
 
-/// True لو النسخة أقدم من الحد الأدنى في الإعدادات. أي فشل في القراءة أو
-/// مفتاح ناقص معناه «كمّل عادي» — مفيش قفل بالغلط.
-Future<bool> _inForceUpdate(Ref ref) async {
-  try {
-    final info = await ref
-        .read(staffAppVersionProvider.future)
-        .timeout(const Duration(seconds: 6));
-    if (info == null) return false;
-    final cfg = await ref
-        .read(appConfigProvider.future)
-        .timeout(const Duration(seconds: 6));
-    String valueOf(String key) {
-      final v = cfg[key];
-      if (v == null) return '';
-      if (v is Map) return (v['value'] ?? '').toString();
-      return v.toString();
-    }
-
-    final minBuild = int.tryParse(valueOf('min_staff_app_build').trim());
-    final build = int.tryParse(info.buildNumber.trim());
-    if (minBuild != null && build != null) return build < minBuild;
-
-    final minVersion = valueOf('min_staff_app_version').trim();
-    if (minVersion.isNotEmpty) {
-      return _compareVersions(info.version, minVersion) < 0;
-    }
-    return false;
-  } catch (_) {
-    return false;
+/// True لو النسخة أقدم من الحد الأدنى في الإعدادات.
+///
+/// زي الصيانة: قراءة من الكاش بس، ومفيش انتظار. أي قراءة ناقصة أو مفتاح
+/// ناقص معناه «كمّل عادي» — مفيش قفل بالغلط.
+bool _inForceUpdate(Ref ref) {
+  final info = ref.read(staffAppVersionProvider).valueOrNull;
+  final cfg = ref.read(appConfigProvider).valueOrNull;
+  if (info == null || cfg == null) return false;
+  String valueOf(String key) {
+    final v = cfg[key];
+    if (v == null) return '';
+    if (v is Map) return (v['value'] ?? '').toString();
+    return v.toString();
   }
+
+  final minBuild = int.tryParse(valueOf('min_staff_app_build').trim());
+  final build = int.tryParse(info.buildNumber.trim());
+  if (minBuild != null && build != null) return build < minBuild;
+
+  final minVersion = valueOf('min_staff_app_version').trim();
+  if (minVersion.isNotEmpty) {
+    return _compareVersions(info.version, minVersion) < 0;
+  }
+  return false;
 }
 
 /// GoRouter for the staff app: auth gate on my_app_kind + staff_members.
@@ -407,8 +393,8 @@ final staffRouterProvider = Provider<GoRouter>((ref) {
           loc == '/force-update' ||
           loc == '/gallery';
 
-      if (!publicScreens && await _inForceUpdate(ref)) return '/force-update';
-      if (!publicScreens && await _inMaintenance(ref)) return '/maintenance';
+      if (!publicScreens && _inForceUpdate(ref)) return '/force-update';
+      if (!publicScreens && _inMaintenance(ref)) return '/maintenance';
       if (!loggedIn && !onAuth && !publicScreens) return '/auth/login';
       if (loggedIn && onAuth) {
         final session = await _trySession(ref);
