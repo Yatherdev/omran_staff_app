@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/formatters.dart';
 import '../../presentation/staff/auth/staff_session.dart';
 import '../../presentation/staff/staff_labels.dart';
+import '../../../data/auth_repository.dart';
 import '../../presentation/staff/staff_scaffold.dart';
 import '../../presentation/staff/staff_toast.dart';
 import 'd1_states.dart';
@@ -41,8 +42,8 @@ class D1AccountScreen extends ConsumerWidget {
               ),
               const SizedBox(height: D1.gap),
               D1QuickActions(actions: [
-                ('تسجيل الخروج', Icons.logout, () => staffToast(context,
-                    'اتجاه تجريبي: الخروج في الشاشة الأصلية', kind: StaffToastKind.info)),
+                ('تسجيل الخروج', Icons.logout,
+                    () => ref.read(authRepositoryProvider).signOut()),
               ]),
             ],
           );

@@ -225,7 +225,12 @@ class D1OrderScreen extends ConsumerWidget {
                         children: [
                           D1Row(
                             label: 'حالة العرض',
-                            value: d1StatusAr(o.status),
+                            // الموافقة بتتقرا من نسخة العرض نفسها، مش من
+                            // حالة الطلب: العميل ممكن يكون وافق والطلب لسه
+                            // واقف على «عرض سعر».
+                            value: d.quoteAccepted
+                                ? 'العميل وافق على العرض'
+                                : d1StatusAr(o.status),
                             strong: true,
                           ),
                           D1Row(label: 'المرحلة', value: o.stageLabel),
@@ -245,6 +250,8 @@ class D1OrderScreen extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(height: 8),
+                    if (d.quoteAccepted)
+                      _AcceptedNext(orderId: orderId, status: o.status),
 
                     // الوحدات: كل وحدة بسعرها.
                     units.when(
@@ -740,6 +747,105 @@ class _VerificationExitState extends ConsumerState<_VerificationExit> {
               onPressed: _busyTo == null
                   ? () => _move('awaiting_contract', 'الطلب راح للعقد')
                   : null,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+
+/// العميل وافق على العرض: الخطوة الجاية هي العقد، والزرار هنا بيفتحها.
+///
+/// قبل كده الموافقة كانت بتتسجل في نسخة العرض ومحدش بيقراها، فالطلب بيقعد
+/// «عرض سعر» للأبد. دلوقتي الموافقة بتبان وبقالها إجراء واضح.
+class _AcceptedNext extends ConsumerStatefulWidget {
+  const _AcceptedNext({required this.orderId, required this.status});
+
+  final String orderId;
+  final String status;
+
+  @override
+  ConsumerState<_AcceptedNext> createState() => _AcceptedNextState();
+}
+
+class _AcceptedNextState extends ConsumerState<_AcceptedNext> {
+  bool _busy = false;
+
+  /// الحالات اللي لازم تتحرك للعقد الأول قبل ما شاشة العقد تفتح.
+  static const _needsMove = {
+    'quoted',
+    'negotiating',
+    'verification_requested',
+    'in_review',
+    'awaiting_customer',
+    'submitted',
+    'new',
+  };
+
+  Future<void> _openContract() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      if (_needsMove.contains(widget.status)) {
+        await staffTransitionRequestStatus(
+          requestId: widget.orderId,
+          to: 'awaiting_contract',
+          reason: 'العميل وافق على العرض',
+        );
+        ref.invalidate(employeeOrderDetailProvider(widget.orderId));
+      }
+      if (!mounted) return;
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => D1ContractScreen(orderId: widget.orderId),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      staffToast(context, 'فشل: ${staffErrorMessage(e)}',
+          kind: StaffToastKind.error);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: D1Card(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.check_circle_outline,
+                    size: 18, color: AppColors.success),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    'العميل وافق — الخطوة الجاية العقد',
+                    style: StaffText.of(context)
+                        .s(14, FontWeight.w700, AppColors.heading),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Text(
+              _needsMove.contains(widget.status)
+                  ? 'الموافقة اتسجلت على العرض. لو مشيت للعقد الطلب هيتحوّل '
+                      'للعقد وبعدها تصدره وتوقّعه.'
+                  : 'الطلب في مرحلة العقد — افتحه تصدر العقد وتابع التوقيع.',
+              style: StaffText.of(context).cardBody,
+            ),
+            const SizedBox(height: 8),
+            StaffButton(
+              label: 'روح للعقد',
+              icon: Icons.description_outlined,
+              onPressed: _busy ? null : _openContract,
             ),
           ],
         ),

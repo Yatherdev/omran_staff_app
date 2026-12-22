@@ -81,7 +81,17 @@ String staffErrorMessage(Object error) {
       return 'البيانات المدخلة مش صحيحة — راجع الحقول';
     }
     if (code == 'PGRST116') return 'مش لاقي البيانات المطلوبة';
-    // الكود الخام مبيوصلش للموظف أبدًا: خريطة، وبعدها رسالة عامة.
+    // رسالة القاعدة نفسها لو عربية ومفهومة: الموظف لازم يعرف المشكلة
+    // الحقيقية. الكود الخام أو النص الإنجليزي ميتبعتش.
+    final clean = msg.trim();
+    if (clean.isNotEmpty &&
+        RegExp(r'[\u0600-\u06FF]').hasMatch(clean) &&
+        clean.length <= 160) {
+      return clean;
+    }
+    if (clean.isNotEmpty && clean.length <= 80) {
+      return 'الخدمة رفضت الطلب: $clean';
+    }
     return 'حصل خطأ عندنا. جرّب تاني، ولو فضل كلّم المدير';
   }
   if (error is AuthException) {

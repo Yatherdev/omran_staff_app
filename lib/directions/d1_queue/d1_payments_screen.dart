@@ -117,8 +117,6 @@ class D1PaymentsScreen extends ConsumerWidget {
                     D1QuickActions(actions: [
                       ('سجّل دفعة', Icons.add_card, () =>
                           _recordPayment(context, ref, orderId, payments)),
-                      ('ابعت تذكير للعميل', Icons.notifications_outlined, () => staffToast(context,
-                          'اتجاه تجريبي', kind: StaffToastKind.info)),
                       ('شوف العقد', Icons.description_outlined,
                           () => Navigator.of(context).push(
                                 MaterialPageRoute(

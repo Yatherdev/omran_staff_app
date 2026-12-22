@@ -89,8 +89,13 @@ class D1ProductionOrderScreen extends ConsumerWidget {
                     D1QuickActions(actions: [
                       ('سجّل مرحلة', Icons.playlist_add_check, () => _openStage(context)),
                       ('سجّل تأخير', Icons.schedule, () => _openDelay(context)),
-                      ('ارفع صور', Icons.add_a_photo_outlined, () => staffToast(context,
-                          'اتجاه تجريبي', kind: StaffToastKind.info)),
+                      ('ارفع صور المرحلة', Icons.add_a_photo_outlined,
+                          () => Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => D1ProductionRecordStageScreen(
+                                      orderId: orderId),
+                                ),
+                              )),
                     ]),
                   ],
                 ),

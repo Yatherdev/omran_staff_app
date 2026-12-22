@@ -276,6 +276,8 @@ class EmployeeOrderDetail {
     this.photos = const [],
     this.materials = const [],
     required this.stageSteps,
+    this.quoteAccepted = false,
+    this.paySplit = const [],
   });
 
   final EmployeeOrder order;
@@ -299,6 +301,14 @@ class EmployeeOrderDetail {
   final List<OrderPhoto> photos;
   final List<OrderMaterial> materials;
   int get photoCount => photos.length;
+
+  /// العميل وافق على العرض (نسخة العرض الحالية حالتها accepted).
+  /// ده اللي بيحرّك الطلب للعقد — من غيره الطلب بيقعد «عرض سعر» للأبد.
+  final bool quoteAccepted;
+
+  /// نسب/مبالغ الدفعات من نسخة العرض الحالية: (label, percent, egp).
+  /// بتيجي من العرض نفسه — مفيش نسب مكتوبة في الشاشة.
+  final List<(String, double?, double?)> paySplit;
   final List<(String, String)> stageSteps; // (label, state)
 }
 
@@ -388,6 +398,53 @@ final employeeOrderDetailProvider =
       .eq('request_id', id)
       .maybeSingle().timeout(const Duration(seconds: 10));
 
+  // حالة نسخة العرض الحالية: «مقبولة» معناها العميل وافق، والخطوة الجاية
+  // هي العقد. بنقراها من الجدول نفسه بدل ما نخمّنها من حالة الطلب.
+  var quoteAccepted = false;
+  var paySplit = <(String, double?, double?)>[];
+  final quoteRows = await client
+      .from('quotes')
+      .select('current_version_id')
+      .eq('request_id', id)
+      .timeout(const Duration(seconds: 10));
+  final currentVersionIds = <String>[
+    for (final q in quoteRows as List)
+      if ((q as Map)['current_version_id'] != null)
+        q['current_version_id'] as String,
+  ];
+  if (currentVersionIds.isNotEmpty) {
+    final versionRows = await client
+        .from('quote_versions')
+        .select('id, status, pay_first_percent, pay_making_percent, '
+            'pay_delivery_percent, pay_first_egp, pay_making_egp, '
+            'pay_delivery_egp')
+        .inFilter('id', currentVersionIds)
+        .timeout(const Duration(seconds: 10));
+    final list = [for (final v in versionRows as List) Map<String, dynamic>.from(v as Map)];
+    quoteAccepted = list.any((v) => v['status'] == 'accepted');
+    final accepted = list.where((v) => v['status'] == 'accepted').firstOrNull ??
+        (list.isEmpty ? null : list.first);
+    if (accepted != null) {
+      paySplit = [
+        (
+          'الدفعة الأولى',
+          (accepted['pay_first_percent'] as num?)?.toDouble(),
+          (accepted['pay_first_egp'] as num?)?.toDouble(),
+        ),
+        (
+          'الدفعة التانية',
+          (accepted['pay_making_percent'] as num?)?.toDouble(),
+          (accepted['pay_making_egp'] as num?)?.toDouble(),
+        ),
+        (
+          'الدفعة التالتة',
+          (accepted['pay_delivery_percent'] as num?)?.toDouble(),
+          (accepted['pay_delivery_egp'] as num?)?.toDouble(),
+        ),
+      ];
+    }
+  }
+
   final stages = await client
       .from('order_stages')
       .select('stage_key, created_at')
@@ -442,6 +499,8 @@ final employeeOrderDetailProvider =
   final profile = req['profiles'] as Map<String, dynamic>?;
   return EmployeeOrderDetail(
     order: order,
+    quoteAccepted: quoteAccepted,
+    paySplit: paySplit,
     customerId: req['customer_id'] as String? ?? '',
     phone: profile?['phone'] as String? ?? '',
     widthCm: (req['width_cm'] as num?)?.toDouble(),

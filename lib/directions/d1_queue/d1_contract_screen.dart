@@ -85,30 +85,31 @@ class D1ContractScreen extends ConsumerWidget {
                     ),
                   ],
                   secondary: [
-                    const D1SectionTitle(title: 'الفلوس', hint: 'ملخص'),
+                    const D1SectionTitle(title: 'الفلوس', hint: 'نسب الدفعات من العرض'),
                     D1Card(
                       child: Column(
                         children: [
-                          D1Row(label: 'الإجمالي', value: formatEgpAr(o.total), strong: true),
-                          D1Row(label: 'المقدم ٤٠٪', value: formatEgpAr(o.total * 0.4)),
                           D1Row(
-                              label: 'الدفعة التانية ٣٠٪',
-                              value: formatEgpAr(o.total * 0.3)),
-                          D1Row(
-                              label: 'الدفعة التالتة ٣٠٪',
-                              value: formatEgpAr(o.total * 0.3)),
+                              label: 'الإجمالي',
+                              value: formatEgpAr(o.total),
+                              strong: true),
+                          // النسب والمبالغ من نسخة العرض نفسها — مفيش نسب
+                          // مكتوبة في الشاشة، ولو العرض مش محددها بنقولها.
+                          if (d.paySplit.isEmpty)
+                            D1Row(label: 'الدفعات', value: 'مش متحددة في العرض')
+                          else
+                            for (final p in d.paySplit)
+                              D1Row(
+                                label: p.$2 == null
+                                    ? p.$1
+                                    : '${p.$1} ${formatNumberAr(p.$2)}٪',
+                                value: p.$3 == null
+                                    ? 'مش متحدد'
+                                    : formatEgpAr(p.$3),
+                              ),
                         ],
                       ),
                     ),
-                    const D1SectionTitle(title: 'إجراءات سريعة'),
-                    D1QuickActions(actions: [
-                      ('شوف عرض السعر', Icons.receipt_long, () => staffToast(context,
-                          'اتجاه تجريبي', kind: StaffToastKind.info)),
-                      ('بيانات الوحدة', Icons.straighten, () => staffToast(context,
-                          'اتجاه تجريبي', kind: StaffToastKind.info)),
-                      ('كلّم العميل', Icons.chat_bubble_outline, () => staffToast(context,
-                          'اتجاه تجريبي', kind: StaffToastKind.info)),
-                    ]),
                   ],
                 ),
               ),
