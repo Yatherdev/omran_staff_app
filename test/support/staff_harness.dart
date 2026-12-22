@@ -487,6 +487,66 @@ List<Map<String, dynamic>> sampleBookings() => [
       },
     ];
 
+/// حجز معاينة بالأعمدة اللي ميجريشن المعاينة بيكتبها
+/// (address_ar / note / outcome_note / requested_by) + حالة الطلب معاه.
+List<Map<String, dynamic>> sampleInspectionBookings() => [
+      {
+        'id': 'b-ins-1',
+        'request_id': 'r-1',
+        'order_number': 'OM-001149',
+        'customer_name': 'منى عبد الرحمن',
+        'kind': 'inspection',
+        'scheduled_at': '2026-12-23T10:00:00Z',
+        'status': 'requested',
+        'address_ar': '٥ شارع النصر، المعادي، الدور التالت',
+        'note': 'الجرس مش شغال، كلمني قبل ما تطلع',
+        'staff_note': null,
+        'outcome_note': null,
+        'requested_by': 'customer',
+        'needs_inspection': true,
+        'inspection_note': 'محتاجين نقيس الصالة والمطبخ قبل التسعير',
+        'request_status': 'verification_requested',
+      },
+      {
+        'id': 'b-ins-2',
+        'request_id': 'r-2',
+        'order_number': 'OM-001150',
+        'customer_name': 'كريم سيد',
+        'kind': 'inspection',
+        'scheduled_at': '2026-12-18T09:00:00Z',
+        'status': 'done',
+        'address_ar': 'مدينة نصر، القاهرة',
+        'note': null,
+        'staff_note': 'الفني راح معاه مسطرة ليزر',
+        'outcome_note': 'الصالة ٥×٤، المطبخ ٣×٢٫٥ — مفيش عوائق',
+        'requested_by': 'customer',
+        'needs_inspection': false,
+        'inspection_note': null,
+        'request_status': 'in_review',
+      },
+    ];
+
+/// نفس تفاصيل الطلب، بس الطلب مستني معاينة والزيارة معاينة.
+Map<String, dynamic> sampleManagerOrderInspection() {
+  final m = Map<String, dynamic>.from(sampleManagerOrder());
+  m['order'] = {
+    ...(m['order'] as Map),
+    'status': 'verification_requested',
+    'needs_inspection': true,
+    'inspection_note': 'محتاجين نقيس الصالة والمطبخ قبل التسعير',
+  };
+  m['booking'] = {
+    'id': 'b-ins-1',
+    'kind': 'inspection',
+    'scheduled_at': '2026-12-23T10:00:00Z',
+    'status': 'confirmed',
+    'address_ar': '٥ شارع النصر، المعادي، الدور التالت',
+    'note': 'الجرس مش شغال، كلمني قبل ما تطلع',
+    'outcome_note': null,
+  };
+  return m;
+}
+
 List<Map<String, dynamic>> sampleConversations() => [
       // نفس أعمدة provider المحادثات: conversations(id, request_id,
       // customer_id, status, updated_at) + order_number + customer_name.

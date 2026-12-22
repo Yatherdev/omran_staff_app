@@ -59,6 +59,7 @@ String manufacturerKindAr(String? k) => switch (k) {
 /// bookings.kind → Arabic.
 String bookingKindAr(String? k) => switch (k) {
       'workshop_visit' => 'معاينة',
+      'inspection' => 'معاينة',
       'measurement' => 'قياس',
       'delivery' => 'تسليم',
       'installation' => 'تركيب',

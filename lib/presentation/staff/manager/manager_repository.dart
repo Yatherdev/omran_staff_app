@@ -190,6 +190,7 @@ final managerOrderProvider =
         size_mode, width_cm, depth_cm, height_cm, area_text, notes,
         budget_min, budget_max,
         level, place_ready, budget_band, needs, priorities,
+        needs_inspection, inspection_note, quote_is_final,
         staff_first_action_at, created_at, submitted_at, warranty_months,
         profiles!requests_customer_id_fkey(full_name, phone, area)
       ''')
@@ -236,7 +237,8 @@ final managerOrderProvider =
         .eq('request_id', id)
         .maybeSingle(),
     client.from('bookings')
-        .select('id, kind, scheduled_at, status')
+        .select('id, kind, scheduled_at, status, address_ar, note, staff_note, '
+            'outcome_note, requested_by, completed_at')
         .eq('request_id', id)
         .order('scheduled_at', ascending: false)
         .limit(1)

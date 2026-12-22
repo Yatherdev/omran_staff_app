@@ -57,10 +57,14 @@ class D1ManagerBookingsScreen extends ConsumerWidget {
                     d1BookingKindAr('${row['kind'] ?? ''}'),
                     formatDateAr('${row['scheduled_at'] ?? ''}'),
                     formatTimeAr('${row['scheduled_at'] ?? ''}'),
+                    // عنوان المعاينة هو اللي الفني بيروحه — بيبان في القايمة
+                    // من غير ما يفتح الحجز.
+                    if ('${row['kind'] ?? ''}' == 'inspection')
+                      '${row['address_ar'] ?? ''}'.trim(),
                   ].where((x) => x.isNotEmpty).join(' · '),
                   status: d1StatusAr('${row['status'] ?? ''}'),
                   amount: '',
-                  flag: _waitingAr('${row['status'] ?? ''}') ? 'مستني تأكيد' : '',
+                  flag: _flagAr(row),
                   // الضغط بيفتح الحجز نفسه: التأكيد والإلغاء هناك
                   // (staffConfirmBooking) — مش توست.
                   onTap: () => Navigator.of(context).push(
@@ -105,3 +109,14 @@ class D1ManagerBookingsScreen extends ConsumerWidget {
 /// bookings.status في القاعدة: requested / confirmed / done / cancelled.
 /// «pending» مش حالة موجودة — كانت بتخلي عدّاد «مستني تأكيد» صفر دايمًا.
 bool _waitingAr(String status) => status == 'requested' || status == 'pending';
+
+/// علم الكارت: المعاينة اللي الطلب مستنيها أهم من «مستني تأكيد»،
+/// لأن الطلب واقف عليها.
+String _flagAr(Map<String, dynamic> row) {
+  final status = '${row['status'] ?? ''}';
+  if (!_waitingAr(status)) return '';
+  if ('${row['kind'] ?? ''}' == 'inspection' && row['needs_inspection'] == true) {
+    return 'محتاج معاينة';
+  }
+  return 'مستني تأكيد';
+}
