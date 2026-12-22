@@ -111,6 +111,43 @@ Future<void> staffConfirmBooking({
   });
 }
 
+/// يسجّل نتيجة المعاينة («staff_complete_inspection»).
+///
+/// الدالة في القاعدة: staff_complete_inspection(p_booking_id uuid,
+/// p_notes text). مش بتاخد قيمة نتيجة، وبترجّع الطلب من
+/// «مستني تحقق» لـ«تحت المراجعة» (أو «معروض» لو فيه عرض متبعت)، وبتصفّر
+/// needs_inspection. أي نص فاضي بيتبعت null زي ما الدالة بتعمل btrim.
+Future<void> staffCompleteInspection({
+  required String bookingId,
+  String? notes,
+}) {
+  final trimmed = (notes ?? '').trim();
+  return Supabase.instance.client
+      .rpc('staff_complete_inspection', params: {
+        'p_booking_id': bookingId,
+        'p_notes': trimmed.isEmpty ? null : trimmed,
+      })
+      .timeout(const Duration(seconds: 10));
+}
+
+/// يقول للعميل إن الطلب محتاج معاينة («staff_request_inspection»).
+///
+/// الدالة: staff_request_inspection(p_request_id uuid, p_note text).
+/// بتعلّم needs_inspection وتكتب السبب، وبتنقل الطلب لـ
+/// «verification_requested» لو كان لسه في المراجعة.
+Future<void> staffRequestInspection({
+  required String requestId,
+  String? note,
+}) {
+  final trimmed = (note ?? '').trim();
+  return Supabase.instance.client
+      .rpc('staff_request_inspection', params: {
+        'p_request_id': requestId,
+        'p_note': trimmed.isEmpty ? null : trimmed,
+      })
+      .timeout(const Duration(seconds: 10));
+}
+
 /// يراجع تسليم غير مدفوع («staff_review_unpaid_delivery»).
 Future<void> staffReviewUnpaidDelivery({
   required String deliveryId,

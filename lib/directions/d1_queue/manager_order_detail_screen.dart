@@ -44,6 +44,8 @@ class D1ManagerOrderDetailScreen extends ConsumerWidget {
           final booking = m['booking'] as Map?;
           final photos = (m['photos'] as List?) ?? const [];
           final payments = (m['payments'] as List?) ?? const [];
+          final needsInspection = o['needs_inspection'] == true;
+          final inspectionNote = '${o['inspection_note'] ?? ''}'.trim();
 
           String sizeText() {
             final w = o['width_cm'];
@@ -111,12 +113,65 @@ class D1ManagerOrderDetailScreen extends ConsumerWidget {
                           : formatDateAr('${booking['scheduled_at'] ?? ''}'),
                     ),
                     D1Row(
+                      label: 'نوع الزيارة',
+                      value: booking == null
+                          ? '—'
+                          : d1BookingKindAr('${booking['kind'] ?? ''}'),
+                    ),
+                    D1Row(
                       label: 'حالة الزيارة',
                       value: booking == null
                           ? '—'
                           : d1StatusAr('${booking['status'] ?? ''}'),
                     ),
+                    if ('${booking?['address_ar'] ?? ''}'.trim().isNotEmpty)
+                      D1Row(
+                        label: 'عنوان المعاينة',
+                        value: '${booking?['address_ar']}'.trim(),
+                      ),
                     D1Row(label: 'الصور', value: formatNumberAr(photos.length)),
+                  ],
+                ),
+              ),
+              const SizedBox(height: D1.gap),
+              // المعاينة: هل الطلب مستنيها، وليه — وطلبها من هنا.
+              const D1SectionTitle(title: 'المعاينة', hint: 'اللي الطلب مستنيه'),
+              D1Card(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    D1Row(
+                      label: 'محتاج معاينة',
+                      value: needsInspection ? 'أيوه' : 'لأ',
+                      strong: needsInspection,
+                    ),
+                    if (inspectionNote.isNotEmpty)
+                      D1Row(label: 'السبب', value: inspectionNote),
+                    if ('${booking?['outcome_note'] ?? ''}'.trim().isNotEmpty)
+                      D1Row(
+                        label: 'نتيجة المعاينة',
+                        value: '${booking?['outcome_note']}'.trim(),
+                      ),
+                    if (!needsInspection && _canAskInspection(o['status'])) ...[
+                      const SizedBox(height: 8),
+                      SizedBox(
+                        width: double.infinity,
+                        child: D1RunButton(
+                          label: 'اطلب معاينة',
+                          done: 'الطلب اتحوّل لمعاينة',
+                          filled: false,
+                          run: () async {
+                            final note = await _askInspectionNote(context);
+                            if (note == null) return;
+                            await staffRequestInspection(
+                              requestId: orderId,
+                              note: note,
+                            );
+                            ref.invalidate(managerOrderProvider(orderId));
+                          },
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -141,4 +196,41 @@ class D1ManagerOrderDetailScreen extends ConsumerWidget {
 
   static void _open(BuildContext context, Widget screen) =>
       Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen));
+
+  /// المعاينة بتتطلب والطلب لسه في المراجعة أو مستني العميل — بعد العرض
+  /// الطلب بيمشي بمساره، والدالة نفسها بتسيب الحالة اللي مش من التلاتة دي.
+  static bool _canAskInspection(Object? status) =>
+      status == 'submitted' ||
+      status == 'in_review' ||
+      status == 'awaiting_customer';
+
+  /// سبب طلب المعاينة — العميل بيشوفه. رجوع بـnull معناه المستخدم قفل.
+  static Future<String?> _askInspectionNote(BuildContext context) async {
+    final controller = TextEditingController();
+    return showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('طلب معاينة'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          minLines: 2,
+          maxLines: 4,
+          decoration: const InputDecoration(
+            hintText: 'محتاجين نقيس إيه في المكان — العميل هيشوف السبب',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('إلغاء'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(controller.text.trim()),
+            child: const Text('اطلب المعاينة'),
+          ),
+        ],
+      ),
+    );
+  }
 }
