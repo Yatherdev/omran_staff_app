@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ألوان العلامة: نفس AppColors.page و AppColors.heading بالحرف -->
+    <color name="brand_cream">#F0EDE9</color>
+    <color name="brand_ink">#2A1D14</color>
+</resources>
