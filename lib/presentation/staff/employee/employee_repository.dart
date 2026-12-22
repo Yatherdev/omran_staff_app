@@ -74,83 +74,32 @@ final employeeOrdersProvider = FutureProvider<List<EmployeeOrder>>((ref) async {
   final uid = client.auth.currentUser?.id;
   if (uid == null) return const [];
 
-  final rows = await client
-      .from('requests')
-      .select('''
-        id, order_number, status, category_id, customer_id,
-        size_mode, width_cm, depth_cm, height_cm, area_text,
-        staff_first_action_at, created_at, submitted_at
-      ''')
-      .eq('draft', false)
-      .order('created_at', ascending: false)
-      .limit(300)
-      .timeout(const Duration(seconds: 10));
-
-  if ((rows as List).isEmpty) return const [];
-  final ids = [for (final r in rows) (r as Map)['id'] as String];
-
-  // customer_id بييجي مع نفس النداء. قبل كده كان بيتقرا بنداء تاني كامل
-  // لمجرد العمود ده — RTT زيادة على كل فتح للطابور.
-  final custOf = {
-    for (final r in rows) (r as Map)['id']: (r as Map)['customer_id'],
+  // نداء واحد: الطلبات وكل اللي بيتعلّق بيها جايين متجمّعين من القاعدة،
+  // بدل ١٢ استعلام في ٥ مراحل ورا بعض.
+  final data = Map<String, dynamic>.from(
+    await client.rpc('staff_board').timeout(const Duration(seconds: 30)) as Map,
+  );
+  final rows = (data['requests'] as List?) ?? const [];
+  if (rows.isEmpty) return const [];
+  final custOf = <String, dynamic>{
+    for (final Map r in rows) r['id']: r['customer_id'],
   };
-  final custIds = [
-    for (final c in custOf.values)
-      if (c is String && c.isNotEmpty) c,
+  // نفس الشكل اللي الكود تحت بيقراه: head[0..7] و tail[0..1].
+  final head = <dynamic>[
+    (data['quotes'] as List?) ?? const [],
+    (data['profiles'] as List?) ?? const [],
+    (data['categories'] as List?) ?? const [],
+    (data['payments'] as List?) ?? const [],
+    (data['contracts'] as List?) ?? const [],
+    (data['conversations'] as List?) ?? const [],
+    (data['stages'] as List?) ?? const [],
+    (data['stage_defs'] as List?) ?? const [],
   ];
-
-  // نداء واحد لكل حاجة متعلقة بمعرّفات الطلبات المعروضة.
-  final head = await Future.wait([
-    client
-        .from('quotes')
-        .select('id, request_id, current_version_id')
-        .inFilter('request_id', ids)
-        .timeout(const Duration(seconds: 10)),
-    custIds.isEmpty
-        ? Future.value(const <Map<String, dynamic>>[])
-        : client.from('profiles').select('id, full_name, area').inFilter('id', custIds),
-    client.from('categories').select('id, name_ar'),
-    client.from('order_payments')
-        .select('request_id, amount_egp, state')
-        .inFilter('request_id', ids),
-    client.from('order_contracts')
-        .select('request_id, delivery_date, total_egp, deposit_egp')
-        .inFilter('request_id', ids),
-    client.from('conversations')
-        .select('id, request_id')
-        .inFilter('request_id', ids)
-        .eq('type', 'request'),
-    client.from('order_stages')
-        .select('request_id, stage_key, created_at')
-        .inFilter('request_id', ids)
-        .order('created_at', ascending: false),
-    client.from('production_stage_defs').select('key, name_ar, position').order('position'),
-  ]);
-
+  final tail = <dynamic>[
+    (data['quote_versions'] as List?) ?? const [],
+    (data['messages'] as List?) ?? const [],
+  ];
   final quoteRows = head[0] as List;
-  final quoteIds = [for (final q in quoteRows) (q as Map)['id'] as String];
-  final convIds = [for (final c in head[5] as List) (c as Map)['id'] as String];
-
-  // نسخ العروض وآخر الرسايل محتاجين معرّفات من النداء اللي فات، فبيتعملوا
-  // مع بعض في نداء واحد بدل ما يكونوا اتنين ورا بعض.
-  final tail = await Future.wait([
-    quoteIds.isEmpty
-        ? Future.value(const <dynamic>[])
-        : client
-            .from('quote_versions')
-            .select('id, quote_id, status, total')
-            .inFilter('quote_id', quoteIds)
-            .timeout(const Duration(seconds: 10)),
-    convIds.isEmpty
-        ? Future.value(const <dynamic>[])
-        : client
-            .from('messages')
-            .select('conversation_id, body, created_at')
-            .inFilter('conversation_id', convIds)
-            .order('created_at', ascending: false)
-            .limit(600)
-            .timeout(const Duration(seconds: 10)),
-  ]);
 
   final profiles = {for (final p in head[1] as List) (p as Map)['id']: p};
   final cats = {for (final c in head[2] as List) (c as Map)['id']: c};
@@ -208,7 +157,7 @@ final employeeOrdersProvider = FutureProvider<List<EmployeeOrder>>((ref) async {
 
   final now = DateTime.now();
   final out = <EmployeeOrder>[];
-  for (final r in rows as List) {
+  for (final r in rows) {
     final m = r as Map<String, dynamic>;
     final id = m['id'] as String;
     final custId = custOf[id];

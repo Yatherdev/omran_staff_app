@@ -22,111 +22,12 @@ final managerDashboardProvider =
   final client = Supabase.instance.client;
 
   final monthStart = DateTime(DateTime.now().year, DateTime.now().month);
-  final results = await Future.wait([
-    client
-        .from('requests')
-        .select('id, order_number, status, customer_id, created_at')
-        .eq('draft', false)
-        .order('created_at', ascending: false)
-        .limit(8),
-    client
-        .from('requests')
-        .select('id, status')
-        .eq('draft', false),
-    client
-        .from('order_payments')
-        .select('amount_egp, state, paid_at, created_at')
-        .eq('state', 'paid'),
-    client
-        .from('quote_versions')
-        .select('id, quote_id, status, total'),
-    client.from('quotes').select('id, request_id, current_version_id'),
-  ]);
-
-  final recent = results[0] as List;
-  final allReq = results[1] as List;
-  final payments = results[2] as List;
-  final versions = results[3] as List;
-  final quotes = results[4] as List;
-
-  double monthRevenue = 0, monthCollected = 0;
-  for (final p in payments) {
-    final m = p as Map;
-    final at = DateTime.tryParse(m['paid_at']?.toString() ??
-        m['created_at']?.toString() ?? '');
-    final amt = (m['amount_egp'] as num?)?.toDouble() ?? 0;
-    if (at != null &&
-        at.isAfter(monthStart.subtract(const Duration(days: 1)))) {
-      monthCollected += amt;
-    }
-  }
-  // revenue ≈ current-version totals of non-draft requests this month
-  final quoteByRequest = <String, String>{};
-  for (final q in quotes) {
-    final m = q as Map;
-    quoteByRequest[m['request_id'] as String] =
-        m['current_version_id']?.toString() ?? '';
-  }
-  final verById = {for (final v in versions) (v as Map)['id']: v};
-  for (final q in quotes) {
-    final m = q as Map;
-    final v = verById[m['current_version_id']];
-    if (v == null) continue;
-    final req = allReq.firstWhere(
-        (r) => (r as Map)['id'] == m['request_id'],
-        orElse: () => const {});
-    final created = DateTime.tryParse(
-        (req as Map?)?['created_at']?.toString() ?? '');
-    if (created != null &&
-        created.isAfter(monthStart.subtract(const Duration(days: 1)))) {
-      monthRevenue += (v['total'] as num?)?.toDouble() ?? 0;
-    }
-  }
-
-  // open orders count + recent rows joined to profiles
-  final openCount = allReq.where((r) {
-    final s = (r as Map)['status']?.toString() ?? '';
-    return !const {'delivered', 'closed', 'cancelled', 'rejected'}.contains(s);
-  }).length;
-
-  final custIds = [
-    for (final r in recent)
-      if ((r as Map)['customer_id'] != null) (r)['customer_id'] as String
-  ];
-  final profiles = custIds.isEmpty
-      ? <dynamic>[]
-      : await client
-          .from('profiles')
-          .select('id, full_name')
-          .inFilter('id', custIds).timeout(const Duration(seconds: 10));
-  final nameOf = {
-    for (final p in profiles) (p as Map)['id']: p['full_name']
-  };
-
-  // إجمالي كل طلب = إجمالي نسخة العرض الحالية. الشاشة كانت بتطبع صفر
-  // لكل صف، فالمدير كان بيقرا عمود «الإجمالي» كله أصفار.
-  final totalByRequest = <String, double>{};
-  for (final q in quotes) {
-    final m = q as Map;
-    final v = verById[m['current_version_id']];
-    if (v == null) continue;
-    final total = (v['total'] as num?)?.toDouble();
-    if (total != null) totalByRequest[m['request_id'] as String] = total;
-  }
-
-  return {
-    'monthRevenue': monthRevenue,
-    'monthCollected': monthCollected,
-    'openCount': openCount,
-    'recent': [
-      for (final r in recent)
-        {
-          ...Map<String, dynamic>.from(r as Map),
-          'customer_name': nameOf[(r)['customer_id']],
-          'total_egp': totalByRequest[(r)['id']],
-        }
-    ],
-  };
+  // نداء واحد: أرقام اللوحة والصفوف الأخيرة محسوبة في القاعدة، مش بتنزيل
+  // كل الطلبات والدفعات والعروض ونسخها على الجهاز.
+  final data = await client.rpc('staff_dashboard', params: {
+    'p_month_start': monthStart.toIso8601String(),
+  }).timeout(const Duration(seconds: 15));
+  return Map<String, dynamic>.from(data as Map);
 });
 
 /// M-10/M-11: tasks inbox.
