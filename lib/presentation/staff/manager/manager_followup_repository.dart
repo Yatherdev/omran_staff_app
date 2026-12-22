@@ -90,7 +90,11 @@ final managerBookingsProvider =
   final client = Supabase.instance.client;
   final rows = await client
       .from('bookings')
-      .select('id, request_id, customer_id, kind, scheduled_at, status, note, created_at')
+      .select('''
+        id, request_id, customer_id, kind, scheduled_at, status, note,
+        address_ar, staff_note, outcome_note, requested_by, completed_at,
+        created_at
+      ''')
       .order('scheduled_at', ascending: false)
       .limit(200).timeout(const Duration(seconds: 10));
   final bookings = [for (final r in rows as List) Map<String, dynamic>.from(r as Map)];
@@ -110,9 +114,10 @@ final managerBookingsProvider =
       ? <dynamic>[]
       : await client
           .from('requests')
-          .select('id, order_number')
+          .select('id, order_number, status, needs_inspection, inspection_note')
           .inFilter('id', reqIds).timeout(const Duration(seconds: 10));
   final numOf = {for (final r in reqs) (r as Map)['id']: r['order_number']};
+  final reqOf = {for (final r in reqs) (r as Map)['id']: r as Map};
   return [
     for (final b in bookings)
       {
@@ -120,6 +125,11 @@ final managerBookingsProvider =
         'customer_name': (nameOf[b['customer_id']])?['full_name'],
         'phone': (nameOf[b['customer_id']])?['phone'],
         'order_number': numOf[b['request_id']],
+        // سبب انتظار الطلب: بيبان في كارت الحجز عشان الموظف يعرف ليه
+        // المعاينة مطلوبة من غير ما يفتح الطلب.
+        'needs_inspection': reqOf[b['request_id']]?['needs_inspection'],
+        'inspection_note': reqOf[b['request_id']]?['inspection_note'],
+        'request_status': reqOf[b['request_id']]?['status'],
       }
   ];
 });

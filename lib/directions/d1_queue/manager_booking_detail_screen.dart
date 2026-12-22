@@ -38,6 +38,15 @@ class D1ManagerBookingDetailScreen extends ConsumerWidget {
             orElse: () => rows.first,
           );
           final at = DateTime.tryParse('${b['scheduled_at'] ?? ''}');
+          final kind = '${b['kind'] ?? ''}';
+          final isInspection = kind == 'inspection';
+          final done = '${b['status'] ?? ''}' == 'done';
+          final address = '${b['address_ar'] ?? ''}'.trim();
+          final customerNote = '${b['note'] ?? ''}'.trim();
+          final staffNote = '${b['staff_note'] ?? ''}'.trim();
+          final outcome = '${b['outcome_note'] ?? ''}'.trim();
+          final needsInspection = b['needs_inspection'] == true;
+          final inspectionNote = '${b['inspection_note'] ?? ''}'.trim();
           return Column(
             children: [
               Expanded(
@@ -54,7 +63,7 @@ class D1ManagerBookingDetailScreen extends ConsumerWidget {
                                 .s(16, FontWeight.w700, AppColors.heading),
                           ),
                           const SizedBox(height: 8),
-                          D1Row(label: 'النوع', value: d1BookingKindAr('${b['kind'] ?? ''}')),
+                          D1Row(label: 'النوع', value: d1BookingKindAr(kind)),
                           D1Row(
                             label: 'الموعد',
                             value: at == null
@@ -63,10 +72,37 @@ class D1ManagerBookingDetailScreen extends ConsumerWidget {
                           ),
                           D1Row(label: 'الطلب', value: '${b['order_number'] ?? '—'}'),
                           D1Row(label: 'الحالة', value: d1StatusAr('${b['status'] ?? ''}')),
+                          if (address.isNotEmpty)
+                            D1Row(label: 'العنوان', value: address),
+                          if (customerNote.isNotEmpty)
+                            D1Row(label: 'ملاحظة العميل', value: customerNote),
+                          if (staffNote.isNotEmpty)
+                            D1Row(label: 'ملاحظة الورشة', value: staffNote),
+                          if (isInspection && outcome.isNotEmpty)
+                            D1Row(label: 'نتيجة المعاينة', value: outcome, strong: true),
                         ],
                       ),
                     ),
                     const SizedBox(height: D1.gap),
+                    // ليه الطلب مستني: الطلب محتاج معاينة والسبب مكتوب.
+                    if (isInspection && (needsInspection || inspectionNote.isNotEmpty)) ...[
+                      const D1SectionTitle(title: 'الطلب', hint: 'ليه مستني'),
+                      D1Card(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            D1Row(
+                              label: 'محتاج معاينة',
+                              value: needsInspection ? 'أيوه' : 'لأ',
+                              strong: needsInspection,
+                            ),
+                            if (inspectionNote.isNotEmpty)
+                              D1Row(label: 'السبب', value: inspectionNote),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: D1.gap),
+                    ],
                     const D1SectionTitle(title: 'قبل الموعد', hint: 'اللي لازم يتأكد'),
                     D1Card(
                       child: Column(
@@ -89,43 +125,79 @@ class D1ManagerBookingDetailScreen extends ConsumerWidget {
                 padding: const EdgeInsets.fromLTRB(D1.gutter, 10, D1.gutter, 12),
                 child: SafeArea(
                   top: false,
-                  child: Row(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      // الأساسي (تأكيد) يمين، والإلغاء شمال. والحجز الملغي
-                      // أو اللي خلص مفيش فيه أزرار، والمؤكد مفيش فيه تأكيد تاني.
-                      if (b['status'] != 'confirmed' && !_closedStatus(b['status']))
-                        Expanded(
+                      // المعاينة ليها فعلها: «خلصت» هو اللي بيقفل الطلب،
+                      // وهو اللي مش موجود في التطبيق قبل كده.
+                      if (isInspection && !_closedStatus(b['status'])) ...[
+                        SizedBox(
+                          width: double.infinity,
                           child: D1RunButton(
-                            label: 'أكّد الحجز',
-                            done: 'الحجز اتأكد',
+                            label: 'سجّل نتيجة المعاينة',
+                            done: 'المعاينة اتسجلت',
                             run: () async {
-                              await staffConfirmBooking(
+                              final notes = await _askOutcomeNotes(context);
+                              if (notes == null) return;
+                              await staffCompleteInspection(
                                 bookingId: '${b['id'] ?? ''}',
-                                confirm: true,
+                                notes: notes,
                               );
                               ref.invalidate(managerBookingsProvider);
                             },
                           ),
                         ),
-                      if (b['status'] != 'confirmed' &&
-                          !_closedStatus(b['status']) &&
-                          !_closedStatus(b['status']))
-                        const SizedBox(width: 8),
-                      if (!_closedStatus(b['status']))
-                        Expanded(
-                          child: D1RunButton(
-                            label: 'ألغي الحجز',
-                            filled: false,
-                            done: 'الحجز اتلغى',
-                            run: () async {
-                              await staffConfirmBooking(
-                                bookingId: '${b['id'] ?? ''}',
-                                confirm: false,
-                              );
-                              ref.invalidate(managerBookingsProvider);
-                            },
-                          ),
+                        const SizedBox(height: 8),
+                      ],
+                      Row(
+                        children: [
+                          // الأساسي (تأكيد) يمين، والإلغاء شمال. والحجز الملغي
+                          // أو اللي خلص مفيش فيه أزرار، والمؤكد مفيش فيه تأكيد تاني.
+                          if (b['status'] != 'confirmed' && !_closedStatus(b['status']))
+                            Expanded(
+                              child: D1RunButton(
+                                label: 'أكّد الحجز',
+                                done: 'الحجز اتأكد',
+                                filled: !isInspection,
+                                run: () async {
+                                  await staffConfirmBooking(
+                                    bookingId: '${b['id'] ?? ''}',
+                                    confirm: true,
+                                  );
+                                  ref.invalidate(managerBookingsProvider);
+                                },
+                              ),
+                            ),
+                          if (b['status'] != 'confirmed' &&
+                              !_closedStatus(b['status']) &&
+                              !_closedStatus(b['status']))
+                            const SizedBox(width: 8),
+                          if (!_closedStatus(b['status']))
+                            Expanded(
+                              child: D1RunButton(
+                                label: 'ألغي الحجز',
+                                filled: false,
+                                done: 'الحجز اتلغى',
+                                run: () async {
+                                  await staffConfirmBooking(
+                                    bookingId: '${b['id'] ?? ''}',
+                                    confirm: false,
+                                  );
+                                  ref.invalidate(managerBookingsProvider);
+                                },
+                              ),
+                            ),
+                        ],
+                      ),
+                      if (isInspection && done && outcome.isNotEmpty) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          'اتسجلت: $outcome',
+                          style: StaffText.of(context)
+                              .s(11.5, FontWeight.w400, AppColors.staffQuietText),
+                          textAlign: TextAlign.center,
                         ),
+                      ],
                     ],
                   ),
                 ),
@@ -135,6 +207,39 @@ class D1ManagerBookingDetailScreen extends ConsumerWidget {
         },
       ),
     );
+  }
+
+  /// نتيجة الزيارة — اختيارية، والعميل بيشوفها. رجوع بـnull معناه المستخدم قفل.
+  static Future<String?> _askOutcomeNotes(BuildContext context) async {
+    final controller = TextEditingController();
+    final notes = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('نتيجة المعاينة'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          minLines: 2,
+          maxLines: 4,
+          decoration: const InputDecoration(
+            hintText: 'اللي اتشاف في المكان — العميل هيشوفه',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('إلغاء'),
+          ),
+          // الملاحظة مش إجبارية في القاعدة، بس الزرار مش بيتداس من غير كلمة
+          // عشان «تمت» تتحفظ ومعاها سببها.
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(controller.text.trim()),
+            child: const Text('تمت المعاينة'),
+          ),
+        ],
+      ),
+    );
+    return notes;
   }
 }
 
