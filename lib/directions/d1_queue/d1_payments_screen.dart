@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/formatters.dart';
 import '../../../core/theme/theme.dart';
 import '../../presentation/staff/auth/staff_session.dart';
+import '../../presentation/staff/employee/employee_flow_screens.dart';
 import '../../presentation/staff/employee/employee_repository.dart';
 import '../../presentation/staff/staff_money_rules.dart';
 import '../../presentation/staff/staff_scaffold.dart';
@@ -14,6 +15,7 @@ import 'd1_money_totals.dart';
 import 'd1_tokens.dart';
 import 'd1_split.dart';
 import 'd1_contract_screen.dart';
+import 'd1_record_payment_screen.dart';
 import 'd1_retry.dart';
 import 'd1_states.dart';
 import 'd1_widgets.dart';
@@ -27,9 +29,9 @@ class D1PaymentsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final detail = ref.watch(employeeOrderDetailProvider(orderId));
     // حركة الطلب: فيها الدفعات بأرقامها (`id`) والإثباتات — اللازمة لتسجيل دفعة.
-    final payments =
-        ref.watch(orderFlowProvider(orderId)).valueOrNull?.payments ??
-            const <Map<String, dynamic>>[];
+    final flow = ref.watch(orderFlowProvider(orderId)).valueOrNull;
+    final payments = flow?.payments ?? const <Map<String, dynamic>>[];
+    final proofs = flow?.proofs ?? const <Map<String, dynamic>>[];
     // التحصيل مفتاح `record_payment`. اللي مش معاه المفتاح بيشوف الأرقام
     // والسياسة، ومش بيشوف زرار بيفشل.
     final canRecord = staffSessionNow(ref)?.can('record_payment') ?? false;
@@ -43,10 +45,18 @@ class D1PaymentsScreen extends ConsumerWidget {
         ),
         data: (d) {
           final o = d.order;
-          // النسب الحقيقية (٤٠ / ٣٠ / ٣٠) — نفس اللي العميل بيدفعها.
-          final split = paymentSplitFor(null);
-          final deposit = o.total * split.first / 100;
-          final deliveryDue = o.total * split.delivery / 100;
+          // النسب من نسخة العرض نفسها (مش أرقام مكتوبة في الشاشة).
+          // لو العرض مش محددها، بنقولها بدل ما نخترع ٤٠/٣٠/٣٠.
+          final pcts = [for (final p in d.paySplit) p.$2];
+          final hasSplit = pcts.length == 3 && pcts.every((x) => x != null);
+          final split = paymentSplitFor(
+              hasSplit ? pcts.first!.round() : null);
+          final deposit = hasSplit
+              ? (d.paySplit.first.$3 ?? o.total * pcts.first! / 100)
+              : 0.0;
+          final deliveryDue = hasSplit
+              ? (d.paySplit.last.$3 ?? o.total * pcts.last! / 100)
+              : 0.0;
           final remaining = o.total - o.paid;
           final depositMissing = deposit - o.paid;
           final next = o.total <= 0
@@ -97,6 +107,32 @@ class D1PaymentsScreen extends ConsumerWidget {
                     ),
                   ],
                   secondary: [
+                    // إثباتات العميل: المرجع والصورة والحالة، والمراجعة من هنا.
+                    // من غير الشاشة دي الموظف مبيشوفش الإثبات أبدًا.
+                    D1SectionTitle(
+                        title: 'إثباتات الدفع',
+                        hint: proofs.isEmpty
+                            ? 'مفيش إثبات مرفوع'
+                            : '${formatCountAr(proofs.length)} إثبات'),
+                    D1Card(
+                      child: proofs.isEmpty
+                          ? Text(
+                              'العميل مبعبتش إثبات لسه. لما يرفع صورة ورقم عملية '
+                              'هيظهروا هنا للمراجعة.',
+                              style: StaffText.of(context).cardBody,
+                            )
+                          : Column(
+                              children: [
+                                for (final pr in proofs)
+                                  _ProofRow(
+                                    orderId: orderId,
+                                    proof: pr,
+                                    paymentLabel: _paymentLabel(
+                                        payments, '${pr['payment_id']}'),
+                                  ),
+                              ],
+                            ),
+                    ),
                     const D1SectionTitle(title: 'إزاي بتتسجل', hint: 'الطريق'),
                     D1Card(
                       child: Column(
@@ -115,8 +151,13 @@ class D1PaymentsScreen extends ConsumerWidget {
                     ),
                     const D1SectionTitle(title: 'إجراءات سريعة'),
                     D1QuickActions(actions: [
-                      ('سجّل دفعة', Icons.add_card, () =>
-                          _recordPayment(context, ref, orderId, payments)),
+                      ('سجّل دفعة', Icons.add_card,
+                          () => Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) =>
+                                      D1RecordPaymentScreen(orderId: orderId),
+                                ),
+                              )),
                       ('شوف العقد', Icons.description_outlined,
                           () => Navigator.of(context).push(
                                 MaterialPageRoute(
@@ -136,7 +177,12 @@ class D1PaymentsScreen extends ConsumerWidget {
                         ? 'عشان الطلب يتحرك لازم الدفعة تتسجل'
                         : 'الفلوس مكملة',
                 onPressed: canRecord && remaining > 0
-                    ? () => _recordPayment(context, ref, orderId, payments)
+                    ? () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) =>
+                                D1RecordPaymentScreen(orderId: orderId),
+                          ),
+                        )
                     : null,
               ),
             ],
@@ -145,129 +191,98 @@ class D1PaymentsScreen extends ConsumerWidget {
       ),
     );
   }
-
-  /// تسجيل دفعة مدفوعة: اختيار الدفعة، وبعدها طريقة الدفع (٣ طرق مسموحة
-  /// في `staff_mark_payment_paid`)، وبعدها النداء الحقيقي.
-  static Future<void> _recordPayment(
-    BuildContext context,
-    WidgetRef ref,
-    String orderId,
-    List<Map<String, dynamic>> payments,
-  ) async {
-    final unpaid = [
-      for (final p in payments)
-        if ('${p['state']}' != 'paid' && '${p['state']}' != 'cancelled') p,
-    ];
-    if (unpaid.isEmpty) {
-      staffToast(context, 'مفيش دفعة مستحقة على الطلب',
-          kind: StaffToastKind.info);
-      return;
-    }
-
-    final pay = unpaid.length == 1
-        ? unpaid.first
-        : await showModalBottomSheet<Map<String, dynamic>>(
-            context: context,
-            builder: (_) => _PayPickSheet(payments: unpaid),
-          );
-    if (pay == null || !context.mounted) return;
-
-    final method = await showModalBottomSheet<String>(
-      context: context,
-      builder: (_) => const _MethodSheet(),
-    );
-    if (method == null || !context.mounted) return;
-
-    try {
-      await staffMarkPaymentPaid(
-        paymentId: '${pay['id']}',
-        method: method,
-      );
-      ref.invalidate(orderFlowProvider(orderId));
-      ref.invalidate(employeeOrderDetailProvider(orderId));
-      if (context.mounted) {
-        staffToast(context, 'اتسجلت الدفعة مدفوعة', kind: StaffToastKind.ok);
-      }
-    } catch (e) {
-      // فشلت الكتابة: بنحفظ المحاولة بنفس بياناتها عشان «جرّب تاني» في شاشة
-      // مفيش نت يعيدها من غير ما الموظف يعيد الإدخال.
-      ref.read(pendingWriteProvider.notifier).set((
-        label: 'تسجيل دفعة ${_kindAr('${pay['kind']}')}',
-        run: () => staffMarkPaymentPaid(
-              paymentId: '${pay['id']}',
-              method: method,
-            ),
-      ));
-      if (context.mounted) {
-        staffToast(context, staffErrorMessage(e), kind: StaffToastKind.error);
-      }
-    }
-  }
-
-  static String _kindAr(String kind) => switch (kind) {
-        'deposit' => 'مقدم',
-        'making' => 'تصنيع',
-        'delivery' => 'تسليم',
-        'balance' => 'متبقي',
-        _ => 'دفعة',
-      };
 }
 
-/// اختيار الدفعة اللي هتتسجل.
-class _PayPickSheet extends StatelessWidget {
-  const _PayPickSheet({required this.payments});
+/// سطر إثبات دفع: المرجع والحالة والزرار اللي يفتح المراجعة (موافقة/رفض بسبب).
+class _ProofRow extends StatelessWidget {
+  const _ProofRow({
+    required this.orderId,
+    required this.proof,
+    required this.paymentLabel,
+  });
 
-  final List<Map<String, dynamic>> payments;
+  final String orderId;
+  final Map<String, dynamic> proof;
+  final String paymentLabel;
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Padding(
-            padding: EdgeInsets.fromLTRB(16, 14, 16, 6),
-            child: Text('أنهي دفعة؟'),
-          ),
-          for (final p in payments)
-            ListTile(
-              title: Text(D1PaymentsScreen._kindAr('${p['kind'] ?? ''}')),
-              subtitle: Text(d1StatusAr('${p['state'] ?? ''}')),
-              trailing: Text(formatEgpAr(d1AmountOf(p))),
-              onTap: () => Navigator.of(context).pop(p),
+    final state = '${proof['state'] ?? ''}';
+    final stateAr = switch (state) {
+      'approved' => 'مقبول',
+      'rejected' => 'مرفوض',
+      _ => 'مستني مراجعة',
+    };
+    final reference = '${proof['reference'] ?? ''}'.trim();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(8),
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => EmployeeProofReviewScreen(
+              orderId: orderId,
+              proof: proof,
             ),
-        ],
+          ),
+        ),
+        child: Container(
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: AppColors.inputFill,
+            border: Border.all(color: AppColors.staffBorder),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Row(
+            children: [
+              const Icon(Icons.receipt_long_outlined,
+                  size: 18, color: AppColors.staffLabel),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(paymentLabel,
+                        style: StaffText.of(context)
+                            .s(12.5, FontWeight.w700, AppColors.heading)),
+                    Text(
+                      reference.isEmpty ? 'من غير رقم عملية' : 'رقم العملية: $reference',
+                      style: StaffText.of(context).s(
+                          11.5, FontWeight.w400, AppColors.staffQuietText),
+                    ),
+                  ],
+                ),
+              ),
+              Text(stateAr,
+                  style: StaffText.of(context).s(11.5, FontWeight.w700,
+                      state == 'approved'
+                          ? AppColors.staffOkText
+                          : state == 'rejected'
+                              ? AppColors.staffBadText
+                              : AppColors.staffLabel)),
+              const SizedBox(width: 6),
+              const Icon(Icons.chevron_left, size: 18, color: AppColors.staffLabel),
+            ],
+          ),
+        ),
       ),
     );
   }
 }
 
-/// طرق الدفع المسموحة في `staff_mark_payment_paid` بس.
-class _MethodSheet extends StatelessWidget {
-  const _MethodSheet();
-
-  @override
-  Widget build(BuildContext context) {
-    const options = [
-      ('vodafone_cash', 'فودافون كاش'),
-      ('instapay', 'إنستاباي'),
-      ('cash_at_workshop', 'كاش في الورشة'),
-    ];
-    return SafeArea(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Padding(
-            padding: EdgeInsets.fromLTRB(16, 14, 16, 6),
-            child: Text('اتحصّلت إزاي؟'),
-          ),
-          for (final (value, label) in options)
-            ListTile(
-              title: Text(label),
-              onTap: () => Navigator.of(context).pop(value),
-            ),
-        ],
-      ),
-    );
+/// اسم الدفعة اللي الإثبات راكب عليها: مقدم/تنفيذ/تسليم بمبلغها.
+String _paymentLabel(List<Map<String, dynamic>> payments, String paymentId) {
+  for (final p in payments) {
+    if ('${p['id']}' != paymentId) continue;
+    final kind = switch ('${p['kind']}') {
+      'deposit' => 'الدفعة الأولى',
+      'making' => 'الدفعة التانية',
+      'delivery' => 'الدفعة التالتة',
+      'balance' => 'الباقي',
+      _ => 'دفعة',
+    };
+    final amount = (p['amount_egp'] as num?)?.toDouble() ?? 0;
+    return '$kind · ${formatEgpAr(amount)}';
   }
+  return 'دفعة';
 }
