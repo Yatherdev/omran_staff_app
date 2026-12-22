@@ -62,7 +62,9 @@ class D1PaymentsScreen extends ConsumerWidget {
           final next = o.total <= 0
               ? 'سعّر الطلب الأول'
               : (o.paid <= 0
-                  ? 'سجّل دفعة التعاقد (٤٠٪)'
+                  ? (hasSplit
+                      ? 'سجّل دفعة التعاقد (${formatNumberAr(split.first)}٪)'
+                      : 'سجّل دفعة التعاقد')
                   : (remaining > 0 ? 'تابع التحصيل' : 'خلص — مفيش متبقي'));
           return Column(
             children: [
@@ -86,22 +88,40 @@ class D1PaymentsScreen extends ConsumerWidget {
                     ),
                     D1SectionTitle(
                         title: 'تفصيل الدفعة',
-                        hint: 'مقدم ${split.first}٪ · '
-                            '${split.making}٪ تنفيذ · ${split.delivery}٪ تسليم'),
+                        hint: hasSplit
+                            ? 'مقدم ${split.first}٪ · '
+                                '${split.making}٪ تنفيذ · ${split.delivery}٪ تسليم'
+                            : 'النسب مش متحددة في العرض'),
                     D1Card(
                       child: Column(
                         children: [
                           D1Row(label: 'إجمالي الطلب', value: formatEgpAr(o.total), strong: true),
-                          D1Row(
-                              label: 'المقدم المطلوب (${split.first}٪)',
-                              value: formatEgpAr(deposit)),
-                          D1Row(
-                            label: 'ناقص من المقدم',
-                            value: depositMissing > 0 ? formatEgpAr(depositMissing) : 'مكمّل',
-                          ),
-                          D1Row(
-                              label: 'المتبقي عند التسليم',
-                              value: formatEgpAr(deliveryDue)),
+                          if (!hasSplit)
+                            // من غير النسب بنقول السبب والحل، مش بنخترع ٤٠/٣٠/٣٠.
+                            D1Row(
+                              label: 'الدفعات',
+                              value: 'مش متحددة في العرض — حدّدها من محرر العرض',
+                            )
+                          else ...[
+                            for (final p in d.paySplit)
+                              D1Row(
+                                label: p.$2 == null
+                                    ? p.$1
+                                    : '${p.$1} (${formatNumberAr(p.$2)}٪)',
+                                value: p.$3 == null
+                                    ? 'مش متحدد'
+                                    : formatEgpAr(p.$3),
+                              ),
+                            D1Row(
+                              label: 'ناقص من المقدم',
+                              value: depositMissing > 0
+                                  ? formatEgpAr(depositMissing)
+                                  : 'مكمّل',
+                            ),
+                            D1Row(
+                                label: 'المتبقي عند التسليم',
+                                value: formatEgpAr(deliveryDue)),
+                          ],
                         ],
                       ),
                     ),
