@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/formatters.dart';
 import '../../core/theme/theme.dart';
 import 'staff_data_display.dart';
+import '../../core/num_parse.dart';
 
 /// Journey-v2 request data (photos-first flow): level, place readiness,
 /// budget band, needs/priorities chips, per-field measurements with a
@@ -99,7 +100,7 @@ List<RequestFieldGroup> buildRequestFieldGroups(
       room = roomNameByCat[catId];
       fieldKey = fk.substring(idx + 1);
     }
-    final valueCm = (v['value_cm'] as num?)?.toDouble();
+    final valueCm = numOrNull(v['value_cm']);
     final source = v['source']?.toString() ?? 'unknown';
     // «مش معروف» is a valid answer — never render it as 0.
     final label = v['label_ar']?.toString().isNotEmpty == true

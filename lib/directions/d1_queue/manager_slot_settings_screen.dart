@@ -10,6 +10,7 @@ import '../../presentation/staff/staff_toast.dart';
 import 'd1_states.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
+import '../../core/num_parse.dart';
 
 class D1ManagerSlotSettingsScreen extends ConsumerWidget {
   const D1ManagerSlotSettingsScreen({super.key});
@@ -34,8 +35,8 @@ class D1ManagerSlotSettingsScreen extends ConsumerWidget {
           }
           var free = 0, booked = 0;
           for (final r in rows) {
-            free += ((r['free'] as num?)?.toInt() ?? 0);
-            booked += ((r['booked'] as num?)?.toInt() ?? 0);
+            free += (intOrNull(r['free']) ?? 0);
+            booked += (intOrNull(r['booked']) ?? 0);
           }
           return Column(
             children: [
@@ -60,8 +61,8 @@ class D1ManagerSlotSettingsScreen extends ConsumerWidget {
                       D1RowCard(
                         title: formatDateArOr('${r['day'] ?? r['date'] ?? ''}'),
                         subtitle:
-                            'محجوز ${formatNumberAr((r['booked'] as num?)?.toInt() ?? 0)} من ${formatNumberAr((r['capacity'] as num?)?.toInt() ?? 0)}',
-                        status: ((r['free'] as num?)?.toInt() ?? 0) > 0 ? 'فاضي' : 'كامل',
+                            'محجوز ${formatNumberAr(intOrNull(r['booked']) ?? 0)} من ${formatNumberAr(intOrNull(r['capacity']) ?? 0)}',
+                        status: (intOrNull(r['free']) ?? 0) > 0 ? 'فاضي' : 'كامل',
                         amount: '',
                         onTap: () => staffToast(
                           context,

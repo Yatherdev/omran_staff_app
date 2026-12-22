@@ -16,6 +16,7 @@ import 'manager_order_actions_screens.dart';
 import 'manager_repository.dart';
 import '../staff_labels.dart';
 import '../../widgets/app_image.dart';
+import '../../../core/num_parse.dart';
 
 /// M-13 طلب · التفاصيل
 class ManagerOrderDetailScreen extends ConsumerWidget {
@@ -35,8 +36,8 @@ class ManagerOrderDetailScreen extends ConsumerWidget {
       onRetry: () => ref.invalidate(managerOrderProvider(orderId)),
       children: (m) {
         final o = m['order'] as Map? ?? const {};
-        final total = (m['quote_total'] as num?)?.toDouble();
-        final paid = (m['paid'] as num?)?.toDouble();
+        final total = numOrNull(m['quote_total']);
+        final paid = numOrNull(m['paid']);
         final booking = m['booking'] as Map?;
         return [
             StaffCard(
@@ -183,7 +184,7 @@ class ManagerOrderDetailScreen extends ConsumerWidget {
     final min = o['budget_min'];
     final max = o['budget_max'];
     if (min == null && max == null) return '—';
-    return '${formatEgpAr((min as num?)?.toDouble())} – ${formatEgpAr((max as num?)?.toDouble())}';
+    return '${formatEgpAr(numOrNull(min))} – ${formatEgpAr(numOrNull(max))}';
   }
 
 }

@@ -168,7 +168,7 @@ final employeeOrderUnitsProvider =
   for (final row in rows[5] as List) {
     final payment = row as Map;
     if (payment['state'] == 'paid') {
-      paid += (payment['amount_egp'] as num?)?.toDouble() ?? 0;
+      paid += numOrNull(payment['amount_egp']) ?? 0;
     }
   }
   final contract = rows[6] as Map<String, dynamic>?;
@@ -207,7 +207,7 @@ final employeeOrderUnitsProvider =
     for (final item in items as List) {
       final line = item as Map;
       final roomId = line['room_id'] as String?;
-      final amount = (line['line_total'] as num?)?.toDouble();
+      final amount = numOrNull(line['line_total']);
       if (roomId == null || amount == null) continue;
       priceByRoom[roomId] = (priceByRoom[roomId] ?? 0) + amount;
     }
@@ -225,7 +225,7 @@ final employeeOrderUnitsProvider =
   String sizeTextOf(List<Map<String, dynamic>> values) {
     final parts = <String>[];
     for (final value in values) {
-      final cm = (value['value_cm'] as num?)?.toDouble();
+      final cm = numOrNull(value['value_cm']);
       if (cm != null) parts.add(formatNumberAr(cm));
     }
     return parts.join(' × ');

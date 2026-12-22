@@ -14,6 +14,7 @@ import '../../presentation/staff/staff_toast.dart';
 import 'd1_states.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
+import '../../core/num_parse.dart';
 
 class D1ManagerQuoteDetailScreen extends ConsumerWidget {
   const D1ManagerQuoteDetailScreen({super.key, this.orderId = 'r-1'});
@@ -42,10 +43,10 @@ class D1ManagerQuoteDetailScreen extends ConsumerWidget {
             );
           }
           final vid = v['id'].toString();
-          final total = (v['total'] as num?)?.toDouble() ??
-              (m['quote_total'] as num?)?.toDouble();
-          final deposit = (v['deposit_egp'] as num?)?.toDouble();
-          final percent = (v['deposit_percent'] as num?)?.toDouble();
+          final total = numOrNull(v['total']) ??
+              numOrNull(m['quote_total']);
+          final deposit = numOrNull(v['deposit_egp']);
+          final percent = numOrNull(v['deposit_percent']);
           final remaining =
               total == null || deposit == null ? null : total - deposit;
           final versions = [
@@ -181,7 +182,7 @@ class D1ManagerQuoteDetailScreen extends ConsumerWidget {
                           dense: true,
                           value: [
                             _quoteStatusAr(x['status']?.toString()),
-                            formatEgpAr((x['total'] as num?)?.toDouble()),
+                            formatEgpAr(numOrNull(x['total'])),
                             if (x['id'] == v['id']) 'الحالية',
                           ].join(' · '),
                           strong: x['id'] == v['id'],
@@ -208,9 +209,9 @@ class _ItemRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = StaffText.of(context);
-    final qty = (item['qty'] as num?)?.toDouble();
-    final unitPrice = (item['unit_price'] as num?)?.toDouble();
-    final lineTotal = (item['line_total'] as num?)?.toDouble();
+    final qty = numOrNull(item['qty']);
+    final unitPrice = numOrNull(item['unit_price']);
+    final lineTotal = numOrNull(item['line_total']);
     final unit = item['unit']?.toString() ?? '';
     final qtyPart = qty == null
         ? ''

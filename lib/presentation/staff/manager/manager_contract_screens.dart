@@ -14,6 +14,7 @@ import '../staff_data_display.dart';
 import '../staff_overlays.dart';
 import 'manager_order_screens.dart';
 import 'manager_repository.dart';
+import '../../../core/num_parse.dart';
 
 /// M-24 مراجعة الطلب — read-only، مفيش اعتماد
 class ManagerReviewScreen extends ConsumerWidget {
@@ -33,7 +34,7 @@ class ManagerReviewScreen extends ConsumerWidget {
       children: (m) {
         final o = m['order'] as Map? ?? const {};
         final v = m['version'] as Map? ?? const {};
-        final total = (v['total'] as num?)?.toDouble() ?? 0;
+        final total = numOrNull(v['total']) ?? 0;
         final review = m['review'] as Map?;
         return [
             StaffKeyValueCard(
@@ -50,9 +51,9 @@ class ManagerReviewScreen extends ConsumerWidget {
                             payments: const [],
                             contract: m['contract'] as Map?,
                             percent:
-                                (v['deposit_percent'] as num?)?.toInt() == null
+                                intOrNull(v['deposit_percent']) == null
                                     ? null
-                                    : (v['deposit_percent'] as num).toDouble(),
+                                    : numOr(v['deposit_percent']),
                             total: total) ==
                             0
                         ? '—'
@@ -60,9 +61,9 @@ class ManagerReviewScreen extends ConsumerWidget {
                             payments: const [],
                             contract: m['contract'] as Map?,
                             percent:
-                                (v['deposit_percent'] as num?)?.toInt() == null
+                                intOrNull(v['deposit_percent']) == null
                                     ? null
-                                    : (v['deposit_percent'] as num).toDouble(),
+                                    : numOr(v['deposit_percent']),
                             total: total))),
                 StaffKeyValue(
                     label: 'موعد الزيارة',
@@ -123,12 +124,12 @@ class ManagerContractScreen extends ConsumerWidget {
         final c = m['contract'] as Map?;
         final o = m['order'] as Map? ?? const {};
         // أرقام العقد من العقد نفسه — مفيش حساب في الشاشة، واللي مش موجود «—».
-        final total = (c?['total_egp'] as num?)?.toDouble();
-        final deposit = (c?['deposit_egp'] as num?)?.toDouble();
-        final balance = (c?['balance_egp'] as num?)?.toDouble();
+        final total = numOrNull(c?['total_egp']);
+        final deposit = numOrNull(c?['deposit_egp']);
+        final balance = numOrNull(c?['balance_egp']);
         final warranty =
-            (o['warranty_months'] as num?)?.toInt() ??
-                (c?['warranty_months'] as num?)?.toInt();
+            intOrNull(o['warranty_months']) ??
+                intOrNull(c?['warranty_months']);
         final signed = c?['signed_at'] != null;
         return [
             StaffKeyValueCard(

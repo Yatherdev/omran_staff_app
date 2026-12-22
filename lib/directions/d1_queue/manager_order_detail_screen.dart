@@ -20,6 +20,7 @@ import 'd1_widgets.dart';
 import 'manager_order_materials_screen.dart';
 import 'manager_order_photos_screen.dart';
 import 'manager_quote_detail_screen.dart';
+import '../../core/num_parse.dart';
 
 class D1ManagerOrderDetailScreen extends ConsumerWidget {
   const D1ManagerOrderDetailScreen({super.key, this.orderId = 'r-1'});
@@ -39,8 +40,8 @@ class D1ManagerOrderDetailScreen extends ConsumerWidget {
         ),
         data: (m) {
           final o = (m['order'] as Map?) ?? const {};
-          final total = (m['quote_total'] as num?)?.toDouble() ?? 0;
-          final paid = (m['paid'] as num?)?.toDouble() ?? 0;
+          final total = numOrNull(m['quote_total']) ?? 0;
+          final paid = numOrNull(m['paid']) ?? 0;
           final booking = m['booking'] as Map?;
           final photos = (m['photos'] as List?) ?? const [];
           final payments = (m['payments'] as List?) ?? const [];

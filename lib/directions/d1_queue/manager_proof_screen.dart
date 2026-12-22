@@ -12,6 +12,7 @@ import '../../presentation/staff/staff_toast.dart';
 import 'd1_states.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
+import '../../core/num_parse.dart';
 
 class D1ManagerProofScreen extends ConsumerWidget {
   const D1ManagerProofScreen({super.key, this.proofId = ''});
@@ -38,7 +39,7 @@ class D1ManagerProofScreen extends ConsumerWidget {
             orElse: () => rows.first,
           );
           final payment = (p['payment'] as Map?)?.cast<String, dynamic>() ?? const {};
-          final amount = (payment['amount_egp'] as num?)?.toDouble() ?? 0;
+          final amount = numOrNull(payment['amount_egp']) ?? 0;
           return Column(
             children: [
               Expanded(

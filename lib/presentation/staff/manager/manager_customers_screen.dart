@@ -6,6 +6,7 @@ import '../staff_async.dart';
 import '../staff_controls.dart';
 import '../staff_data_display.dart';
 import 'manager_more_repository.dart';
+import '../../../core/num_parse.dart';
 
 // M-49 العملاء
 // ---------------------------------------------------------------------------
@@ -33,10 +34,10 @@ class _ManagerCustomersScreenState
               (c['phone']?.toString() ?? '').contains(_search))
           .toList();
     }
-    final active = list.where((c) => (c['orders'] as int) > 0).length;
+    final active = list.where((c) => intOr(c['orders']) > 0).length;
     final avg = list.isEmpty
         ? 0.0
-        : list.fold<int>(0, (s, c) => s + (c['orders'] as int)) /
+        : list.fold<int>(0, (s, c) => s + intOr(c['orders'])) /
             list.length;
     return StaffAsyncScaffold<List<Map<String, dynamic>>>(
       value: customers,
@@ -67,7 +68,7 @@ class _ManagerCustomersScreenState
                         secondary: c['phone']?.toString()),
                     staffCellText(context, '${c['orders']}'),
                     staffCellText(context, 
-                        (c['orders'] as int) > 0 ? 'نشط' : 'جديد'),
+                        intOr(c['orders']) > 0 ? 'نشط' : 'جديد'),
                   ],
               ],
             ),

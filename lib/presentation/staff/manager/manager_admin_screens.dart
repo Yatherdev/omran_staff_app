@@ -11,6 +11,7 @@ import '../auth/staff_session.dart';
 import 'manager_more_repository.dart';
 import 'manager_repository.dart';
 import 'manager_settings_edit_screen.dart';
+import '../../../core/num_parse.dart';
 
 // M-55/56 الإعدادات
 // ---------------------------------------------------------------------------
@@ -136,15 +137,15 @@ class ManagerReportsScreen extends ConsumerWidget {
       children: (list) {
         final paid = list
             .where((p) => p['state'] == 'paid')
-            .fold<double>(0, (s, p) => s + ((p['amount_egp'] as num?)?.toDouble() ?? 0));
+            .fold<double>(0, (s, p) => s + (numOrNull(p['amount_egp']) ?? 0));
         final due = list
             .where((p) => p['state'] == 'due')
-            .fold<double>(0, (s, p) => s + ((p['amount_egp'] as num?)?.toDouble() ?? 0));
+            .fold<double>(0, (s, p) => s + (numOrNull(p['amount_egp']) ?? 0));
         final byMethod = <String, double>{};
         for (final p in list.where((p) => p['state'] == 'paid')) {
           final m = p['method']?.toString() ?? '—';
           byMethod[m] = (byMethod[m] ?? 0) +
-              ((p['amount_egp'] as num?)?.toDouble() ?? 0);
+              (numOrNull(p['amount_egp']) ?? 0);
         }
         // Revenue by month (paid payments only).
         final byMonth = <String, double>{};
@@ -154,7 +155,7 @@ class ManagerReportsScreen extends ConsumerWidget {
           if (at == null) continue;
           final key = '${at.year}-${at.month.toString().padLeft(2, '0')}';
           byMonth[key] = (byMonth[key] ?? 0) +
-              ((p['amount_egp'] as num?)?.toDouble() ?? 0);
+              (numOrNull(p['amount_egp']) ?? 0);
         }
         final months = byMonth.keys.toList()..sort();
         // Orders by status.

@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/staff_error_codes.dart';
 import '../../../data/auth_repository.dart';
 import '../staff_realtime.dart';
+import '../../../core/num_parse.dart';
 
 // ---------------------------------------------------------------------------
 // Providers
@@ -220,7 +221,7 @@ final managerDeliveriesProvider =
   final nameOf = {for (final p in results[1]) (p as Map)['id']: p['full_name']};
   final contractTotal = {
     for (final c in results[3])
-      (c as Map)['request_id'] as String: (c['total_egp'] as num?)?.toDouble(),
+      (c as Map)['request_id'] as String: numOrNull(c['total_egp']),
   };
   final paidOf = <String, double>{};
   for (final p in results[2]) {
@@ -228,7 +229,7 @@ final managerDeliveriesProvider =
     if (m['state'] == 'paid') {
       paidOf[m['request_id'] as String] =
           (paidOf[m['request_id']] ?? 0) +
-          ((m['amount_egp'] as num?)?.toDouble() ?? 0);
+          (numOrNull(m['amount_egp']) ?? 0);
     }
   }
   return [

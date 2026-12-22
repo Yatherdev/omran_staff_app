@@ -12,6 +12,7 @@ import 'd1_quote_screen.dart';
 import 'd1_states.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
+import '../../core/num_parse.dart';
 
 class D1ReviewSentScreen extends ConsumerWidget {
   const D1ReviewSentScreen({super.key, this.orderId = 'r-1'});
@@ -135,7 +136,7 @@ class _ChangeRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = StaffText.of(context);
-    final saving = (change['saving_egp'] as num?)?.toDouble();
+    final saving = numOrNull(change['saving_egp']);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

@@ -7,6 +7,7 @@ import '../employee/employee_repository.dart';
 import '../staff_journey_v2.dart';
 import '../staff_money_rules.dart';
 import '../staff_realtime.dart';
+import '../../../core/num_parse.dart';
 
 part 'manager_repository_money.dart';
 part 'manager_repository_actions.dart';
@@ -124,7 +125,7 @@ final managerOrdersProvider = FutureProvider<List<EmployeeOrder>>((ref) async {
     if (m['state'] == 'paid') {
       paidByReq[m['request_id'] as String] =
           (paidByReq[m['request_id']] ?? 0) +
-          ((m['amount_egp'] as num?)?.toDouble() ?? 0);
+          (numOrNull(m['amount_egp']) ?? 0);
     }
   }
   final deliveryByReq = {
@@ -140,7 +141,7 @@ final managerOrdersProvider = FutureProvider<List<EmployeeOrder>>((ref) async {
     final cust = profiles[m['customer_id']];
     final cat = cats[m['category_id']];
     final q = quoteByRequest[id];
-    final total = (q?['total'] as num?)?.toDouble() ?? 0;
+    final total = numOrNull(q?['total']) ?? 0;
     final del = deliveryByReq[id];
     final late = del != null &&
         del.isBefore(DateTime.now()) &&
@@ -278,7 +279,7 @@ final managerOrderProvider =
   final quoteTotal = sumCurrentVersionTotals(quoteList, versions);
   final paid = (results[3] as List)
       .where((p) => (p as Map)['state'] == 'paid')
-      .fold<double>(0, (s, p) => s + ((p['amount_egp'] as num?)?.toDouble() ?? 0));
+      .fold<double>(0, (s, p) => s + (numOrNull(p['amount_egp']) ?? 0));
   final photos = results[4] as List;
   final history = results[5] as List;
   final contract = results[6];

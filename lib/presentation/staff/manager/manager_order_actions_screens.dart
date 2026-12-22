@@ -8,6 +8,7 @@ import '../staff_feedback.dart';
 import '../staff_scaffold.dart';
 import 'manager_repository.dart';
 import '../staff_labels.dart';
+import '../../../core/num_parse.dart';
 
 
 /// M-18 دليل حالات الطلب — قراءة فقط
@@ -78,11 +79,11 @@ class ManagerQuoteDetailScreen extends ConsumerWidget {
         if (v == null || v.isEmpty) {
           return const [StaffEmptyState(title: 'مفيش عرض سعر للطلب ده')];
         }
-        final total = (m['quote_total'] as num?)?.toDouble() ??
-            ((v['total'] as num?)?.toDouble() ?? 0);
+        final total = numOrNull(m['quote_total']) ??
+            (numOrNull(v['total']) ?? 0);
         // المقدم المسجّل على نسخة العرض؛ لو مش مسجّل يبان «—» مش رقم مخترع.
         final deposit =
-            (v['deposit_egp'] as num?)?.toDouble();
+            numOrNull(v['deposit_egp']);
         return [
             StaffKeyValueCard(
               title: 'الإجماليات',
@@ -129,7 +130,7 @@ class ManagerItemsTable extends ConsumerWidget {
           return const [StaffEmptyState(title: 'مفيش بنود')];
         }
         final total = list.fold<double>(
-            0, (s, i) => s + ((i['line_total'] as num?)?.toDouble() ?? 0));
+            0, (s, i) => s + (numOrNull(i['line_total']) ?? 0));
         return [
           StaffTable(
             columns: const [
@@ -144,7 +145,7 @@ class ManagerItemsTable extends ConsumerWidget {
                   staffCellName(context, i['title']?.toString() ?? ''),
                   staffCellText(context, '${i['qty'] ?? ''}'),
                   staffCellAmount(context, formatEgpAr(
-                      (i['unit_price'] as num?)?.toDouble())),
+                      numOrNull(i['unit_price']))),
                   staffCellText(context, _itemAvailLabel(
                       i['availability_status']?.toString())),
                 ],

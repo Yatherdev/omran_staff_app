@@ -3,6 +3,8 @@
 /// dates, times and counts use Arabic-Indic numerals (spec 3h).
 library;
 
+import 'num_parse.dart';
+
 /// Western -> Arabic-Indic digits. Convert at the edge only (auth spec 3h):
 /// never inside a widget twice, never on an email, phone or password.
 String toArabicDigits(String s) => s.replaceAllMapped(
@@ -73,7 +75,7 @@ String slotsPerDay(Object? opensAt, Object? closesAt, Object? slotMinutes) {
 
   final from = mins(opensAt);
   final to = mins(closesAt);
-  final len = (slotMinutes as num?)?.toInt();
+  final len = intOrNull(slotMinutes);
   if (from == null || to == null || len == null || len <= 0) return '—';
   final count = (to - from) ~/ len;
   return count <= 0 ? '—' : formatCountAr(count);

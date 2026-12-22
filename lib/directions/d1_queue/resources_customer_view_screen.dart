@@ -11,6 +11,7 @@ import '../../presentation/staff/staff_toast.dart';
 import 'd1_states.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
+import '../../core/num_parse.dart';
 
 class D1ResourcesCustomerViewScreen extends ConsumerWidget {
   const D1ResourcesCustomerViewScreen({super.key});
@@ -71,7 +72,7 @@ class D1ResourcesCustomerViewScreen extends ConsumerWidget {
                         title: '${m['name_ar'] ?? 'خامة'}',
                         subtitle: '${m['price_unit'] ?? ''}',
                         status: 'متاحة',
-                        amount: formatEgpAr((m['board_price'] as num).toDouble()),
+                        amount: formatEgpAr(numOr(m['board_price'])),
                         onTap: () => staffToast(
                           context,
                           'بتفتح ${m['name_ar'] ?? 'الخامة'}',

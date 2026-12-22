@@ -14,6 +14,7 @@ import 'resources_manufacturers_screens.dart';
 import 'resources_repository.dart';
 
 import '../staff_toast.dart';
+import '../../../core/num_parse.dart';
 /// R-01 الخامات — catalog list sorted by usage.
 class ResourcesMaterialsScreen extends ConsumerStatefulWidget {
   const ResourcesMaterialsScreen({super.key});
@@ -154,7 +155,7 @@ class ResourcesMaterialTile extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
               ),
               Text(
-                '${material['orders'] ?? 0} أوامر · ${hasPrice ? '${formatEgpAr((price as num?)?.toDouble())} / ${unit ?? 'لوح'}' : 'سعر اللوح ناقص'}${material['is_active'] == false ? ' · موقوفة' : ''}',
+                '${material['orders'] ?? 0} أوامر · ${hasPrice ? '${formatEgpAr(numOrNull(price))} / ${unit ?? 'لوح'}' : 'سعر اللوح ناقص'}${material['is_active'] == false ? ' · موقوفة' : ''}',
                 style: StaffText.of(context).cardKey,
               ),
             ],
@@ -217,7 +218,7 @@ class ResourcesMaterialScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    '${c['board_price'] != null ? formatEgpAr((c['board_price'] as num).toDouble()) : '—'} / ${c['price_unit'] ?? '—'}',
+                    '${c['board_price'] != null ? formatEgpAr(numOr(c['board_price'])) : '—'} / ${c['price_unit'] ?? '—'}',
                     style: StaffText.of(context).cardBody,
                   ),
                   if (c['is_active'] == false)
@@ -243,7 +244,7 @@ class ResourcesMaterialScreen extends ConsumerWidget {
                 StaffKeyValue(
                     label: 'سعر اللوح',
                     value: c['board_price'] != null
-                        ? formatEgpAr((c['board_price'] as num).toDouble())
+                        ? formatEgpAr(numOr(c['board_price']))
                         : 'ناقص'),
                 StaffKeyValue(
                     label: 'وحدة البيع', value: c['price_unit']?.toString() ?? '—'),
@@ -251,7 +252,7 @@ class ResourcesMaterialScreen extends ConsumerWidget {
                   StaffKeyValue(
                       label: 'سعر الشراء',
                       value: formatEgpAr(
-                          (cost['purchase_price'] as num?)?.toDouble())),
+                          numOrNull(cost['purchase_price']))),
               ],
             ),
             const SizedBox(height: 8),

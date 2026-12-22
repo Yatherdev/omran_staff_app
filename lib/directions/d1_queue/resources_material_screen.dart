@@ -11,6 +11,7 @@ import '../../presentation/staff/staff_toast.dart';
 import 'd1_states.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
+import '../../core/num_parse.dart';
 
 class D1ResourcesMaterialScreen extends ConsumerWidget {
   const D1ResourcesMaterialScreen({super.key, this.materialId = 'm-1'});
@@ -37,8 +38,8 @@ class D1ResourcesMaterialScreen extends ConsumerWidget {
               .cast<Map<String, dynamic>>()
               .firstWhere((x) => '${x['id']}' == materialId, orElse: () => mats.first as Map<String, dynamic>);
           final cost = (m['cost'] as Map?)?.cast<String, dynamic>() ?? const {};
-          final price = (m['board_price'] as num?)?.toDouble() ?? 0;
-          final purchase = (cost['purchase_price'] as num?)?.toDouble() ?? 0;
+          final price = numOrNull(m['board_price']) ?? 0;
+          final purchase = numOrNull(cost['purchase_price']) ?? 0;
           final margin = price > 0 && purchase > 0 ? price - purchase : null;
           return Column(
             children: [
@@ -92,7 +93,7 @@ class D1ResourcesMaterialScreen extends ConsumerWidget {
                       child: Column(
                         children: [
                           D1Row(label: 'الوحدة', value: '${m['price_unit'] ?? '—'}'),
-                          D1Row(label: 'عدد الطلبات', value: formatNumberAr((m['orders'] as num?)?.toInt() ?? 0)),
+                          D1Row(label: 'عدد الطلبات', value: formatNumberAr(intOrNull(m['orders']) ?? 0)),
                           D1Row(
                             label: 'الحالة',
                             value: (m['is_active'] as bool? ?? true) ? 'شغّالة' : 'موقوفة',

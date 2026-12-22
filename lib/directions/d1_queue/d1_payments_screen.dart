@@ -19,6 +19,7 @@ import 'd1_record_payment_screen.dart';
 import 'd1_retry.dart';
 import 'd1_states.dart';
 import 'd1_widgets.dart';
+import '../../core/num_parse.dart';
 
 class D1PaymentsScreen extends ConsumerWidget {
   const D1PaymentsScreen({super.key, required this.orderId});
@@ -301,7 +302,7 @@ String _paymentLabel(List<Map<String, dynamic>> payments, String paymentId) {
       'balance' => 'الباقي',
       _ => 'دفعة',
     };
-    final amount = (p['amount_egp'] as num?)?.toDouble() ?? 0;
+    final amount = numOrNull(p['amount_egp']) ?? 0;
     return '$kind · ${formatEgpAr(amount)}';
   }
   return 'دفعة';

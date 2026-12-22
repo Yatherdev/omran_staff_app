@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../data/auth_repository.dart';
 import '../staff_realtime.dart';
+import '../../../core/num_parse.dart';
 
 /// Resources data layer — the catalog: manufacturers, material_colors
 /// (each colour is a sellable «خامة» with code CL-xxx), board prices.
@@ -54,7 +55,7 @@ final resourcesCatalogProvider =
     final active = (b['is_active'] == true ? 1 : 0)
         .compareTo(a['is_active'] == true ? 1 : 0);
     if (active != 0) return active;
-    return ((b['orders'] as int?) ?? 0).compareTo((a['orders'] as int?) ?? 0);
+    return intOr(b['orders']).compareTo(intOr(a['orders']));
   });
 
   return {'manufacturers': mfrs, 'materials': materials};

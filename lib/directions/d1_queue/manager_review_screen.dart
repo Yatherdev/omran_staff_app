@@ -11,6 +11,7 @@ import 'd1_states.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
 import 'd1_order_screen.dart';
+import '../../core/num_parse.dart';
 
 class D1ManagerReviewScreen extends ConsumerWidget {
   const D1ManagerReviewScreen({super.key, this.orderId = 'r-1'});
@@ -75,8 +76,8 @@ class D1ManagerReviewScreen extends ConsumerWidget {
 
   /// هامش العرض — المدير بيراجع الربح قبل ما يبعت.
   static String _marginAr(Map<String, dynamic> r) {
-    final m = (r['margin_egp'] as num?)?.toDouble();
-    final p = (r['margin_percent'] as num?)?.toDouble();
+    final m = numOrNull(r['margin_egp']);
+    final p = numOrNull(r['margin_percent']);
     if (m == null && p == null) return '';
     if (m != null && p != null) {
       return 'هامش ${formatEgpAr(m)} (${formatPercentAr(p)})';

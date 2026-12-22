@@ -14,6 +14,7 @@ import 'employee_repository.dart';
 import '../staff_photo_gallery.dart';
 
 import '../staff_toast.dart';
+import '../../../core/num_parse.dart';
 // ---------------------------------------------------------------------------
 // Shared flow provider: contract + payments + delivery for one order.
 class EmployeeContractScreen extends ConsumerWidget {
@@ -55,11 +56,11 @@ class EmployeeContractScreen extends ConsumerWidget {
         final depositPaid = depositRows
             .where((p) => p['state'] == 'paid')
             .fold<double>(
-                0, (s, p) => s + ((p['amount_egp'] as num?)?.toDouble() ?? 0));
+                0, (s, p) => s + (numOrNull(p['amount_egp']) ?? 0));
         final depositRequired = depositRows.isEmpty
             ? _deposit
             : depositRows.fold<double>(
-                0, (s, p) => s + ((p['amount_egp'] as num?)?.toDouble() ?? 0));
+                0, (s, p) => s + (numOrNull(p['amount_egp']) ?? 0));
         final depositDue = c == null ? depositRequired - depositPaid : 0.0;
         return [
           if (c == null)
@@ -206,7 +207,7 @@ class EmployeePaymentsScreen extends ConsumerWidget {
       children: (f) {
         final paid = f.payments
             .where((p) => p['state'] == 'paid')
-            .fold<double>(0, (s, p) => s + ((p['amount_egp'] as num?)?.toDouble() ?? 0));
+            .fold<double>(0, (s, p) => s + (numOrNull(p['amount_egp']) ?? 0));
         final proofByPayment = {
           for (final pr in f.proofs) pr['payment_id']: pr,
         };

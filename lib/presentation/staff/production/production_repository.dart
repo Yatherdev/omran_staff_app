@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../data/auth_repository.dart';
 import '../staff_labels.dart';
 import '../staff_realtime.dart';
+import '../../../core/num_parse.dart';
 
 /// Production data layer — work orders that entered manufacturing
 /// (in_production / ready_for_delivery), stages in order, no money.
@@ -243,7 +244,7 @@ final productionOrderProvider =
   final stageByKey = {for (final s in stages) (s as Map)['stage_key']: s};
   final paid = (results[6] as List)
       .where((p) => (p as Map)['state'] == 'paid')
-      .fold<double>(0, (s, p) => s + ((p['amount_egp'] as num?)?.toDouble() ?? 0));
+      .fold<double>(0, (s, p) => s + (numOrNull(p['amount_egp']) ?? 0));
   final meList = results[8] as List? ?? const [];
   final me = meList.isEmpty ? null : meList.first;
 

@@ -8,6 +8,7 @@ import '../staff_data_display.dart';
 import '../staff_feedback.dart';
 import '../staff_toast.dart';
 import 'employee_repository.dart';
+import '../../../core/num_parse.dart';
 
 /// تعديل مواصفات وحدة: المقاسات والملاحظات.
 ///
@@ -65,7 +66,7 @@ class _EmployeeUnitSpecsScreenState
   }
 
   static String _trimNum(Object v) {
-    final d = (v as num).toDouble();
+    final d = numOr(v);
     return d == d.roundToDouble()
         ? d.toInt().toString()
         : d.toString();

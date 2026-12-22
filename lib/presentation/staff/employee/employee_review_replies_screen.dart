@@ -12,6 +12,7 @@ import '../staff_feedback.dart';
 import '../staff_realtime.dart';
 import '../staff_toast.dart';
 import 'employee_comm_screens.dart';
+import '../../../core/num_parse.dart';
 
 /// ردود العميل على المراجعة الفنية.
 ///
@@ -92,7 +93,7 @@ final staffReviewRepliesProvider =
         notes: [], round: 0, reviewedAt: null, isReviewer: false);
   }
   final review = reviews.first as Map;
-  final round = (review['round'] as num?)?.toInt() ?? 1;
+  final round = intOrNull(review['round']) ?? 1;
   final reviewedAt = review['reviewed_at']?.toString();
   final reviewId = review['id'] as String;
   final reviewerId = review['reviewer_id']?.toString();
@@ -160,7 +161,7 @@ final staffReviewRepliesProvider =
           final reply = replyByNote[m['id']];
           return StaffReviewNote(
             id: m['id'] as String,
-            position: (m['position'] as num?)?.toInt() ?? 0,
+            position: intOrNull(m['position']) ?? 0,
             body: m['body_ar']?.toString() ?? '',
             roomName: roomName[m['room_id']] ?? 'المراجعة',
             replyBody: reply?['body_ar']?.toString(),

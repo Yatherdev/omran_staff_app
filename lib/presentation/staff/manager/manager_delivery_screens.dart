@@ -12,6 +12,7 @@ import 'manager_followup_repository.dart';
 import 'manager_repository.dart';
 
 import '../staff_toast.dart';
+import '../../../core/num_parse.dart';
 // ---------------------------------------------------------------------------
 // M-44/45/46/47 التسليم
 // ---------------------------------------------------------------------------
@@ -31,13 +32,13 @@ class ManagerUnpaidDeliveriesScreen extends ConsumerWidget {
       children: (list) {
         final queue = list
             .where((d) =>
-                (d['outstanding_amount_egp'] as num? ?? 0) > 0 &&
+                numOr(d['outstanding_amount_egp']) > 0 &&
                 d['review_requested_at'] != null)
             .toList();
         final total = queue.fold<double>(
             0,
             (s, d) =>
-                s + ((d['outstanding_amount_egp'] as num?)?.toDouble() ?? 0));
+                s + (numOrNull(d['outstanding_amount_egp']) ?? 0));
         return [
             StaffKpiStrip(items: [
               StaffKpi(
@@ -58,7 +59,7 @@ class ManagerUnpaidDeliveriesScreen extends ConsumerWidget {
                     staffCellCode(context, d['order_number']?.toString() ?? '—'),
                     staffCellName(context, d['customer_name']?.toString() ?? '—'),
                     staffCellAmount(context, formatEgpAr(
-                        (d['outstanding_amount_egp'] as num?)?.toDouble())),
+                        numOrNull(d['outstanding_amount_egp']))),
                   ],
               ],
               onRowTap: (i) => Navigator.of(context).push(
@@ -119,8 +120,8 @@ class _ManagerDeliveryReviewScreenState
           return const [StaffEmptyState(title: 'التسليم مش موجود')];
         }
         final outstanding =
-            (d['outstanding_amount_egp'] as num?)?.toDouble() ?? 0;
-        final paid = (d['paid'] as num?)?.toDouble() ?? 0;
+            numOrNull(d['outstanding_amount_egp']) ?? 0;
+        final paid = numOrNull(d['paid']) ?? 0;
         return [
             StaffKeyValueCard(
               title: 'طلب مراجعة',
@@ -135,7 +136,7 @@ class _ManagerDeliveryReviewScreenState
                     label: 'إجمالي الطلب',
                     value: d['contract_total'] == null
                         ? '—'
-                        : '${formatEgpAr((d['contract_total'] as num).toDouble())} · مدفوع ${formatEgpAr(paid)}'),
+                        : '${formatEgpAr(numOr(d['contract_total']))} · مدفوع ${formatEgpAr(paid)}'),
                 StaffKeyValue(
                     label: 'ميعاد التسليم',
                     value: formatDateAr(d['delivered_at']?.toString()),
@@ -289,7 +290,7 @@ class ManagerWarrantiesScreen extends ConsumerWidget {
                   staffCellName(context,
                       '${d['title'] ?? 'الطلب كله'}',
                       secondary:
-                          '${d['customer_name'] ?? ''} · ${warrantyMonthsAr((d['warranty_months'] as num?)?.toInt())}'),
+                          '${d['customer_name'] ?? ''} · ${warrantyMonthsAr(intOrNull(d['warranty_months']))}'),
                   staffCellText(context,
                       formatDateArOr(d['warranty_end']?.toString())),
                 ],

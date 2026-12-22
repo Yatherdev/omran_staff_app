@@ -12,6 +12,7 @@ import 'manager_proof_screen.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
 import '../../core/app_clock.dart';
+import '../../core/num_parse.dart';
 
 class D1ManagerProofsScreen extends ConsumerWidget {
   const D1ManagerProofsScreen({super.key});
@@ -93,7 +94,7 @@ class D1ManagerProofsScreen extends ConsumerWidget {
     for (final r in rows) {
       if ('${r['state'] ?? ''}' != state) continue;
       final pay = r['payment'];
-      total += ((pay is Map ? pay['amount_egp'] : null) as num? ?? 0).toDouble();
+      total += numOr(pay is Map ? pay['amount_egp'] : null);
     }
     return total;
   }

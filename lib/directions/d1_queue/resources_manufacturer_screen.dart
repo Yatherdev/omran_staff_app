@@ -11,6 +11,7 @@ import '../../presentation/staff/staff_toast.dart';
 import 'd1_states.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
+import '../../core/num_parse.dart';
 
 class D1ResourcesManufacturerScreen extends ConsumerWidget {
   const D1ResourcesManufacturerScreen({super.key, this.manufacturerId = 'mf-1'});
@@ -40,7 +41,7 @@ class D1ResourcesManufacturerScreen extends ConsumerWidget {
               .firstWhere((x) => '${x['id']}' == manufacturerId, orElse: () => mfrs.first as Map<String, dynamic>);
           final own = mats.where((m) => '${m['manufacturer_id']}' == '${mf['id']}').toList();
           final prices = own
-              .map((m) => (m['board_price'] as num?)?.toDouble() ?? 0)
+              .map((m) => numOrNull(m['board_price']) ?? 0)
               .where((p) => p > 0)
               .toList();
           final avg = prices.isEmpty
@@ -83,8 +84,8 @@ class D1ResourcesManufacturerScreen extends ConsumerWidget {
                           title: '${m['name_ar'] ?? 'خامة'}',
                           subtitle: '${m['code'] ?? ''}',
                           status: (m['is_active'] as bool? ?? true) ? 'شغّالة' : 'موقوفة',
-                          amount: ((m['board_price'] as num?)?.toDouble() ?? 0) > 0
-                              ? formatEgpAr((m['board_price'] as num).toDouble())
+                          amount: (numOrNull(m['board_price']) ?? 0) > 0
+                              ? formatEgpAr(numOr(m['board_price']))
                               : '—',
                           onTap: () => staffToast(
                             context,

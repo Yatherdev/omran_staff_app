@@ -192,7 +192,7 @@ final quoteBuilderProvider =
         roomName: (q['room_name'] as String? ?? '').trim(),
         status: v?['status'] as String? ?? 'draft',
         offerNumber: v?['offer_number'] as String? ?? '',
-        total: (v?['total'] as num?)?.toDouble() ?? 0,
+        total: numOrNull(v?['total']) ?? 0,
         versionId: v?['id'] as String?,
       ));
     }
@@ -252,10 +252,10 @@ final quoteDraftProvider =
         kind: r['kind'] as String? ?? 'unit',
         pricingMethod: r['pricing_method'] as String? ?? '',
         basisLine: r['basis_line'] as String? ?? '',
-        qty: (r['qty'] as num?)?.toDouble() ?? 1,
+        qty: numOrNull(r['qty']) ?? 1,
         unit: r['unit'] as String? ?? '',
-        unitPrice: (r['unit_price'] as num?)?.toDouble() ?? 0,
-        storeys: (r['storeys'] as num?)?.toInt() ?? 1,
+        unitPrice: numOrNull(r['unit_price']) ?? 0,
+        storeys: intOrNull(r['storeys']) ?? 1,
       ));
     }
     final mRows = await client
@@ -286,12 +286,12 @@ final quoteDraftProvider =
     executionPeriod: v?['execution_period'] as String? ?? '',
     exclusions: v?['exclusions_ar'] as String? ?? '',
     pricingConfidence: v?['pricing_confidence'] as String?,
-    depositPercent: (v?['deposit_percent'] as num?)?.toInt(),
+    depositPercent: intOrNull(v?['deposit_percent']),
     validUntil: v?['valid_until']?.toString() ?? '',
-    total: (v?['total'] as num?)?.toDouble() ?? 0,
-    leadDays: (v?['lead_days'] as num?)?.toInt(),
-    warrantyMonths: (v?['warranty_months'] as num?)?.toInt(),
-    replacementDays: (v?['replacement_days'] as num?)?.toInt(),
+    total: numOrNull(v?['total']) ?? 0,
+    leadDays: intOrNull(v?['lead_days']),
+    warrantyMonths: intOrNull(v?['warranty_months']),
+    replacementDays: intOrNull(v?['replacement_days']),
   );
 });
 
@@ -308,8 +308,8 @@ final quoteNumbersProvider =
       .maybeSingle()
       .timeout(const Duration(seconds: 10));
   return {
-    'lead_days': (row?['lead_days'] as num?)?.toInt(),
-    'warranty_months': (row?['warranty_months'] as num?)?.toInt(),
-    'replacement_days': (row?['replacement_days'] as num?)?.toInt(),
+    'lead_days': intOrNull(row?['lead_days']),
+    'warranty_months': intOrNull(row?['warranty_months']),
+    'replacement_days': intOrNull(row?['replacement_days']),
   };
 });

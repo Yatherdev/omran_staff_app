@@ -13,6 +13,7 @@ import 'manager_repository.dart';
 import '../staff_photo_gallery.dart';
 import '../staff_toast.dart';
 import '../../widgets/app_image.dart';
+import '../../../core/num_parse.dart';
 class ManagerProofScreen extends ConsumerWidget {
   const ManagerProofScreen({super.key, required this.proofId});
   final String proofId;
@@ -24,7 +25,7 @@ class ManagerProofScreen extends ConsumerWidget {
     final p0 = list0.firstWhere((x) => x['id'] == proofId,
         orElse: () => const {});
     final pay0 = p0['payment'] as Map? ?? const {};
-    final amount0 = (pay0['amount_egp'] as num?)?.toDouble();
+    final amount0 = numOrNull(pay0['amount_egp']);
     return StaffAsyncScaffold<List<Map<String, dynamic>>>(
       value: proofs,
       title: 'إثبات الدفع',
@@ -38,7 +39,7 @@ class ManagerProofScreen extends ConsumerWidget {
           return const [StaffEmptyState(title: 'الإثبات مش موجود')];
         }
         final pay = p['payment'] as Map? ?? const {};
-        final amount = (pay['amount_egp'] as num?)?.toDouble();
+        final amount = numOrNull(pay['amount_egp']);
         final decided = p['state'] != 'under_review';
         return [
             StaffKeyValueCard(
@@ -183,7 +184,7 @@ class ManagerRefundsScreen extends ConsumerWidget {
       loadingRows: 4,
       children: (list) {
         final total = list.fold<double>(
-            0, (s, r) => s + ((r['amount_egp'] as num?)?.toDouble() ?? 0));
+            0, (s, r) => s + (numOrNull(r['amount_egp']) ?? 0));
         return [
             StaffButton(
               label: 'سجّل استرداد',
@@ -212,7 +213,7 @@ class ManagerRefundsScreen extends ConsumerWidget {
                     staffCellCode(context, r['order_number']?.toString() ?? '—'),
                     staffCellText(context, r['reason']?.toString() ?? ''),
                     staffCellAmount(context, formatEgpAr(
-                        (r['amount_egp'] as num?)?.toDouble())),
+                        numOrNull(r['amount_egp']))),
                     staffCellText(context, 'اتردّ'),
                   ],
               ],
@@ -335,7 +336,7 @@ class _MarginTable extends ConsumerWidget {
       loadingRows: 4,
       children: (list) {
         final sell = list.fold<double>(
-            0, (s, i) => s + ((i['line_total'] as num?)?.toDouble() ?? 0));
+            0, (s, i) => s + (numOrNull(i['line_total']) ?? 0));
         return [Column(
           children: [
             StaffTable(
@@ -350,13 +351,13 @@ class _MarginTable extends ConsumerWidget {
                   [
                     staffCellName(context, i['title']?.toString() ?? ''),
                     staffCellAmount(context, formatEgpAr(
-                        (i['line_total'] as num?)?.toDouble())),
+                        numOrNull(i['line_total']))),
                     staffCellAmount(context, i['cost_total'] != null
-                        ? formatEgpAr((i['cost_total'] as num).toDouble())
+                        ? formatEgpAr(numOr(i['cost_total']))
                         : '—'),
                     staffCellAmount(context, i['margin_pct'] != null
                         ? formatPercentAr(
-                            (i['margin_pct'] as num).toDouble(),
+                            numOr(i['margin_pct']),
                             decimals: 1)
                         : '—'),
                   ],
@@ -394,9 +395,7 @@ class _MarginTable extends ConsumerWidget {
                                               0,
                                               (s, i) =>
                                                   s +
-                                                  ((i['cost_total']
-                                                              as num?)
-                                                          ?.toDouble() ??
+                                                  (numOrNull(i['cost_total']) ??
                                                       0))) /
                                       sell) *
                                   100
@@ -536,7 +535,7 @@ class _RefundSheetState extends ConsumerState<_RefundSheet> {
                 groupValue: _paymentId,
                 onChanged: (v) => setState(() => _paymentId = v),
                 title: Text(
-                    '${paymentKindAr(p['kind']?.toString())} · ${formatEgpAr((p['amount_egp'] as num?)?.toDouble())}'),
+                    '${paymentKindAr(p['kind']?.toString())} · ${formatEgpAr(numOrNull(p['amount_egp']))}'),
               ),
           ],
           const SizedBox(height: 8),

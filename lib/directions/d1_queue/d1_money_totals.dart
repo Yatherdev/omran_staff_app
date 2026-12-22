@@ -1,3 +1,4 @@
+import '../../core/num_parse.dart';
 // اتجاه ١ — حسابات الفلوس في مكان واحد.
 //
 // حالات دفعة الطلب في الداتابيز: due / under_review / paid / rejected / cancelled.
@@ -21,7 +22,7 @@ double d1AmountOf(Map<String, dynamic> row) {
   final v = row['amount_egp'] ??
       row['amount'] ??
       (pay is Map ? pay['amount_egp'] : null);
-  return (v as num?)?.toDouble() ?? 0;
+  return numOrNull(v) ?? 0;
 }
 
 double d1SumOf(List<Map<String, dynamic>> rows, List<String> states) {

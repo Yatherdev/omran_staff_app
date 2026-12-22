@@ -16,6 +16,7 @@ import '../../presentation/staff/staff_toast.dart';
 import 'd1_states.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
+import '../../core/num_parse.dart';
 
 /// الطرق المسموحة في `staff_mark_payment_paid` — نفس اللي القاعدة بتقبله.
 const List<(String, String)> d1PaymentMethods = [
@@ -99,9 +100,9 @@ class _D1RecordPaymentScreenState extends ConsumerState<D1RecordPaymentScreen> {
           ];
           final total = detail.valueOrNull?.order.total ?? 0;
           final paidNow = paid.fold<double>(
-              0, (a, p) => a + ((p['amount_egp'] as num?)?.toDouble() ?? 0));
+              0, (a, p) => a + (numOrNull(p['amount_egp']) ?? 0));
           final chosen = open.where((p) => '${p['id']}' == _paymentId).firstOrNull;
-          final chosenAmount = (chosen?['amount_egp'] as num?)?.toDouble() ?? 0;
+          final chosenAmount = numOrNull(chosen?['amount_egp']) ?? 0;
           final afterPaid = paidNow + chosenAmount;
           final afterLeft = total - afterPaid;
 
@@ -144,7 +145,7 @@ class _D1RecordPaymentScreenState extends ConsumerState<D1RecordPaymentScreen> {
                             _PaymentChoice(
                               label: d1PaymentKindAr('${p['kind']}'),
                               amount: formatEgpAr(
-                                  (p['amount_egp'] as num?)?.toDouble() ?? 0),
+                                  numOrNull(p['amount_egp']) ?? 0),
                               stateAr: switch ('${p['state']}') {
                                 'under_review' => 'مستني مراجعة',
                                 'rejected' => 'مرفوضة',

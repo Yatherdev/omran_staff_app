@@ -9,6 +9,7 @@ import '../staff_data_display.dart';
 import '../staff_feedback.dart';
 import '../staff_scaffold.dart';
 import 'resources_repository.dart';
+import '../../../core/num_parse.dart';
 
 // ---------------------------------------------------------------------------
 // R-09/10 اللي العميل شايفه
@@ -84,7 +85,7 @@ class ResourcesCustomerViewScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'المصنع ${m['manufacturer_name'] ?? ''} · ${m['thickness_mm'] ?? ''} مم · ${m['sheet_size'] ?? ''} · ${manufacturerKindAr(m['manufacturer_kind']?.toString())} · ${m['board_price'] != null ? '${formatEgpAr((m['board_price'] as num).toDouble())} / ${m['price_unit'] ?? 'لوح'}' : '—'}',
+                        'المصنع ${m['manufacturer_name'] ?? ''} · ${m['thickness_mm'] ?? ''} مم · ${m['sheet_size'] ?? ''} · ${manufacturerKindAr(m['manufacturer_kind']?.toString())} · ${m['board_price'] != null ? '${formatEgpAr(numOr(m['board_price']))} / ${m['price_unit'] ?? 'لوح'}' : '—'}',
                         style: StaffText.of(context).cardKey,
                         maxLines: 2,
                       ),

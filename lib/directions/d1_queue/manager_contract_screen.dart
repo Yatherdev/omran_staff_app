@@ -15,6 +15,7 @@ import 'd1_states.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
 import 'manager_order_detail_screen.dart';
+import '../../core/num_parse.dart';
 
 class D1ManagerContractScreen extends ConsumerWidget {
   const D1ManagerContractScreen({super.key, this.orderId = 'r-1'});
@@ -35,10 +36,10 @@ class D1ManagerContractScreen extends ConsumerWidget {
         data: (m) {
           final c = m['contract'] as Map?;
           final o = (m['order'] as Map?) ?? const {};
-          final total = (c?['total_egp'] as num?)?.toDouble() ??
-              (m['quote_total'] as num?)?.toDouble();
-          final deposit = (c?['deposit_egp'] as num?)?.toDouble();
-          final balance = (c?['balance_egp'] as num?)?.toDouble();
+          final total = numOrNull(c?['total_egp']) ??
+              numOrNull(m['quote_total']);
+          final deposit = numOrNull(c?['deposit_egp']);
+          final balance = numOrNull(c?['balance_egp']);
           final signed = c?['signed_at'] != null;
           final penalty = ref.watch(latePenaltyPercentProvider).valueOrNull;
           return Column(

@@ -15,6 +15,7 @@ import 'manager_order_screens.dart';
 import 'manager_repository.dart';
 import '../employee/employee_repository.dart';
 import '../../../core/app_clock.dart';
+import '../../../core/num_parse.dart';
 
 /// M-09 لوحة المدير — KPI strip + open orders, aggregates only.
 class ManagerDashboardScreen extends ConsumerWidget {
@@ -28,9 +29,9 @@ class ManagerDashboardScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final dash = ref.watch(managerDashboardProvider);
     final d0 = dash.valueOrNull ?? const {};
-    final revenue = (d0['monthRevenue'] as num?)?.toDouble() ?? 0;
-    final collected = (d0['monthCollected'] as num?)?.toDouble() ?? 0;
-    final openCount = d0['openCount'] as int? ?? 0;
+    final revenue = numOrNull(d0['monthRevenue']) ?? 0;
+    final collected = numOrNull(d0['monthCollected']) ?? 0;
+    final openCount = intOr(d0['openCount']);
     final recent = d0['recent'] as List? ?? const [];
     return StaffAsyncScaffold<Map<String, dynamic>>(
       value: dash,

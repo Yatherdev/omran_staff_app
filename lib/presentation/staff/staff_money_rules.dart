@@ -1,3 +1,4 @@
+import '../../core/num_parse.dart';
 /// قواعد الفلوس المشتركة بين شاشات الموظف والمدير.
 ///
 /// الطلب ممكن يكون فيه عرض لكل أوضة، والعميل بيدفع على مجموعهم. أي مكان
@@ -7,7 +8,7 @@
 double sumCurrentVersionTotals(List quotes, List versions) {
   final totalById = <String, double>{
     for (final v in versions)
-      if (v is Map) (v['id']?.toString() ?? ''): (v['total'] as num?)?.toDouble() ?? 0,
+      if (v is Map) (v['id']?.toString() ?? ''): numOrNull(v['total']) ?? 0,
   };
   var sum = 0.0;
   for (final q in quotes) {
@@ -26,7 +27,7 @@ double unpaidTotal(List payments) {
     if (p is! Map) continue;
     final state = p['state']?.toString();
     if (state == 'paid' || state == 'cancelled') continue;
-    sum += (p['amount_egp'] as num?)?.toDouble() ?? 0;
+    sum += numOrNull(p['amount_egp']) ?? 0;
   }
   return sum;
 }
@@ -44,10 +45,10 @@ double depositAmount({
     if (p is! Map) continue;
     if (p['kind']?.toString() != 'deposit') continue;
     if (p['state']?.toString() == 'cancelled') continue;
-    final amount = (p['amount_egp'] as num?)?.toDouble();
+    final amount = numOrNull(p['amount_egp']);
     if (amount != null) return amount;
   }
-  final fromContract = (contract?['deposit_egp'] as num?)?.toDouble();
+  final fromContract = numOrNull(contract?['deposit_egp']);
   if (fromContract != null) return fromContract;
   // المقدم المسجّل على نسخة العرض (نفس اللي العميل بيشوفه).
   if (payFirstEgp != null) return payFirstEgp;
@@ -57,7 +58,7 @@ double depositAmount({
 
 /// إجمالي الطلب: العقد لو اتكتب، وإلا مجموع نسخ العروض.
 double orderTotal({Map? contract, required double quotesTotal}) {
-  final contracted = (contract?['total_egp'] as num?)?.toDouble();
+  final contracted = numOrNull(contract?['total_egp']);
   return contracted ?? quotesTotal;
 }
 

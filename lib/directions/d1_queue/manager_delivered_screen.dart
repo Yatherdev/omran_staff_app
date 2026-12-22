@@ -12,6 +12,7 @@ import 'd1_states.dart';
 import 'manager_order_detail_screen.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
+import '../../core/num_parse.dart';
 
 class D1ManagerDeliveredScreen extends ConsumerStatefulWidget {
   const D1ManagerDeliveredScreen({super.key, this.orderId = 'r-1'});
@@ -56,7 +57,7 @@ class _D1ManagerDeliveredScreenState
           }
           final outstanding = rows.fold<double>(
             0,
-            (sum, r) => sum + ((r['outstanding_amount_egp'] as num?)?.toDouble() ?? 0),
+            (sum, r) => sum + (numOrNull(r['outstanding_amount_egp']) ?? 0),
           );
           final waiting = rows
               .where((r) =>
@@ -98,7 +99,7 @@ class _D1ManagerDeliveredScreenState
                   ].where((x) => x.isNotEmpty).join(' · '),
                   status: _stateAr(r),
                   amount: (r['outstanding_amount_egp'] as num?) != null
-                      ? formatEgpAr((r['outstanding_amount_egp'] as num).toDouble())
+                      ? formatEgpAr(numOr(r['outstanding_amount_egp']))
                       : '—',
                   onTap: () {
                     final orderId = (r['request_id'] ?? '').toString();

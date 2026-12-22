@@ -37,7 +37,7 @@ class _EmployeeConversationsScreenState
       children: (list) {
         final needsReply = [
           for (final c in list)
-            if (((c['unread'] as int?) ?? 0) > 0) c,
+            if (intOr(c['unread']) > 0) c,
         ];
         final shown = _needsReplyOnly ? needsReply : list;
         return [
@@ -86,7 +86,7 @@ class _OrderConversationCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final unread = (row['unread'] as int?) ?? 0;
+    final unread = intOr(row['unread']);
     final closed = row['status'] == 'closed';
     final orderNo = row['order_number']?.toString() ?? '';
     final customer = (row['customer_name'] as String?)?.trim();

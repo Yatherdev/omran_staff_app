@@ -10,6 +10,7 @@ import 'staff_feedback.dart';
 import 'staff_journey_v2.dart';
 import 'staff_labels.dart';
 import 'staff_money_rules.dart';
+import '../../core/num_parse.dart';
 
 /// الطلب زي ما العميل شايفه.
 ///
@@ -73,8 +74,8 @@ class CustomerOrderViewScreen extends ConsumerWidget {
         final contract = m['contract'] as Map?;
         final delivery = m['delivery'] as Map?;
         final payments = m['payments'] as List? ?? const [];
-        final total = (m['quote_total'] as num?)?.toDouble() ?? 0;
-        final paid = (m['paid'] as num?)?.toDouble() ?? 0;
+        final total = numOrNull(m['quote_total']) ?? 0;
+        final paid = numOrNull(m['paid']) ?? 0;
         final remaining = total - paid;
         final dueTotal = unpaidTotal(payments);
 
@@ -189,7 +190,7 @@ class CustomerOrderViewScreen extends ConsumerWidget {
                     label: 'الضمان',
                     value: contract['warranty_months'] != null
                         ? warrantyMonthsAr(
-                            (contract['warranty_months'] as num).toInt())
+                            intOr(contract['warranty_months']))
                         : '—'),
             ],
           ),

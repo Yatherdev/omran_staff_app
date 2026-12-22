@@ -187,7 +187,7 @@ class QuoteMargins {
 
   /// مجموع هوامش البنود زي ما الدالة بترجّعها.
   double get itemsMarginEgp => items.fold<double>(
-      0, (a, it) => a + ((it['margin_egp'] is num) ? (it['margin_egp'] as num).toDouble() : 0));
+      0, (a, it) => a + ((it['margin_egp'] is num) ? numOr(it['margin_egp']) : 0));
 }
 
 /// قراءة رد `staff_quote_margins` — الدالة بترجّع أرقام ونصوص في نفس الكائن
@@ -208,7 +208,7 @@ QuoteMargins quoteMarginsFromJson(Map<dynamic, dynamic> raw) {
     marginPercent: numOf(totals['margin_percent']),
     marginEgp: numOf(totals['margin_egp']),
     revenueTotal: numOf(totals['revenue_total']),
-    itemsWithoutCost: (totals['items_without_cost'] as num?)?.toInt() ?? 0,
+    itemsWithoutCost: intOrNull(totals['items_without_cost']) ?? 0,
     costCoverage: textOf(totals['cost_coverage']),
     items: [
       for (final it in (raw['items'] as List?) ?? const [])
@@ -307,7 +307,7 @@ final quoteItemsProvider =
             ? (costs[i['id']]!['unit_cost'] as num) * ((i['qty'] as num?) ?? 1)
             : null,
         'margin_pct': (() {
-          final lt = (i['line_total'] as num?)?.toDouble() ?? 0;
+          final lt = numOrNull(i['line_total']) ?? 0;
           final uc = costs[i['id']]?['unit_cost'];
           if (uc == null || lt <= 0) return null;
           final ct = (uc as num) * ((i['qty'] as num?) ?? 1);
@@ -337,10 +337,10 @@ final managerSlotsProvider =
         var free = 0, booked = 0, cap = 0;
         for (final r in rows as List) {
           final m = r as Map;
-          free += ((m['capacity'] as num?)?.toInt() ?? 0) -
-              ((m['booked'] as num?)?.toInt() ?? 0);
-          booked += (m['booked'] as num?)?.toInt() ?? 0;
-          cap += (m['capacity'] as num?)?.toInt() ?? 0;
+          free += (intOrNull(m['capacity']) ?? 0) -
+              (intOrNull(m['booked']) ?? 0);
+          booked += intOrNull(m['booked']) ?? 0;
+          cap += intOrNull(m['capacity']) ?? 0;
         }
         byDay[day.toIso8601String().substring(0, 10)] = {
           'day': day,

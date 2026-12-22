@@ -13,6 +13,7 @@ import 'resources_materials_screens.dart';
 import 'resources_repository.dart';
 
 import '../staff_toast.dart';
+import '../../../core/num_parse.dart';
 // ---------------------------------------------------------------------------
 // R-06/07/08 المصنّعين
 // ---------------------------------------------------------------------------
@@ -148,7 +149,7 @@ class ResourcesManufacturerScreen extends ConsumerWidget {
                     ),
                     subtitle: Text(
                       c['board_price'] != null
-                          ? '${formatEgpAr((c['board_price'] as num).toDouble())} / ${c['price_unit'] ?? 'لوح'}'
+                          ? '${formatEgpAr(numOr(c['board_price']))} / ${c['price_unit'] ?? 'لوح'}'
                           : 'سعر اللوح ناقص',
                       style: StaffText.of(context).cardKey,
                     ),
@@ -275,8 +276,8 @@ class _ResourcesAddManufacturerScreenState
           final m = d['manufacturer'] as Map;
           _name.text = m['name']?.toString() ?? '';
           _kind = m['kind']?.toString() ?? 'mdf';
-          _tier = (m['price_tier'] as num?)?.toInt() ?? 1;
-          _year = (m['catalog_year'] as num?)?.toInt() ?? DateTime.now().year;
+          _tier = intOrNull(m['price_tier']) ?? 1;
+          _year = intOrNull(m['catalog_year']) ?? DateTime.now().year;
           setState(() {});
         } catch (e) {
           if (!mounted) return;

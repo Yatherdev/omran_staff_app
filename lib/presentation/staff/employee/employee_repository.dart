@@ -9,6 +9,7 @@ import '../staff_journey_v2.dart';
 import '../staff_money_rules.dart';
 import '../staff_labels.dart';
 import '../staff_realtime.dart';
+import '../../../core/num_parse.dart';
 
 part 'employee_repository_review.dart';
 part 'employee_repository_flow_comm.dart';
@@ -122,7 +123,7 @@ final employeeOrdersProvider = FutureProvider<List<EmployeeOrder>>((ref) async {
     if (m['state'] == 'paid') {
       paidByReq[m['request_id'] as String] =
           (paidByReq[m['request_id']] ?? 0) +
-              ((m['amount_egp'] as num?)?.toDouble() ?? 0);
+              (numOrNull(m['amount_egp']) ?? 0);
     }
   }
   final deliveryByReq = {
@@ -173,9 +174,9 @@ final employeeOrdersProvider = FutureProvider<List<EmployeeOrder>>((ref) async {
         m['status'] != 'delivered';
     final convId = convByReq[id];
     final lastMsg = convId == null ? null : lastMsgByConv[convId];
-    final w = (m['width_cm'] as num?)?.toDouble();
-    final d = (m['depth_cm'] as num?)?.toDouble();
-    final h = (m['height_cm'] as num?)?.toDouble();
+    final w = numOrNull(m['width_cm']);
+    final d = numOrNull(m['depth_cm']);
+    final h = numOrNull(m['height_cm']);
     out.add(EmployeeOrder(
       id: id,
       orderNumber: m['order_number'] as String? ?? '',
@@ -352,9 +353,9 @@ final employeeOrderDetailProvider =
     // Order exists but isn't in the assigned list (e.g. opened from a
     // notification or follow-up feed) — synthesize a minimal row so the
     // detail screen still renders instead of crashing.
-    final w = (req['width_cm'] as num?)?.toDouble();
-    final d = (req['depth_cm'] as num?)?.toDouble();
-    final h = (req['height_cm'] as num?)?.toDouble();
+    final w = numOrNull(req['width_cm']);
+    final d = numOrNull(req['depth_cm']);
+    final h = numOrNull(req['height_cm']);
     order = EmployeeOrder(
       id: id,
       orderNumber: req['order_number'] as String? ?? '',
@@ -428,18 +429,18 @@ final employeeOrderDetailProvider =
       paySplit = [
         (
           'الدفعة الأولى',
-          (accepted['pay_first_percent'] as num?)?.toDouble(),
-          (accepted['pay_first_egp'] as num?)?.toDouble(),
+          numOrNull(accepted['pay_first_percent']),
+          numOrNull(accepted['pay_first_egp']),
         ),
         (
           'الدفعة التانية',
-          (accepted['pay_making_percent'] as num?)?.toDouble(),
-          (accepted['pay_making_egp'] as num?)?.toDouble(),
+          numOrNull(accepted['pay_making_percent']),
+          numOrNull(accepted['pay_making_egp']),
         ),
         (
           'الدفعة التالتة',
-          (accepted['pay_delivery_percent'] as num?)?.toDouble(),
-          (accepted['pay_delivery_egp'] as num?)?.toDouble(),
+          numOrNull(accepted['pay_delivery_percent']),
+          numOrNull(accepted['pay_delivery_egp']),
         ),
       ];
     }
@@ -503,14 +504,14 @@ final employeeOrderDetailProvider =
     paySplit: paySplit,
     customerId: req['customer_id'] as String? ?? '',
     phone: profile?['phone'] as String? ?? '',
-    widthCm: (req['width_cm'] as num?)?.toDouble(),
-    depthCm: (req['depth_cm'] as num?)?.toDouble(),
-    heightCm: (req['height_cm'] as num?)?.toDouble(),
+    widthCm: numOrNull(req['width_cm']),
+    depthCm: numOrNull(req['depth_cm']),
+    heightCm: numOrNull(req['height_cm']),
     notes: req['notes'] as String? ?? '',
     photos: photos,
     contractSigned: contract?['signed_at'] != null,
     contractDate: contract?['delivery_date']?.toString() ?? '',
-    warrantyMonths: req['warranty_months'] as int?,
+    warrantyMonths: intOrNull(req['warranty_months']),
     level: req['level'] as String?,
     placeReady: req['place_ready'] as String?,
     budgetBand: req['budget_band'] as String?,

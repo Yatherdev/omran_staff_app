@@ -11,6 +11,7 @@ import '../staff_labels.dart';
 import 'employee_repository.dart';
 
 import '../staff_toast.dart';
+import '../../../core/num_parse.dart';
 
 // ---------------------------------------------------------------------------
 // Shared flow provider: contract + payments + delivery for one order.
@@ -88,13 +89,13 @@ class EmployeeDeliveryScreen extends ConsumerWidget {
             .fold<double>(
                 0,
                 (s, p) =>
-                    s + ((p['amount_egp'] as num?)?.toDouble() ?? 0));
+                    s + (numOrNull(p['amount_egp']) ?? 0));
         final total = o?.total;
         final remaining = total == null ? null : total - paid;
         final d = f.delivery;
         if (d != null) {
           final outstanding = deliveryOutstanding(
-            recorded: (d['outstanding_amount_egp'] as num?)?.toDouble() ?? 0,
+            recorded: numOrNull(d['outstanding_amount_egp']) ?? 0,
             remaining: remaining ?? 0,
           );
           return [

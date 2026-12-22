@@ -14,6 +14,7 @@ import '../../presentation/staff/staff_toast.dart';
 import 'd1_states.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
+import '../../core/num_parse.dart';
 
 class D1ManagerMarginDetailScreen extends ConsumerWidget {
   const D1ManagerMarginDetailScreen({super.key, this.orderId = 'r-1', this.versionId = ''});
@@ -131,7 +132,7 @@ class D1ManagerMarginDetailScreen extends ConsumerWidget {
                               : 'هامش ${formatNumberAr((it['margin_percent'] as num).round())}٪')
                           : 'التكلفة مش مسجلة',
                       amount: it['margin_egp'] is num
-                          ? formatEgpAr((it['margin_egp'] as num).toDouble())
+                          ? formatEgpAr(numOr(it['margin_egp']))
                           : '—',
                     ),
                     const SizedBox(height: 8),

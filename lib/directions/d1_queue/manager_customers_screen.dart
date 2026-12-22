@@ -10,6 +10,7 @@ import '../../presentation/staff/staff_toast.dart';
 import 'd1_states.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
+import '../../core/num_parse.dart';
 
 class D1ManagerCustomersScreen extends ConsumerWidget {
   const D1ManagerCustomersScreen({super.key});
@@ -58,7 +59,7 @@ class D1ManagerCustomersScreen extends ConsumerWidget {
                     '${row['area'] ?? ''}',
                     'مسجل من ${formatDateArOr('${row['created_at'] ?? ''}')}',
                   ].where((x) => x.isNotEmpty).join(' · '),
-                  status: '${formatNumberAr((row['orders'] as num?)?.toInt() ?? 0)} طلب',
+                  status: '${formatNumberAr(intOrNull(row['orders']) ?? 0)} طلب',
                   amount: '',
                   // مفيش شاشة عميل بمعرّف في الشجرة الحالية، ومش بنعرض
                   // زرار بيفتح حاجة فاضية: الصف بيتقرا ومش بيتداس.

@@ -9,6 +9,7 @@ import '../staff_data_display.dart';
 import '../staff_scaffold.dart';
 import '../staff_toast.dart';
 import 'employee_repository.dart';
+import '../../../core/num_parse.dart';
 
 /// مستند العرض زي ما العميل بيشوفه بالحرف، ومعاه فحص البنود للستاف
 /// (الإتاحة والجدوى) اللي بيظهر للعميل على كل بند.
@@ -54,7 +55,7 @@ class EmployeeQuoteDocumentScreen extends ConsumerWidget {
           return v.isEmpty ? '—' : v;
         }
 
-        double? numOf(String key) => (m[key] as num?)?.toDouble();
+        double? numOf(String key) => numOrNull(m[key]);
         String dateOf(String key) =>
             formatDateArOr(text(key) == '—' ? null : text(key));
 
@@ -96,7 +97,7 @@ class EmployeeQuoteDocumentScreen extends ConsumerWidget {
                   Text(i['unit']?.toString() ?? '—',
                       style: StaffText.of(context).tableBody),
                   StaffLtrText(
-                      formatEgpAr((i['line_total'] as num?)?.toDouble()),
+                      formatEgpAr(numOrNull(i['line_total'])),
                       style: StaffText.of(context).tableAmount),
                 ],
             ],

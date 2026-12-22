@@ -7,6 +7,7 @@ import '../staff_data_display.dart';
 import '../staff_feedback.dart';
 import '../staff_labels.dart';
 import 'manager_repository.dart';
+import '../../../core/num_parse.dart';
 
 // ---------------------------------------------------------------------------
 // helpers
@@ -38,14 +39,14 @@ class ManagerPaymentsScreen extends ConsumerWidget {
         }).toList();
         final collected = month
             .where((p) => p['state'] == 'paid')
-            .fold<double>(0, (s, p) => s + ((p['amount_egp'] as num?)?.toDouble() ?? 0));
+            .fold<double>(0, (s, p) => s + (numOrNull(p['amount_egp']) ?? 0));
         final due = list
             .where((p) => p['state'] == 'due')
-            .fold<double>(0, (s, p) => s + ((p['amount_egp'] as num?)?.toDouble() ?? 0));
+            .fold<double>(0, (s, p) => s + (numOrNull(p['amount_egp']) ?? 0));
         final review = list.where((p) => p['state'] == 'under_review').length;
         final paidCount = month.where((p) => p['state'] == 'paid').length;
         final totalDue = list.fold<double>(
-            0, (s, p) => s + ((p['amount_egp'] as num?)?.toDouble() ?? 0));
+            0, (s, p) => s + (numOrNull(p['amount_egp']) ?? 0));
         final ratio = totalDue > 0 ? collected / totalDue * 100 : 0.0;
         return [
             StaffKpiStrip(items: [
@@ -81,7 +82,7 @@ class ManagerPaymentsScreen extends ConsumerWidget {
                         label: paymentStateAr(p['state']?.toString()),
                         tone: paymentTone(p['state']?.toString())),
                     staffCellAmount(context, formatEgpAr(
-                        (p['amount_egp'] as num?)?.toDouble())),
+                        numOrNull(p['amount_egp']))),
                   ],
               ],
             ),
@@ -109,12 +110,12 @@ class ManagerPaymentsByMethodScreen extends ConsumerWidget {
       children: (list) {
         final paid = list.where((p) => p['state'] == 'paid').toList();
         final total = paid.fold<double>(
-            0, (s, p) => s + ((p['amount_egp'] as num?)?.toDouble() ?? 0));
+            0, (s, p) => s + (numOrNull(p['amount_egp']) ?? 0));
         final byMethod = <String, double>{};
         for (final p in paid) {
           final m = paymentMethodAr(p['method']?.toString());
           byMethod[m] = (byMethod[m] ?? 0) +
-              ((p['amount_egp'] as num?)?.toDouble() ?? 0);
+              (numOrNull(p['amount_egp']) ?? 0);
         }
         final reviewCount = list
             .where((p) => p['state'] == 'under_review')

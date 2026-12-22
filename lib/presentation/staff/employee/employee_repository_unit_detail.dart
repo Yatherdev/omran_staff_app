@@ -214,7 +214,7 @@ final employeeUnitProvider =
       for (final row in itemRows as List) {
         final r = row as Map;
         if (hasRooms && r['room_id'] != unitId) continue;
-        sum += (r['line_total'] as num?)?.toDouble() ?? 0;
+        sum += numOrNull(r['line_total']) ?? 0;
       }
       // سعر صفر أو مفيش بنود = «—» و«لسه من غير سعر»، مش «٠ ج.م» (§4.1).
       unitTotal = sum > 0 ? sum : null;
@@ -314,7 +314,7 @@ final unitSpecsProvider =
     }
   }
   if (picked.isEmpty) {
-    final sort = (room['sort'] as num?)?.toInt();
+    final sort = intOrNull(room['sort']);
     if (sort != null && sort >= 0 && sort < rooms.length) {
       picked = Map<String, dynamic>.from(rooms[sort] as Map);
     }
