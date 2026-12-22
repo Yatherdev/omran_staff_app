@@ -1,7 +1,5 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:ui';
-
 import 'package:http/http.dart' as http;
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart'
@@ -49,13 +47,13 @@ void staffToastError(BuildContext context, Object error) =>
 /// Human-readable Arabic message for the exceptions this app can hit.
 String staffErrorMessage(Object error) {
   if (error is TimeoutException) {
-    return 'السيرفر مش بيرد — اتأكد من النت وحاول تاني';
+    return 'السيرفر اتأخر. العملية ماحصلتش — جرّب تاني';
   }
   if (error is SocketException ||
       error is HandshakeException ||
       error is TlsException ||
       error is http.ClientException) {
-    return 'مفيش اتصال بالإنترنت — اتأكد من الشبكة وحاول تاني';
+    return 'مفيش نت. العملية ماحصلتش — جرّب تاني';
   }
   // PostgrestException comes from the transitive postgrest package —
   // match by type name and read fields dynamically.
@@ -76,7 +74,7 @@ String staffErrorMessage(Object error) {
     if (code == '42501' ||
         msg.contains('row-level security') ||
         msg.contains('permission')) {
-      return 'مش مسموحلك تعمل العملية دي';
+      return 'مش مسموحلك. كلّم المدير يفعّل الصلاحية';
     }
     if (code == '23503') return 'في بيانات مرتبطة — مش ممكن الحذف';
     if (code == '23514' || code == '22023') {
@@ -84,17 +82,17 @@ String staffErrorMessage(Object error) {
     }
     if (code == 'PGRST116') return 'مش لاقي البيانات المطلوبة';
     // الكود الخام مبيوصلش للموظف أبدًا: خريطة، وبعدها رسالة عامة.
-    return 'حصل خطأ من السيرفر — حاول تاني';
+    return 'حصل خطأ عندنا. جرّب تاني، ولو فضل كلّم المدير';
   }
   if (error is AuthException) {
-    return 'تعذّر التحقق من الحساب — حاول تسجيل الدخول تاني';
+    return 'انتهت الجلسة. سجّل دخول تاني';
   }
   if (error is FunctionsHttpException || error is FunctionException) {
-    return 'الخدمة مش متاحة دلوقتي — حاول تاني بعد شوية';
+    return 'الخدمة مش متاحة دلوقتي. جرّب بعد شوية';
   }
-  if (error is FormatException) return 'البيانات الراجعة مش مفهومة';
+  if (error is FormatException) return 'البيانات الراجعة مش مفهومة — جرّب تاني';
   // أي استثناء تاني: رسالة عربية عامة، ممنوع نص إنجليزي أو كود خام للموظف.
-  return 'حصلت مشكلة غير متوقعة — حاول تاني';
+  return 'حصلت مشكلة. جرّب تاني، ولو فضل كلّم المدير';
 }
 
 class _StaffToastView extends StatefulWidget {
@@ -154,9 +152,9 @@ class _StaffToastViewState extends State<_StaffToastView>
       StaffToastKind.info => (Icons.info_outline, AppColors.staffOnAccent),
     };
     final bg = switch (widget.kind) {
-      StaffToastKind.error => const Color(0xE63A1F18),
-      StaffToastKind.ok => const Color(0xE6342E22),
-      StaffToastKind.info => const Color(0xE6342E22),
+      StaffToastKind.error => const Color(0xFF3A1F18),
+      StaffToastKind.ok => const Color(0xFF342E22),
+      StaffToastKind.info => const Color(0xFF342E22),
     };
     return PositionedDirectional(
       top: 0,
@@ -172,11 +170,10 @@ class _StaffToastViewState extends State<_StaffToastView>
             position: _slide,
             child: FadeTransition(
               opacity: _fade,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(14),
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-                  child: Container(
+              // كارت مصمت بنفس اللون والحدود والظل — من غير BackdropFilter:
+              // ضبابية بعرض الشاشة كانت أغلى حاجة بتترسم في التطبيق، وأثقل
+              // على الأجهزة الضعيفة اللي Impeller مقفول عليها.
+              child: Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 14,
                       vertical: 12,
@@ -212,8 +209,6 @@ class _StaffToastViewState extends State<_StaffToastView>
                       ],
                     ),
                   ),
-                ),
-              ),
             ),
           ),
           ),
