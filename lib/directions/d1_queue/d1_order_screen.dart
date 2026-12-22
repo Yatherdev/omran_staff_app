@@ -101,6 +101,10 @@ class D1OrderScreen extends ConsumerWidget {
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(D1.gutter, 12, D1.gutter, 12),
                   children: [
+                    // ── ٠) الطلب الواقف على التحقق: لازم يبقى ليه مخرج ──────
+                    if (o.status == 'verification_requested')
+                      _VerificationExit(orderId: orderId),
+
                     // ── ١) كل اللي العميل بعته في بلوك واحد ────────────────
                     const D1SectionTitle(
                         title: 'اللي العميل بعته', hint: 'كله في مكان واحد'),
@@ -655,4 +659,91 @@ Widget _missingNote(BuildContext context, EmployeeOrderDetail d) {
       ],
     ),
   );
+}
+
+
+/// «مستني تحقق» كان طريق مسدود: الطلب بيقف مستني حد يتحقق ومفيش زرار
+/// بيطلّعه من الحالة. الكارت ده بيدي الموظف المخارج الحقيقية اللي القاعدة
+/// بتسمح بيها (عرض السعر أو العقد)، وكل واحد بيقول نتيجته بالكلام.
+class _VerificationExit extends ConsumerStatefulWidget {
+  const _VerificationExit({required this.orderId});
+
+  final String orderId;
+
+  @override
+  ConsumerState<_VerificationExit> createState() => _VerificationExitState();
+}
+
+class _VerificationExitState extends ConsumerState<_VerificationExit> {
+  String? _busyTo;
+
+  Future<void> _move(String to, String done) async {
+    if (_busyTo != null) return;
+    setState(() => _busyTo = to);
+    try {
+      await staffTransitionRequestStatus(
+        requestId: widget.orderId,
+        to: to,
+        reason: 'خلص التحقق',
+      );
+      ref.invalidate(employeeOrderDetailProvider(widget.orderId));
+      if (!mounted) return;
+      staffToastOk(context, done);
+    } catch (e) {
+      if (!mounted) return;
+      staffToast(context, 'فشل: ${staffErrorMessage(e)}',
+          kind: StaffToastKind.error);
+    } finally {
+      if (mounted) setState(() => _busyTo = null);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: D1.gap),
+      child: D1Card(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.fact_check_outlined,
+                    size: 18, color: AppColors.accent),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    'الطلب واقف على التحقق',
+                    style: StaffText.of(context)
+                        .s(14, FontWeight.w700, AppColors.heading),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'خلّص التحقق وسجّل النتيجة: الطلب بيرجع لعرض السعر، أو بيكمّل '
+              'للعقد لو التحقق عدّى. اختار اللي حصل فعلًا.',
+              style: StaffText.of(context).cardBody,
+            ),
+            const SizedBox(height: 8),
+            StaffButton(
+              label: 'خلص التحقق — رجّع لعرض السعر',
+              kind: StaffButtonKind.secondary,
+              onPressed: _busyTo == null
+                  ? () => _move('quoted', 'الطلب رجع لعرض السعر')
+                  : null,
+            ),
+            const SizedBox(height: 6),
+            StaffButton(
+              label: 'التحقق عدّى — كمّل للعقد',
+              onPressed: _busyTo == null
+                  ? () => _move('awaiting_contract', 'الطلب راح للعقد')
+                  : null,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
