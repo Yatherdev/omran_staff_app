@@ -52,6 +52,7 @@ class OrderUnitsData {
     required this.photoTotal,
     required this.quoteTotal,
     required this.paid,
+    this.transport = 0,
   });
 
   final String orderNumber;
@@ -68,6 +69,9 @@ class OrderUnitsData {
   final List<OrderUnitData> units;
   final int photoTotal;
   final double? quoteTotal;
+
+  /// مصاريف النقل من نسخة العرض الحالية — بتظهر بسطر لوحدها في الفلوس.
+  final double transport;
   final double paid;
 }
 
@@ -181,16 +185,18 @@ final employeeOrderUnitsProvider =
         q['current_version_id'] as String,
   ];
   double? quoteTotal;
+  var transport = 0.0;
   final priceByRoom = <String, double>{};
   if (versionIds.isNotEmpty) {
     final versions = await client
         .from('quote_versions')
-        .select('total')
+        .select('total, transport')
         .inFilter('id', versionIds)
         .timeout(const Duration(seconds: 10));
     var sum = 0.0;
     for (final v in versions as List) {
       sum += ((v as Map)['total'] as num?)?.toDouble() ?? 0;
+      transport += ((v as Map)['transport'] as num?)?.toDouble() ?? 0;
     }
     quoteTotal = sum > 0 ? sum : null;
     final items = await client
@@ -335,6 +341,7 @@ final employeeOrderUnitsProvider =
     units: units,
     photoTotal: photoRows.length,
     quoteTotal: quoteTotal,
+    transport: transport,
     paid: paid,
   );
 });

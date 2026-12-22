@@ -165,7 +165,6 @@ class EmployeeQuoteDocumentScreen extends ConsumerWidget {
               StaffKeyValue(label: 'الضمان', value: text('warranty_terms')),
               StaffKeyValue(label: 'الدفع', value: text('terms_ar')),
               StaffKeyValue(label: 'غير مشمول', value: text('exclusions')),
-              StaffKeyValue(label: 'الضريبة', value: text('vat_note')),
               StaffKeyValue(label: 'درجة التسعير', value: confidence),
             ],
           ),

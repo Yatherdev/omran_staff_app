@@ -969,7 +969,7 @@ OrderUnitsData sampleOrderUnits({bool empty = false}) => empty
           colorText: 'أبيض',
           photoPaths: ['a.jpg', 'b.jpg'],
           unlinkedPhotoCount: 0,
-          price: 42000,
+          price: 36000,
         ),
         OrderUnitData(
           id: 'u-2',
@@ -980,12 +980,13 @@ OrderUnitsData sampleOrderUnits({bool empty = false}) => empty
           colorText: 'بيج',
           photoPaths: ['c.jpg'],
           unlinkedPhotoCount: 1,
-          price: 18000,
+          price: 24000,
         ),
       ],
       photoTotal: 3,
-      quoteTotal: 60000,
-      paid: 24000,
+      quoteTotal: 84000,
+      paid: 33600,
+      transport: 24000,
     );
 
 

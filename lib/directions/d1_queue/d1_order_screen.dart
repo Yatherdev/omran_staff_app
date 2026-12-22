@@ -241,24 +241,6 @@ class D1OrderScreen extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(height: 8),
-                    D1Card(
-                      child: Column(
-                        children: [
-                          D1Row(
-                            label: 'الإجمالي',
-                            value: formatEgpAr(o.total),
-                            strong: true,
-                          ),
-                          D1Row(label: 'المدفوع', value: formatEgpAr(o.paid)),
-                          D1Row(
-                            label: 'الناقص',
-                            value: remaining > 0 ? formatEgpAr(remaining) : 'خلص',
-                            strong: remaining > 0,
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 8),
 
                     // الوحدات: كل وحدة بسعرها.
                     units.when(
@@ -270,22 +252,92 @@ class D1OrderScreen extends ConsumerWidget {
                               .s(12.5, FontWeight.w400, AppColors.staffLabel),
                         ),
                       ),
-                      data: (u) => D1Card(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            _label(context, 'الوحدات'),
-                            const SizedBox(height: 4),
-                            for (final unit in u.units)
+                      data: (u) {
+                        // الفلوس كلها في بلوك واحد وبتتقرا بالترتيب اللي
+                        // بيجمع: بنود الوحدات ← مجموعها ← النقل ← الإجمالي
+                        // ← المدفوع ← الناقص. مفيش رقم على الشاشة مش داخل
+                        // في الحساب، ومفيش سطر ضريبة (إحنا مش بنحصّل ضريبة).
+                        final priced = [
+                          for (final x in u.units)
+                            if (x.price != null) x.price!,
+                        ];
+                        final sum = priced.fold<double>(0, (a, b) => a + b);
+                        final allPriced = u.units.isNotEmpty &&
+                            priced.length == u.units.length;
+                        final transport = u.transport;
+                        final diff = allPriced
+                            ? o.total - (sum + transport)
+                            : 0.0;
+                        return D1Card(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              _label(context, 'الوحدات'),
+                              const SizedBox(height: 4),
+                              for (final unit in u.units)
+                                D1Row(
+                                  label: unit.name.isEmpty ? 'وحدة' : unit.name,
+                                  value: unit.price == null
+                                      ? 'من غير سعر'
+                                      : formatEgpAr(unit.price),
+                                ),
+                              if (allPriced) ...[
+                                const Divider(height: 16),
+                                D1Row(
+                                  label: 'الخامات',
+                                  value: formatEgpAr(sum),
+                                  strong: true,
+                                ),
+                                D1Row(
+                                  label: 'مصاريف النقل',
+                                  value: formatEgpAr(transport),
+                                  strong: true,
+                                ),
+                                const Divider(height: 16),
+                              ],
                               D1Row(
-                                label: unit.name.isEmpty ? 'وحدة' : unit.name,
-                                value: unit.price == null
-                                    ? 'من غير سعر'
-                                    : formatEgpAr(unit.price),
+                                label: 'الإجمالي',
+                                value: formatEgpAr(o.total),
+                                strong: true,
                               ),
-                          ],
-                        ),
-                      ),
+                              D1Row(
+                                label: 'المدفوع',
+                                value: formatEgpAr(o.paid),
+                              ),
+                              D1Row(
+                                label: 'الناقص',
+                                value: remaining > 0
+                                    ? formatEgpAr(remaining)
+                                    : 'خلص',
+                                strong: remaining > 0,
+                              ),
+                              if (diff.abs() > 0.5)
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 6),
+                                  child: Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      const Icon(Icons.info_outline,
+                                          size: 15, color: AppColors.accent),
+                                      const SizedBox(width: 6),
+                                      Expanded(
+                                        child: Text(
+                                          'في فرق ${formatEgpAr(diff.abs())} بين '
+                                          'الإجمالي ومجموع البنود والنقل — راجع '
+                                          'بنود العرض قبل ما تبعت.',
+                                          style: StaffText.of(context).s(11.5,
+                                              FontWeight.w400,
+                                              AppColors.staffQuietText),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                            ],
+                          ),
+                        );
+                      },
                     ),
                     const SizedBox(height: D1.gap),
 
