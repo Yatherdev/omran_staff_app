@@ -13,7 +13,7 @@ import '../staff_photo_gallery.dart';
 import '../staff_toast.dart';
 import 'employee_flow_screens.dart';
 import 'employee_orders_screen.dart' show EmployeeOrderCard;
-import 'employee_quote_builder_screens.dart';
+import '../../../directions/d1_queue/d1_quote_editor.dart';
 import 'employee_review_replies_screen.dart';
 import 'employee_review_screens.dart';
 import 'employee_stages_screens.dart';

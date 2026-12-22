@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:omran_staff/core/theme/theme.dart';
 import 'package:omran_staff/core/formatters.dart';
 import 'package:omran_staff/presentation/staff/auth/staff_session.dart';
-import 'package:omran_staff/presentation/staff/employee/employee_quote_builder_screens.dart';
+import 'package:omran_staff/directions/d1_queue/d1_quote_editor.dart';
 import 'package:omran_staff/presentation/staff/employee/employee_repository.dart';
 
 void main() {

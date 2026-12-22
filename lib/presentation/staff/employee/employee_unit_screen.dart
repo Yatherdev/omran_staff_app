@@ -22,7 +22,7 @@ import '../staff_photo_gallery.dart';
 import '../staff_scaffold.dart';
 import '../staff_toast.dart';
 import 'employee_photo_notes_screen.dart';
-import 'employee_quote_builder_screens.dart';
+import '../../../directions/d1_queue/d1_quote_editor.dart';
 import 'employee_repository.dart';
 import 'employee_unit_specs_screen.dart';
 

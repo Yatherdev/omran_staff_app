@@ -12,6 +12,7 @@ import '../../../core/theme/theme.dart';
 import '../../presentation/staff/employee/employee_repository.dart';
 import '../../presentation/staff/staff_scaffold.dart';
 import '../../presentation/staff/staff_toast.dart';
+import 'd1_quote_editor.dart';
 import 'd1_states.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
@@ -28,6 +29,15 @@ class D1QuoteScreen extends ConsumerWidget {
 
     return D1Scaffold(
       appBar: const StaffAppBar(title: 'عرض السعر', subtitle: 'كل حاجة في شاشة واحدة'),
+      onRefresh: () async {
+        ref.invalidate(employeeOrderUnitsProvider(orderId));
+        ref.invalidate(employeeOrderDetailProvider(orderId));
+        try {
+          await ref.read(employeeOrderUnitsProvider(orderId).future);
+        } catch (_) {
+          // الخطأ بيظهر في حالة الشاشة نفسها.
+        }
+      },
       body: units.when(
         loading: () => const D1Loading(),
         error: (e, _) => D1Error(
@@ -46,6 +56,7 @@ class D1QuoteScreen extends ConsumerWidget {
             children: [
               Expanded(
                 child: ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
                   padding: const EdgeInsets.fromLTRB(D1.gutter, 12, D1.gutter, 12),
                   children: [
                     D1Card(
@@ -100,14 +111,16 @@ class D1QuoteScreen extends ConsumerWidget {
                 ),
               ),
               D1NextAction(
-                cta: 'ابعت',
-                action: 'ابعت العرض للعميل',
-                reason: 'العميل مشافش العرض لسه',
-                onPressed: () => staffToast(
-                  context,
-                  'اتجاه تجريبي: الإرسال الحقيقي في الشاشة الأصلية',
-                  kind: StaffToastKind.info,
-                ),
+                cta: 'سعّر',
+                action: 'سعّر العرض وابعته للعميل',
+                reason: 'البناء والسعر والإرسال في شاشة التسعير',
+                onPressed: () async {
+                  await Navigator.of(context).push(MaterialPageRoute<void>(
+                    builder: (_) => EmployeeQuoteBuilderScreen(orderId: orderId),
+                  ));
+                  ref.invalidate(employeeOrderUnitsProvider(orderId));
+                  ref.invalidate(employeeOrderDetailProvider(orderId));
+                },
                 secondary: const SizedBox.shrink(),
               ),
             ],

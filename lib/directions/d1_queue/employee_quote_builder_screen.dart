@@ -12,6 +12,7 @@ import '../../../core/theme/theme.dart';
 import '../../presentation/staff/employee/employee_repository.dart';
 import '../../presentation/staff/staff_scaffold.dart';
 import '../../presentation/staff/staff_toast.dart';
+import 'd1_quote_editor.dart';
 import 'd1_states.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
@@ -26,6 +27,19 @@ class D1QuoteBuilderScreen extends ConsumerStatefulWidget {
 }
 
 class _D1QuoteBuilderScreenState extends ConsumerState<D1QuoteBuilderScreen> {
+
+  /// بيفتح محرر العرض (البناء والتسعير والإرسال) ويرجّع يحدّث الشاشة.
+  Future<void> _openEditor({String? quoteId}) async {
+    await Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => EmployeeQuoteBuilderScreen(
+        orderId: widget.orderId,
+        quoteId: quoteId,
+      ),
+    ));
+    if (!mounted) return;
+    ref.invalidate(quoteBuilderProvider(widget.orderId));
+  }
+
   bool _sending = false;
 
   /// إرسال المسودة للعميل — نفس مسار التطبيق (`staff_send_quote`).
@@ -70,11 +84,10 @@ class _D1QuoteBuilderScreenState extends ConsumerState<D1QuoteBuilderScreen> {
           final sendable = quotes
               .where((q) => q.isDraft && (q.versionId ?? '').isNotEmpty)
               .toList();
-          // مسودة «جاهزة للإرسال» = ليها نسخة، ومسعّرة، وفيها رقم عرض.
-          // زرار بيبعت عرض فاضي أسوأ من توست.
-          final ready = sendable
-              .where((q) => q.total > 0 && q.offerNumber.trim().isNotEmpty)
-              .toList();
+          // مسودة «جاهزة للإرسال» = ليها نسخة محفوظة ومسعّرة.
+          // رقم العرض مش شرط هنا: الداتابيز هي اللي بتصدره وقت الإرسال
+          // (staff_send_quote)، والشرط عليه كان بيقفل الزرار للأبد.
+          final ready = sendable.where((q) => q.total > 0).toList();
           final blockedReason = ready.isEmpty
               ? (sendable.isEmpty
                   ? 'مفيش مسودة محفوظة للإرسال'
@@ -137,11 +150,9 @@ class _D1QuoteBuilderScreenState extends ConsumerState<D1QuoteBuilderScreen> {
                                 : 'عرض ${q.offerNumber}',
                             status: q.statusAr,
                             amount: q.total > 0 ? formatEgpAr(q.total) : '—',
-                            onTap: () => staffToast(
-                              context,
-                              'بتفتح مسودة ${q.roomName}',
-                              kind: StaffToastKind.info,
-                            ),
+                            // الصف بيفتح المحرر الحقيقي: بنود وسعر ورقم عرض
+                            // وإرسال للعميل — مفيش توست مكان شاشة.
+                            onTap: () => _openEditor(quoteId: q.quoteId),
                           ),
                         ),
                       if (quotes.length < unitCount)
@@ -155,11 +166,7 @@ class _D1QuoteBuilderScreenState extends ConsumerState<D1QuoteBuilderScreen> {
                               subtitle: 'من غير عرض سعر لسه',
                               status: 'محتاج تسعير',
                               amount: '—',
-                              onTap: () => staffToast(
-                                context,
-                                'بتفتح تسعير $name',
-                                kind: StaffToastKind.info,
-                              ),
+                              onTap: () => _openEditor(),
                             ),
                           ),
                     ],
@@ -170,7 +177,7 @@ class _D1QuoteBuilderScreenState extends ConsumerState<D1QuoteBuilderScreen> {
                 action: ready.length == 1 ? 'ابعت العرض للعميل' : blockedReason,
                 reason: ready.length == 1
                     ? 'المسودة مسعّرة وفيها رقم عرض والعميل مستني'
-                    : 'الإرسال لمسودة مسعّرة وليها رقم عرض',
+                    : 'الإرسال لمسودة محفوظة ومسعّرة',
                 cta: _sending ? 'بيبعت…' : 'ابعت',
                 onPressed: ready.length == 1 && !_sending
                     ? () => _sendDraft(ready.first.versionId!)

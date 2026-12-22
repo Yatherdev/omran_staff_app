@@ -1,21 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/formatters.dart';
-import '../../../core/theme/theme.dart';
-import '../auth/staff_session.dart';
-import '../staff_async.dart';
-import '../staff_permissions_banner.dart';
-import '../staff_controls.dart';
-import '../staff_data_display.dart';
-import '../staff_feedback.dart';
-import '../staff_scaffold.dart';
-import 'employee_quote_document_screen.dart';
-import 'employee_repository.dart';
-import '../staff_toast.dart';
+import '../../core/formatters.dart';
+import '../../core/theme/theme.dart';
+import '../../presentation/staff/auth/staff_session.dart';
+import '../../presentation/staff/staff_async.dart';
+import '../../presentation/staff/staff_permissions_banner.dart';
+import '../../presentation/staff/staff_controls.dart';
+import '../../presentation/staff/staff_data_display.dart';
+import '../../presentation/staff/staff_feedback.dart';
+import '../../presentation/staff/staff_scaffold.dart';
+import '../../presentation/staff/employee/employee_quote_document_screen.dart';
+import '../../presentation/staff/employee/employee_repository.dart';
+import '../../presentation/staff/staff_toast.dart';
 
-part 'employee_quote_builder_editor.dart';
-part 'employee_quote_builder_cards.dart';
+part 'd1_quote_editor_body.dart';
+part 'd1_quote_editor_cards.dart';
 
 // ---------------------------------------------------------------------------
 // E-10 عرض السعر — the employee's quote builder.

@@ -58,6 +58,15 @@ class D1OrderScreen extends ConsumerWidget {
 
     return D1Scaffold(
       appBar: const StaffAppBar(title: 'الطلب'),
+      onRefresh: () async {
+        ref.invalidate(employeeOrderDetailProvider(orderId));
+        ref.invalidate(employeeOrderUnitsProvider(orderId));
+        try {
+          await ref.read(employeeOrderDetailProvider(orderId).future);
+        } catch (_) {
+          // الخطأ بيظهر في حالة الشاشة نفسها.
+        }
+      },
       body: detail.when(
         loading: () => const D1Loading(),
         error: (e, _) => D1Error(
@@ -230,8 +239,18 @@ class D1OrderScreen extends ConsumerWidget {
                 reason: priority.reason,
                 // «افتح» بيفتح الشاشة اللي الخطوة الجاية بتتم فيها.
                 onPressed: () {
-                  if (priority.score <= 2 && o.total == 0) {
-                    onOpenQuote?.call(orderId);
+                  // الترتيب الطبيعي: المراجعة الفنية الأول، وبعدها التسعير.
+                  // طلب جديد بيبدأ بالمراجعة مش بشاشة التسعير.
+                  const needsReview = {
+                    'new',
+                    'submitted',
+                    'in_review',
+                    'awaiting_customer',
+                  };
+                  if (!needsReview.contains(o.status) &&
+                      o.total == 0 &&
+                      onOpenQuote != null) {
+                    onOpenQuote!.call(orderId);
                     return;
                   }
                   _openNext(context, o.status);

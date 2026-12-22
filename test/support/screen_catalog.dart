@@ -11,7 +11,7 @@ import 'package:omran_staff/presentation/staff/employee/employee_orders_screen.d
 import 'package:omran_staff/presentation/staff/employee/employee_photo_notes_screen.dart';
 import 'package:omran_staff/presentation/staff/employee/employee_unit_screen.dart';
 import 'package:omran_staff/presentation/staff/employee/employee_unit_specs_screen.dart';
-import 'package:omran_staff/presentation/staff/employee/employee_quote_builder_screens.dart';
+import 'package:omran_staff/directions/d1_queue/d1_quote_editor.dart';
 import 'package:omran_staff/presentation/staff/employee/employee_quote_document_screen.dart';
 import 'package:omran_staff/presentation/staff/employee/employee_review_replies_screen.dart';
 import 'package:omran_staff/presentation/staff/employee/employee_review_screens.dart';

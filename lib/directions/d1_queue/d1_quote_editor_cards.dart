@@ -1,4 +1,4 @@
-part of 'employee_quote_builder_screens.dart';
+part of 'd1_quote_editor.dart';
 
 // --- one بند -------------------------------------------------------------
 
