@@ -28,16 +28,8 @@ class D1QueueScreen extends ConsumerStatefulWidget {
 }
 
 class _D1QueueScreenState extends ConsumerState<D1QueueScreen> {
-  static const _filters = ['الكل', 'متأخر', 'مستني مني'];
-
-  /// فلتر سريع: الكل / متأخر / مستني مني.
-  int _filter = 0;
-
-  int _countOf(D1Board board, String filter) => switch (filter) {
-        'متأخر' => board.late,
-        'مستني مني' => board.mine,
-        _ => board.all,
-      };
+  /// تصنيف الشغل المختار — مفتاح من `d1Filters` («الكل» في الأول).
+  String _filter = 'all';
 
   @override
   Widget build(BuildContext context) {
@@ -47,6 +39,7 @@ class _D1QueueScreenState extends ConsumerState<D1QueueScreen> {
       // السحب لتحت بيجيب الطابور من الأول.
       onRefresh: () async {
         ref.invalidate(employeeOrdersProvider);
+        ref.invalidate(d1OpenVisitsProvider);
         try {
           await ref.read(employeeOrdersProvider.future);
         } catch (_) {
@@ -82,20 +75,19 @@ class _D1QueueScreenState extends ConsumerState<D1QueueScreen> {
       itemCount: 1 + rows.length + (rows.isEmpty ? 1 : 0),
       itemBuilder: (context, index) {
         if (index == 0) {
+          // شريط التصنيفات كامل: كل تصنيف حقيقي في الشغل وعدده الحقيقي.
+          // بيلف على سطور بدل ما يتزحلق، فمفيش تصنيف بيتقص على أي مقاس.
           return Column(
             children: [
-              Row(
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
                 children: [
-                  for (final f in _filters)
-                    Padding(
-                      padding: const EdgeInsets.only(left: 6),
-                      child: StaffChip(
-                        label: '$f (${formatNumberAr(_countOf(board, f))})',
-                        selected: _filter == _filters.indexOf(f),
-                        onTap: () => setState(
-                          () => _filter = _filters.indexOf(f),
-                        ),
-                      ),
+                  for (final f in d1Filters)
+                    StaffChip(
+                      label: '${f.label} ${formatNumberAr(board.countOf(f.key))}',
+                      selected: _filter == f.key,
+                      onTap: () => setState(() => _filter = f.key),
                     ),
                 ],
               ),
@@ -106,7 +98,7 @@ class _D1QueueScreenState extends ConsumerState<D1QueueScreen> {
         }
         if (index > rows.length) {
           return const D1Empty(
-            title: 'مفيش حاجة في الفلتر ده',
+            title: 'مفيش حاجة في التصنيف ده',
             message: 'جرّب «الكل».',
           );
         }

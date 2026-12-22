@@ -60,7 +60,10 @@ void main() {
       await pumpStaffScreen(tester, const D1QueueScreen(),
           overrides: sampleOverrides(), size: tabletSize);
       expect(find.text('الشغل'), findsOneWidget);
-      expect(find.text('متأخر'), findsWidgets);
+      // شريط التصنيفات كامل وكل تصنيف جنبه عدده الحقيقي.
+      expect(find.textContaining('متأخر'), findsWidgets);
+      expect(find.textContaining('الكل'), findsWidgets);
+      expect(find.textContaining('المعاينة'), findsWidgets);
       await expectStaffGolden(tester, 'd1_queue', dir: 'goldens_d1');
     });
 
