@@ -147,7 +147,11 @@ class _QuoteEditorState extends ConsumerState<_QuoteEditor> {
         ].join(' · '),
         onClose: () => Navigator.of(context).maybePop(),
       ),
-      body: StaffBody(
+      // على التابلت المحتوى بيتوسّط بعرض مقروء بدل ما يتفرش على الشاشة كلها.
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 560),
+          child: StaffBody(
         onRefresh: () async => ref.invalidate(quoteDraftProvider(widget.quoteId)),
         children: [
           if (!_loaded)
@@ -155,84 +159,80 @@ class _QuoteEditorState extends ConsumerState<_QuoteEditor> {
           else ...[
             if (!_editable) _lockedNote(),
             // ١) رأس الورقة: رقم العرض والتاريخ والصلاحية.
-            StaffKeyValueCard(
-              rows: [
-                StaffKeyValue(
-                  label: 'رقم العرض',
-                  value: _offerNumber.isEmpty
-                      ? 'هيتحدد وقت الإرسال'
-                      : _offerNumber,
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                StaffKeyValueCard(
+                  rows: [
+                    StaffKeyValue(
+                      label: 'رقم العرض',
+                      value: _offerNumber.isEmpty
+                          ? 'هيتحدد وقت الإرسال'
+                          : _offerNumber,
+                    ),
+                    StaffKeyValue(
+                      label: 'التاريخ (بيتسجل وقت الإرسال)',
+                      value: formatDateArOr(isoDateOnly(appNow())),
+                      isLast: true,
+                    ),
+                  ],
                 ),
-                StaffKeyValue(
-                  label: 'التاريخ (بيتسجل وقت الإرسال)',
-                  value: formatDateArOr(isoDateOnly(appNow())),
-                ),
-
+                const SizedBox(height: 8),
+                _validUntilField(),
               ],
             ),
-            const SizedBox(height: 8),
-            _validUntilField(),
-            const SizedBox(height: 16),
 
             // ٢) بيانات العميل — من الطلب، مش بتتكتب هنا.
-            const StaffSectionHeader(title: 'بيانات العميل'),
-            const SizedBox(height: 8),
-            StaffKeyValueCard(
-              rows: [
-                StaffKeyValue(
-                  label: 'الاسم',
-                  value: units == null || units.customerName.isEmpty
-                      ? '—'
-                      : units.customerName,
-                ),
-                StaffKeyValue(
-                  label: 'الموبايل',
-                  value: units == null || units.phone.isEmpty
-                      ? '—'
-                      : units.phone,
-                ),
-                StaffKeyValue(
-                  label: 'العنوان',
-                  value: units == null || units.area.isEmpty ? '—' : units.area,
-                ),
-                StaffKeyValue(
-                  label: 'رقم الطلب',
-                  value: units == null || units.orderNumber.isEmpty
-                      ? '—'
-                      : units.orderNumber,
-                  isLast: true,
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
+            _section('بيانات العميل', [
+              StaffKeyValueCard(
+                rows: [
+                  StaffKeyValue(
+                    label: 'الاسم',
+                    value: units == null || units.customerName.isEmpty
+                        ? '—'
+                        : units.customerName,
+                  ),
+                  StaffKeyValue(
+                    label: 'الموبايل',
+                    value: units == null || units.phone.isEmpty
+                        ? '—'
+                        : units.phone,
+                  ),
+                  StaffKeyValue(
+                    label: 'العنوان',
+                    value: units == null || units.area.isEmpty ? '—' : units.area,
+                  ),
+                  StaffKeyValue(
+                    label: 'رقم الطلب',
+                    value: units == null || units.orderNumber.isEmpty
+                        ? '—'
+                        : units.orderNumber,
+                    isLast: true,
+                  ),
+                ],
+              ),
+            ]),
 
             // ٣) بيانات العرض.
-            const StaffSectionHeader(title: 'بيانات العرض'),
-            const SizedBox(height: 8),
-            StaffKeyValueCard(
-              rows: [
-                StaffKeyValue(
-                  label: 'الوحدة',
-                  value: _roomName.isEmpty ? '—' : _roomName,
-                  isLast: true,
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            _textField(_execution, 'مدة التنفيذ', 'مثال: ٤٥ يوم من تاريخ التعاقد'),
-            const SizedBox(height: 8),
-            _textField(_warranty, 'الضمان', 'مثال: ٥ سنوات هيكل'),
-            const SizedBox(height: 8),
-            _textField(_payments, 'الدفعات', 'مثال: ٪٤٠/٪٣٠/٪٣٠'),
-            const SizedBox(height: 16),
+            _section('بيانات العرض', [
+              StaffKeyValueCard(
+                rows: [
+                  StaffKeyValue(
+                    label: 'الوحدة',
+                    value: _roomName.isEmpty ? '—' : _roomName,
+                    isLast: true,
+                  ),
+                ],
+              ),
+              _textField(_execution, 'مدة التنفيذ', 'مثال: ٤٥ يوم من تاريخ التعاقد'),
+              _textField(_warranty, 'الضمان', 'مثال: ٥ سنوات هيكل'),
+              _textField(_payments, 'الدفعات', 'مثال: ٪٤٠/٪٣٠/٪٣٠'),
+            ]),
 
             // ٤) البنود.
-            const StaffSectionHeader(title: 'البنود'),
-            const SizedBox(height: 8),
-            for (var i = 0; i < _items.length; i++)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: _ItemCard(
+            _section('البنود', [
+              for (var i = 0; i < _items.length; i++)
+                _ItemCard(
                   item: _items[i],
                   enabled: _editable,
                   onChanged: () => setState(() {}),
@@ -240,24 +240,20 @@ class _QuoteEditorState extends ConsumerState<_QuoteEditor> {
                       ? () => setState(() => _items.removeAt(i).dispose())
                       : null,
                 ),
-              ),
-            if (_editable)
-              StaffButtonRow(children: [
-                StaffButton(
-                  label: '+ بند',
-                  kind: StaffButtonKind.tertiary,
-                  onPressed: () => setState(() => _items.add(_ItemDraft())),
-                ),
-              ]),
-            const SizedBox(height: 16),
+              if (_editable)
+                StaffButtonRow(children: [
+                  StaffButton(
+                    label: '+ بند',
+                    kind: StaffButtonKind.tertiary,
+                    onPressed: () => setState(() => _items.add(_ItemDraft())),
+                  ),
+                ]),
+            ]),
 
             // ٥) الخامات المستخدمة.
-            const StaffSectionHeader(title: 'الخامات المستخدمة'),
-            const SizedBox(height: 8),
-            for (var i = 0; i < _mats.length; i++)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: _MatCard(
+            _section('الخامات المستخدمة', [
+              for (var i = 0; i < _mats.length; i++)
+                _MatCard(
                   mat: _mats[i],
                   enabled: _editable,
                   onChanged: () => setState(() {}),
@@ -265,136 +261,145 @@ class _QuoteEditorState extends ConsumerState<_QuoteEditor> {
                       ? () => setState(() => _mats.removeAt(i).dispose())
                       : null,
                 ),
-              ),
-            if (_editable)
-              StaffButton(
-                label: '+ خامة',
-                kind: StaffButtonKind.tertiary,
-                onPressed: () => setState(() => _mats.add(_MatDraft())),
-              ),
-            const SizedBox(height: 16),
+              if (_editable)
+                StaffButton(
+                  label: '+ خامة',
+                  kind: StaffButtonKind.tertiary,
+                  onPressed: () => setState(() => _mats.add(_MatDraft())),
+                ),
+            ]),
 
             // ٦) الإجمالي والدفعات — كل رقم بيقول هو إيه.
-            const StaffSectionHeader(title: 'الإجمالي والدفعات'),
-            const SizedBox(height: 8),
-            StaffKeyValueCard(
-              rows: [
-                StaffKeyValue(
-                  label: 'إجمالي الوحدة (مجموع البنود)',
-                  value: formatEgpAr(_total),
-                  bold: true,
-                ),
-                StaffKeyValue(
-                  label: 'المقدم المطلوب (٪${formatNumberAr(depositPercent)})',
-                  value: formatEgpAr(depositAmount),
-                ),
-                StaffKeyValue(
-                  label: 'الباقي بعد المقدم',
-                  value: formatEgpAr(balance),
-                  isLast: true,
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            _textField(_deposit, 'نسبة المقدم ٪', 'من ١ لـ١٠٠ — فاضية = نسبة الإعدادات',
-                number: true),
-            const SizedBox(height: 16),
+            _section('الإجمالي والدفعات', [
+              StaffKeyValueCard(
+                rows: [
+                  StaffKeyValue(
+                    label: 'إجمالي الوحدة (مجموع البنود)',
+                    value: formatEgpAr(_total),
+                    bold: true,
+                  ),
+                  StaffKeyValue(
+                    label: 'المقدم المطلوب (٪${formatNumberAr(depositPercent)})',
+                    value: formatEgpAr(depositAmount),
+                  ),
+                  StaffKeyValue(
+                    label: 'الباقي بعد المقدم',
+                    value: formatEgpAr(balance),
+                    isLast: true,
+                  ),
+                ],
+              ),
+              _textField(_deposit, 'نسبة المقدم ٪', 'من ١ لـ١٠٠ — فاضية = نسبة الإعدادات',
+                  number: true),
+            ]),
 
             // ٧) الشروط.
-            const StaffSectionHeader(title: 'الشروط'),
-            const SizedBox(height: 8),
-            _textField(_leadDays, 'مدة التسليم (أيام)', 'مثال: ٤٥', number: true),
-            const SizedBox(height: 8),
-            _textField(_warrantyMonths, 'الضمان (شهور)', 'من ٦ لـ٦٠ شهر',
-                number: true),
-            const SizedBox(height: 8),
-            _textField(_replacementDays, 'مدة الاستبدال (أيام)', 'مثال: ١٤',
-                number: true),
-            const SizedBox(height: 8),
-            _textField(_exclusions, 'غير مشمول', 'مثال: أعمال الكهرباء والسباكة'),
-            const SizedBox(height: 16),
+            _section('الشروط', [
+              _textField(_leadDays, 'مدة التسليم (أيام)', 'مثال: ٤٥', number: true),
+              _textField(_warrantyMonths, 'الضمان (شهور)', 'من ٦ لـ٦٠ شهر',
+                  number: true),
+              _textField(_replacementDays, 'مدة الاستبدال (أيام)', 'مثال: ١٤',
+                  number: true),
+              _textField(_exclusions, 'غير مشمول', 'مثال: أعمال الكهرباء والسباكة'),
+            ]),
 
             // ٨) نوع التسعير.
-            const StaffSectionHeader(title: 'نوع التسعير'),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
+            _section('نوع التسعير', [
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  StaffChip(
+                    label: 'تسعير مؤكد',
+                    selected: _confidence == 'confirmed',
+                    onTap: _editable
+                        ? () => setState(() => _confidence = 'confirmed')
+                        : () => setState(() {}),
+                  ),
+                  StaffChip(
+                    label: 'تقديري',
+                    selected: _confidence == 'estimate',
+                    onTap: _editable
+                        ? () => setState(() => _confidence = 'estimate')
+                        : () => setState(() {}),
+                  ),
+                ],
+              ),
+              if (_error != null) StaffNote(text: _error!),
+              if (_linesWithoutPrice.isNotEmpty)
+                StaffNote(
+                  kind: StaffNoteKind.amber,
+                  text: 'سعر ناقص في: ${_linesWithoutPrice.join(' · ')} — '
+                      'المسودة بتتحفظ، لكن العرض مايتبعتش للعميل غير لما كل بند يبقى له سعر.',
+                ),
+            ]),
+
+            const StaffPermissionsBanner(),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                StaffChip(
-                  label: 'تسعير مؤكد',
-                  selected: _confidence == 'confirmed',
-                  onTap: _editable
-                      ? () => setState(() => _confidence = 'confirmed')
-                      : () => setState(() {}),
-                ),
-                StaffChip(
-                  label: 'تقديري',
-                  selected: _confidence == 'estimate',
-                  onTap: _editable
-                      ? () => setState(() => _confidence = 'estimate')
-                      : () => setState(() {}),
-                ),
+                if (_editable && !canIssueQuote)
+                  const StaffNote(
+                    text: 'مش مسموح لك تكتب عرض سعر — كلّم المدير لو ده شغلك.',
+                  ),
+                if (_editable && canIssueQuote) ...[
+                  StaffButton(
+                    label: _busy ? 'بيتحفظ...' : 'حفظ المسودة',
+                    kind: StaffButtonKind.secondary,
+                    onPressed: _busy ? null : () => _save(send: false),
+                  ),
+                  const SizedBox(height: 8),
+                  StaffButton(
+                    label: _linesWithoutPrice.isEmpty ? 'ابعت العرض للعميل' : 'سعر ناقص',
+                    onPressed: _busy || _linesWithoutPrice.isNotEmpty
+                        ? null
+                        : () => _save(send: true),
+                  ),
+                  const SizedBox(height: 8),
+                  StaffButton(
+                    label: 'اللي العميل شايفه',
+                    kind: StaffButtonKind.secondary,
+                    onPressed: _versionId == null
+                        ? null
+                        : () => Navigator.of(context).push(MaterialPageRoute<void>(
+                              builder: (_) => EmployeeQuoteDocumentScreen(
+                                orderId: widget.orderId,
+                                versionId: _versionId!,
+                              ),
+                            )),
+                  ),
+                  const SizedBox(height: 8),
+                  const StaffNote(
+                    text: 'بعد الإرسال العرض بيتقفل: تعديله = عرض جديد برقم جديد، والقديم يفضل في السجل.',
+                  ),
+                ] else
+                  StaffButton(
+                    label: 'تعديل = عرض جديد',
+                    onPressed: _busy ? null : _newVersion,
+                  ),
               ],
             ),
-            if (_error != null) ...[
-              const SizedBox(height: 12),
-              StaffNote(text: _error!),
-            ],
-            if (_linesWithoutPrice.isNotEmpty) ...[
-              const SizedBox(height: 12),
-              StaffNote(
-                kind: StaffNoteKind.amber,
-                text: 'سعر ناقص في: ${_linesWithoutPrice.join(' · ')} — '
-                    'المسودة بتتحفظ، لكن العرض مايتبعتش للعميل غير لما كل بند يبقى له سعر.',
-              ),
-            ],
-            const SizedBox(height: 24),
-            const StaffPermissionsBanner(),
-            if (_editable && !canIssueQuote) ...[
-              const StaffNote(
-                text: 'مش مسموح لك تكتب عرض سعر — كلّم المدير لو ده شغلك.',
-              ),
-            ],
-            if (_editable && canIssueQuote) ...[
-              StaffButton(
-                label: _busy ? 'بيتحفظ...' : 'حفظ المسودة',
-                kind: StaffButtonKind.secondary,
-                onPressed: _busy ? null : () => _save(send: false),
-              ),
-              const SizedBox(height: 8),
-              StaffButton(
-                label: _linesWithoutPrice.isEmpty ? 'ابعت العرض للعميل' : 'سعر ناقص',
-                onPressed: _busy || _linesWithoutPrice.isNotEmpty
-                    ? null
-                    : () => _save(send: true),
-              ),
-              const SizedBox(height: 8),
-              StaffButton(
-                label: 'اللي العميل شايفه',
-                kind: StaffButtonKind.secondary,
-                onPressed: _versionId == null
-                    ? null
-                    : () => Navigator.of(context).push(MaterialPageRoute<void>(
-                          builder: (_) => EmployeeQuoteDocumentScreen(
-                            orderId: widget.orderId,
-                            versionId: _versionId!,
-                          ),
-                        )),
-              ),
-              const SizedBox(height: 8),
-              const StaffNote(
-                text: 'بعد الإرسال العرض بيتقفل: تعديله = عرض جديد برقم جديد، والقديم يفضل في السجل.',
-              ),
-            ] else
-              StaffButton(
-                label: 'تعديل = عرض جديد',
-                onPressed: _busy ? null : _newVersion,
-              ),
-            const SizedBox(height: 8),
           ],
         ],
+          ),
+        ),
       ),
+    );
+  }
+
+  /// قسم واحد: عنوان + عناصره، بمسافة ٨ بين العناصر.
+  /// المسافة ١٦ بين الأقسام جاية من StaffBody نفسه، فمفيش تكرار.
+  Widget _section(String title, List<Widget> children) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        StaffSectionHeader(title: title),
+        const SizedBox(height: 8),
+        for (var i = 0; i < children.length; i++) ...[
+          if (i > 0) const SizedBox(height: 8),
+          children[i],
+        ],
+      ],
     );
   }
 
@@ -411,13 +416,25 @@ class _QuoteEditorState extends ConsumerState<_QuoteEditor> {
     String hint, {
     bool number = false,
   }) {
-    return TextField(
-      controller: c,
-      enabled: _editable,
-      keyboardType: number ? TextInputType.number : TextInputType.text,
-      onChanged: (_) => setState(() {}),
-      style: StaffText.of(context).cardBody,
-      decoration: InputDecoration(hintText: hint, labelText: label),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(bottom: 4),
+          child: Text(
+            label,
+            style: StaffText.of(context).s(12, FontWeight.w600, AppColors.muted),
+          ),
+        ),
+        TextField(
+          controller: c,
+          enabled: _editable,
+          keyboardType: number ? TextInputType.number : TextInputType.text,
+          onChanged: (_) => setState(() {}),
+          style: StaffText.of(context).cardValue,
+          decoration: InputDecoration(hintText: hint),
+        ),
+      ],
     );
   }
 

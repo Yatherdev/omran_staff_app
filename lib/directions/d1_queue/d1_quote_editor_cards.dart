@@ -17,6 +17,7 @@ class _ItemCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final method = item.method.text.trim();
     return StaffCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -39,87 +40,81 @@ class _ItemCard extends StatelessWidget {
                 ),
             ],
           ),
-          const SizedBox(height: 6),
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: [
-              for (final m in _kMethods)
-                StaffChip(
-                  label: m,
-                  selected: item.method.text == m,
-                  onTap: enabled
-                      ? () {
-                          item.method.text = m;
-                          if (!item.basisEdited) {
-                            item.basis.text = item.composeBasis();
-                          }
-                          onChanged();
-                        }
-                      : () {},
-                ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          TextField(
-            controller: item.method,
-            enabled: enabled,
-            onChanged: (_) {
-              if (!item.basisEdited) item.basis.text = item.composeBasis();
-              onChanged();
-            },
-            style: StaffText.of(context).cardBody,
-            decoration: const InputDecoration(
-              hintText: 'طريقة التسعير (اكتبها بحريتك)',
+          const SizedBox(height: 8),
+          // طريقة التسعير: اختيار واحد بس. البيان بيتكتب منها ويفضل قابل للتعديل.
+          _labelled(
+            context,
+            'طريقة التسعير',
+            DropdownButtonFormField<String>(
+              value: _kMethods.contains(method) ? method : null,
+              isExpanded: true,
+              decoration: const InputDecoration(hintText: 'اختار طريقة التسعير'),
+              items: [
+                for (final m in _kMethods)
+                  DropdownMenuItem<String>(value: m, child: Text(m)),
+              ],
+              onChanged: !enabled
+                  ? null
+                  : (m) {
+                      if (m == null) return;
+                      item.method.text = m;
+                      if (!item.basisEdited) {
+                        item.basis.text = item.composeBasis();
+                      }
+                      onChanged();
+                    },
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: _numField(context,
-                  item.qty,
-                  'الكمية',
-                  enabled,
-                  onChanged,
+                flex: 3,
+                child: _numField(context, item.qty, 'الكمية', enabled, onChanged),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                flex: 3,
+                child: _labelled(
+                  context,
+                  'الوحدة',
+                  TextField(
+                    controller: item.unit,
+                    enabled: enabled,
+                    onChanged: (_) => onChanged(),
+                    style: StaffText.of(context).cardBody,
+                    decoration: const InputDecoration(hintText: 'م'),
+                  ),
                 ),
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: 8),
               Expanded(
-                child: TextField(
-                  controller: item.unit,
-                  enabled: enabled,
-                  onChanged: (_) => onChanged(),
-                  style: StaffText.of(context).cardBody,
-                  decoration: const InputDecoration(hintText: 'الوحدة'),
-                ),
-              ),
-              const SizedBox(width: 6),
-              Expanded(
-                child: _numField(context,
-                  item.price,
-                  'سعر الوحدة',
-                  enabled,
-                  onChanged,
-                ),
+                flex: 4,
+                child: _numField(
+                    context, item.price, 'سعر الوحدة', enabled, onChanged),
               ),
             ],
           ),
-          if (item.method.text == 'بالمتر الطولي') ...[
-            const SizedBox(height: 6),
+          if (method == 'بالمتر الطولي') ...[
+            const SizedBox(height: 8),
             _numField(context, item.storeys, 'عدد الأدوار', enabled, onChanged),
           ],
-          const SizedBox(height: 6),
-          TextField(
-            controller: item.basis,
-            enabled: enabled,
-            onChanged: (_) {
-              item.basisEdited = true;
-              onChanged();
-            },
-            style: StaffText.of(context).cardBody,
-            decoration: const InputDecoration(
-              hintText: 'البيان اللي العميل هيقراه',
+          const SizedBox(height: 8),
+          _labelled(
+            context,
+            'البيان',
+            TextField(
+              controller: item.basis,
+              enabled: enabled,
+              onChanged: (_) {
+                item.basisEdited = true;
+                onChanged();
+              },
+              style: StaffText.of(context).cardBody,
+              decoration: const InputDecoration(
+                hintText: 'البيان اللي العميل هيقراه',
+              ),
             ),
           ),
           const SizedBox(height: 8),
@@ -141,22 +136,43 @@ class _ItemCard extends StatelessWidget {
   Widget _numField(
     BuildContext context,
     TextEditingController c,
-    String hint,
+    String label,
     bool enabled,
     VoidCallback onChanged,
   ) {
-    return TextField(
-      controller: c,
-      enabled: enabled,
-      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-      onChanged: (_) {
-        if (!item.basisEdited) item.basis.text = item.composeBasis();
-        onChanged();
-      },
-      style: StaffText.of(context).cardBody,
-      decoration: InputDecoration(hintText: hint),
+    return _labelled(
+      context,
+      label,
+      TextField(
+        controller: c,
+        enabled: enabled,
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        onChanged: (_) {
+          if (!item.basisEdited) item.basis.text = item.composeBasis();
+          onChanged();
+        },
+        style: StaffText.of(context).cardBody,
+        decoration: InputDecoration(hintText: label),
+      ),
     );
   }
+}
+
+/// عنوان الخانة فوقها، مش على إطارها — العنوان مايتقصّش ولا يتلخبط مع الحدود.
+Widget _labelled(BuildContext context, String label, Widget field) {
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Padding(
+        padding: const EdgeInsets.only(bottom: 4),
+        child: Text(
+          label,
+          style: StaffText.of(context).s(12, FontWeight.w600, AppColors.muted),
+        ),
+      ),
+      field,
+    ],
+  );
 }
 
 // --- one material --------------------------------------------------------
@@ -176,50 +192,67 @@ class _MatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // زر الحذف بره البلوك كله، فالحقول بتبدأ من نفس الخط.
     return StaffCard(
       padding: const EdgeInsets.all(12),
-      child: Column(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: mat.name,
-                  enabled: enabled,
-                  onChanged: (_) => onChanged(),
-                  style: StaffText.of(context).cardBody,
-                  decoration: const InputDecoration(hintText: 'الخامة'),
+          if (onRemove != null)
+            IconButton(
+              icon: const Icon(Icons.close, size: 18),
+              onPressed: onRemove,
+            ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _labelled(
+                  context,
+                  'الخامة',
+                  TextField(
+                    controller: mat.name,
+                    enabled: enabled,
+                    onChanged: (_) => onChanged(),
+                    style: StaffText.of(context).cardValue,
+                    decoration: const InputDecoration(hintText: 'اسم الخامة'),
+                  ),
                 ),
-              ),
-              if (onRemove != null)
-                IconButton(
-                  icon: const Icon(Icons.close, size: 18),
-                  onPressed: onRemove,
+                const SizedBox(height: 8),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: _labelled(
+                        context,
+                        'الكود',
+                        TextField(
+                          controller: mat.code,
+                          enabled: enabled,
+                          onChanged: (_) => onChanged(),
+                          style: StaffText.of(context).cardValue,
+                          decoration: const InputDecoration(hintText: 'الكود'),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _labelled(
+                        context,
+                        'النوع',
+                        TextField(
+                          controller: mat.kind,
+                          enabled: enabled,
+                          onChanged: (_) => onChanged(),
+                          style: StaffText.of(context).cardValue,
+                          decoration: const InputDecoration(hintText: 'النوع'),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-            ],
-          ),
-          Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: mat.code,
-                  enabled: enabled,
-                  onChanged: (_) => onChanged(),
-                  style: StaffText.of(context).cardBody,
-                  decoration: const InputDecoration(hintText: 'الكود'),
-                ),
-              ),
-              const SizedBox(width: 6),
-              Expanded(
-                child: TextField(
-                  controller: mat.kind,
-                  enabled: enabled,
-                  onChanged: (_) => onChanged(),
-                  style: StaffText.of(context).cardBody,
-                  decoration: const InputDecoration(hintText: 'النوع'),
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ],
       ),

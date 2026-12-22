@@ -123,8 +123,9 @@ void main() {
       expect(find.text('مدة التسليم (أيام)'), findsOneWidget);
       expect(find.text('الضمان (شهور)'), findsOneWidget);
       expect(find.text('مدة الاستبدال (أيام)'), findsOneWidget);
-      expect(find.text('مدة التنفيذ (نص للعميل)'), findsOneWidget);
-      expect(find.text('الضمان (نص للعميل)'), findsOneWidget);
+      expect(find.text('مدة التنفيذ'), findsOneWidget);
+      expect(find.text('الضمان'), findsOneWidget);
+      expect(find.text('الدفعات'), findsOneWidget);
     });
 
     testWidgets('ضمان بره المدى بيمنع الحفظ ويقول السبب', (tester) async {
@@ -214,7 +215,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('صالح حتى'), findsOneWidget);
-      expect(find.text('2027-01-15'), findsOneWidget);
+      // الخانة بتعرض التاريخ بالعربي؛ القيمة اللي بتتحفظ فضلت ISO.
+      expect(find.text(formatDateArOr('2027-01-15')), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });
