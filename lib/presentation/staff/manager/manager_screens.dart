@@ -17,7 +17,11 @@ import '../employee/employee_repository.dart';
 
 /// M-09 لوحة المدير — KPI strip + open orders, aggregates only.
 class ManagerDashboardScreen extends ConsumerWidget {
-  const ManagerDashboardScreen({super.key});
+  const ManagerDashboardScreen({super.key, this.today});
+
+  /// تاريخ ثابت بدل «النهارده»: الصور المرجعية والتستات بتتنده بيه عشان
+  /// الشاشة تطلع زي ما هي كل يوم. null = تاريخ الجهاز زي العادي.
+  final DateTime? today;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -30,7 +34,7 @@ class ManagerDashboardScreen extends ConsumerWidget {
     return StaffAsyncScaffold<Map<String, dynamic>>(
       value: dash,
       title: 'لوحة المدير',
-      subtitle: _todayLabel(),
+      subtitle: _todayLabel(today ?? DateTime.now()),
       loadingRows: 6,
       onRetry: () => ref.invalidate(managerDashboardProvider),
       children: (d) => [
@@ -91,8 +95,7 @@ class ManagerDashboardScreen extends ConsumerWidget {
     );
   }
 
-  static String _todayLabel() {
-    final now = DateTime.now();
+  static String _todayLabel(DateTime now) {
     const days = [
       'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس',
       'الجمعة', 'السبت', 'الأحد'

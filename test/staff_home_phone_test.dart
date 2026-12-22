@@ -18,7 +18,9 @@ Future<void> pumpHome(WidgetTester tester, Size size) async {
   final session = staffSessionOf(area: 'manager');
   await pumpStaffScreen(
     tester,
-    const ManagerDashboardScreen(),
+    // تاريخ ثابت: الهيدر بيطبع «النهارده»، والصور المرجعية بتفشل كل يوم
+    // اليوم اللي التاريخ بيتغيّر فيه. التاريخ ده هو نفس يوم الصورة الحالية.
+    ManagerDashboardScreen(today: DateTime(2026, 12, 21)),
     overrides: sampleOverrides(session: session),
     size: size,
   );
