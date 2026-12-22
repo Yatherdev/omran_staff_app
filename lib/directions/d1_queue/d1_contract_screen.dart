@@ -91,7 +91,12 @@ class D1ContractScreen extends ConsumerWidget {
                         children: [
                           D1Row(label: 'الإجمالي', value: formatEgpAr(o.total), strong: true),
                           D1Row(label: 'المقدم ٤٠٪', value: formatEgpAr(o.total * 0.4)),
-                          D1Row(label: 'المتبقي', value: formatEgpAr(o.total * 0.6)),
+                          D1Row(
+                              label: 'الدفعة التانية ٣٠٪',
+                              value: formatEgpAr(o.total * 0.3)),
+                          D1Row(
+                              label: 'الدفعة التالتة ٣٠٪',
+                              value: formatEgpAr(o.total * 0.3)),
                         ],
                       ),
                     ),

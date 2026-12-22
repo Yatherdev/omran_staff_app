@@ -74,8 +74,9 @@ void main() {
     testWidgets('عرض السعر', (tester) async {
       await pumpStaffScreen(tester, const D1QuoteScreen(orderId: 'r-1'),
           overrides: sampleOverrides(), size: tabletSize);
-      expect(find.text('إجمالي البنود'), findsOneWidget);
-      expect(find.text('المقدم ٤٠٪'), findsOneWidget);
+      expect(find.text('إجمالي الوحدة'), findsOneWidget);
+      expect(find.text('المقدم المطلوب (٪٤٠)'), findsOneWidget);
+      expect(find.text('الباقي بعد المقدم'), findsOneWidget);
       await expectStaffGolden(tester, 'd1_quote', dir: 'goldens_d1');
     });
 

@@ -26,12 +26,21 @@ class D1QuoteScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final units = ref.watch(employeeOrderUnitsProvider(orderId));
     final detail = ref.watch(employeeOrderDetailProvider(orderId));
+    // الفلوس بتتقرا من مستند العرض نفسه مش بتتحسب في الواجهة: الرقم اللي
+    // الموظف شايفه هو نفسه اللي العميل هيقراه في الورقة.
+    final builder = ref.watch(quoteBuilderProvider(orderId));
+    final quoteId =
+        quoteToOpen(builder.valueOrNull?.quotes ?? const <QuoteSummary>[]);
+    final draft =
+        quoteId == null ? null : ref.watch(quoteDraftProvider(quoteId)).valueOrNull;
 
     return D1Scaffold(
       appBar: const StaffAppBar(title: 'عرض السعر', subtitle: 'كل حاجة في شاشة واحدة'),
       onRefresh: () async {
         ref.invalidate(employeeOrderUnitsProvider(orderId));
         ref.invalidate(employeeOrderDetailProvider(orderId));
+        ref.invalidate(quoteBuilderProvider(orderId));
+        if (quoteId != null) ref.invalidate(quoteDraftProvider(quoteId));
         try {
           await ref.read(employeeOrderUnitsProvider(orderId).future);
         } catch (_) {
@@ -85,7 +94,7 @@ class D1QuoteScreen extends ConsumerWidget {
                       const SizedBox(height: 8),
                     ],
                     const SizedBox(height: D1.gap),
-                    _MoneyBlock(units: data.units),
+                    _MoneyBlock(units: data.units, draft: draft),
                     const SizedBox(height: D1.gap),
                     const D1SectionTitle(title: 'الشروط', hint: 'اللي بتظهر للعميل'),
                     D1Card(
@@ -93,9 +102,14 @@ class D1QuoteScreen extends ConsumerWidget {
                         children: [
                           D1Row(label: 'الضمان', value: _warrantyText(d?.warrantyMonths)),
                           const D1Row(label: 'مدة التنفيذ', value: ''),
-                          const D1Row(label: 'المقدم', value: '٤٠٪ عند التعاقد'),
-                          const D1Row(label: 'المتبقي', value: 'عند التسليم'),
-                          const D1Row(label: 'صلاحية العرض', value: '١٤ يوم من تاريخ الإرسال'),
+                          D1Row(
+                            label: 'الدفعات',
+                            value: _paymentsText(draft),
+                          ),
+                          D1Row(
+                            label: 'صلاحية العرض',
+                            value: _validityText(draft),
+                          ),
                         ],
                       ),
                     ),
@@ -209,23 +223,47 @@ class _Tag extends StatelessWidget {
 
 /// الفلوس: إجمالي، مقدم، متبقي — الأرقام اللي الموظف بيحسبها في دماغه.
 class _MoneyBlock extends StatelessWidget {
-  const _MoneyBlock({required this.units});
+  const _MoneyBlock({required this.units, this.draft});
 
   final List<OrderUnitData> units;
 
+  /// مستند العرض المسعّر. لو لسه مفيش عرض، الأرقام بتيجي من أسعار الوحدات.
+  final QuoteDraftData? draft;
+
   @override
   Widget build(BuildContext context) {
-    final total = units.fold<double>(0, (sum, u) => sum + (u.price ?? 0));
-    final deposit = total * 0.4;
+    final total = draft?.total ??
+        units.fold<double>(0, (sum, u) => sum + (u.price ?? 0));
+    final percent = draft?.depositPercent ?? 40;
+    final deposit = total * percent / 100;
     final rest = total - deposit;
     return D1Card(
       child: Column(
         children: [
-          D1Row(label: 'إجمالي البنود', value: formatEgpAr(total), strong: true),
-          D1Row(label: 'المقدم ٤٠٪', value: formatEgpAr(deposit)),
-          D1Row(label: 'المتبقي عند التسليم', value: formatEgpAr(rest)),
+          D1Row(label: 'إجمالي الوحدة', value: formatEgpAr(total), strong: true),
+          D1Row(
+            label: 'المقدم المطلوب (٪${formatNumberAr(percent)})',
+            value: formatEgpAr(deposit),
+          ),
+          D1Row(label: 'الباقي بعد المقدم', value: formatEgpAr(rest)),
         ],
       ),
     );
   }
+}
+
+/// «٪٤٠/٪٣٠/٪٣٠» زي ما هي في المستند، ومن غير عرض مسعّر بترجع من غير قيمة.
+String _paymentsText(QuoteDraftData? draft) {
+  final terms = draft?.paymentTerms.trim() ?? '';
+  return terms.isEmpty ? '—' : terms;
+}
+
+/// صلاحية العرض من المستند؛ لو مش مسعّر بعد بنقول القاعدة بس.
+String _validityText(QuoteDraftData? draft) {
+  final until = draft?.validUntil.trim() ?? '';
+  if (until.isNotEmpty) {
+    final date = DateTime.tryParse(until);
+    if (date != null) return 'لحد ${formatDateAr(until)}';
+  }
+  return '${formatNumberAr(15)} يوم من تاريخ الإرسال';
 }

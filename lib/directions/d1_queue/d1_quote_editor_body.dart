@@ -347,7 +347,7 @@ class _QuoteEditorState extends ConsumerState<_QuoteEditor> {
     final current = DateTime.tryParse(_validUntil.text.trim());
     final picked = await showDatePicker(
       context: context,
-      initialDate: current ?? now.add(const Duration(days: 14)),
+      initialDate: current ?? now.add(const Duration(days: 15)),
       firstDate: now,
       lastDate: now.add(const Duration(days: 365)),
     );
