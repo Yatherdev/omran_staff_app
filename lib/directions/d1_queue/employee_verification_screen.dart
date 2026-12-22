@@ -11,6 +11,7 @@ import 'd1_quote_screen.dart';
 import 'd1_states.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
+import '../../../core/app_clock.dart';
 
 class D1VerificationScreen extends ConsumerWidget {
   const D1VerificationScreen({super.key});
@@ -101,7 +102,7 @@ class D1VerificationScreen extends ConsumerWidget {
 
   static String _ageAr(DateTime? d) {
     if (d == null) return 'من غير تاريخ';
-    final days = DateTime.now().difference(d).inDays;
+    final days = appNow().difference(d).inDays;
     if (days <= 0) return 'النهاردة';
     return 'من ${formatNumberAr(days)} يوم';
   }

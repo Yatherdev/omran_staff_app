@@ -11,6 +11,7 @@ import 'manager_complaint_screen.dart';
 import 'd1_states.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
+import '../../../core/app_clock.dart';
 
 class D1ComplaintsScreen extends ConsumerWidget {
   const D1ComplaintsScreen({super.key});
@@ -88,7 +89,7 @@ class D1ComplaintsScreen extends ConsumerWidget {
     if (raw.isEmpty) return '—';
     final at = DateTime.tryParse(raw);
     if (at == null) return '—';
-    final days = DateTime.now().difference(at).inDays;
+    final days = appNow().difference(at).inDays;
     if (days <= 0) return 'النهاردة';
     if (days == 1) return 'امبارح';
     return 'من ${formatNumberAr(days)} يوم';

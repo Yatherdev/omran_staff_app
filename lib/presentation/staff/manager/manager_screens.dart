@@ -14,6 +14,7 @@ import '../staff_toast.dart';
 import 'manager_order_screens.dart';
 import 'manager_repository.dart';
 import '../employee/employee_repository.dart';
+import '../../../core/app_clock.dart';
 
 /// M-09 لوحة المدير — KPI strip + open orders, aggregates only.
 class ManagerDashboardScreen extends ConsumerWidget {
@@ -34,7 +35,7 @@ class ManagerDashboardScreen extends ConsumerWidget {
     return StaffAsyncScaffold<Map<String, dynamic>>(
       value: dash,
       title: 'لوحة المدير',
-      subtitle: _todayLabel(today ?? DateTime.now()),
+      subtitle: _todayLabel(today ?? appNow()),
       loadingRows: 6,
       onRetry: () => ref.invalidate(managerDashboardProvider),
       children: (d) => [

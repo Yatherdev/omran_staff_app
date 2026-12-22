@@ -11,6 +11,7 @@ import 'd1_order_screen.dart';
 import 'd1_states.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
+import '../../../core/app_clock.dart';
 
 class D1EmployeeTasksScreen extends ConsumerWidget {
   const D1EmployeeTasksScreen({super.key});
@@ -33,7 +34,7 @@ class D1EmployeeTasksScreen extends ConsumerWidget {
               message: 'مفيش حاجة مطلوبة منك دلوقتي.',
             );
           }
-          final now = DateTime.now();
+          final now = appNow();
           DateTime? due(Map<String, dynamic> r) =>
               DateTime.tryParse('${r['due_at'] ?? ''}');
           final late = rows.where((r) {
@@ -119,7 +120,7 @@ class D1EmployeeTasksScreen extends ConsumerWidget {
 
   static String _dueAr(DateTime? d) {
     if (d == null) return 'من غير موعد';
-    final diff = d.difference(DateTime.now()).inDays;
+    final diff = d.difference(appNow()).inDays;
     if (diff < 0) return 'فات موعدها ${formatNumberAr(-diff)} يوم';
     if (diff == 0) return 'النهاردة';
     return 'باقي ${formatNumberAr(diff)} يوم';

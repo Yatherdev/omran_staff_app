@@ -15,9 +15,14 @@ import 'd1_order_screen.dart';
 import 'd1_states.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
+import '../../../core/app_clock.dart';
 
 class D1NewOrdersScreen extends ConsumerWidget {
-  const D1NewOrdersScreen({super.key});
+  const D1NewOrdersScreen({super.key, this.now});
+
+  /// تاريخ ثابت بدل «النهارده» لعداد «أقدم طلب من»: الصور المرجعية بتتنده
+  /// بيه عشان الرقم ما يتغيّرش كل يوم. null = تاريخ الجهاز زي العادي.
+  final DateTime? now;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -52,7 +57,7 @@ class D1NewOrdersScreen extends ConsumerWidget {
                           const SizedBox(width: 18),
                           D1Stat(
                             label: 'أقدم طلب من',
-                            value: '${formatNumberAr(DateTime.now().difference(rows.first.createdAt).inDays)} يوم',
+                            value: '${formatNumberAr((now ?? appNow()).difference(rows.first.createdAt).inDays)} يوم',
                           ),
                         ],
                       ),

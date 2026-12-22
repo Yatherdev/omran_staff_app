@@ -23,7 +23,7 @@ void main() {
     await loadIconFont();
   });
   final screens = <String, Widget>{
-    'd1_e_new_orders': const D1NewOrdersScreen(),
+    'd1_e_new_orders': D1NewOrdersScreen(now: DateTime.utc(2026, 12, 21, 12)),
     'd1_e_money': const D1EmployeeMoneyScreen(),
     'd1_e_tasks': const D1EmployeeTasksScreen(),
     'd1_e_verification': const D1VerificationScreen(),

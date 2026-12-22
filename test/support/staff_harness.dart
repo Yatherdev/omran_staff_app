@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:omran_staff/core/app_clock.dart';
 import 'package:omran_staff/core/theme/theme.dart';
 import 'package:omran_staff/directions/d1_queue/manager_permissions_screen.dart';
 import 'package:omran_staff/data/auth_repository.dart';
@@ -131,6 +132,11 @@ Future<void> pumpStaffScreen(
   List<Override> overrides = const [],
   Size size = phoneSize,
 }) async {
+  // الوقت مثبّت: الشاشات اللي بتعرض «النهارده» أو عدد أيام بتقرا من appNow،
+  // فالصور المرجعية ثابتة كل يوم. اللي محتاج تاريخ تاني يمرّره بنفسه.
+  final saved = appNow;
+  appNow = () => DateTime.utc(2026, 12, 21, 12);
+  addTearDown(() => appNow = saved);
   tester.view.physicalSize = size * 3;
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.resetPhysicalSize);
