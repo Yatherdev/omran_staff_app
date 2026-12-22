@@ -199,7 +199,7 @@ String d1StatusAr(String raw) {
 
 /// نوع الموعد/الحجز بالعربي.
 String d1BookingKindAr(String raw) => switch (raw.trim().toLowerCase()) {
-      'measurement' || 'visit' => 'معاينة',
+      'measurement' || 'visit' || 'inspection' => 'معاينة',
       'delivery' => 'تسليم',
       'installation' => 'تركيب',
       'pickup' => 'استلام',
