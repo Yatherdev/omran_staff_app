@@ -16,6 +16,7 @@ import '../../presentation/staff/staff_toast.dart';
 import 'd1_states.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
+import '../../core/app_clock.dart';
 
 class D1ManagerTaskDetailScreen extends ConsumerWidget {
   const D1ManagerTaskDetailScreen({super.key, this.taskId = ''});
@@ -43,7 +44,7 @@ class D1ManagerTaskDetailScreen extends ConsumerWidget {
             orElse: () => rows.first,
           );
           final due = DateTime.tryParse('${t['due_at'] ?? ''}');
-          final late = due != null && due.isBefore(DateTime.now());
+          final late = due != null && due.isBefore(appNow());
           final number = '${t['order_number'] ?? ''}';
           final order = (orders.valueOrNull ?? const <EmployeeOrder>[])
               .where((o) => o.orderNumber == number)
@@ -318,7 +319,7 @@ class D1ManagerTaskDetailScreen extends ConsumerWidget {
 
   static String _dueAr(DateTime? d) {
     if (d == null) return 'من غير موعد';
-    final diff = d.difference(DateTime.now()).inDays;
+    final diff = d.difference(appNow()).inDays;
     if (diff < 0) return 'فات موعدها ${formatNumberAr(-diff)} يوم';
     if (diff == 0) return 'النهاردة';
     return 'باقي ${formatNumberAr(diff)} يوم';

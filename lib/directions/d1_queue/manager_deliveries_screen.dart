@@ -11,6 +11,7 @@ import 'd1_states.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
 import 'manager_delivery_review_screen.dart';
+import '../../core/app_clock.dart';
 
 class D1ManagerDeliveriesScreen extends ConsumerWidget {
   const D1ManagerDeliveriesScreen({super.key});
@@ -117,7 +118,7 @@ class D1ManagerDeliveriesScreen extends ConsumerWidget {
     for (final r in rows) {
       final d = DateTime.tryParse('${r['delivered_at'] ?? ''}');
       if (d == null) continue;
-      final days = DateTime.now().difference(d).inDays;
+      final days = appNow().difference(d).inDays;
       if (days > most) most = days;
     }
     return most;
@@ -126,7 +127,7 @@ class D1ManagerDeliveriesScreen extends ConsumerWidget {
   static String _ageAr(String iso) {
     final d = DateTime.tryParse(iso);
     if (d == null) return '';
-    final days = DateTime.now().difference(d).inDays;
+    final days = appNow().difference(d).inDays;
     return days <= 0 ? 'النهاردة' : 'بقاله ${formatNumberAr(days)} يوم';
   }
 

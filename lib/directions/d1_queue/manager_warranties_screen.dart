@@ -10,6 +10,7 @@ import '../../presentation/staff/staff_toast.dart';
 import 'd1_states.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
+import '../../core/app_clock.dart';
 
 class D1ManagerWarrantiesScreen extends ConsumerWidget {
   const D1ManagerWarrantiesScreen({super.key});
@@ -95,7 +96,7 @@ class D1ManagerWarrantiesScreen extends ConsumerWidget {
   static bool _endsSoon(String iso) {
     final d = DateTime.tryParse(iso);
     if (d == null) return false;
-    return d.difference(DateTime.now()).inDays <= 90;
+    return d.difference(appNow()).inDays <= 90;
   }
 
   static int _endingSoon(List<Map<String, dynamic>> rows) => rows
@@ -106,7 +107,7 @@ class D1ManagerWarrantiesScreen extends ConsumerWidget {
   static String _leftAr(String iso) {
     final d = DateTime.tryParse(iso);
     if (d == null) return '';
-    final days = d.difference(DateTime.now()).inDays;
+    final days = d.difference(appNow()).inDays;
     if (days < 0) return 'خلص';
     final months = (days / 30).floor();
     return months > 0 ? 'باقي ${formatNumberAr(months)} شهر' : 'باقي ${formatNumberAr(days)} يوم';

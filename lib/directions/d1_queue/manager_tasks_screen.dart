@@ -11,6 +11,7 @@ import 'd1_states.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
 import 'manager_task_detail_screen.dart';
+import '../../core/app_clock.dart';
 
 class D1ManagerTasksScreen extends ConsumerWidget {
   const D1ManagerTasksScreen({super.key});
@@ -76,7 +77,7 @@ class D1ManagerTasksScreen extends ConsumerWidget {
 
   static bool _isLate(String iso) {
     final d = DateTime.tryParse(iso);
-    return d != null && d.isBefore(DateTime.now());
+    return d != null && d.isBefore(appNow());
   }
 
   static int _lateCount(List<Map<String, dynamic>> rows) =>
@@ -85,7 +86,7 @@ class D1ManagerTasksScreen extends ConsumerWidget {
   static String _dueAr(String iso) {
     final d = DateTime.tryParse(iso);
     if (d == null) return 'من غير موعد';
-    final diff = d.difference(DateTime.now()).inDays;
+    final diff = d.difference(appNow()).inDays;
     if (diff < 0) return 'فات موعدها ${formatNumberAr(-diff)} يوم';
     if (diff == 0) return 'النهاردة';
     return 'باقي ${formatNumberAr(diff)} يوم';
