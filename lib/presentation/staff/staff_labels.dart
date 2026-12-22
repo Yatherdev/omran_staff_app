@@ -290,3 +290,29 @@ String auditTableAr(String? table) {
   if (key.isEmpty) return '—';
   return map[key] ?? key;
 }
+
+
+/// اسم الصلاحية بالعربي. أي مفتاح مش معروف بيرجع زي ما هو عشان يبان.
+String permissionAr(String permission) {
+  const map = {
+    'view_purchase_price': 'يشوف سعر الشراء',
+    'view_margin': 'يشوف الهامش',
+    'manage_catalog': 'يدير الكتالوج',
+    'approve_catalog': 'يعتمد الكتالوج',
+    'manage_pricing_policies': 'يدير سياسات التسعير',
+    'issue_quote': 'يصدر عرض سعر',
+    'approve_discount': 'يعتمد الخصم',
+    'record_payment': 'يسجّل دفعة',
+    'manage_contracts': 'يدير العقود',
+    'view_financials': 'يشوف المالية',
+    'view_all_customers': 'يشوف كل العملاء',
+    'manage_staff': 'يدير الموظفين',
+    'publish_stage_photos': 'ينشر مراحل وصور',
+    'handle_complaints': 'يتعامل مع الشكاوى',
+    'grant_compensation': 'يمنح تعويض',
+    'manage_feature_flags': 'يدير مفاتيح الميزات',
+    'close_order': 'يقفل الطلب',
+  };
+  final key = permission.trim();
+  return map[key] ?? (key.isEmpty ? '—' : key);
+}

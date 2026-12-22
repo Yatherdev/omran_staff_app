@@ -6,6 +6,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:omran_staff/core/theme/theme.dart';
+import 'package:omran_staff/directions/d1_queue/manager_permissions_screen.dart';
 import 'package:omran_staff/data/auth_repository.dart';
 import 'package:omran_staff/presentation/staff/auth/staff_session.dart';
 import 'package:omran_staff/presentation/staff/employee/employee_repository.dart';
@@ -1142,6 +1143,26 @@ StaffReviewReplies sampleReviewReplies({bool empty = false}) =>
 /// lands, so the whole app keeps rendering in tests.
 List<Override> sampleOverrides({StaffSession? session, bool empty = false}) => [
       staffSessionProvider.overrideWith((ref) async => session ?? staffSessionOf()),
+      staffPermissionMatrixProvider.overrideWith((ref) async => empty
+          ? <String, dynamic>{}
+          : {
+              'roles': ['owner', 'management', 'expert', 'customer_service'],
+              'permissions': [
+                'manage_staff',
+                'publish_stage_photos',
+                'handle_complaints',
+              ],
+              'grants': {
+                'owner': [
+                  'manage_staff',
+                  'publish_stage_photos',
+                  'handle_complaints'
+                ],
+                'management': ['manage_staff', 'publish_stage_photos'],
+                'expert': ['handle_complaints'],
+                'customer_service': ['handle_complaints'],
+              },
+            }),
       staffSignedUrlProvider.overrideWith((ref, key) async => ''),
       currentUserIdProvider.overrideWithValue('staff'),
       managerDashboardProvider.overrideWith(

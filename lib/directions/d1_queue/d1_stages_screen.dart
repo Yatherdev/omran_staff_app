@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../presentation/staff/auth/staff_session.dart';
 import '../../presentation/staff/employee/employee_repository.dart';
 import '../../presentation/staff/staff_labels.dart';
 import '../../presentation/staff/staff_scaffold.dart';
@@ -112,7 +113,12 @@ class D1StagesScreen extends ConsumerWidget {
                       status: statusLabelAr(o.status),
                       customerName: o.customerName,
                       actions: [
-                        ('سجّل المرحلة', Icons.playlist_add_check,
+                        // تسجيل المرحلة محتاج publish_stage_photos — الأدوار
+                        // اللي مش معاها المفتاح بتشوف المراحل للقراءة بس.
+                        if (staffSessionNow(ref)
+                                ?.can('publish_stage_photos') ??
+                            false)
+                          ('سجّل المرحلة', Icons.playlist_add_check,
                             () => Navigator.of(context).push(
                                   MaterialPageRoute(
                                     builder: (_) => D1ProductionRecordStageScreen(
