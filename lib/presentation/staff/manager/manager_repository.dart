@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/staff_error_codes.dart';
 import '../../../data/auth_repository.dart';
 import '../employee/employee_repository.dart';
 import '../staff_journey_v2.dart';
@@ -97,7 +98,7 @@ final managerDashboardProvider =
       : await client
           .from('profiles')
           .select('id, full_name')
-          .inFilter('id', custIds).timeout(const Duration(seconds: 20));
+          .inFilter('id', custIds).timeout(const Duration(seconds: 10));
   final nameOf = {
     for (final p in profiles) (p as Map)['id']: p['full_name']
   };
@@ -145,7 +146,7 @@ final managerTasksProvider =
   final reqs = await client
       .from('requests')
       .select('id, order_number')
-      .inFilter('id', reqIds).timeout(const Duration(seconds: 20));
+      .inFilter('id', reqIds).timeout(const Duration(seconds: 10));
   final numOf = {
     for (final r in reqs as List) (r as Map)['id']: r['order_number']
   };
@@ -182,7 +183,7 @@ final managerOrdersProvider = FutureProvider<List<EmployeeOrder>>((ref) async {
       .eq('draft', false)
       .order('created_at', ascending: false)
       .range(0, page * staffOrdersPageSize - 1)
-      .timeout(const Duration(seconds: 20));
+      .timeout(const Duration(seconds: 10));
   if ((rows as List).isEmpty) return const [];
   final ids = [for (final r in rows) (r as Map)['id'] as String];
 
@@ -292,7 +293,7 @@ final managerOrderProvider =
         profiles!requests_customer_id_fkey(full_name, phone, area)
       ''')
       .eq('id', id)
-      .single().timeout(const Duration(seconds: 20));
+      .single().timeout(const Duration(seconds: 10));
 
   final ids = [id];
   // الطلب ممكن يكون فيه عرض لكل أوضة.
@@ -300,7 +301,7 @@ final managerOrderProvider =
       .from('quotes')
       .select('id, current_version_id')
       .eq('request_id', id)
-      .timeout(const Duration(seconds: 20));
+      .timeout(const Duration(seconds: 10));
   final quoteIds = [
     for (final q in quoteRows as List) (q as Map)['id'] as String,
   ];
@@ -430,18 +431,18 @@ final managerQuotesProvider =
       .from('quotes')
       .select('id, request_id, current_version_id, created_at')
       .order('created_at', ascending: false)
-      .limit(100).timeout(const Duration(seconds: 20));
+      .limit(100).timeout(const Duration(seconds: 10));
   if ((quotes as List).isEmpty) return const [];
   final qids = [for (final q in quotes) (q as Map)['id'] as String];
   final vers = await client
       .from('quote_versions')
       .select('id, quote_id, status, total, version_no, valid_until')
-      .inFilter('quote_id', qids).timeout(const Duration(seconds: 20));
+      .inFilter('quote_id', qids).timeout(const Duration(seconds: 10));
   final reqIds = [for (final q in quotes) (q as Map)['request_id'] as String];
   final reqs = await client
       .from('requests')
       .select('id, order_number, customer_id')
-      .inFilter('id', reqIds).timeout(const Duration(seconds: 20));
+      .inFilter('id', reqIds).timeout(const Duration(seconds: 10));
   final custIds = [
     for (final r in reqs as List)
       if ((r as Map)['customer_id'] != null) (r)['customer_id'] as String
@@ -451,7 +452,7 @@ final managerQuotesProvider =
       : await client
           .from('profiles')
           .select('id, full_name')
-          .inFilter('id', custIds).timeout(const Duration(seconds: 20));
+          .inFilter('id', custIds).timeout(const Duration(seconds: 10));
   final nameOf = {
     for (final p in profiles) (p as Map)['id']: p['full_name']
   };

@@ -118,3 +118,30 @@ const Map<String, String> kStaffErrorCodes = <String, String>{
   'email, password (min 8) and valid role required': 'لازم إيميل وكلمة سر ٨ حروف على الأقل ودور صحيح.',
   'forbidden: owner only': 'الإجراء ده لصاحب الطلب بس.',
 };
+
+/// خطأ صلاحية من القاعدة (RLS / permission denied). ده مش عطل: الشاشة
+/// بتكمّل من غير البيانات المحمية، زي الأول بالحرف.
+bool staffErrorIsPermission(Object error) {
+  if (error.runtimeType.toString() == 'PostgrestException') {
+    final dyn = error as dynamic;
+    if ((dyn.code ?? '').toString() == '42501') return true;
+  }
+  final text = error.toString();
+  return text.contains('42501') ||
+      text.contains('row-level security') ||
+      text.contains('permission denied');
+}
+
+/// جدول/عمود مش موجود في القاعدة (ميجريشن لسه ما اشتغلتش). ده كمان مش عطل
+/// بيمنع الشغل — بنكمّل بالبيانات اللي عندنا.
+bool staffErrorIsMissingSchema(Object error) {
+  if (error.runtimeType.toString() == 'PostgrestException') {
+    final dyn = error as dynamic;
+    final code = (dyn.code ?? '').toString();
+    if (code == '42P01' || code == 'PGRST205') return true;
+  }
+  final text = error.toString();
+  return text.contains('42P01') ||
+      text.contains('PGRST205') ||
+      text.contains('does not exist');
+}

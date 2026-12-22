@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/staff_error_codes.dart';
 import '../../../data/auth_repository.dart';
 import '../auth/staff_session.dart';
 import '../staff_realtime.dart';
@@ -14,9 +15,9 @@ final managerCustomersProvider =
       .from('profiles')
       .select('id, full_name, phone, area, created_at')
       .order('created_at', ascending: false)
-      .limit(200).timeout(const Duration(seconds: 20));
+      .limit(200).timeout(const Duration(seconds: 10));
   final list = [for (final p in profiles as List) Map<String, dynamic>.from(p as Map)];
-  final staffRows = await client.from('staff_members').select('profile_id').timeout(const Duration(seconds: 20));
+  final staffRows = await client.from('staff_members').select('profile_id').timeout(const Duration(seconds: 10));
   final staffIds = {
     for (final s in staffRows as List) (s as Map)['profile_id']
   };
@@ -27,7 +28,7 @@ final managerCustomersProvider =
           .from('requests')
           .select('customer_id')
           .inFilter('customer_id', custIds)
-          .eq('draft', false).timeout(const Duration(seconds: 20));
+          .eq('draft', false).timeout(const Duration(seconds: 10));
   final countOf = <String, int>{};
   for (final r in reqs) {
     final cid = (r as Map)['customer_id'] as String;
@@ -48,7 +49,7 @@ final managerStaffProvider =
   final rows = await client
       .from('staff_members')
       .select('profile_id, is_active, employee_code, username, created_at')
-      .order('created_at').timeout(const Duration(seconds: 20));
+      .order('created_at').timeout(const Duration(seconds: 10));
   final members = [for (final r in rows as List) Map<String, dynamic>.from(r as Map)];
   final profIds = [for (final m in members) m['profile_id'] as String];
   final results = await Future.wait([
@@ -88,7 +89,7 @@ final appConfigProvider =
   ref.watch(authStateProvider);
   final rows = await Supabase.instance.client
       .from('app_config')
-      .select('key, value').timeout(const Duration(seconds: 20));
+      .select('key, value').timeout(const Duration(seconds: 10));
   return {for (final r in rows as List) (r as Map)['key']: (r)['value']};
 });
 
@@ -109,7 +110,7 @@ Future<void> saveAppConfigValues(Map<String, String> values) async {
   await client
       .from('app_config')
       .upsert(rows, onConflict: 'key')
-      .timeout(const Duration(seconds: 20));
+      .timeout(const Duration(seconds: 10));
 }
 
 /// M-61: audit log (owner only per RLS).
@@ -121,7 +122,7 @@ final auditLogProvider =
         .from('audit_logs')
         .select('id, actor_id, action, table_name, created_at')
         .order('created_at', ascending: false)
-        .limit(100).timeout(const Duration(seconds: 20));
+        .limit(100).timeout(const Duration(seconds: 10));
     final actors = [
       for (final r in rows as List)
         if ((r as Map)['actor_id'] != null) (r)['actor_id'] as String
@@ -131,7 +132,7 @@ final auditLogProvider =
         : await Supabase.instance.client
             .from('profiles')
             .select('id, full_name')
-            .inFilter('id', actors).timeout(const Duration(seconds: 20));
+            .inFilter('id', actors).timeout(const Duration(seconds: 10));
     final nameOf = {
       for (final p in profiles) (p as Map)['id']: p['full_name']
     };
@@ -142,8 +143,11 @@ final auditLogProvider =
           'actor_name': nameOf[(r)['actor_id']],
         }
     ];
-  } catch (_) {
-    return const []; // non-owner sees empty
+  } catch (error) {
+    // مش مالك = القايمة فاضية (RLS). أي خطأ تاني بيطلع للشاشة بدل ما يبان
+    // كأن مفيش حركات خالص.
+    if (!staffErrorIsPermission(error)) rethrow;
+    return const [];
   }
 });
 
@@ -158,7 +162,7 @@ final openResetRequestsProvider =
       .select('id, profile_id, created_at, reason')
       .eq('status', 'open')
       .order('created_at')
-      .timeout(const Duration(seconds: 20));
+      .timeout(const Duration(seconds: 10));
   return [for (final r in rows as List) Map<String, dynamic>.from(r as Map)];
 });
 
@@ -174,7 +178,7 @@ final myOpenResetRequestProvider =
       .eq('profile_id', session.userId)
       .eq('status', 'open')
       .maybeSingle()
-      .timeout(const Duration(seconds: 20));
+      .timeout(const Duration(seconds: 10));
   return row == null ? null : Map<String, dynamic>.from(row);
 });
 
@@ -187,7 +191,7 @@ Future<void> requestOwnPasswordReset(String profileId) {
         'requested_by': profileId,
         'reason': 'طلب من صفحة الحساب',
       })
-      .timeout(const Duration(seconds: 20));
+      .timeout(const Duration(seconds: 10));
 }
 
 /// «نسيت الرقم السري؟» — RPC بتسجّل الطلب من غير جلسة وبترجّع
@@ -195,7 +199,7 @@ Future<void> requestOwnPasswordReset(String profileId) {
 Future<void> requestPasswordResetByEmail(String email) {
   return Supabase.instance.client
       .rpc<dynamic>('request_password_reset', params: {'p_email': email})
-      .timeout(const Duration(seconds: 20));
+      .timeout(const Duration(seconds: 10));
 }
 
 /// عدد المهام المفتوحة المسندة لموظف (`tasks.assignee_id` + status).
@@ -208,7 +212,7 @@ final staffOpenTasksProvider =
       .select('id')
       .eq('assignee_id', profileId)
       .inFilter('status', ['open', 'in_progress'])
-      .timeout(const Duration(seconds: 20));
+      .timeout(const Duration(seconds: 10));
   return (rows as List).length;
 });
 
@@ -221,7 +225,7 @@ final latePenaltyPercentProvider = FutureProvider<double?>((ref) async {
       .select('value')
       .eq('key', 'late_penalty_percent_per_week')
       .maybeSingle()
-      .timeout(const Duration(seconds: 20));
+      .timeout(const Duration(seconds: 10));
   final v = (row as Map?)?['value'];
   if (v is num) return v.toDouble();
   if (v is String) return double.tryParse(v);
@@ -235,5 +239,5 @@ final latePenaltyPercentProvider = FutureProvider<double?>((ref) async {
 Future<void> staffCloseOrder(String requestId) async {
   await Supabase.instance.client
       .rpc('staff_close_order', params: {'p_request_id': requestId})
-      .timeout(const Duration(seconds: 20));
+      .timeout(const Duration(seconds: 10));
 }

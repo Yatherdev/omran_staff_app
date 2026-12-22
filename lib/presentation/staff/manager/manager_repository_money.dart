@@ -14,7 +14,7 @@ final managerPaymentsProvider =
       .from('order_payments')
       .select('id, request_id, kind, amount_egp, method, deposit_percent, state, reject_reason, paid_at, created_at')
       .order('created_at', ascending: false)
-      .limit(500).timeout(const Duration(seconds: 20));
+      .limit(500).timeout(const Duration(seconds: 10));
   final pays = [for (final r in rows as List) Map<String, dynamic>.from(r as Map)];
   final reqIds = [for (final p in pays) p['request_id'] as String];
   final reqs = reqIds.isEmpty
@@ -59,7 +59,7 @@ final managerProofsProvider =
       .from('payment_proofs')
       .select('id, payment_id, storage_path, reference, state, reject_reason, created_at')
       .order('created_at', ascending: false)
-      .limit(300).timeout(const Duration(seconds: 20));
+      .limit(300).timeout(const Duration(seconds: 10));
   final proofs = [for (final r in rows as List) Map<String, dynamic>.from(r as Map)];
   final payIds = [for (final p in proofs) p['payment_id'] as String];
   final pays = payIds.isEmpty
@@ -118,7 +118,7 @@ final managerRefundsProvider =
   final rows = await client
       .from('order_refunds')
       .select('id, payment_id, amount_egp, reason, created_at')
-      .order('created_at', ascending: false).timeout(const Duration(seconds: 20));
+      .order('created_at', ascending: false).timeout(const Duration(seconds: 10));
   final refunds = [for (final r in rows as List) Map<String, dynamic>.from(r as Map)];
   final payIds = [for (final r in refunds) r['payment_id'] as String];
   final pays = payIds.isEmpty
@@ -227,7 +227,7 @@ final quoteMarginsProvider =
   final raw = await Supabase.instance.client.rpc<dynamic>(
     'staff_quote_margins',
     params: {'p_version_id': versionId},
-  ).timeout(const Duration(seconds: 20));
+  ).timeout(const Duration(seconds: 10));
   if (raw is! Map) return null;
   return quoteMarginsFromJson(raw);
 });
@@ -242,7 +242,7 @@ final managerQuoteMarginsProvider =
       .from('quotes')
       .select('id, current_version_id')
       .not('current_version_id', 'is', null)
-      .timeout(const Duration(seconds: 20));
+      .timeout(const Duration(seconds: 10));
   final out = <String, double?>{
     for (final q in quotes as List) (q as Map)['id'] as String: null,
   };
@@ -275,7 +275,7 @@ final quoteItemsProvider =
       .from('quote_items')
       .select('id, kind, title, qty, unit, unit_price, line_total, color_id, availability_status, feasibility_status')
       .eq('version_id', versionId)
-      .order('id').timeout(const Duration(seconds: 20));
+      .order('id').timeout(const Duration(seconds: 10));
   final items = [for (final r in rows as List) Map<String, dynamic>.from(r as Map)];
 
   // Staff-only cost join (view_purchase_price / view_margin).
@@ -287,13 +287,16 @@ final quoteItemsProvider =
       final costRows = await client
           .from('quote_item_costs')
           .select('item_id, unit_cost, margin_note')
-          .inFilter('item_id', ids).timeout(const Duration(seconds: 20));
+          .inFilter('item_id', ids).timeout(const Duration(seconds: 10));
       costs = {
         for (final c in costRows as List)
           (c as Map)['item_id'] as String: Map<String, dynamic>.from(c),
       };
     }
-  } catch (_) {
+  } catch (error) {
+    // الصلاحية مش موجودة = مفيش تكلفة تتعرض والصفوف تفضل «—» زي الأول.
+    // أي خطأ تاني لازم يبان: شاشة هامش بتكلفة صفر معناها أرباح غلط.
+    if (!staffErrorIsPermission(error)) rethrow;
     costs = {};
   }
   return [
@@ -377,7 +380,7 @@ final managerReportPaymentsProvider =
       .from('order_payments')
       .select('amount_egp, state, method, paid_at, created_at')
       .order('created_at', ascending: false)
-      .limit(500).timeout(const Duration(seconds: 20));
+      .limit(500).timeout(const Duration(seconds: 10));
   return [for (final r in rows as List) Map<String, dynamic>.from(r as Map)];
 });
 
@@ -389,7 +392,7 @@ final managerWorkingHoursProvider =
   final rows = await Supabase.instance.client
       .from('workshop_working_hours')
       .select('weekday, opens_at, closes_at, slot_minutes, capacity_per_slot')
-      .order('weekday').timeout(const Duration(seconds: 20));
+      .order('weekday').timeout(const Duration(seconds: 10));
   const days = [
     'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء',
     'الخميس', 'الجمعة', 'السبت'

@@ -53,8 +53,11 @@ Future<void> openOrderCurrentQuote(
   if (data == null) {
     try {
       data = await ref.read(quoteBuilderProvider(orderId).future);
-    } catch (_) {
-      data = null;
+    } catch (error) {
+      // فشل القراءة مش معناها «مفيش عرض»: لو فتحنا شاشة عرض جديد هنا،
+      // ممكن يتعمل عرض تاني لنفس الطلب. بنقول للموظف ونقف.
+      if (context.mounted) staffToastError(context, error);
+      return;
     }
   }
   if (!context.mounted) return;

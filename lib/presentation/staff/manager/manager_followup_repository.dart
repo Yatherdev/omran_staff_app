@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/staff_error_codes.dart';
 import '../../../data/auth_repository.dart';
 import '../staff_realtime.dart';
 
@@ -91,7 +92,7 @@ final managerBookingsProvider =
       .from('bookings')
       .select('id, request_id, customer_id, kind, scheduled_at, status, note, created_at')
       .order('scheduled_at', ascending: false)
-      .limit(200).timeout(const Duration(seconds: 20));
+      .limit(200).timeout(const Duration(seconds: 10));
   final bookings = [for (final r in rows as List) Map<String, dynamic>.from(r as Map)];
   final custIds = [for (final b in bookings) b['customer_id'] as String];
   final profiles = custIds.isEmpty
@@ -99,7 +100,7 @@ final managerBookingsProvider =
       : await client
           .from('profiles')
           .select('id, full_name, phone')
-          .inFilter('id', custIds).timeout(const Duration(seconds: 20));
+          .inFilter('id', custIds).timeout(const Duration(seconds: 10));
   final nameOf = {for (final p in profiles) (p as Map)['id']: p};
   final reqIds = [
     for (final b in bookings)
@@ -110,7 +111,7 @@ final managerBookingsProvider =
       : await client
           .from('requests')
           .select('id, order_number')
-          .inFilter('id', reqIds).timeout(const Duration(seconds: 20));
+          .inFilter('id', reqIds).timeout(const Duration(seconds: 10));
   final numOf = {for (final r in reqs) (r as Map)['id']: r['order_number']};
   return [
     for (final b in bookings)
@@ -133,7 +134,7 @@ final managerConversationsProvider =
       .from('conversations')
       .select('id, request_id, customer_id, status, updated_at')
       .order('updated_at', ascending: false)
-      .limit(100).timeout(const Duration(seconds: 20));
+      .limit(100).timeout(const Duration(seconds: 10));
   final list = [for (final c in convs as List) Map<String, dynamic>.from(c as Map)];
   final reqIds = [
     for (final c in list)
@@ -180,7 +181,7 @@ final managerDeliveriesProvider =
         decision, decided_at
       ''')
       .order('delivered_at', ascending: false)
-      .limit(100).timeout(const Duration(seconds: 20));
+      .limit(100).timeout(const Duration(seconds: 10));
   final dels = [for (final r in rows as List) Map<String, dynamic>.from(r as Map)];
   final reqIds = [for (final d in dels) d['request_id'] as String];
   final custIds = [for (final d in dels) d['customer_id'] as String];
@@ -304,9 +305,12 @@ final managerWarrantiesProvider =
         .from('order_warranties')
         .select('id, request_id, title_ar, months, starts_on, ends_on, source')
         .order('ends_on', ascending: true)
-        .limit(300).timeout(const Duration(seconds: 20));
+        .limit(300).timeout(const Duration(seconds: 10));
     units = [for (final r in rows as List) Map<String, dynamic>.from(r as Map)];
-  } catch (_) {
+  } catch (error) {
+    // الجدول مش موجود = بنكمّل بضمان التسليم زي الأول. أي خطأ تاني بيطلع
+    // للشاشة، عشان «مفيش ضمانات» مش تبقى هي نفس شكل «القراءة فشلت».
+    if (!staffErrorIsMissingSchema(error)) rethrow;
     units = [];
   }
 
