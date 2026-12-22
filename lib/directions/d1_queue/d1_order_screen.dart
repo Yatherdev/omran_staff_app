@@ -268,32 +268,63 @@ class D1OrderScreen extends ConsumerWidget {
                   ),
                 ),
               ],
+              // عرض السعر: القرار للموظف. الزرار بيبان لو عنده صلاحية
+              // إصدار عرض، ولو لسه مش وقته بيتقفل ويقول السبب بكلام واضح.
+              _quoteAction(context, ref, o.status),
               D1NextAction(
                 cta: 'افتح',
                 action: priority.action,
                 reason: priority.reason,
                 // «افتح» بيفتح الشاشة اللي الخطوة الجاية بتتم فيها.
-                onPressed: () {
-                  // الترتيب الطبيعي: المراجعة الفنية الأول، وبعدها التسعير.
-                  // طلب جديد بيبدأ بالمراجعة مش بشاشة التسعير.
-                  const needsReview = {
-                    'new',
-                    'submitted',
-                    'in_review',
-                    'awaiting_customer',
-                  };
-                  if (!needsReview.contains(o.status) &&
-                      o.total == 0 &&
-                      onOpenQuote != null) {
-                    onOpenQuote!.call(orderId);
-                    return;
-                  }
-                  _openNext(context, o.status);
-                },
+                // «افتح» بيفتح شاشة الخطوة الجاية بالظبط زي ما مكتوب —
+                // مفيش تحويل صامت للتسعير، وقرار عرض السعر له زراره تحت.
+                onPressed: () => _openNext(context, o.status),
               ),
             ],
           );
         },
+      ),
+    );
+  }
+
+  /// قرار عرض السعر: ظاهر دايمًا لصاحب الصلاحية، والموظف هو اللي يقرر.
+  /// لو لسه مش وقته، الزرار مقفول ومكتوب السبب — مش مخفي ولا بيفتح حاجة تانية.
+  Widget _quoteAction(BuildContext context, WidgetRef ref, String status) {
+    final canIssue = staffSessionNow(ref)?.can('issue_quote') ?? false;
+    if (!canIssue) return const SizedBox.shrink();
+    const needsReview = {'new', 'submitted', 'in_review', 'awaiting_customer'};
+    final blocked = needsReview.contains(status);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(D1.gutter, 0, D1.gutter, D1.gap),
+      child: D1Card(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'عرض السعر',
+              style:
+                  StaffText.of(context).s(14, FontWeight.w700, AppColors.heading),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              blocked
+                  ? 'مش متاح قبل ما تخلص المراجعة الفنية — بعدها تقدر تعمل عرض سعر.'
+                  : 'انت اللي بتقرر: افتح المحرر واكتب البنود والأسعار.',
+              style: StaffText.of(context).cardBody,
+            ),
+            const SizedBox(height: 8),
+            StaffButton(
+              label: blocked ? 'اعمل عرض سعر' : 'افتح محرر عرض السعر',
+              onPressed: blocked
+                  ? null
+                  : () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => D1QuoteScreen(orderId: orderId),
+                        ),
+                      ),
+            ),
+          ],
+        ),
       ),
     );
   }
