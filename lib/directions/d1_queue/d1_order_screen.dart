@@ -79,6 +79,8 @@ class D1OrderScreen extends ConsumerWidget {
         ),
         data: (d) {
           final o = d.order;
+          // التابلت بيتعرض بعمودين بدل عمود ضيق في النص، والموبايل عمود واحد.
+          final wide = MediaQuery.sizeOf(context).width >= 820;
           final priority = d1PriorityOf(
             isLate: o.isLate,
             daysLate: o.daysLate,
@@ -100,295 +102,601 @@ class D1OrderScreen extends ConsumerWidget {
               Expanded(
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(D1.gutter, 12, D1.gutter, 12),
-                  children: [
-                    // ── ٠) الطلب الواقف على التحقق: لازم يبقى ليه مخرج ──────
-                    if (o.status == 'verification_requested')
-                      _VerificationExit(orderId: orderId),
-
-                    // ── ١) كل اللي العميل بعته في بلوك واحد ────────────────
-                    const D1SectionTitle(
-                        title: 'اللي العميل بعته', hint: 'كله في مكان واحد'),
-                    D1Card(
-                      child: Column(
-                        children: [
-                          D1Row(
-                            label: 'الاسم',
-                            value: o.customerName.isEmpty ? 'عميل' : o.customerName,
-                          ),
-                          D1Row(
-                            label: 'الموبايل',
-                            value: d.phone,
-                            ltr: true,
-                            trailing: CallButton(phone: d.phone),
-                          ),
-                          D1Row(label: 'المنطقة', value: o.areaText),
-                          D1Row(
-                            label: 'رقم الطلب',
-                            value: o.orderNumber,
-                            ltr: true,
-                          ),
-                          D1Row(
-                            label: 'اتقدم في',
-                            value: formatDateAr(o.createdAt.toIso8601String()),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-
-                    // الوحدة والمقاسات: كل رقم بيقول هو إيه.
-                    _block(context, 'الوحدة والمقاسات', [
-                      D1Row(
-                        label: 'الوحدة',
-                        value: o.categoryName.isEmpty ? 'مش متحدد' : o.categoryName,
-                      ),
-                      D1Row(
-                        label: 'المقاسات',
-                        value: _sizeText(d),
-                      ),
-                      D1Row(label: 'المستوى', value: journeyLevelAr(d.level) ?? 'مش متحدد'),
-                      D1Row(
-                        label: 'الميزانية',
-                        value: journeyBudgetAr(d.budgetBand) ?? 'مش متحدد',
-                      ),
-                      D1Row(
-                        label: 'جاهزية المكان',
-                        value: journeyPlaceAr(d.placeReady) ?? 'مش متحدد',
-                      ),
-                      if (d.materials.isNotEmpty)
-                        D1Row(
-                          label: 'الخامات',
-                          value: [
-                            for (final m in d.materials) m.label,
-                          ].join(' · '),
-                        ),
-                    ]),
-                    const SizedBox(height: 8),
-
-                    // اللي طلبه والأولويات: حاجاته مش أرقام في دماغ الموظف.
-                    _block(context, 'اللي طلبه', [
-                      if (d.needs.isEmpty)
-                        _quiet(context, 'مفيش حاجات محددة.')
-                      else
-                        _tags(context, d.needs),
-                      if (d.priorities.isNotEmpty) ...[
-                        const SizedBox(height: 10),
-                        _label(context, 'الأولويات'),
-                        const SizedBox(height: 6),
-                        _tags(context, d.priorities),
-                      ],
-                    ]),
-                    const SizedBox(height: 8),
-
-                    _block(context, 'ملاحظاته', [
-                      Text(
-                        d.notes.trim().isEmpty ? 'مفيش ملاحظات.' : d.notes.trim(),
-                        style: StaffText.of(context)
-                            .s(13, FontWeight.w400, AppColors.staffBodyStrong),
-                      ),
-                    ]),
-                    const SizedBox(height: 8),
-
-                    // إجابات الفورم: اللي العميل جاوب عليه، سؤال سؤال.
-                    if (d.fieldGroups.isNotEmpty) ...[
-                      _block(context, 'إجابات الفورم', [
-                        for (var g = 0; g < d.fieldGroups.length; g++) ...[
-                          if (g > 0) const SizedBox(height: 10),
-                          if (d.fieldGroups[g].title.isNotEmpty)
-                            _label(context, d.fieldGroups[g].title),
-                          for (final row in d.fieldGroups[g].rows)
-                            D1Row(
-                              label: row.label,
-                              value: row.valueCm == null
-                                  ? 'مش معروف'
-                                  : '${formatNumberAr(row.valueCm)} سم · ${journeySourceAr(row.source)}',
-                            ),
-                        ],
-                      ]),
-                      const SizedBox(height: 8),
-                    ],
-
-                    // ── ٢) الصور: كارتين، كل واحد بعدده ────────────────────
-                    D1OrderPhotos(photos: d.photos),
-                    const SizedBox(height: D1.gap),
-
-                    // ── ٣) اللي ناقص: معلومة للموظف، مش قفل على الشغل ──────
-                    const D1SectionTitle(
-                        title: 'اللي ناقص', hint: 'للعلم بس — مش بيمنع حاجة'),
-                    _missingNote(context, d),
-                    const SizedBox(height: D1.gap),
-
-                    // ── ٤) بعد العرض: الفلوس والعقد والضمان ────────────────
-                    const D1SectionTitle(title: 'بعد العرض', hint: 'الفلوس والعقد'),
-                    D1Card(
-                      child: Column(
-                        children: [
-                          D1Row(
-                            label: 'حالة العرض',
-                            // الموافقة بتتقرا من نسخة العرض نفسها، مش من
-                            // حالة الطلب: العميل ممكن يكون وافق والطلب لسه
-                            // واقف على «عرض سعر».
-                            value: d.quoteAccepted
-                                ? 'العميل وافق على العرض'
-                                : d1StatusAr(o.status),
-                            strong: true,
-                          ),
-                          D1Row(label: 'المرحلة', value: o.stageLabel),
-                          D1Row(
-                            label: 'العقد',
-                            value: d.contractSigned
-                                ? 'متوقّع · ${d.contractDate}'
-                                : 'لسه مااتوقّعش',
-                          ),
-                          D1Row(
-                            label: 'الضمان',
-                            value: (d.warrantyMonths == 0 || d.warrantyMonths == null)
-                                ? 'مش متحدد'
-                                : '${formatNumberAr(d.warrantyMonths)} شهر',
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    if (d.quoteAccepted)
-                      _AcceptedNext(orderId: orderId, status: o.status),
-
-                    // الوحدات: كل وحدة بسعرها.
-                    units.when(
-                      loading: () => const D1Card(child: Text('بنجيب الوحدات…')),
-                      error: (e, _) => D1Card(
-                        child: Text(
-                          'الوحدات ماجتش',
-                          style: StaffText.of(context)
-                              .s(12.5, FontWeight.w400, AppColors.staffLabel),
-                        ),
-                      ),
-                      data: (u) {
-                        // الفلوس كلها في بلوك واحد وبتتقرا بالترتيب اللي
-                        // بيجمع: بنود الوحدات ← مجموعها ← النقل ← الإجمالي
-                        // ← المدفوع ← الناقص. مفيش رقم على الشاشة مش داخل
-                        // في الحساب، ومفيش سطر ضريبة (إحنا مش بنحصّل ضريبة).
-                        final priced = [
-                          for (final x in u.units)
-                            if (x.price != null) x.price!,
-                        ];
-                        final sum = priced.fold<double>(0, (a, b) => a + b);
-                        final allPriced = u.units.isNotEmpty &&
-                            priced.length == u.units.length;
-                        final transport = u.transport;
-                        final diff = allPriced
-                            ? o.total - (sum + transport)
-                            : 0.0;
-                        return D1Card(
-                          child: Column(
+                  children: wide
+                      ? [
+                          Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              _label(context, 'الوحدات'),
-                              const SizedBox(height: 4),
-                              for (final unit in u.units)
-                                D1Row(
-                                  label: unit.name.isEmpty ? 'وحدة' : unit.name,
-                                  value: unit.price == null
-                                      ? 'من غير سعر'
-                                      : formatEgpAr(unit.price),
-                                ),
-                              if (allPriced) ...[
-                                const Divider(height: 16),
-                                D1Row(
-                                  label: 'الخامات',
-                                  value: formatEgpAr(sum),
-                                  strong: true,
-                                ),
-                                D1Row(
-                                  label: 'مصاريف النقل',
-                                  value: formatEgpAr(transport),
-                                  strong: true,
-                                ),
-                                const Divider(height: 16),
-                              ],
-                              D1Row(
-                                label: 'الإجمالي',
-                                value: formatEgpAr(o.total),
-                                strong: true,
+                              Expanded(
+                                flex: 3,
+                                child: Column(children: [
+                                                      // ── ٠) الطلب الواقف على التحقق: لازم يبقى ليه مخرج ──────
+                                                      if (o.status == 'verification_requested')
+                                                        _VerificationExit(orderId: orderId),
+
+                                                      // ── ١) كل اللي العميل بعته في بلوك واحد ────────────────
+                                                      const D1SectionTitle(
+                                                          title: 'اللي العميل بعته', hint: 'كله في مكان واحد'),
+                                                      D1Card(
+                                                        child: Column(
+                                                          children: [
+                                                            D1Row(
+                                                              label: 'الاسم',
+                                                              value: o.customerName.isEmpty ? 'عميل' : o.customerName,
+                                                            ),
+                                                            D1Row(
+                                                              label: 'الموبايل',
+                                                              value: d.phone,
+                                                              ltr: true,
+                                                              trailing: CallButton(phone: d.phone),
+                                                            ),
+                                                            D1Row(label: 'المنطقة', value: o.areaText),
+                                                            D1Row(
+                                                              label: 'رقم الطلب',
+                                                              value: o.orderNumber,
+                                                              ltr: true,
+                                                            ),
+                                                            D1Row(
+                                                              label: 'اتقدم في',
+                                                              value: formatDateAr(o.createdAt.toIso8601String()),
+                                                            ),
+                                                          ],
+                                                        ),
+                                                      ),
+                                                      const SizedBox(height: 8),
+
+                                                      // الوحدة والمقاسات: كل رقم بيقول هو إيه.
+                                                      _block(context, 'الوحدة والمقاسات', [
+                                                        D1Row(
+                                                          label: 'الوحدة',
+                                                          value: o.categoryName.isEmpty ? 'مش متحدد' : o.categoryName,
+                                                        ),
+                                                        D1Row(
+                                                          label: 'المقاسات',
+                                                          value: _sizeText(d),
+                                                        ),
+                                                        D1Row(label: 'المستوى', value: journeyLevelAr(d.level) ?? 'مش متحدد'),
+                                                        D1Row(
+                                                          label: 'الميزانية',
+                                                          value: journeyBudgetAr(d.budgetBand) ?? 'مش متحدد',
+                                                        ),
+                                                        D1Row(
+                                                          label: 'جاهزية المكان',
+                                                          value: journeyPlaceAr(d.placeReady) ?? 'مش متحدد',
+                                                        ),
+                                                        if (d.materials.isNotEmpty)
+                                                          D1Row(
+                                                            label: 'الخامات',
+                                                            value: [
+                                                              for (final m in d.materials) m.label,
+                                                            ].join(' · '),
+                                                          ),
+                                                      ]),
+                                                      const SizedBox(height: 8),
+
+                                                      // اللي طلبه والأولويات: حاجاته مش أرقام في دماغ الموظف.
+                                                      _block(context, 'اللي طلبه', [
+                                                        if (d.needs.isEmpty)
+                                                          _quiet(context, 'مفيش حاجات محددة.')
+                                                        else
+                                                          _tags(context, d.needs),
+                                                        if (d.priorities.isNotEmpty) ...[
+                                                          const SizedBox(height: 10),
+                                                          _label(context, 'الأولويات'),
+                                                          const SizedBox(height: 6),
+                                                          _tags(context, d.priorities),
+                                                        ],
+                                                      ]),
+                                                      const SizedBox(height: 8),
+
+                                                      _block(context, 'ملاحظاته', [
+                                                        Text(
+                                                          d.notes.trim().isEmpty ? 'مفيش ملاحظات.' : d.notes.trim(),
+                                                          style: StaffText.of(context)
+                                                              .s(13, FontWeight.w400, AppColors.staffBodyStrong),
+                                                        ),
+                                                      ]),
+                                                      const SizedBox(height: 8),
+
+                                                      // إجابات الفورم: اللي العميل جاوب عليه، سؤال سؤال.
+                                                      if (d.fieldGroups.isNotEmpty) ...[
+                                                        _block(context, 'إجابات الفورم', [
+                                                          for (var g = 0; g < d.fieldGroups.length; g++) ...[
+                                                            if (g > 0) const SizedBox(height: 10),
+                                                            if (d.fieldGroups[g].title.isNotEmpty)
+                                                              _label(context, d.fieldGroups[g].title),
+                                                            for (final row in d.fieldGroups[g].rows)
+                                                              D1Row(
+                                                                label: row.label,
+                                                                value: row.valueCm == null
+                                                                    ? 'مش معروف'
+                                                                    : '${formatNumberAr(row.valueCm)} سم · ${journeySourceAr(row.source)}',
+                                                              ),
+                                                          ],
+                                                        ]),
+                                                        const SizedBox(height: 8),
+                                                      ],
+
+                                                      // ── ٢) الصور: كارتين، كل واحد بعدده ────────────────────
+                                                      D1OrderPhotos(photos: d.photos),
+                                                      const SizedBox(height: D1.gap),
+
+                                                      // ── ٣) اللي ناقص: معلومة للموظف، مش قفل على الشغل ──────
+                                                      const D1SectionTitle(
+                                                          title: 'اللي ناقص', hint: 'للعلم بس — مش بيمنع حاجة'),
+                                                      _missingNote(context, d),
+                                                      const SizedBox(height: D1.gap),
+
+                                                      // ── ٥) هو فين في الرحلة ────────────────────────────────
+                                                      const D1SectionTitle(title: 'هو فين دلوقتي', hint: '٣ مراحل'),
+                                                      D1Card(child: D1StepRail(steps: stepsOf(o.status))),
+
+                                                      // ── ٦) رد العميل على العرض (لما يكون فيه عرض) ───────────
+                                                      if (o.status == 'quoted' ||
+                                                          o.status == 'negotiating' ||
+                                                          o.status == 'verification_requested') ...[
+                                                        const SizedBox(height: D1.gap),
+                                                        const D1SectionTitle(
+                                                            title: 'رد العميل', hint: 'طلبات التعديل والأسئلة'),
+                                                        D1Card(
+                                                          child: Column(
+                                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                                            children: [
+                                                              Text(
+                                                                o.status == 'negotiating'
+                                                                    ? 'العميل طلب تعديل — الرد بعرض جديد من شاشة العرض.'
+                                                                    : 'لو العميل رد على العرض أو طلب تعديل، الردود بتظهر هنا.',
+                                                                style: StaffText.of(context).cardBody,
+                                                              ),
+                                                              const SizedBox(height: 8),
+                                                              StaffButton(
+                                                                label: 'افتح ردود العميل',
+                                                                kind: StaffButtonKind.secondary,
+                                                                onPressed: () => Navigator.of(context).push(
+                                                                  MaterialPageRoute<void>(
+                                                                    builder: (_) =>
+                                                                        D1ReviewRepliesScreen(orderId: orderId),
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                            ],
+                                                          ),
+                                                        ),
+                                                      ],
+                                ]),
                               ),
-                              D1Row(
-                                label: 'المدفوع',
-                                value: formatEgpAr(o.paid),
+                              const SizedBox(width: 16),
+                              Expanded(
+                                flex: 2,
+                                child: Column(children: [
+                                                      // ── ٤) بعد العرض: الفلوس والعقد والضمان ────────────────
+                                                      const D1SectionTitle(title: 'بعد العرض', hint: 'الفلوس والعقد'),
+                                                      D1Card(
+                                                        child: Column(
+                                                          children: [
+                                                            D1Row(
+                                                              label: 'حالة العرض',
+                                                              // الموافقة بتتقرا من نسخة العرض نفسها، مش من
+                                                              // حالة الطلب: العميل ممكن يكون وافق والطلب لسه
+                                                              // واقف على «عرض سعر».
+                                                              value: d.quoteAccepted
+                                                                  ? 'العميل وافق على العرض'
+                                                                  : d1StatusAr(o.status),
+                                                              strong: true,
+                                                            ),
+                                                            D1Row(label: 'المرحلة', value: o.stageLabel),
+                                                            D1Row(
+                                                              label: 'العقد',
+                                                              value: d.contractSigned
+                                                                  ? 'متوقّع · ${d.contractDate}'
+                                                                  : 'لسه مااتوقّعش',
+                                                            ),
+                                                            D1Row(
+                                                              label: 'الضمان',
+                                                              value: (d.warrantyMonths == 0 || d.warrantyMonths == null)
+                                                                  ? 'مش متحدد'
+                                                                  : '${formatNumberAr(d.warrantyMonths)} شهر',
+                                                            ),
+                                                          ],
+                                                        ),
+                                                      ),
+                                                      const SizedBox(height: 8),
+                                                      if (d.quoteAccepted)
+                                                        _AcceptedNext(orderId: orderId, status: o.status),
+
+                                                      // الوحدات: كل وحدة بسعرها.
+                                                      units.when(
+                                                        loading: () => const D1Card(child: Text('بنجيب الوحدات…')),
+                                                        error: (e, _) => D1Card(
+                                                          child: Text(
+                                                            'الوحدات ماجتش',
+                                                            style: StaffText.of(context)
+                                                                .s(12.5, FontWeight.w400, AppColors.staffLabel),
+                                                          ),
+                                                        ),
+                                                        data: (u) {
+                                                          // الفلوس كلها في بلوك واحد وبتتقرا بالترتيب اللي
+                                                          // بيجمع: بنود الوحدات ← مجموعها ← النقل ← الإجمالي
+                                                          // ← المدفوع ← الناقص. مفيش رقم على الشاشة مش داخل
+                                                          // في الحساب، ومفيش سطر ضريبة (إحنا مش بنحصّل ضريبة).
+                                                          final priced = [
+                                                            for (final x in u.units)
+                                                              if (x.price != null) x.price!,
+                                                          ];
+                                                          final sum = priced.fold<double>(0, (a, b) => a + b);
+                                                          final allPriced = u.units.isNotEmpty &&
+                                                              priced.length == u.units.length;
+                                                          final transport = u.transport;
+                                                          final diff = allPriced
+                                                              ? o.total - (sum + transport)
+                                                              : 0.0;
+                                                          return D1Card(
+                                                            child: Column(
+                                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                                              children: [
+                                                                _label(context, 'الوحدات'),
+                                                                const SizedBox(height: 4),
+                                                                for (final unit in u.units)
+                                                                  D1Row(
+                                                                    label: unit.name.isEmpty ? 'وحدة' : unit.name,
+                                                                    value: unit.price == null
+                                                                        ? 'من غير سعر'
+                                                                        : formatEgpAr(unit.price),
+                                                                  ),
+                                                                if (allPriced) ...[
+                                                                  const Divider(height: 16),
+                                                                  D1Row(
+                                                                    label: 'الخامات',
+                                                                    value: formatEgpAr(sum),
+                                                                    strong: true,
+                                                                  ),
+                                                                  D1Row(
+                                                                    label: 'مصاريف النقل',
+                                                                    value: formatEgpAr(transport),
+                                                                    strong: true,
+                                                                  ),
+                                                                  const Divider(height: 16),
+                                                                ],
+                                                                D1Row(
+                                                                  label: 'الإجمالي',
+                                                                  value: formatEgpAr(o.total),
+                                                                  strong: true,
+                                                                ),
+                                                                D1Row(
+                                                                  label: 'المدفوع',
+                                                                  value: formatEgpAr(o.paid),
+                                                                ),
+                                                                D1Row(
+                                                                  label: 'الناقص',
+                                                                  value: remaining > 0
+                                                                      ? formatEgpAr(remaining)
+                                                                      : 'خلص',
+                                                                  strong: remaining > 0,
+                                                                ),
+                                                                if (diff.abs() > 0.5)
+                                                                  Padding(
+                                                                    padding: const EdgeInsets.only(top: 6),
+                                                                    child: Row(
+                                                                      crossAxisAlignment:
+                                                                          CrossAxisAlignment.start,
+                                                                      children: [
+                                                                        const Icon(Icons.info_outline,
+                                                                            size: 15, color: AppColors.accent),
+                                                                        const SizedBox(width: 6),
+                                                                        Expanded(
+                                                                          child: Text(
+                                                                            'في فرق ${formatEgpAr(diff.abs())} بين '
+                                                                            'الإجمالي ومجموع البنود والنقل — راجع '
+                                                                            'بنود العرض قبل ما تبعت.',
+                                                                            style: StaffText.of(context).s(11.5,
+                                                                                FontWeight.w400,
+                                                                                AppColors.staffQuietText),
+                                                                          ),
+                                                                        ),
+                                                                      ],
+                                                                    ),
+                                                                  ),
+                                                              ],
+                                                            ),
+                                                          );
+                                                        },
+                                                      ),
+                                                      const SizedBox(height: D1.gap),
+
+                                ]),
                               ),
-                              D1Row(
-                                label: 'الناقص',
-                                value: remaining > 0
-                                    ? formatEgpAr(remaining)
-                                    : 'خلص',
-                                strong: remaining > 0,
-                              ),
-                              if (diff.abs() > 0.5)
-                                Padding(
-                                  padding: const EdgeInsets.only(top: 6),
-                                  child: Row(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      const Icon(Icons.info_outline,
-                                          size: 15, color: AppColors.accent),
-                                      const SizedBox(width: 6),
-                                      Expanded(
-                                        child: Text(
-                                          'في فرق ${formatEgpAr(diff.abs())} بين '
-                                          'الإجمالي ومجموع البنود والنقل — راجع '
-                                          'بنود العرض قبل ما تبعت.',
-                                          style: StaffText.of(context).s(11.5,
-                                              FontWeight.w400,
-                                              AppColors.staffQuietText),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
                             ],
                           ),
-                        );
-                      },
-                    ),
-                    const SizedBox(height: D1.gap),
+                        ]
+                      : [
+                                              // ── ٠) الطلب الواقف على التحقق: لازم يبقى ليه مخرج ──────
+                                              if (o.status == 'verification_requested')
+                                                _VerificationExit(orderId: orderId),
 
-                    // ── ٥) هو فين في الرحلة ────────────────────────────────
-                    const D1SectionTitle(title: 'هو فين دلوقتي', hint: '٣ مراحل'),
-                    D1Card(child: D1StepRail(steps: stepsOf(o.status))),
+                                              // ── ١) كل اللي العميل بعته في بلوك واحد ────────────────
+                                              const D1SectionTitle(
+                                                  title: 'اللي العميل بعته', hint: 'كله في مكان واحد'),
+                                              D1Card(
+                                                child: Column(
+                                                  children: [
+                                                    D1Row(
+                                                      label: 'الاسم',
+                                                      value: o.customerName.isEmpty ? 'عميل' : o.customerName,
+                                                    ),
+                                                    D1Row(
+                                                      label: 'الموبايل',
+                                                      value: d.phone,
+                                                      ltr: true,
+                                                      trailing: CallButton(phone: d.phone),
+                                                    ),
+                                                    D1Row(label: 'المنطقة', value: o.areaText),
+                                                    D1Row(
+                                                      label: 'رقم الطلب',
+                                                      value: o.orderNumber,
+                                                      ltr: true,
+                                                    ),
+                                                    D1Row(
+                                                      label: 'اتقدم في',
+                                                      value: formatDateAr(o.createdAt.toIso8601String()),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                              const SizedBox(height: 8),
 
-                    // ── ٦) رد العميل على العرض (لما يكون فيه عرض) ───────────
-                    if (o.status == 'quoted' ||
-                        o.status == 'negotiating' ||
-                        o.status == 'verification_requested') ...[
-                      const SizedBox(height: D1.gap),
-                      const D1SectionTitle(
-                          title: 'رد العميل', hint: 'طلبات التعديل والأسئلة'),
-                      D1Card(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              o.status == 'negotiating'
-                                  ? 'العميل طلب تعديل — الرد بعرض جديد من شاشة العرض.'
-                                  : 'لو العميل رد على العرض أو طلب تعديل، الردود بتظهر هنا.',
-                              style: StaffText.of(context).cardBody,
-                            ),
-                            const SizedBox(height: 8),
-                            StaffButton(
-                              label: 'افتح ردود العميل',
-                              kind: StaffButtonKind.secondary,
-                              onPressed: () => Navigator.of(context).push(
-                                MaterialPageRoute<void>(
-                                  builder: (_) =>
-                                      D1ReviewRepliesScreen(orderId: orderId),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ],
+                                              // الوحدة والمقاسات: كل رقم بيقول هو إيه.
+                                              _block(context, 'الوحدة والمقاسات', [
+                                                D1Row(
+                                                  label: 'الوحدة',
+                                                  value: o.categoryName.isEmpty ? 'مش متحدد' : o.categoryName,
+                                                ),
+                                                D1Row(
+                                                  label: 'المقاسات',
+                                                  value: _sizeText(d),
+                                                ),
+                                                D1Row(label: 'المستوى', value: journeyLevelAr(d.level) ?? 'مش متحدد'),
+                                                D1Row(
+                                                  label: 'الميزانية',
+                                                  value: journeyBudgetAr(d.budgetBand) ?? 'مش متحدد',
+                                                ),
+                                                D1Row(
+                                                  label: 'جاهزية المكان',
+                                                  value: journeyPlaceAr(d.placeReady) ?? 'مش متحدد',
+                                                ),
+                                                if (d.materials.isNotEmpty)
+                                                  D1Row(
+                                                    label: 'الخامات',
+                                                    value: [
+                                                      for (final m in d.materials) m.label,
+                                                    ].join(' · '),
+                                                  ),
+                                              ]),
+                                              const SizedBox(height: 8),
+
+                                              // اللي طلبه والأولويات: حاجاته مش أرقام في دماغ الموظف.
+                                              _block(context, 'اللي طلبه', [
+                                                if (d.needs.isEmpty)
+                                                  _quiet(context, 'مفيش حاجات محددة.')
+                                                else
+                                                  _tags(context, d.needs),
+                                                if (d.priorities.isNotEmpty) ...[
+                                                  const SizedBox(height: 10),
+                                                  _label(context, 'الأولويات'),
+                                                  const SizedBox(height: 6),
+                                                  _tags(context, d.priorities),
+                                                ],
+                                              ]),
+                                              const SizedBox(height: 8),
+
+                                              _block(context, 'ملاحظاته', [
+                                                Text(
+                                                  d.notes.trim().isEmpty ? 'مفيش ملاحظات.' : d.notes.trim(),
+                                                  style: StaffText.of(context)
+                                                      .s(13, FontWeight.w400, AppColors.staffBodyStrong),
+                                                ),
+                                              ]),
+                                              const SizedBox(height: 8),
+
+                                              // إجابات الفورم: اللي العميل جاوب عليه، سؤال سؤال.
+                                              if (d.fieldGroups.isNotEmpty) ...[
+                                                _block(context, 'إجابات الفورم', [
+                                                  for (var g = 0; g < d.fieldGroups.length; g++) ...[
+                                                    if (g > 0) const SizedBox(height: 10),
+                                                    if (d.fieldGroups[g].title.isNotEmpty)
+                                                      _label(context, d.fieldGroups[g].title),
+                                                    for (final row in d.fieldGroups[g].rows)
+                                                      D1Row(
+                                                        label: row.label,
+                                                        value: row.valueCm == null
+                                                            ? 'مش معروف'
+                                                            : '${formatNumberAr(row.valueCm)} سم · ${journeySourceAr(row.source)}',
+                                                      ),
+                                                  ],
+                                                ]),
+                                                const SizedBox(height: 8),
+                                              ],
+
+                                              // ── ٢) الصور: كارتين، كل واحد بعدده ────────────────────
+                                              D1OrderPhotos(photos: d.photos),
+                                              const SizedBox(height: D1.gap),
+
+                                              // ── ٣) اللي ناقص: معلومة للموظف، مش قفل على الشغل ──────
+                                              const D1SectionTitle(
+                                                  title: 'اللي ناقص', hint: 'للعلم بس — مش بيمنع حاجة'),
+                                              _missingNote(context, d),
+                                              const SizedBox(height: D1.gap),
+
+                                              // ── ٥) هو فين في الرحلة ────────────────────────────────
+                                              const D1SectionTitle(title: 'هو فين دلوقتي', hint: '٣ مراحل'),
+                                              D1Card(child: D1StepRail(steps: stepsOf(o.status))),
+
+                                              // ── ٦) رد العميل على العرض (لما يكون فيه عرض) ───────────
+                                              if (o.status == 'quoted' ||
+                                                  o.status == 'negotiating' ||
+                                                  o.status == 'verification_requested') ...[
+                                                const SizedBox(height: D1.gap),
+                                                const D1SectionTitle(
+                                                    title: 'رد العميل', hint: 'طلبات التعديل والأسئلة'),
+                                                D1Card(
+                                                  child: Column(
+                                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                                    children: [
+                                                      Text(
+                                                        o.status == 'negotiating'
+                                                            ? 'العميل طلب تعديل — الرد بعرض جديد من شاشة العرض.'
+                                                            : 'لو العميل رد على العرض أو طلب تعديل، الردود بتظهر هنا.',
+                                                        style: StaffText.of(context).cardBody,
+                                                      ),
+                                                      const SizedBox(height: 8),
+                                                      StaffButton(
+                                                        label: 'افتح ردود العميل',
+                                                        kind: StaffButtonKind.secondary,
+                                                        onPressed: () => Navigator.of(context).push(
+                                                          MaterialPageRoute<void>(
+                                                            builder: (_) =>
+                                                                D1ReviewRepliesScreen(orderId: orderId),
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+                                              ],
+                                              // ── ٤) بعد العرض: الفلوس والعقد والضمان ────────────────
+                                              const D1SectionTitle(title: 'بعد العرض', hint: 'الفلوس والعقد'),
+                                              D1Card(
+                                                child: Column(
+                                                  children: [
+                                                    D1Row(
+                                                      label: 'حالة العرض',
+                                                      // الموافقة بتتقرا من نسخة العرض نفسها، مش من
+                                                      // حالة الطلب: العميل ممكن يكون وافق والطلب لسه
+                                                      // واقف على «عرض سعر».
+                                                      value: d.quoteAccepted
+                                                          ? 'العميل وافق على العرض'
+                                                          : d1StatusAr(o.status),
+                                                      strong: true,
+                                                    ),
+                                                    D1Row(label: 'المرحلة', value: o.stageLabel),
+                                                    D1Row(
+                                                      label: 'العقد',
+                                                      value: d.contractSigned
+                                                          ? 'متوقّع · ${d.contractDate}'
+                                                          : 'لسه مااتوقّعش',
+                                                    ),
+                                                    D1Row(
+                                                      label: 'الضمان',
+                                                      value: (d.warrantyMonths == 0 || d.warrantyMonths == null)
+                                                          ? 'مش متحدد'
+                                                          : '${formatNumberAr(d.warrantyMonths)} شهر',
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                              const SizedBox(height: 8),
+                                              if (d.quoteAccepted)
+                                                _AcceptedNext(orderId: orderId, status: o.status),
+
+                                              // الوحدات: كل وحدة بسعرها.
+                                              units.when(
+                                                loading: () => const D1Card(child: Text('بنجيب الوحدات…')),
+                                                error: (e, _) => D1Card(
+                                                  child: Text(
+                                                    'الوحدات ماجتش',
+                                                    style: StaffText.of(context)
+                                                        .s(12.5, FontWeight.w400, AppColors.staffLabel),
+                                                  ),
+                                                ),
+                                                data: (u) {
+                                                  // الفلوس كلها في بلوك واحد وبتتقرا بالترتيب اللي
+                                                  // بيجمع: بنود الوحدات ← مجموعها ← النقل ← الإجمالي
+                                                  // ← المدفوع ← الناقص. مفيش رقم على الشاشة مش داخل
+                                                  // في الحساب، ومفيش سطر ضريبة (إحنا مش بنحصّل ضريبة).
+                                                  final priced = [
+                                                    for (final x in u.units)
+                                                      if (x.price != null) x.price!,
+                                                  ];
+                                                  final sum = priced.fold<double>(0, (a, b) => a + b);
+                                                  final allPriced = u.units.isNotEmpty &&
+                                                      priced.length == u.units.length;
+                                                  final transport = u.transport;
+                                                  final diff = allPriced
+                                                      ? o.total - (sum + transport)
+                                                      : 0.0;
+                                                  return D1Card(
+                                                    child: Column(
+                                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                                      children: [
+                                                        _label(context, 'الوحدات'),
+                                                        const SizedBox(height: 4),
+                                                        for (final unit in u.units)
+                                                          D1Row(
+                                                            label: unit.name.isEmpty ? 'وحدة' : unit.name,
+                                                            value: unit.price == null
+                                                                ? 'من غير سعر'
+                                                                : formatEgpAr(unit.price),
+                                                          ),
+                                                        if (allPriced) ...[
+                                                          const Divider(height: 16),
+                                                          D1Row(
+                                                            label: 'الخامات',
+                                                            value: formatEgpAr(sum),
+                                                            strong: true,
+                                                          ),
+                                                          D1Row(
+                                                            label: 'مصاريف النقل',
+                                                            value: formatEgpAr(transport),
+                                                            strong: true,
+                                                          ),
+                                                          const Divider(height: 16),
+                                                        ],
+                                                        D1Row(
+                                                          label: 'الإجمالي',
+                                                          value: formatEgpAr(o.total),
+                                                          strong: true,
+                                                        ),
+                                                        D1Row(
+                                                          label: 'المدفوع',
+                                                          value: formatEgpAr(o.paid),
+                                                        ),
+                                                        D1Row(
+                                                          label: 'الناقص',
+                                                          value: remaining > 0
+                                                              ? formatEgpAr(remaining)
+                                                              : 'خلص',
+                                                          strong: remaining > 0,
+                                                        ),
+                                                        if (diff.abs() > 0.5)
+                                                          Padding(
+                                                            padding: const EdgeInsets.only(top: 6),
+                                                            child: Row(
+                                                              crossAxisAlignment:
+                                                                  CrossAxisAlignment.start,
+                                                              children: [
+                                                                const Icon(Icons.info_outline,
+                                                                    size: 15, color: AppColors.accent),
+                                                                const SizedBox(width: 6),
+                                                                Expanded(
+                                                                  child: Text(
+                                                                    'في فرق ${formatEgpAr(diff.abs())} بين '
+                                                                    'الإجمالي ومجموع البنود والنقل — راجع '
+                                                                    'بنود العرض قبل ما تبعت.',
+                                                                    style: StaffText.of(context).s(11.5,
+                                                                        FontWeight.w400,
+                                                                        AppColors.staffQuietText),
+                                                                  ),
+                                                                ),
+                                                              ],
+                                                            ),
+                                                          ),
+                                                      ],
+                                                    ),
+                                                  );
+                                                },
+                                              ),
+                                              const SizedBox(height: D1.gap),
+
+                        ],
                 ),
               ),
               // إغلاق الطلب: بعد التسليم بس، والرصيد صفر، ومفيش شكوى مفتوحة.

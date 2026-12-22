@@ -11,6 +11,7 @@ import 'd1_money_totals.dart';
 import 'd1_states.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
+import 'd1_order_screen.dart';
 
 class D1ManagerPaymentsScreen extends ConsumerWidget {
   const D1ManagerPaymentsScreen({super.key});
@@ -57,9 +58,7 @@ class D1ManagerPaymentsScreen extends ConsumerWidget {
                     status: d1StatusAr('${row['state'] ?? ''}'),
                     amount: _money(row),
                     flag: '${row['state'] ?? ''}' == 'rejected' ? 'مرفوض' : '',
-                    onTap: () => staffToast(
-                        context, 'بتفتح دفعة ${row['order_number'] ?? ''}',
-                        kind: StaffToastKind.info),
+                    onTap: () => d1OpenOrder(context, 'row[\'request_id\'] ?? \'\''),
                   ),
                   const SizedBox(height: 8),
                 ],

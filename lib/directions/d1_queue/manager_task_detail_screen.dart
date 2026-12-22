@@ -17,6 +17,7 @@ import 'd1_states.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
 import '../../core/app_clock.dart';
+import 'd1_order_screen.dart';
 
 class D1ManagerTaskDetailScreen extends ConsumerWidget {
   const D1ManagerTaskDetailScreen({super.key, this.taskId = ''});
@@ -201,9 +202,12 @@ class D1ManagerTaskDetailScreen extends ConsumerWidget {
                                       ].where((x) => x.isNotEmpty).join(' · '),
                                       status: d1StatusAr(o.status),
                                       amount: o.total > 0 ? formatEgpAr(o.total) : '',
-                                      onTap: () => staffToast(
-                                          context, 'بتفتح ${o.orderNumber}',
-                                          kind: StaffToastKind.info),
+                                      onTap: () => Navigator.of(context).push(
+                                        MaterialPageRoute<void>(
+                                          builder: (_) =>
+                                              D1OrderScreen(orderId: o.id),
+                                        ),
+                                      ),
                                     ),
                                     const SizedBox(height: 8),
                                   ],

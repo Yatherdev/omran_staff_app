@@ -60,8 +60,8 @@ class D1ManagerCustomersScreen extends ConsumerWidget {
                   ].where((x) => x.isNotEmpty).join(' · '),
                   status: '${formatNumberAr((row['orders'] as num?)?.toInt() ?? 0)} طلب',
                   amount: '',
-                  onTap: () => staffToast(context, 'بتفتح ${row['full_name'] ?? 'العميل'}',
-                      kind: StaffToastKind.info),
+                  // مفيش شاشة عميل بمعرّف في الشجرة الحالية، ومش بنعرض
+                  // زرار بيفتح حاجة فاضية: الصف بيتقرا ومش بيتداس.
                 ),
                 const SizedBox(height: 8),
               ],

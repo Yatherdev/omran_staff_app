@@ -11,6 +11,7 @@ import 'd1_states.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
 import '../../core/app_clock.dart';
+import 'd1_order_screen.dart';
 
 class D1ManagerWarrantiesScreen extends ConsumerWidget {
   const D1ManagerWarrantiesScreen({super.key});
@@ -60,8 +61,7 @@ class D1ManagerWarrantiesScreen extends ConsumerWidget {
                   status: _leftAr('${row['ends_on'] ?? row['warranty_end'] ?? ''}'),
                   amount: '',
                   flag: _endsSoon('${row['ends_on'] ?? row['warranty_end'] ?? ''}') ? 'قرب يخلص' : '',
-                  onTap: () => staffToast(context, 'بتفتح ضمان ${row['order_number'] ?? ''}',
-                      kind: StaffToastKind.info),
+                  onTap: () => d1OpenOrder(context, 'row[\'request_id\'] ?? \'\''),
                 ),
                 const SizedBox(height: 8),
               ],

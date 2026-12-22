@@ -10,6 +10,7 @@ import '../../presentation/staff/staff_controls.dart';
 import '../../presentation/staff/staff_scaffold.dart';
 import '../../presentation/staff/staff_photo_gallery.dart';
 import '../../presentation/staff/staff_toast.dart';
+import 'd1_order_screen.dart';
 import 'd1_tokens.dart';
 
 /// كارت أبيض بحد رفيع — نفس شكل كارت الرئيسية.
@@ -647,4 +648,17 @@ String d1CurrentStageAr(Map<dynamic, dynamic> m) {
   final key = last is Map ? '${last['stage_key'] ?? ''}' : '';
   final name = names[key];
   return name == null ? '' : '$name';
+}
+
+/// فتح شاشة الطلب من أي صف. لو الصف مش مربوط بطلب بنقول للموظف السبب
+/// بالكلام بدل ما نفتح شاشة فاضية.
+void d1OpenOrder(BuildContext context, String orderId) {
+  if (orderId.trim().isEmpty) {
+    staffToast(context, 'الصف ده مش مربوط بطلب — مفيش حاجة تفتح',
+        kind: StaffToastKind.error);
+    return;
+  }
+  Navigator.of(context).push(
+    MaterialPageRoute<void>(builder: (_) => D1OrderScreen(orderId: orderId)),
+  );
 }

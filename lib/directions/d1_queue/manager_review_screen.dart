@@ -10,6 +10,7 @@ import '../../presentation/staff/staff_toast.dart';
 import 'd1_states.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
+import 'd1_order_screen.dart';
 
 class D1ManagerReviewScreen extends ConsumerWidget {
   const D1ManagerReviewScreen({super.key, this.orderId = 'r-1'});
@@ -48,8 +49,7 @@ class D1ManagerReviewScreen extends ConsumerWidget {
                   ].where((x) => x.isNotEmpty).join(' · '),
                   status: d1StatusAr('${r['status'] ?? r['state'] ?? ''}'),
                   amount: _money(r),
-                  onTap: () => staffToast(context, 'بتفتح عرض ${r['order_number'] ?? ''}',
-                      kind: StaffToastKind.info),
+                  onTap: () => d1OpenOrder(context, 'r[\'request_id\'] ?? \'\''),
                 ),
                 const SizedBox(height: 8),
               ],

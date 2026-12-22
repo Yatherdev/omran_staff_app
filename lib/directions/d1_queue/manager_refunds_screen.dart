@@ -64,8 +64,9 @@ class D1ManagerRefundsScreen extends ConsumerWidget {
                   ].where((x) => x.isNotEmpty).join(' · '),
                   status: d1StatusAr('${row['status'] ?? row['state'] ?? ''}'),
                   amount: _money(row),
-                  onTap: () => staffToast(context, 'بتفتح استرداد ${row['order_number'] ?? ''}',
-                      kind: StaffToastKind.info),
+                  // الاسترداد مربوط بدفعة، والدفعة هي اللي مربوطة بالطلب.
+                  onTap: () => d1OpenOrder(
+                      context, '${row['request_id'] ?? row['payment_request_id'] ?? ''}'),
                 ),
                 const SizedBox(height: 8),
               ],
