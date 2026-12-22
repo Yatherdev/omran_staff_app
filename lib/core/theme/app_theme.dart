@@ -74,6 +74,13 @@ ThemeData buildStaffTheme(Sizes sizes) {
       focusedBorder:
           _fieldBorder(sizes, AppColors.primary, width: AppBorder.focus),
       hintStyle: text.searchHint,
+      // عنوان الخانة (labelText) لازم يبقى بخط التطبيق زي باقي النصوص؛ من
+      // غير كده Material بيرسمه بخط افتراضي تاني، والعربي بيطلع شكل مختلف.
+      labelStyle: text.searchHint,
+      floatingLabelStyle: text.searchHint.copyWith(
+        color: AppColors.primary,
+        fontWeight: FontWeight.w600,
+      ),
     ),
   );
 }

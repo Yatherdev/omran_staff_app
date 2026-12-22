@@ -24,6 +24,7 @@ class _QuoteEditorState extends ConsumerState<_QuoteEditor> {
   final _replacementDays = TextEditingController();
 
   String? _confidence;
+  int _defaultDeposit = 40;
   String _roomName = '';
   String? _versionId;
   String _status = 'draft';
@@ -33,6 +34,13 @@ class _QuoteEditorState extends ConsumerState<_QuoteEditor> {
   String? _error;
 
   bool get _editable => _versionId == null || _status == 'draft';
+
+  /// نسبة المقدم اللي الورقة بتطبعها: اللي الموظف كتبه، وإلا نسبة الإعدادات.
+  int get _depositPercent {
+    final typed = int.tryParse(_deposit.text.trim());
+    if (typed != null && typed > 0 && typed <= 100) return typed;
+    return _defaultDeposit;
+  }
 
   @override
   void initState() {
@@ -75,6 +83,7 @@ class _QuoteEditorState extends ConsumerState<_QuoteEditor> {
         _payments.text = d.paymentTerms;
         _exclusions.text = d.exclusions;
         _deposit.text = d.depositPercent == null ? '' : '${d.depositPercent}';
+        _defaultDeposit = d.depositPercent ?? 40;
         _validUntil.text = d.validUntil;
         _leadDays.text = d.leadDays == null ? '' : '${d.leadDays}';
         _warrantyMonths.text =
@@ -123,6 +132,12 @@ class _QuoteEditorState extends ConsumerState<_QuoteEditor> {
     // الجلسة لو لسه بتحمّل أو الصلاحيات مش معروفة: الفعل الكتابي مقفول،
     // والقراءة بس اللي مفتوحة. can() بترجّع false في الحالتين.
     final canIssueQuote = staffSessionNow(ref)?.can('issue_quote') ?? false;
+    // بيانات العميل والطلب بتتقرا من الطلب نفسه — المحرر بيعرضها زي ما هي
+    // في الورقة، والموظف مش بيكتبها من جديد.
+    final units = ref.watch(employeeOrderUnitsProvider(widget.orderId)).valueOrNull;
+    final depositPercent = _depositPercent;
+    final depositAmount = _total * depositPercent / 100;
+    final balance = _total - depositAmount;
     return StaffScaffold(
       appBar: StaffAppBar(
         title: 'عرض سعر',
@@ -139,6 +154,79 @@ class _QuoteEditorState extends ConsumerState<_QuoteEditor> {
             const StaffLoadingTable(rows: 6)
           else ...[
             if (!_editable) _lockedNote(),
+            // ١) رأس الورقة: رقم العرض والتاريخ والصلاحية.
+            StaffKeyValueCard(
+              rows: [
+                StaffKeyValue(
+                  label: 'رقم العرض',
+                  value: _offerNumber.isEmpty
+                      ? 'هيتحدد وقت الإرسال'
+                      : _offerNumber,
+                ),
+                StaffKeyValue(
+                  label: 'التاريخ (بيتسجل وقت الإرسال)',
+                  value: formatDateArOr(isoDateOnly(appNow())),
+                ),
+
+              ],
+            ),
+            const SizedBox(height: 8),
+            _validUntilField(),
+            const SizedBox(height: 16),
+
+            // ٢) بيانات العميل — من الطلب، مش بتتكتب هنا.
+            const StaffSectionHeader(title: 'بيانات العميل'),
+            const SizedBox(height: 8),
+            StaffKeyValueCard(
+              rows: [
+                StaffKeyValue(
+                  label: 'الاسم',
+                  value: units == null || units.customerName.isEmpty
+                      ? '—'
+                      : units.customerName,
+                ),
+                StaffKeyValue(
+                  label: 'الموبايل',
+                  value: units == null || units.phone.isEmpty
+                      ? '—'
+                      : units.phone,
+                ),
+                StaffKeyValue(
+                  label: 'العنوان',
+                  value: units == null || units.area.isEmpty ? '—' : units.area,
+                ),
+                StaffKeyValue(
+                  label: 'رقم الطلب',
+                  value: units == null || units.orderNumber.isEmpty
+                      ? '—'
+                      : units.orderNumber,
+                  isLast: true,
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+
+            // ٣) بيانات العرض.
+            const StaffSectionHeader(title: 'بيانات العرض'),
+            const SizedBox(height: 8),
+            StaffKeyValueCard(
+              rows: [
+                StaffKeyValue(
+                  label: 'الوحدة',
+                  value: _roomName.isEmpty ? '—' : _roomName,
+                  isLast: true,
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            _textField(_execution, 'مدة التنفيذ', 'مثال: ٤٥ يوم من تاريخ التعاقد'),
+            const SizedBox(height: 8),
+            _textField(_warranty, 'الضمان', 'مثال: ٥ سنوات هيكل'),
+            const SizedBox(height: 8),
+            _textField(_payments, 'الدفعات', 'مثال: ٪٤٠/٪٣٠/٪٣٠'),
+            const SizedBox(height: 16),
+
+            // ٤) البنود.
             const StaffSectionHeader(title: 'البنود'),
             const SizedBox(height: 8),
             for (var i = 0; i < _items.length; i++)
@@ -162,17 +250,8 @@ class _QuoteEditorState extends ConsumerState<_QuoteEditor> {
                 ),
               ]),
             const SizedBox(height: 16),
-            StaffKeyValueCard(
-              rows: [
-                StaffKeyValue(
-                  label: 'إجمالي الوحدة',
-                  value: formatEgpAr(_total),
-                  bold: true,
-                  isLast: true,
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
+
+            // ٥) الخامات المستخدمة.
             const StaffSectionHeader(title: 'الخامات المستخدمة'),
             const SizedBox(height: 8),
             for (var i = 0; i < _mats.length; i++)
@@ -194,10 +273,37 @@ class _QuoteEditorState extends ConsumerState<_QuoteEditor> {
                 onPressed: () => setState(() => _mats.add(_MatDraft())),
               ),
             const SizedBox(height: 16),
+
+            // ٦) الإجمالي والدفعات — كل رقم بيقول هو إيه.
+            const StaffSectionHeader(title: 'الإجمالي والدفعات'),
+            const SizedBox(height: 8),
+            StaffKeyValueCard(
+              rows: [
+                StaffKeyValue(
+                  label: 'إجمالي الوحدة (مجموع البنود)',
+                  value: formatEgpAr(_total),
+                  bold: true,
+                ),
+                StaffKeyValue(
+                  label: 'المقدم المطلوب (٪${formatNumberAr(depositPercent)})',
+                  value: formatEgpAr(depositAmount),
+                ),
+                StaffKeyValue(
+                  label: 'الباقي بعد المقدم',
+                  value: formatEgpAr(balance),
+                  isLast: true,
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            _textField(_deposit, 'نسبة المقدم ٪', 'من ١ لـ١٠٠ — فاضية = نسبة الإعدادات',
+                number: true),
+            const SizedBox(height: 16),
+
+            // ٧) الشروط.
             const StaffSectionHeader(title: 'الشروط'),
             const SizedBox(height: 8),
-            _textField(_leadDays, 'مدة التسليم (أيام)', 'مثال: ٤٥',
-                number: true),
+            _textField(_leadDays, 'مدة التسليم (أيام)', 'مثال: ٤٥', number: true),
             const SizedBox(height: 8),
             _textField(_warrantyMonths, 'الضمان (شهور)', 'من ٦ لـ٦٠ شهر',
                 number: true),
@@ -205,20 +311,10 @@ class _QuoteEditorState extends ConsumerState<_QuoteEditor> {
             _textField(_replacementDays, 'مدة الاستبدال (أيام)', 'مثال: ١٤',
                 number: true),
             const SizedBox(height: 8),
-            _textField(_execution, 'مدة التنفيذ (نص للعميل)',
-                'مثال: ٤٥ يوم من تاريخ التعاقد'),
-            const SizedBox(height: 8),
-            _textField(_warranty, 'الضمان (نص للعميل)', 'مثال: ٥ سنوات هيكل'),
-            const SizedBox(height: 8),
-            _textField(_payments, 'الدفعات', 'مثال: ٪٤٠ / ٪٦٠'),
-            const SizedBox(height: 8),
             _textField(_exclusions, 'غير مشمول', 'مثال: أعمال الكهرباء والسباكة'),
-            const SizedBox(height: 8),
-            _textField(_deposit, 'نسبة المقدم ٪', 'اتركها فاضية لنسبة الإعدادات',
-                number: true),
-            const SizedBox(height: 8),
-            _validUntilField(),
             const SizedBox(height: 16),
+
+            // ٨) نوع التسعير.
             const StaffSectionHeader(title: 'نوع التسعير'),
             const SizedBox(height: 8),
             Wrap(
@@ -326,18 +422,30 @@ class _QuoteEditorState extends ConsumerState<_QuoteEditor> {
   }
 
   /// «صالح حتى» — التاريخ اللي العرض بيقف عنده، بيتحفظ على نسخة العرض.
+  /// الخانة بتعرض التاريخ بالعربي بس؛ القيمة اللي بتتحفظ فضلت ISO.
   Widget _validUntilField() {
     final v = _validUntil.text.trim();
-    return TextField(
-      controller: _validUntil,
-      readOnly: true,
-      enabled: _editable,
-      onTap: _editable ? _pickValidUntil : null,
-      style: StaffText.of(context).cardBody,
-      decoration: InputDecoration(
-        labelText: 'صالح حتى',
-        hintText: 'اختار تاريخ',
-        suffixText: v.isEmpty ? null : formatDateArOr(v),
+    return StaffCard(
+      child: InkWell(
+        onTap: _editable ? _pickValidUntil : null,
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                'صالح حتى',
+                style: StaffText.of(context).s(12.5, FontWeight.w400, AppColors.muted),
+              ),
+            ),
+            Text(
+              v.isEmpty ? 'اختار تاريخ' : formatDateArOr(v),
+              style: StaffText.of(context).s(13, FontWeight.w700, AppColors.heading),
+            ),
+            if (_editable) ...[
+              const SizedBox(width: 6),
+              const Icon(Icons.edit_calendar_outlined, size: 16),
+            ],
+          ],
+        ),
       ),
     );
   }
@@ -371,26 +479,78 @@ class _QuoteEditorState extends ConsumerState<_QuoteEditor> {
             },
       ];
 
-  /// الضمان في القاعدة من ٦ لـ٦٠ شهر — بنقولها هنا بدل ما السيرفر يرفض.
-  String? _numbersError() {
+  /// تحقق البيانات قبل أي حفظ: كل رقم بيتقال هو إيه، وكل شرط بيتقال بسببه.
+  /// نفس الحدود اللي في القاعدة، عشان الموظف مايتفاجئش برفض من السيرفر.
+  List<String> _validationErrors() {
+    final errors = <String>[];
+
+    // الضمان: ٦ لـ٦٠ شهر.
     final w = int.tryParse(_warrantyMonths.text.trim());
     if (_warrantyMonths.text.trim().isNotEmpty &&
         (w == null || w < 6 || w > 60)) {
-      return 'الضمان لازم يكون من ٦ لـ٦٠ شهر.';
+      errors.add('الضمان لازم يكون من ٦ لـ٦٠ شهر.');
     }
+    // مدد الأيام: ١ لـ٣٦٥.
     for (final c in [_leadDays, _replacementDays]) {
       final v = int.tryParse(c.text.trim());
       if (c.text.trim().isNotEmpty && (v == null || v < 1 || v > 365)) {
-        return 'المدة لازم تكون عدد أيام من ١ لـ٣٦٥.';
+        errors.add('المدة لازم تكون عدد أيام من ١ لـ٣٦٥.');
+        break;
       }
     }
-    return null;
+    // نسبة المقدم: ١ لـ١٠٠.
+    final d = int.tryParse(_deposit.text.trim());
+    if (_deposit.text.trim().isNotEmpty && (d == null || d < 1 || d > 100)) {
+      errors.add('نسبة المقدم لازم تكون من ١ لـ١٠٠.');
+    }
+    // الصلاحية: تاريخ صالح، ومش في الماضي.
+    final until = _validUntil.text.trim();
+    if (until.isNotEmpty) {
+      final date = DateTime.tryParse(until);
+      if (date == null) {
+        errors.add('تاريخ الصلاحية مش مفهوم.');
+      } else {
+        final today = DateTime(appNow().year, appNow().month, appNow().day);
+        if (date.isBefore(today)) {
+          errors.add('تاريخ الصلاحية عدّى — اختار تاريخ من النهاردة ورايح.');
+        }
+      }
+    }
+    // البنود: كل بند ليه اسم، وكمية أكبر من صفر، وسعر مش سالب.
+    for (var i = 0; i < _items.length; i++) {
+      final it = _items[i];
+      final hasAnything = it.title.text.trim().isNotEmpty ||
+          it.price.text.trim().isNotEmpty ||
+          it.basis.text.trim().isNotEmpty;
+      if (!hasAnything) continue;
+      final n = i + 1;
+      if (it.title.text.trim().isEmpty) {
+        errors.add('البند رقم $n من غير اسم.');
+      }
+      if (it.qtyValue <= 0) {
+        errors.add('كمية البند رقم $n لازم تكون أكبر من صفر.');
+      }
+      if (it.priceValue < 0) {
+        errors.add('سعر البند رقم $n مش ممكن يكون بالسالب.');
+      }
+    }
+    // الخامات: الخامة اللي ليها كود أو نوع لازم يبقى ليها اسم.
+    for (var i = 0; i < _mats.length; i++) {
+      final m = _mats[i];
+      final hasAnything = m.code.text.trim().isNotEmpty ||
+          m.kind.text.trim().isNotEmpty ||
+          m.name.text.trim().isNotEmpty;
+      if (hasAnything && m.name.text.trim().isEmpty) {
+        errors.add('الخامة رقم ${i + 1} من غير اسم.');
+      }
+    }
+    return errors;
   }
 
   Future<void> _save({required bool send}) async {
-    final numbersError = _numbersError();
-    if (numbersError != null) {
-      setState(() => _error = numbersError);
+    final errors = _validationErrors();
+    if (errors.isNotEmpty) {
+      setState(() => _error = errors.first);
       return;
     }
     setState(() {
