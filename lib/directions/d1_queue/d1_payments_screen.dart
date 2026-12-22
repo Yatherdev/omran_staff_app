@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/formatters.dart';
 import '../../../core/theme/theme.dart';
+import '../../presentation/staff/auth/staff_session.dart';
 import '../../presentation/staff/employee/employee_repository.dart';
 import '../../presentation/staff/staff_money_rules.dart';
 import '../../presentation/staff/staff_scaffold.dart';
@@ -29,6 +30,9 @@ class D1PaymentsScreen extends ConsumerWidget {
     final payments =
         ref.watch(orderFlowProvider(orderId)).valueOrNull?.payments ??
             const <Map<String, dynamic>>[];
+    // التحصيل مفتاح `record_payment`. اللي مش معاه المفتاح بيشوف الأرقام
+    // والسياسة، ومش بيشوف زرار بيفشل.
+    final canRecord = staffSessionNow(ref)?.can('record_payment') ?? false;
     return D1Scaffold(
       appBar: const StaffAppBar(title: 'الفلوس'),
       body: detail.when(
@@ -128,10 +132,12 @@ class D1PaymentsScreen extends ConsumerWidget {
               D1NextAction(
                 cta: 'سجّل الدفعة',
                 action: next,
-                reason: remaining > 0
-                    ? 'عشان الطلب يتحرك لازم الدفعة تتسجل'
-                    : 'الفلوس مكملة',
-                onPressed: remaining > 0
+                reason: !canRecord
+                    ? 'التحصيل مش من صلاحيتك — كلّم الخبير أو المدير'
+                    : remaining > 0
+                        ? 'عشان الطلب يتحرك لازم الدفعة تتسجل'
+                        : 'الفلوس مكملة',
+                onPressed: canRecord && remaining > 0
                     ? () => _recordPayment(context, ref, orderId, payments)
                     : null,
               ),
