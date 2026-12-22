@@ -313,7 +313,7 @@ class _EmployeeChatScreenState extends ConsumerState<EmployeeChatScreen>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    if ((conv.valueOrNull?['rating'] as num?) != null)
+                    if (numOrNull(conv.valueOrNull?['rating']) != null)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 8),
                         child: StaffNote(

@@ -195,8 +195,8 @@ final employeeOrderUnitsProvider =
         .timeout(const Duration(seconds: 10));
     var sum = 0.0;
     for (final v in versions as List) {
-      sum += ((v as Map)['total'] as num?)?.toDouble() ?? 0;
-      transport += ((v as Map)['transport'] as num?)?.toDouble() ?? 0;
+      sum += numOr((v as Map)['total']);
+      transport += numOr((v as Map)['transport']);
     }
     quoteTotal = sum > 0 ? sum : null;
     final items = await client

@@ -129,7 +129,7 @@ class D1ManagerMarginDetailScreen extends ConsumerWidget {
                       status: it['cost_known'] == true
                           ? (it['margin_percent'] == null
                               ? 'الهامش مش معروف'
-                              : 'هامش ${formatNumberAr((it['margin_percent'] as num).round())}٪')
+                              : 'هامش ${formatNumberAr(numOr(it['margin_percent']).round())}٪')
                           : 'التكلفة مش مسجلة',
                       amount: it['margin_egp'] is num
                           ? formatEgpAr(numOr(it['margin_egp']))

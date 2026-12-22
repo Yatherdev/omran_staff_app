@@ -275,7 +275,7 @@ final employeeOrdersBoardProvider =
   for (final q in results[2]) {
     final row = q as Map;
     final version = versions[row['current_version_id']];
-    final total = version is Map ? version['total'] as num? : null;
+    final total = version is Map ? numOrNull(version['total']) : null;
     if (total != null && total > 0) {
       totalByRequest[_text(row['request_id'])] = total;
     }
@@ -287,7 +287,7 @@ final employeeOrdersBoardProvider =
     final row = p as Map;
     if (row['state'] != 'paid') continue;
     final id = _text(row['request_id']);
-    final amount = (row['amount_egp'] as num?) ?? 0;
+    final amount = numOr(row['amount_egp']);
     paidByRequest[id] = (paidByRequest[id] ?? 0) + amount;
   }
 

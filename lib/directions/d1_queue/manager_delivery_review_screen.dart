@@ -11,6 +11,7 @@ import '../../presentation/staff/staff_toast.dart';
 import 'd1_states.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
+import '../../core/num_parse.dart';
 
 class D1ManagerDeliveryReviewScreen extends ConsumerWidget {
   const D1ManagerDeliveryReviewScreen({super.key, this.orderId = 'r-1'});
@@ -48,7 +49,7 @@ class D1ManagerDeliveryReviewScreen extends ConsumerWidget {
                       D1Row(label: 'العميل', value: '${r['customer_name'] ?? '—'}'),
                       D1Row(
                         label: 'الرصيد المتبقي',
-                        value: formatEgpAr(((r['outstanding_amount_egp'] as num?) ?? 0).toDouble()),
+                        value: formatEgpAr(numOr(r['outstanding_amount_egp'])),
                         strong: true,
                       ),
                       D1Row(

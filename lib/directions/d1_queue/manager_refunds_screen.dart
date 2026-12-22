@@ -10,6 +10,7 @@ import '../../presentation/staff/staff_toast.dart';
 import 'd1_states.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
+import '../../core/num_parse.dart';
 
 class D1ManagerRefundsScreen extends ConsumerWidget {
   const D1ManagerRefundsScreen({super.key});
@@ -45,7 +46,7 @@ class D1ManagerRefundsScreen extends ConsumerWidget {
                       value: formatEgpAr(
                         list.fold<double>(
                           0,
-                          (s, r) => s + (((r['amount_egp'] as num?) ?? 0).toDouble()),
+                          (s, r) => s + (numOr(r['amount_egp'])),
                         ),
                       ),
                       tone: D1StatTone.bad,

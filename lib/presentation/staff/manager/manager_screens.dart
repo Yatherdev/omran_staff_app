@@ -88,7 +88,7 @@ class ManagerDashboardScreen extends ConsumerWidget {
                       staffCellText(context, statusLabelAr(r['status']),
                           wrap: true),
                       staffCellAmount(
-                          context, staffMoneyAr(r['total_egp'] as num?),
+                          context, staffMoneyAr(numOrNull(r['total_egp'])),
                           wrap: true),
                     ],
                 ],

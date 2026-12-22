@@ -93,17 +93,17 @@ class D1ManagerContractScreen extends ConsumerWidget {
                                 label: 'مدة التنفيذ',
                                 value: c['lead_days'] == null
                                     ? '—'
-                                    : '${formatNumberAr((c['lead_days'] as num).round())} يوم'),
+                                    : '${formatNumberAr(numOr(c['lead_days']).round())} يوم'),
                             D1Row(
                                 label: 'مدة الاستبدال',
                                 value: c['replacement_days'] == null
                                     ? '—'
-                                    : '${formatNumberAr((c['replacement_days'] as num).round())} يوم'),
+                                    : '${formatNumberAr(numOr(c['replacement_days']).round())} يوم'),
                             D1Row(
                                 label: 'الضمان',
                                 value: c['warranty_months'] == null
                                     ? '—'
-                                    : '${formatNumberAr((c['warranty_months'] as num).round())} شهر'),
+                                    : '${formatNumberAr(numOr(c['warranty_months']).round())} شهر'),
                             D1Row(
                                 label: 'موعد التسليم',
                                 value: formatDateAr('${c['delivery_date'] ?? ''}'),

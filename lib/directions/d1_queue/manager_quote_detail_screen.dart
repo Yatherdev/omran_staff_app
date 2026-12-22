@@ -53,8 +53,8 @@ class D1ManagerQuoteDetailScreen extends ConsumerWidget {
             for (final x in (m['versions'] as List? ?? const []))
               if (x is Map) x,
           ]..sort((a, b) =>
-              ((b['version_no'] as num?) ?? 0)
-                  .compareTo((a['version_no'] as num?) ?? 0));
+              (numOr(b['version_no']))
+                  .compareTo(numOr(a['version_no'])));
           final items = ref.watch(quoteItemsProvider(vid));
 
           return ListView(
@@ -78,7 +78,7 @@ class D1ManagerQuoteDetailScreen extends ConsumerWidget {
                         label: 'النسخة',
                         value: v['version_no'] == null
                             ? '—'
-                            : 'نسخة ${formatCountAr(v['version_no'] as num)}'),
+                            : 'نسخة ${formatCountAr(numOr(v['version_no']))}'),
                   ],
                 ),
               ),
@@ -178,7 +178,7 @@ class D1ManagerQuoteDetailScreen extends ConsumerWidget {
                         D1Row(
                           label: x['version_no'] == null
                               ? 'نسخة'
-                              : 'نسخة ${formatCountAr(x['version_no'] as num)}',
+                              : 'نسخة ${formatCountAr(numOr(x['version_no']))}',
                           dense: true,
                           value: [
                             _quoteStatusAr(x['status']?.toString()),

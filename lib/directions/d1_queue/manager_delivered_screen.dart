@@ -98,7 +98,7 @@ class _D1ManagerDeliveredScreenState
                       'اتسلّم ${formatDateAr('${r['delivered_at']}')}',
                   ].where((x) => x.isNotEmpty).join(' · '),
                   status: _stateAr(r),
-                  amount: (r['outstanding_amount_egp'] as num?) != null
+                  amount: numOrNull(r['outstanding_amount_egp']) != null
                       ? formatEgpAr(numOr(r['outstanding_amount_egp']))
                       : '—',
                   onTap: () {

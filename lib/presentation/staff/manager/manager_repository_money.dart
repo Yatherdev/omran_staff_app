@@ -304,13 +304,13 @@ final quoteItemsProvider =
       {
         ...i,
         'cost_total': costs[i['id']]?['unit_cost'] != null
-            ? (costs[i['id']]!['unit_cost'] as num) * ((i['qty'] as num?) ?? 1)
+            ? numOr(costs[i['id']]!['unit_cost']) * numOr(i['qty'], 1)
             : null,
         'margin_pct': (() {
           final lt = numOrNull(i['line_total']) ?? 0;
           final uc = costs[i['id']]?['unit_cost'];
           if (uc == null || lt <= 0) return null;
-          final ct = (uc as num) * ((i['qty'] as num?) ?? 1);
+          final ct = numOr(uc) * numOr(i['qty'], 1);
           return ((lt - ct) / lt) * 100;
         })(),
       }
@@ -399,7 +399,7 @@ final managerWorkingHoursProvider =
   ];
   final byDay = {
     for (final r in rows as List)
-      ((r as Map)['weekday'] as num).toInt(): Map<String, dynamic>.from(r),
+      intOr((r as Map)['weekday']): Map<String, dynamic>.from(r),
   };
   // يوم من غير صف = اليوم مقفول (زي ما القاعدة بتقول).
   return [

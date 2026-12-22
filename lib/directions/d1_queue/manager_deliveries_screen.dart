@@ -12,6 +12,7 @@ import 'd1_tokens.dart';
 import 'd1_widgets.dart';
 import 'manager_delivery_review_screen.dart';
 import '../../core/app_clock.dart';
+import '../../core/num_parse.dart';
 
 class D1ManagerDeliveriesScreen extends ConsumerWidget {
   const D1ManagerDeliveriesScreen({super.key});
@@ -66,7 +67,7 @@ class D1ManagerDeliveriesScreen extends ConsumerWidget {
                   // decision + review_requested_at — قبل كده كانت المقارنة
                   // بـ'pending_review' فكانت العلامة مستحيل تظهر.
                   status: _deliveryStateAr(row),
-                  amount: formatEgpAr(((row['outstanding_amount_egp'] as num?) ?? 0).toDouble()),
+                  amount: formatEgpAr(numOr(row['outstanding_amount_egp'])),
                   flag: _waitingReview(row) ? 'مستني مراجعة' : '',
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute(
@@ -108,7 +109,7 @@ class D1ManagerDeliveriesScreen extends ConsumerWidget {
   static double _sumBalance(List<Map<String, dynamic>> rows) {
     var total = 0.0;
     for (final r in rows) {
-      total += ((r['outstanding_amount_egp'] as num?) ?? 0).toDouble();
+      total += numOr(r['outstanding_amount_egp']);
     }
     return total;
   }

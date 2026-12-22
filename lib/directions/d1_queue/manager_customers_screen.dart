@@ -44,7 +44,7 @@ class D1ManagerCustomersScreen extends ConsumerWidget {
                     D1Stat(
                       label: 'ليهم طلبات',
                       value: formatNumberAr(
-                        list.where((r) => ((r['orders'] as num?) ?? 0) > 0).length,
+                        list.where((r) => (numOr(r['orders'])) > 0).length,
                       ),
                     ),
                   ],

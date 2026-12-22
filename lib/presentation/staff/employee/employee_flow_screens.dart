@@ -228,7 +228,7 @@ class EmployeePaymentsScreen extends ConsumerWidget {
                         children: [
                           Expanded(
                             child: Text(
-                              '${paymentKindAr(p['kind']?.toString())} · ${staffMoneyAr(p['amount_egp'] as num?)}',
+                              '${paymentKindAr(p['kind']?.toString())} · ${staffMoneyAr(numOrNull(p['amount_egp']))}',
                               style: StaffText.of(context).cardTitle,
                             ),
                           ),

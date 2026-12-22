@@ -62,7 +62,7 @@ class D1ReviewSentScreen extends ConsumerWidget {
                         label: 'الجولة',
                         value: round == null
                             ? '—'
-                            : 'مراجعة ${formatCountAr(round as num)}',
+                            : 'مراجعة ${formatCountAr(numOr(round))}',
                         strong: true),
                     D1Row(
                         label: 'اتبعتت في',
@@ -102,7 +102,7 @@ class D1ReviewSentScreen extends ConsumerWidget {
                         D1Row(
                           label: n['position'] == null
                               ? 'ملاحظة'
-                              : 'ملاحظة ${formatCountAr(n['position'] as num)}',
+                              : 'ملاحظة ${formatCountAr(numOr(n['position']))}',
                           value: (n['body_ar'] ?? '—').toString(),
                           dense: true,
                         ),
