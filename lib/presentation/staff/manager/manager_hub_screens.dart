@@ -29,6 +29,12 @@ class StaffHubScreen extends ConsumerWidget {
     final visible = items
         .where((i) =>
             i.permission == null || session == null || session.canRead(i.permission!))
+        // بند مقيّد بأدوار: بيظهر بس لو الجلسة معروفة وواحد من أدوارها في
+        // القايمة. من غير أدوار (الحالة القديمة) البند بيفضل زي ما هو.
+        .where((i) =>
+            i.roles == null ||
+            session == null ||
+            session.roles.any(i.roles!.contains))
         .toList();
     return StaffScaffold(
       appBar: StaffAppBar(title: title, subtitle: subtitle, onClose: () {}),
@@ -69,6 +75,7 @@ class StaffHubItem {
     this.screen,
     this.onTap,
     this.permission,
+    this.roles,
   });
 
   final String label;
@@ -78,4 +85,8 @@ class StaffHubItem {
 
   /// مفتاح الصلاحية اللي البند ده محتاجها؛ null يعني متاح لأي حد في المساحة.
   final String? permission;
+
+  /// أدوار `staff_roles` المسموح لها تشوف البند؛ null يعني كل أدوار المساحة.
+  /// بيتستخدم للبنود اللي مش مبنية على مفتاح صلاحية.
+  final List<String>? roles;
 }

@@ -12,6 +12,7 @@ import '../../directions/d1_queue/d1_production_order_screen.dart';
 import '../../directions/d1_queue/d1_production_orders_screen.dart';
 import '../../directions/d1_queue/d1_production_tasks_screen.dart';
 import '../../directions/d1_queue/d1_queue_screen.dart';
+import '../../directions/d1_queue/d1_registrations_screen.dart';
 import '../../directions/d1_queue/employee_complaints_screen.dart';
 import '../../directions/d1_queue/employee_conversations_screen.dart';
 import '../../directions/d1_queue/employee_money_screen.dart';
@@ -509,6 +510,12 @@ class _EmployeeMoreHub extends StatelessWidget {
           screen: const D1ComplaintsScreen(),
         ),
         StaffHubItem(
+          label: 'المسجلين',
+          subtitle: 'كل عميل عمل حساب وموعد تسجيله',
+          roles: ['owner', 'management', 'expert'],
+          screen: const D1RegistrationsScreen(),
+        ),
+        StaffHubItem(
           label: 'الملف والحساب',
           subtitle: 'بياناتك وتسجيل الخروج',
           screen: const D1AccountScreen(),
@@ -626,6 +633,12 @@ class _ManagerMoreHub extends StatelessWidget {
           subtitle: 'كل عملاء التطبيق',
           permission: 'view_all_customers',
           screen: const D1ManagerCustomersScreen(),
+        ),
+        StaffHubItem(
+          label: 'المسجلين',
+          subtitle: 'كل عميل عمل حساب وموعد تسجيله',
+          roles: ['owner', 'management', 'expert'],
+          screen: const D1RegistrationsScreen(),
         ),
         StaffHubItem(
           label: 'إدارة الفريق',
