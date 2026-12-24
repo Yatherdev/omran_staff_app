@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../data/auth_repository.dart';
 import '../../directions/d1_queue/auth_account_screen.dart';
+import '../../directions/d1_queue/d1_dashboard_screen.dart';
 import '../../directions/d1_queue/d1_order_screen.dart';
 import '../../directions/d1_queue/d1_production_notifications_screen.dart';
 import '../../directions/d1_queue/d1_production_offline_screen.dart';
@@ -16,7 +17,6 @@ import '../../directions/d1_queue/d1_registrations_screen.dart';
 import '../../directions/d1_queue/employee_complaints_screen.dart';
 import '../../directions/d1_queue/employee_conversations_screen.dart';
 import '../../directions/d1_queue/employee_money_screen.dart';
-import '../../directions/d1_queue/employee_new_orders_screen.dart';
 import '../../directions/d1_queue/employee_quote_builder_screen.dart';
 import '../../directions/d1_queue/employee_notifications_screen.dart';
 import '../../directions/d1_queue/employee_tasks_screen.dart';
@@ -91,7 +91,7 @@ class StaffRoleHome extends ConsumerStatefulWidget {
   final StaffSession session;
 
   static const labels = {
-    'employee': ['الطلبات', 'المتابعة', 'الفلوس', 'اليوم', 'المزيد'],
+    'employee': ['الرئيسية', 'الطلبات', 'الفلوس', 'اليوم', 'المزيد'],
     'manager': ['اليوم', 'الطلبات', 'الفلوس', 'المتابعة', 'المزيد'],
     'production': ['الإنتاج', 'المهام', 'المزيد'],
     'resources': ['الكتالوج', 'المزيد'],
@@ -186,7 +186,14 @@ class _StaffRoleHomeState extends ConsumerState<StaffRoleHome> {
       // ما عدا «اليوم» عند المدير — الرئيسية قديمة بقرار أحمد.
       case 'employee':
         return switch (index) {
-          0 => D1QueueScreen(
+          0 => D1DashboardScreen(onOpenOrder: (id) => _push(
+              context,
+              D1OrderScreen(
+                orderId: id,
+                onOpenQuote: (orderId) =>
+                    _push(context, D1QuoteBuilderScreen(orderId: orderId)),
+              ))),
+          1 => D1QueueScreen(
               onOpenOrder: (id) => _push(
                   context,
                   D1OrderScreen(
@@ -195,7 +202,6 @@ class _StaffRoleHomeState extends ConsumerState<StaffRoleHome> {
                     onOpenQuote: (orderId) => _push(
                         context, D1QuoteBuilderScreen(orderId: orderId)),
                   ))),
-          1 => const D1NewOrdersScreen(),
           2 => const D1EmployeeMoneyScreen(), // «الفلوس»
           3 => const D1NotificationsScreen(), // «اليوم»
           _ => const _EmployeeMoreHub(), // «المزيد»
