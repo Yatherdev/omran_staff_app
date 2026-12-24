@@ -22,6 +22,7 @@ import 'd1_review_replies_screen.dart';
 import 'd1_review_screen.dart';
 import 'd1_quote_screen.dart';
 import 'd1_contract_screen.dart';
+import 'd1_customer_package_screen.dart';
 import 'd1_stages_screen.dart';
 import 'd1_delivery_screen.dart';
 import 'd1_payments_screen.dart';
@@ -835,6 +836,21 @@ class _ActionBar extends StatelessWidget {
                         MaterialPageRoute<void>(
                           builder: (_) =>
                               EmployeePreviewScreen(orderId: orderId),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  // الباقة: كل حاجة في الطلب بنفس السلم اللي العميل شايفه.
+                  Expanded(
+                    child: StaffButton(
+                      label: 'الباقة',
+                      icon: Icons.workspaces_outline,
+                      kind: StaffButtonKind.secondary,
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) =>
+                              D1CustomerPackageScreen(orderId: orderId),
                         ),
                       ),
                     ),
