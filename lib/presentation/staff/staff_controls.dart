@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/formatters.dart';
+
 import '../../core/theme/theme.dart';
 import 'staff_metrics.dart';
 
@@ -188,14 +190,22 @@ class _FilterChip extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.onTap,
+    this.count,
   });
 
   final String label;
   final bool selected;
   final VoidCallback onTap;
 
+  /// عدد الشريحة. الصفر معناه مفيش عدّاد خالص — الشريحة بتفضل باسمها بس،
+  /// لأن «٠» لوحدها على مقاس صغير بتتقري نقطة. والباقي بيتحط في خانة
+  /// صغيرة عشان الرقم يبان رقم مش علامة ترقيم.
+  final int? count;
+
   @override
   Widget build(BuildContext context) {
+    final t = StaffText.of(context);
+    final n = count ?? 0;
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -207,10 +217,37 @@ class _FilterChip extends StatelessWidget {
           ),
           borderRadius: BorderRadius.circular(StaffMetrics.radiusChip),
         ),
-        child: Text(
-          label,
-          style: selected ? StaffText.of(context).filterChipSelected : StaffText.of(context).filterChip,
-          maxLines: 1,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              label,
+              style: selected ? t.filterChipSelected : t.filterChip,
+              maxLines: 1,
+            ),
+            if (n > 0) ...[
+              const SizedBox(width: 6),
+              Container(
+                padding: const EdgeInsetsDirectional.symmetric(
+                    horizontal: 5, vertical: 1),
+                decoration: BoxDecoration(
+                  color: selected
+                      ? Colors.white.withValues(alpha: 0.22)
+                      : AppColors.staffQuiet,
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Text(
+                  formatCountAr(n),
+                  style: t.s(
+                    11,
+                    FontWeight.w700,
+                    selected ? AppColors.staffOnAccent : AppColors.heading,
+                  ),
+                  maxLines: 1,
+                ),
+              ),
+            ],
+          ],
         ),
       ),
     );
@@ -224,17 +261,22 @@ class StaffChip extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.onTap,
+    this.count,
   });
 
   final String label;
   final bool selected;
   final VoidCallback onTap;
 
+  /// عدّاد صغير جنب الاسم. الصفر = مفيش عدّاد.
+  final int? count;
+
   @override
   Widget build(BuildContext context) => _FilterChip(
         label: label,
         selected: selected,
         onTap: onTap,
+        count: count,
       );
 }
 
