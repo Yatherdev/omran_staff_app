@@ -111,6 +111,27 @@ Future<void> staffConfirmBooking({
   });
 }
 
+/// يقترح ميعاد معاينة للعميل («staff_propose_inspection_time»).
+///
+/// الدالة في القاعدة: staff_propose_inspection_time(p_booking_id uuid,
+/// p_date date, p_time time). الاقتراح بيظهر للعميل كسؤال موافقة،
+/// والموظف بيشوفه على الحجز لحد ما العميل يرد.
+Future<void> staffProposeInspectionTime({
+  required String bookingId,
+  required DateTime date,
+  required int hour,
+  required int minute,
+}) {
+  String two(int v) => v.toString().padLeft(2, '0');
+  return Supabase.instance.client
+      .rpc('staff_propose_inspection_time', params: {
+        'p_booking_id': bookingId,
+        'p_date': '${date.year}-${two(date.month)}-${two(date.day)}',
+        'p_time': '${two(hour)}:${two(minute)}:00',
+      })
+      .timeout(const Duration(seconds: 10));
+}
+
 /// يسجّل نتيجة المعاينة («staff_complete_inspection»).
 ///
 /// الدالة في القاعدة: staff_complete_inspection(p_booking_id uuid,

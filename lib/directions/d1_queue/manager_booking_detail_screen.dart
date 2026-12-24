@@ -47,6 +47,11 @@ class D1ManagerBookingDetailScreen extends ConsumerWidget {
           final outcome = '${b['outcome_note'] ?? ''}'.trim();
           final needsInspection = b['needs_inspection'] == true;
           final inspectionNote = '${b['inspection_note'] ?? ''}'.trim();
+          // الميعاد اللي الموظف اقترحه على العميل، مستني رد.
+          final proposedDate = '${b['proposed_date'] ?? ''}'.trim();
+          final proposedTime = '${b['proposed_time'] ?? ''}'.trim();
+          final proposalPending =
+              isInspection && proposedDate.isNotEmpty && !_closedStatus('${b['status'] ?? ''}');
           return Column(
             children: [
               Expanded(
@@ -78,6 +83,14 @@ class D1ManagerBookingDetailScreen extends ConsumerWidget {
                             D1Row(label: 'ملاحظة العميل', value: customerNote),
                           if (staffNote.isNotEmpty)
                             D1Row(label: 'ملاحظة الورشة', value: staffNote),
+                          if (proposalPending)
+                            D1Row(
+                              label: 'ميعاد مقترح',
+                              value: proposedTime.isEmpty
+                                  ? proposedDate
+                                  : '$proposedDate · $proposedTime',
+                              strong: true,
+                            ),
                           if (isInspection && outcome.isNotEmpty)
                             D1Row(label: 'نتيجة المعاينة', value: outcome, strong: true),
                         ],
@@ -128,6 +141,46 @@ class D1ManagerBookingDetailScreen extends ConsumerWidget {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
+                      // اقتراح ميعاد: العميل هو اللي بيوافق أو يقترح غيره،
+                      // والاقتراح بيظهر له في التطبيق.
+                      if (isInspection && !_closedStatus(b['status'])) ...[
+                        SizedBox(
+                          width: double.infinity,
+                          child: D1RunButton(
+                            label: proposalPending
+                                ? 'اقترح ميعاد تاني'
+                                : 'اقترح ميعاد للمعاينة',
+                            filled: false,
+                            done: 'الميعاد اتبعت للعميل',
+                            run: () async {
+                              final now = DateTime.now();
+                              final date = await showDatePicker(
+                                context: context,
+                                initialDate: now.add(const Duration(days: 1)),
+                                firstDate: now,
+                                lastDate: now.add(const Duration(days: 60)),
+                                helpText: 'ميعاد المعاينة',
+                              );
+                              if (date == null) return;
+                              if (!context.mounted) return;
+                              final time = await showTimePicker(
+                                context: context,
+                                initialTime: const TimeOfDay(hour: 10, minute: 0),
+                                helpText: 'الساعة كام؟',
+                              );
+                              if (time == null) return;
+                              await staffProposeInspectionTime(
+                                bookingId: '${b['id'] ?? ''}',
+                                date: date,
+                                hour: time.hour,
+                                minute: time.minute,
+                              );
+                              ref.invalidate(managerBookingsProvider);
+                            },
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                      ],
                       // المعاينة ليها فعلها: «خلصت» هو اللي بيقفل الطلب،
                       // وهو اللي مش موجود في التطبيق قبل كده.
                       if (isInspection && !_closedStatus(b['status'])) ...[
