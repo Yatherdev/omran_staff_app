@@ -12,6 +12,7 @@ import '../../presentation/staff/staff_toast.dart';
 import 'd1_states.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
+import '../../presentation/staff/staff_photo_gallery.dart';
 import '../../core/num_parse.dart';
 
 class D1ManagerProofScreen extends ConsumerWidget {
@@ -75,19 +76,16 @@ class D1ManagerProofScreen extends ConsumerWidget {
                     ),
                     const SizedBox(height: D1.gap),
                     const D1SectionTitle(title: 'الصورة', hint: 'اللي اترفعت'),
-                    Container(
-                      height: 220,
-                      decoration: BoxDecoration(
-                        color: AppColors.staffQuiet,
-                        borderRadius: BorderRadius.circular(D1.radius),
-                      ),
-                      child: Center(
-                        child: Icon(
-                          Icons.receipt_long_outlined,
-                          size: 32,
-                          color: AppColors.staffPlaceholderIcon,
-                        ),
-                      ),
+                    // الصورة نفسها اللي العميل رفعها — مفيش تأكيد من غير رؤية.
+                    StaffRemotePhotoGrid(
+                      bucket: 'payment-proofs',
+                      paths: [
+                        if (('${p['storage_path'] ?? ''}').isNotEmpty)
+                          '${p['storage_path']}',
+                      ],
+                      captions: const ['إثبات التحويل · اضغط على الصورة للتكبير'],
+                      crossAxisCount: 1,
+                      emptyLabel: 'مفيش صورة مرفوعة على الدفعة دي',
                     ),
                   ],
                 ),
