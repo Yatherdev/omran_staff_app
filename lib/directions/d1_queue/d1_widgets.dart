@@ -19,6 +19,8 @@ class D1Card extends StatelessWidget {
     super.key,
     required this.child,
     this.padding = const EdgeInsets.all(14),
+    // ملاحظة: على التابلت البادينج بيتكبر لوحده في build لو مفيش padding
+    // مخصوص — الكارت الصغير على شاشة كبيرة بيبان مزنوق.
     this.onTap,
   });
 
@@ -28,13 +30,14 @@ class D1Card extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final wide = Sizes.of(context).isWide;
     final card = Container(
       decoration: BoxDecoration(
         color: AppColors.staffCard,
         border: Border.all(color: AppColors.staffBorder),
         borderRadius: BorderRadius.circular(D1.radius),
       ),
-      padding: padding,
+      padding: wide ? const EdgeInsets.all(22) : padding,
       child: Material(
         type: MaterialType.transparency,
         child: child,

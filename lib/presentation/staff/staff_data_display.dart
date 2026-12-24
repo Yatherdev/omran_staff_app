@@ -447,8 +447,10 @@ class StaffCard extends StatelessWidget {
     // تلاقي Material فوقها — من غيرها Flutter بيعمل assertion في الديبج
     // («ListTile background color or ink splashes may be invisible») والشاشة
     // بتبقى حمرا. الشفاف مش بيرسم حاجة، فالشكل مااتغيرش.
+    // على التابلت الكارت بيتنفّس: نفس الحاجة، مساحة أكبر.
+    final wide = Sizes.of(context).isWide;
     return Container(
-      padding: padding,
+      padding: wide ? const EdgeInsets.all(24) : padding,
       decoration: BoxDecoration(
         color: AppColors.staffCard,
         border: Border.all(color: AppColors.staffBorder),

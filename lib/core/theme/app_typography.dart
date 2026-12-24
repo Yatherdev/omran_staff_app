@@ -19,6 +19,8 @@ final class StaffText {
 
   static const String family = 'IBMPlexSansArabic';
 
+  /// [chrome] للنصوص اللي جوه شريط ارتفاعه ثابت (الهيدر والتابات): دي
+  /// مبتكبرش على التابلت لأن الشريط نفسه مش بيكبر، وكانت بتطلع بره الشريط.
   TextStyle _style({
     required double size,
     required FontWeight weight,
@@ -26,10 +28,11 @@ final class StaffText {
     double? height,
     double? letterSpacing,
     TextDecoration? decoration,
+    bool chrome = false,
   }) =>
       TextStyle(
         fontFamily: family,
-        fontSize: _sizes.f(size),
+        fontSize: _sizes.f(size) * (chrome ? 1.0 : _sizes.wideBoost),
         fontWeight: weight,
         height: height,
         letterSpacing: letterSpacing,
@@ -55,8 +58,8 @@ final class StaffText {
         decoration: decoration,
       );
 
-  TextStyle get appBarTitle => _style(size: 19, weight: FontWeight.w700, color: AppColors.staffOnAccent, height: 1.25);
-  TextStyle get appBarSubtitle => _style(size: 11.5, weight: FontWeight.w400, color: AppColors.staffAppBarSubtitle);
+  TextStyle get appBarTitle => _style(size: 19, weight: FontWeight.w700, color: AppColors.staffOnAccent, height: 1.25, chrome: true);
+  TextStyle get appBarSubtitle => _style(size: 11.5, weight: FontWeight.w400, color: AppColors.staffAppBarSubtitle, chrome: true);
   TextStyle get kpiLabel => _style(size: 11.5, weight: FontWeight.w400, color: AppColors.staffLabel);
   TextStyle get kpiValue => _style(size: 25, weight: FontWeight.w700, color: AppColors.heading, letterSpacing: -0.4);
   TextStyle get kpiDetail => _style(size: 11, weight: FontWeight.w600, color: AppColors.staffQuietText);
@@ -86,8 +89,8 @@ final class StaffText {
   TextStyle get sectionTitle => _style(size: 16, weight: FontWeight.w700, color: AppColors.heading);
   TextStyle get sectionQualifier => _style(size: 12, weight: FontWeight.w400, color: AppColors.staffQuietText);
   TextStyle get sectionAction => _style(size: 13, weight: FontWeight.w600, color: AppColors.primary);
-  TextStyle get tab => _style(size: 13, weight: FontWeight.w600, color: AppColors.staffLabel);
-  TextStyle get tabActive => _style(size: 13, weight: FontWeight.w600, color: AppColors.primary);
+  TextStyle get tab => _style(size: 13, weight: FontWeight.w600, color: AppColors.staffLabel, chrome: true);
+  TextStyle get tabActive => _style(size: 13, weight: FontWeight.w600, color: AppColors.primary, chrome: true);
   TextStyle get sheetTitle => _style(size: 17, weight: FontWeight.w700, color: AppColors.heading);
   TextStyle get sheetKey => _style(size: 11.5, weight: FontWeight.w400, color: AppColors.staffQuietText);
   TextStyle get sheetValue => _style(size: 14, weight: FontWeight.w600, color: AppColors.staffBodyStrong);

@@ -50,6 +50,10 @@ class Sizes {
 
   bool get isWide => width >= 600;
 
+  /// تكبير الخط على التابلت. f() بيحصر كل نمط في ±٦٪ من مقاسه عشان الموبايل
+  /// مايبقاش دراما، فالتابلت محتاج معامل زيادة بعده مش جواه.
+  double get wideBoost => isWide ? 1.30 : 1.0;
+
   /// Content stops growing here, so a tablet does not stretch a card edge to
   /// edge.
   double get contentWidth => isWide ? 560 * scale : width;
@@ -104,8 +108,22 @@ class Sizes {
     textScale: 1,
   );
 
+  /// التابلت مش موبايل عريض: على ٦٠٠ وفوق كل حاجة بتكبر مع بعض — الخط
+  /// والكارت والمسافات — بدل ما تفضل بنفس مقاس الموبايل وتطلع صغيرة.
+  static const double tabletWidth = 600;
+  static const double tabletMaxScale = 1.55;
+  static const double tabletMaxTextScale = 1.45;
+
   static Sizes _compute(Size size) {
     final raw = size.width / designWidth;
+    if (size.width >= tabletWidth) {
+      return Sizes(
+        width: size.width,
+        height: size.height,
+        scale: raw.clamp(1.10, tabletMaxScale).toDouble(),
+        textScale: raw.clamp(1.10, tabletMaxTextScale).toDouble(),
+      );
+    }
     return Sizes(
       width: size.width,
       height: size.height,
