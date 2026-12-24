@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/theme/theme.dart';
 import '../../data/auth_repository.dart';
 import '../../directions/d1_queue/auth_account_screen.dart';
 import '../../directions/d1_queue/d1_dashboard_screen.dart';
@@ -13,6 +14,7 @@ import '../../directions/d1_queue/d1_production_order_screen.dart';
 import '../../directions/d1_queue/d1_production_orders_screen.dart';
 import '../../directions/d1_queue/d1_production_tasks_screen.dart';
 import '../../directions/d1_queue/d1_queue_screen.dart';
+import '../../directions/d1_queue/manager_role_switch_screen.dart';
 import '../../directions/d1_queue/d1_registrations_screen.dart';
 import '../../directions/d1_queue/employee_complaints_screen.dart';
 import '../../directions/d1_queue/employee_conversations_screen.dart';
@@ -49,6 +51,7 @@ import '../../directions/d1_queue/manager_refunds_screen.dart';
 import '../../directions/d1_queue/manager_status_guide_screen.dart';
 import 'auth/staff_account_screen.dart';
 import 'auth/staff_login_screen.dart';
+import 'auth/acting_role.dart';
 import 'auth/staff_session.dart';
 import 'auth/staff_system_screens.dart';
 import 'manager/manager_more_repository.dart';
@@ -251,11 +254,28 @@ class _StaffRoleHomeState extends ConsumerState<StaffRoleHome> {
     if (widget.session.area.isEmpty) {
       return _tabBody(widget.session, 0);
     }
+    // المدير بيختار من «المزيد» يعيش دور موظف: بنغيّر المساحة بس،
+    // والجلسة والصلاحيات بتفضل جلسة المدير نفسه — فكل الأكشن مفتوح له.
+    final acting = ref.watch(actingRoleProvider);
+    final area = acting ?? widget.session.area;
+    final session = area == widget.session.area
+        ? widget.session
+        : StaffSession(
+            userId: widget.session.userId,
+            fullName: widget.session.fullName,
+            email: widget.session.email,
+            employeeCode: widget.session.employeeCode,
+            roles: widget.session.roles,
+            area: area,
+            phone: widget.session.phone,
+            permissions: widget.session.permissions,
+            permissionsLoaded: widget.session.permissionsLoaded,
+          );
     final labels =
-        StaffRoleHome.labels[widget.session.area] ??
+        StaffRoleHome.labels[session.area] ??
         StaffRoleHome.labels['employee']!;
     final icons =
-        StaffRoleHome.icons[widget.session.area] ??
+        StaffRoleHome.icons[session.area] ??
         StaffRoleHome.icons['employee']!;
     return StaffShell(
       destinations: [
@@ -269,15 +289,23 @@ class _StaffRoleHomeState extends ConsumerState<StaffRoleHome> {
       }),
       // التاب بيفضل عايش بعد ما يتفتح: الرجوع له مش بيعيد بناء الشاشة من
       // الأول، ومكان السكرول والفلتر بيفضلوا زي ما هم.
-      child: IndexedStack(
-        index: _index,
-        sizing: StackFit.expand,
+      child: Column(
         children: [
-          for (var i = 0; i < labels.length; i++)
-            if (_visited.contains(i))
-              _tabBody(widget.session, i)
-            else
-              const SizedBox.shrink(),
+          // شريط ثابت بيقول إنك بتشوف التطبيق بدور تاني — مع مخرج بضغطة.
+          if (acting != null) _ActingBanner(area: acting),
+          Expanded(
+            child: IndexedStack(
+              index: _index,
+              sizing: StackFit.expand,
+              children: [
+                for (var i = 0; i < labels.length; i++)
+                  if (_visited.contains(i))
+                    _tabBody(session, i)
+                  else
+                    const SizedBox.shrink(),
+              ],
+            ),
+          ),
         ],
       ),
     );
@@ -634,6 +662,12 @@ class _ManagerMoreHub extends StatelessWidget {
       title: 'المزيد',
       subtitle: 'العملاء والفريق والإعدادات والتقارير',
       items: [
+        StaffHubItem(
+          label: 'تبديل الدور',
+          subtitle: 'عيش دور أي موظف بالكامل من غير ما تسجّل خروج',
+          permission: 'manage_staff',
+          screen: const D1ManagerRoleSwitchScreen(),
+        ),
         StaffHubItem(
           label: 'العملاء',
           subtitle: 'كل عملاء التطبيق',
@@ -998,6 +1032,50 @@ class _LegacyResourcesMoreHub extends StatelessWidget {
           screen: const StaffAccountScreen(),
         ),
       ],
+    );
+  }
+}
+
+/// شريط «انت شايف التطبيق بدور…» فوق التابات، مع رجوع لدورك بضغطة.
+class _ActingBanner extends ConsumerWidget {
+  const _ActingBanner({required this.area});
+
+  final String area;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Container(
+      color: AppColors.primary,
+      padding: const EdgeInsetsDirectional.fromSTEB(12, 6, 12, 6),
+      child: Row(
+        children: [
+          const Icon(Icons.visibility_outlined, size: 16,
+              color: AppColors.staffOnAccent),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              'بتشوف التطبيق كـ«${actingAreaLabel(area)}»',
+              style: StaffText.of(context)
+                  .s(12, FontWeight.w600, AppColors.staffOnAccent),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          TextButton(
+            onPressed: () =>
+                ref.read(actingRoleProvider.notifier).state = null,
+            style: TextButton.styleFrom(
+              foregroundColor: AppColors.staffOnAccent,
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+              minimumSize: const Size(0, 28),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            child: Text('رجّع دوري',
+                style: StaffText.of(context)
+                    .s(12, FontWeight.w700, AppColors.staffOnAccent)),
+          ),
+        ],
+      ),
     );
   }
 }
