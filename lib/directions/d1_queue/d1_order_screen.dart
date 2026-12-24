@@ -26,6 +26,7 @@ import 'd1_stages_screen.dart';
 import 'd1_delivery_screen.dart';
 import 'd1_payments_screen.dart';
 import 'd1_space_photos.dart';
+import 'd1_order_inspection.dart';
 import 'd1_states.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
@@ -116,6 +117,7 @@ class D1OrderScreen extends ConsumerWidget {
                                                       // ── ٠) الطلب الواقف على التحقق: لازم يبقى ليه مخرج ──────
                                                       if (o.status == 'verification_requested')
                                                         _VerificationExit(orderId: orderId),
+                                                        D1OrderInspection(orderId: orderId),
 
                                                       // ── ١) كل اللي العميل بعته في بلوك واحد ────────────────
                                                       const D1SectionTitle(
@@ -418,6 +420,7 @@ class D1OrderScreen extends ConsumerWidget {
                                               // ── ٠) الطلب الواقف على التحقق: لازم يبقى ليه مخرج ──────
                                               if (o.status == 'verification_requested')
                                                 _VerificationExit(orderId: orderId),
+                                                D1OrderInspection(orderId: orderId),
 
                                               // ── ١) كل اللي العميل بعته في بلوك واحد ────────────────
                                               const D1SectionTitle(
