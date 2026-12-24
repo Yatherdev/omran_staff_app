@@ -10,18 +10,18 @@ final actingRoleProvider = StateProvider<String?>((ref) => null);
 
 /// اسم المساحة اللي بتظهر للمستخدم.
 String actingAreaLabel(String area) => switch (area) {
-      'employee' => 'موظف خدمة العملاء',
-      'production' => 'الورشة',
-      'resources' => 'المخزون',
+      'employee' => 'الخبير',
+      'production' => 'النجار',
+      'resources' => 'الموارد',
       'manager' => 'المدير',
       _ => area,
     };
 
 /// سطر يوصف المساحة — بيتكتب تحت الاسم في شاشة التبديل.
 String actingAreaHint(String area) => switch (area) {
-      'employee' => 'الطلبات، المعاينات، الفلوس، والمحادثات',
-      'production' => 'أوامر التصنيع والمهام والمراحل',
+      'employee' => 'الطلبات والمعاينات وعروض السعر والعقود',
+      'production' => 'أوامر التصنيع والمراحل والمهام',
       'resources' => 'الكتالوج والخامات والمصنّعين',
-      'manager' => 'الداشبورد والفريق والتقارير',
+      'manager' => 'المالك والإدارة — الداشبورد والطلبات والفلوس والتقارير',
       _ => '',
     };
