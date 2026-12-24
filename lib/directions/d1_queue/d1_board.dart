@@ -137,7 +137,10 @@ final d1OpenVisitsProvider = FutureProvider<Set<String>>((ref) async {
         .from('bookings')
         .select('request_id, kind, status')
         .inFilter('request_id', ids)
-        .inFilter('kind', const ['visit', 'measurement'])
+        // المعاينة في القاعدة نوعها 'inspection' — الحجز اللي بيتعمل من طلب
+        // المعاينة بيتسجل كده، مش 'visit' ولا 'measurement'، فالطابور كان
+        // مايشوفهاش.
+        .inFilter('kind', const ['inspection', 'visit', 'measurement'])
         .inFilter('status', const ['requested', 'confirmed'])
         .timeout(const Duration(seconds: 15));
     return <String>{
