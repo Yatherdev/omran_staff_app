@@ -279,6 +279,13 @@ class D1ManagerTaskDetailScreen extends ConsumerWidget {
   /// خطوات المهمة حسب نوعها الحقيقي (`tasks.type`).
   /// القايمة العامة fallback بس لما النوع مش معروف.
   static List<String> _stepsAr(String type) => switch (type.trim().toLowerCase()) {
+        // معاينة
+        'inspection_requested' ||
+        'inspection_proposed' =>
+          ['حدّد ميعاد المعاينة', 'بلّغ العميل بالميعاد', 'سجّل نتيجة المعاينة'],
+        'inspection_done' => ['راجع نتيجة المعاينة', 'كمّل لعرض السعر'],
+        'inspection_cancelled' => ['اعرف سبب الإلغاء', 'حدّد ميعاد تاني لو محتاج'],
+        'quote_after_inspection' => ['راجع طلب العميل', 'ابعت عرض السعر'],
         // دفعة
         'payment_due' ||
         'payment_proof' =>
