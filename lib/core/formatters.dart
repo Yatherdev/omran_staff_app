@@ -61,6 +61,16 @@ String formatTimeAr(String? iso) {
 
 String formatCountAr(num? n) => n == null ? '' : _arDigits('$n');
 
+/// عدّاد على مقاس العرض الكبير. «٠» في الخط العربي نقطة و«١» شرطة، فالاتنين
+/// دول بيتكتبوا كلام («مفيش» و«واحد») والباقي بيفضل أرقام عربية زي ما هو.
+/// النصوص الصغيرة والمبالغ مش بتستعمل الدالة دي — بيفضلوا عربيّ زي ما هم.
+String formatBigCountAr(num? n) {
+  final v = n ?? 0;
+  if (v == 0) return 'مفيش';
+  if (v == 1) return 'واحد';
+  return _arDigits('$v');
+}
+
 /// عدد الفتحات في يوم عمل من `workshop_working_hours`:
 /// من `opens_at` لـ`closes_at` كل `slot_minutes` دقيقة. «—» لو اليوم مقفول.
 String slotsPerDay(Object? opensAt, Object? closesAt, Object? slotMinutes) {

@@ -37,7 +37,7 @@ class D1ProductionNotificationsScreen extends ConsumerWidget {
           return ListView(
             padding: const EdgeInsets.fromLTRB(D1.gutter, 12, D1.gutter, 12),
             children: [
-              D1Stat(label: 'مستني تصرف', value: formatNumberAr(list.length)),
+              D1Stat(label: 'مستني تصرف', value: formatBigCountAr(list.length)),
               const SizedBox(height: D1.gap),
               for (final n in list) ...[
                 D1Card(

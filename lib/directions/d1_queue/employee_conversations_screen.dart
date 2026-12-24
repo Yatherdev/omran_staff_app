@@ -34,7 +34,7 @@ class D1ConversationsScreen extends ConsumerWidget {
           return ListView(
             padding: const EdgeInsets.fromLTRB(D1.gutter, 12, D1.gutter, 12),
             children: [
-              D1Stat(label: 'العدد', value: formatNumberAr(rows.length)),
+              D1Stat(label: 'العدد', value: formatBigCountAr(rows.length)),
               const SizedBox(height: D1.gap),
               for (final r in rows.take(40)) ...[
                 D1RowCard(

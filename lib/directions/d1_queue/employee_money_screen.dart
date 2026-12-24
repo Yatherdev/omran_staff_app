@@ -74,7 +74,7 @@ class D1EmployeeMoneyScreen extends ConsumerWidget {
                             Expanded(
                               child: D1Stat(
                                   label: 'طلبات عليها فلوس',
-                                  value: formatNumberAr(due.length)),
+                                  value: formatBigCountAr(due.length)),
                             ),
                           ],
                         ),

@@ -51,7 +51,7 @@ class D1ProductionOrdersScreen extends ConsumerWidget {
                     tone: late > 0 ? D1StatTone.bad : D1StatTone.neutral,
                   ),
                   const SizedBox(width: 8),
-                  D1Stat(label: 'في الورشة', value: formatNumberAr(sorted.length)),
+                  D1Stat(label: 'في الورشة', value: formatBigCountAr(sorted.length)),
                 ],
               ),
               const SizedBox(height: D1.gap),

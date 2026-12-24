@@ -88,7 +88,7 @@ class _D1QueueScreenState extends ConsumerState<D1QueueScreen> {
                 children: [
                   for (final f in d1Filters)
                     StaffChip(
-                      label: '${f.label} ${formatNumberAr(board.countOf(f.key))}',
+                      label: _chipLabel(f.label, board.countOf(f.key)),
                       selected: _filter == f.key,
                       onTap: () => setState(() => _filter = f.key),
                     ),
@@ -137,6 +137,14 @@ class _D1QueueScreenState extends ConsumerState<D1QueueScreen> {
       },
     );
   }
+}
+
+/// شريحة تصنيف: العدد جنب الاسم. الصفر بيتشال خالص — «٠» لوحدها في شريحة
+/// بتتقري نقطة، و«١» شرطة.
+String _chipLabel(String label, int count) {
+  if (count == 0) return label;
+  if (count == 1) return '$label واحد';
+  return '$label ${formatCountAr(count)}';
 }
 
 /// صف في الطابور: مين، ليه واقف هنا، وإيه الخطوة الجاية.

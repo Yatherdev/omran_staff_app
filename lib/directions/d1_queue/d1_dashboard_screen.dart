@@ -134,12 +134,10 @@ class D1DashboardScreen extends ConsumerWidget {
       _WorkCard(
         title: 'اليوم',
         hint: 'آخر اللي حصل على طلباتك',
-        count: lastTouched == null ? 0 : 1,
-        unit: lastTouched == null ? 'مفيش' : 'آخر حركة',
+        big: lastTouched?.customerName ?? 'مفيش',
         icon: Icons.notifications_none,
         lines: [
-          if (lastTouched != null)
-            '${lastTouched.customerName} · ${lastTouched.lastMessage}',
+          if (lastTouched != null) lastTouched.lastMessage,
           if (lastTouched == null) 'مفيش رسالة جديدة من العملاء',
         ],
         onTap: () => _push(context, const D1NotificationsScreen()),
@@ -312,11 +310,10 @@ class _WorkCardTile extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 )
-              else if ((n ?? 0) == 0)
-                // صفر من غير رقم: «٠» على الخط الكبير بتتقري نقطة،
-                // فبنكتب الكلمة نفسها.
+              else if ((n ?? 0) <= 1)
+                // «٠» نقطة و«١» شرطة على المقاس الكبير، فالاتنين كلام.
                 Text(
-                  card.unit,
+                  formatBigCountAr(n),
                   style: t.s(
                       wide ? 26 : 20, FontWeight.w700, AppColors.staffQuietText),
                   maxLines: 1,
@@ -327,10 +324,8 @@ class _WorkCardTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.baseline,
                   textBaseline: TextBaseline.alphabetic,
                   children: [
-                    // العدّاد بأرقام 0-9: على مقاس العرض الكبير «١» بتطلع
-                    // شرطة و«٠» نقطة، وده اللي بيخلّي الكارت يبان مكسور.
                     Text(
-                      '$n',
+                      formatBigCountAr(n),
                       style: t.s(wide ? 32 : 24, FontWeight.w700, AppColors.primary),
                     ),
                     const SizedBox(width: 6),
