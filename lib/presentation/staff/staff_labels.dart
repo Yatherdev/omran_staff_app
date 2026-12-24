@@ -34,9 +34,7 @@ String staffRoleAr(String? r) => switch (r) {
       'owner' => 'مالك',
       'management' => 'إدارة',
       'expert' => 'خبير',
-      'customer_service' => 'خدمة عملاء',
       'carpenter' => 'نجار',
-      'workshop_worker' => 'عامل ورشة',
       'resources' => 'موارد',
       'manager' => 'مدير',
       'admin' => 'مدير النظام',
@@ -255,9 +253,7 @@ const List<String> kStaffRoleKeys = [
   'owner',
   'management',
   'expert',
-  'customer_service',
   'carpenter',
-  'workshop_worker',
   'resources',
 ];
 

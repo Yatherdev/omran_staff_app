@@ -13,8 +13,8 @@ import '../../../data/auth_repository.dart';
 ///
 /// Roles → app area:
 ///   owner, management            → manager
-///   expert, customer_service     → employee
-///   carpenter, workshop_worker   → production
+///   expert                       → employee
+///   carpenter                    → production
 ///   resources                    → resources
 class StaffSession {
   const StaffSession({
@@ -84,9 +84,7 @@ const _areaByRole = {
   'owner': 'manager',
   'management': 'manager',
   'expert': 'employee',
-  'customer_service': 'employee',
   'carpenter': 'production',
-  'workshop_worker': 'production',
   'resources': 'resources',
 };
 

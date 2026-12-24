@@ -83,9 +83,7 @@ StaffSession staffSessionOf({
             'owner',
             'management',
             'expert',
-            'customer_service',
             'carpenter',
-            'workshop_worker',
             'resources',
           ],
       area: area,
@@ -684,7 +682,7 @@ List<Map<String, dynamic>> sampleStaff() => [
         'profile_id': 's-3',
         'name': 'سيد الورشة',
         'username': 'sayed',
-        'roles': ['workshop_worker'],
+        'roles': ['carpenter'],
         'is_active': false,
         'created_at': '2026-11-08T10:00:00Z',
       },
@@ -1213,7 +1211,7 @@ List<Override> sampleOverrides({StaffSession? session, bool empty = false}) => [
       staffPermissionMatrixProvider.overrideWith((ref) async => empty
           ? <String, dynamic>{}
           : {
-              'roles': ['owner', 'management', 'expert', 'customer_service'],
+              'roles': ['owner', 'management', 'expert'],
               'permissions': [
                 'manage_staff',
                 'publish_stage_photos',
@@ -1227,7 +1225,6 @@ List<Override> sampleOverrides({StaffSession? session, bool empty = false}) => [
                 ],
                 'management': ['manage_staff', 'publish_stage_photos'],
                 'expert': ['handle_complaints'],
-                'customer_service': ['handle_complaints'],
               },
             }),
       staffSignedUrlProvider.overrideWith((ref, key) async => ''),
