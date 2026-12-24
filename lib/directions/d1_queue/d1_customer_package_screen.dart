@@ -51,9 +51,16 @@ class D1CustomerPackageScreen extends ConsumerWidget {
         data: (d) {
           final o = d.order;
           final u = units.valueOrNull;
-          final total = u?.quoteTotal ?? o.total;
-          final paid = u?.paid ?? o.paid;
+          // نفس أرقام شاشة الطلب بالحرف — الإجمالي والمدفوع من الطلب نفسه،
+          // عشان الشاشتين ما يختلفوش في مليم.
+          final total = o.total;
+          final paid = o.paid;
           final remaining = total - paid;
+          final transport = u?.transport ?? 0;
+          final materials = [
+            for (final unit in (u?.units ?? const <OrderUnitData>[]))
+              if (unit.price != null) unit.price!,
+          ].fold<double>(0, (a, b) => a + b);
           final ladder = _ladder(d);
 
           return ListView(
@@ -105,9 +112,19 @@ class D1CustomerPackageScreen extends ConsumerWidget {
                   title: 'السلم', hint: 'نفس المراحل وبنفس الترتيب'),
               D1Card(
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    D1StepRail(steps: ladder),
+                    for (var i = 0; i < ladder.length; i++)
+                      Padding(
+                        padding: EdgeInsets.only(
+                            bottom: i == ladder.length - 1 ? 0 : 10),
+                        child: _LadderRow(
+                          number: i + 1,
+                          label: ladder[i].label,
+                          state: ladder[i].state,
+                          last: i == ladder.length - 1,
+                        ),
+                      ),
                     const SizedBox(height: 10),
                     Text(
                       _ladderHint(d),
@@ -119,32 +136,44 @@ class D1CustomerPackageScreen extends ConsumerWidget {
               ),
               const SizedBox(height: D1.gap),
 
-              // ── ٢) الباقة: الوحدات وأسعارها ──────────────────────────
+              // ── ٢) الباقة: نفس ترتيب وكلام شاشة الطلب بالحرف ──────────
               const D1SectionTitle(
-                  title: 'الباقة', hint: 'الوحدات اللي في الطلب وسعر كل واحدة'),
+                  title: 'الباقة', hint: 'الوحدات والفلوس زي شاشة الطلب'),
               D1Card(
                 child: Column(
                   children: [
-                    if (u != null && u.units.isNotEmpty)
-                      for (final unit in u.units)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 8),
-                          child: D1Row(
-                            label: unit.name.isEmpty ? 'وحدة' : unit.name,
-                            value: unit.price == null
-                                ? 'من غير سعر'
-                                : formatEgpAr(unit.price!),
-                          ),
-                        )
-                    else
+                    for (final unit in (u?.units ?? const <OrderUnitData>[]))
                       D1Row(
-                        label: 'الوحدات',
-                        value: o.sizeText.isEmpty ? 'مش متحدد' : o.sizeText,
+                        label: unit.name.isEmpty ? 'وحدة' : unit.name,
+                        value: unit.price == null
+                            ? 'من غير سعر'
+                            : formatEgpAr(unit.price),
                       ),
-                    const Divider(height: 18),
-                    D1Row(label: 'الإجمالي', value: formatEgpAr(total)),
-                    D1Row(label: 'اتدفع', value: formatEgpAr(paid)),
-                    D1Row(label: 'الباقي', value: formatEgpAr(remaining)),
+                    const Divider(height: 16),
+                    // «الخامات» مجموع الوحدات اللي فوق — مش مبلغ جديد،
+                    // وبيتكتب صريح عشان الإجمالي مايبانش اختراع.
+                    D1Row(
+                      label: 'الخامات',
+                      value: formatEgpAr(materials),
+                      strong: true,
+                    ),
+                    D1Row(
+                      label: 'مصاريف النقل',
+                      value: formatEgpAr(transport),
+                      strong: true,
+                    ),
+                    const Divider(height: 16),
+                    D1Row(
+                      label: 'الإجمالي',
+                      value: formatEgpAr(total),
+                      strong: true,
+                    ),
+                    D1Row(label: 'المدفوع', value: formatEgpAr(paid)),
+                    D1Row(
+                      label: 'الناقص',
+                      value: remaining > 0 ? formatEgpAr(remaining) : 'خلص',
+                      strong: remaining > 0,
+                    ),
                   ],
                 ),
               ),
@@ -265,5 +294,81 @@ class D1CustomerPackageScreen extends ConsumerWidget {
     String n(double? v) =>
         v == null ? '—' : formatCountAr(v.round());
     return 'العرض ${n(w)} · العمق ${n(dep)} · الارتفاع ${n(h)} سم';
+  }
+}
+
+/// صف في السلم: رقم المرحلة واسمها وحالتها.
+class _LadderRow extends StatelessWidget {
+  const _LadderRow({
+    required this.number,
+    required this.label,
+    required this.state,
+    required this.last,
+  });
+
+  final int number;
+  final String label;
+  final D1StepState state;
+  final bool last;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = StaffText.of(context);
+    final done = state == D1StepState.done;
+    final current = state == D1StepState.current;
+    final color = done
+        ? AppColors.success
+        : current
+            ? AppColors.primary
+            : AppColors.staffQuietText;
+    final text = done
+        ? 'خلصت'
+        : current
+            ? 'دلوقتي'
+            : 'بعد كده';
+    return Row(
+      children: [
+        Container(
+          width: 26,
+          height: 26,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: done
+                ? AppColors.successTint
+                : current
+                    ? AppColors.primary
+                    : AppColors.staffQuiet,
+            shape: BoxShape.circle,
+          ),
+          child: Text(
+            formatCountAr(number),
+            style: t.s(12, FontWeight.w700,
+                current ? AppColors.staffOnAccent : color),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            label,
+            style: t.s(14, current ? FontWeight.w700 : FontWeight.w500,
+                current ? AppColors.heading : AppColors.staffBodyStrong),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+          decoration: BoxDecoration(
+            color: done
+                ? AppColors.successTint
+                : current
+                    ? AppColors.staffQuiet
+                    : AppColors.staffQuiet,
+            borderRadius: BorderRadius.circular(6),
+          ),
+          child: Text(text, style: t.s(11, FontWeight.w600, color)),
+        ),
+      ],
+    );
   }
 }
