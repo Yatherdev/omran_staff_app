@@ -31,11 +31,14 @@ class _D1QueueScreenState extends ConsumerState<D1QueueScreen> {
   /// تصنيف الشغل المختار — مفتاح من `d1Filters` («الكل» في الأول).
   String _filter = 'all';
 
+  /// ترتيب القايمة. «الأهم» هو اللي كان الشاشة بتعمله قبل كده.
+  D1Sort _sort = D1Sort.priority;
+
   @override
   Widget build(BuildContext context) {
     final board = ref.watch(d1BoardProvider);
     return D1Scaffold(
-      appBar: const StaffAppBar(title: 'الشغل', subtitle: 'مرتب بالأولوية'),
+      appBar: StaffAppBar(title: 'الشغل', subtitle: _sort.hint),
       // السحب لتحت بيجيب الطابور من الأول.
       onRefresh: () async {
         ref.invalidate(employeeOrdersProvider);
@@ -65,7 +68,7 @@ class _D1QueueScreenState extends ConsumerState<D1QueueScreen> {
       );
     }
 
-    final rows = board.filtered(_filter);
+    final rows = d1SortedRows(board.filtered(_filter), _sort);
     // نفس الشكل بالحرف: شريط الفلاتر أول عنصر جوه القايمة، وتحته الكروت.
     // الفرق إن كل صف بيتبني وقت ما يظهر على الشاشة بدل ما الـ٣٠٠ كلهم
     // يتبنوا مع كل إعادة رسم.
@@ -92,6 +95,26 @@ class _D1QueueScreenState extends ConsumerState<D1QueueScreen> {
                 ],
               ),
               const SizedBox(height: 8),
+              // سطر الترتيب: تحكم واحد واضح — أهم / أقدم / أحدث.
+              Row(
+                children: [
+                  Text(
+                    'الترتيب',
+                    style: StaffText.of(context)
+                        .s(12, FontWeight.w400, AppColors.staffQuietText),
+                  ),
+                  const SizedBox(width: 6),
+                  for (final s in D1Sort.values)
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(end: 6),
+                      child: StaffChip(
+                        label: s.label,
+                        selected: _sort == s,
+                        onTap: () => setState(() => _sort = s),
+                      ),
+                    ),
+                ],
+              ),
               const SizedBox(height: D1.gap),
             ],
           );

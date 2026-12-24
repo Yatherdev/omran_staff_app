@@ -63,6 +63,8 @@ class D1OrderScreen extends ConsumerWidget {
 
     return D1Scaffold(
       appBar: const StaffAppBar(title: 'الطلب'),
+      // عمودين على التابلت محتاجين عرض أكبر من ٧٢٠ وإلا بيتزنقوا وبيتقصّوا.
+      maxContent: 1120,
       onRefresh: () async {
         ref.invalidate(employeeOrderDetailProvider(orderId));
         ref.invalidate(employeeOrderUnitsProvider(orderId));

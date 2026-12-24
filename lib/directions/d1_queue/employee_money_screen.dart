@@ -55,14 +55,27 @@ class D1EmployeeMoneyScreen extends ConsumerWidget {
                   itemCount: 3 + (due.isEmpty ? 1 : due.length),
                   itemBuilder: (context, index) {
                     if (index == 0) {
+                      // التلات أرقام بتتقسم على العرض بالتساوي: المبالغ
+                      // الطويلة كانت بتطلع بره الكارت بكسر بيكسل على موبايل ٣٩٠.
                       return D1Card(
                         child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            D1Stat(label: 'اتحصّل', value: formatEgpAr(collected)),
-                            const SizedBox(width: 18),
-                            D1Stat(label: 'متبقي', value: formatEgpAr(remaining)),
-                            const SizedBox(width: 18),
-                            D1Stat(label: 'طلبات عليها فلوس', value: formatNumberAr(due.length)),
+                            Expanded(
+                              child: D1Stat(
+                                  label: 'اتحصّل', value: formatEgpAr(collected)),
+                            ),
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: D1Stat(
+                                  label: 'متبقي', value: formatEgpAr(remaining)),
+                            ),
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: D1Stat(
+                                  label: 'طلبات عليها فلوس',
+                                  value: formatNumberAr(due.length)),
+                            ),
                           ],
                         ),
                       );

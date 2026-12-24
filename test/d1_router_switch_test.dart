@@ -6,6 +6,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:omran_staff/directions/d1_queue/d1_dashboard_screen.dart';
 import 'package:omran_staff/directions/d1_queue/d1_production_orders_screen.dart';
 import 'package:omran_staff/directions/d1_queue/d1_production_tasks_screen.dart';
 import 'package:omran_staff/directions/d1_queue/d1_queue_screen.dart';
@@ -31,8 +32,9 @@ const List<RoleTab> roleTabs = [
   (area: 'manager', tab: 0, name: 'manager_home', screen: ManagerDashboardScreen),
   (area: 'manager', tab: 1, name: 'manager_orders', screen: D1ManagerOrdersScreen),
   (area: 'manager', tab: 2, name: 'manager_money', screen: D1ManagerPaymentsScreen),
-  (area: 'employee', tab: 0, name: 'employee_queue', screen: D1QueueScreen),
-  (area: 'employee', tab: 1, name: 'employee_followup', screen: D1NewOrdersScreen),
+  // تاب ٠ بقى الداشبورد، والطابور نزل تاب ١.
+  (area: 'employee', tab: 0, name: 'employee_home', screen: D1DashboardScreen),
+  (area: 'employee', tab: 1, name: 'employee_queue', screen: D1QueueScreen),
   (area: 'employee', tab: 2, name: 'employee_money', screen: D1EmployeeMoneyScreen),
   (area: 'employee', tab: 3, name: 'employee_today', screen: D1NotificationsScreen),
   (area: 'production', tab: 0, name: 'production_orders', screen: D1ProductionOrdersScreen),

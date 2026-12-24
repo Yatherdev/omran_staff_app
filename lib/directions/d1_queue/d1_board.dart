@@ -118,6 +118,48 @@ class D1Board {
   }
 }
 
+/// ترتيب الطابور: الأهم (زي ما هو)، الأقدم، الأحدث.
+///
+/// الفجوة اللي بيحلها: الطابور كان مرتب بالأولوية وبس، ومفيش أي طريقة
+/// تشوفه بالتاريخ — لا الأقدم مستني ولا آخر اللي وصل.
+enum D1Sort { priority, oldest, newest }
+
+extension D1SortText on D1Sort {
+  /// الاسم على الزر.
+  String get label => switch (this) {
+        D1Sort.priority => 'الأهم',
+        D1Sort.oldest => 'الأقدم',
+        D1Sort.newest => 'الأحدث',
+      };
+
+  /// سطر الهيدر اللي بيقول الترتيب الحالي.
+  String get hint => switch (this) {
+        D1Sort.priority => 'مرتب بالأهم',
+        D1Sort.oldest => 'مرتب بالأقدم',
+        D1Sort.newest => 'مرتب بالأحدث',
+      };
+}
+
+/// نفس الصفوف بترتيب تاني. «الأهم» بيسيب ترتيب اللوحة زي ما هو،
+/// والتساوي في الأولوية بيتحل بالأقدم.
+List<D1BoardRow> d1SortedRows(List<D1BoardRow> rows, D1Sort sort) {
+  final out = <D1BoardRow>[...rows];
+  int byCreated(D1BoardRow a, D1BoardRow b) =>
+      a.order.createdAt.compareTo(b.order.createdAt);
+  switch (sort) {
+    case D1Sort.priority:
+      out.sort((a, b) {
+        final c = a.priority.score.compareTo(b.priority.score);
+        return c != 0 ? c : byCreated(a, b);
+      });
+    case D1Sort.oldest:
+      out.sort(byCreated);
+    case D1Sort.newest:
+      out.sort((a, b) => byCreated(b, a));
+  }
+  return out;
+}
+
 /// الطلبات اللي ليها زيارة أو قياس مستني (requested/confirmed).
 ///
 /// الحجوزات دي موجودة في القاعدة ومسموح للموظف يقراها، والطابور مش بيجيبها

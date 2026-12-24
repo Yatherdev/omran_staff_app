@@ -32,11 +32,40 @@ class D1Card extends StatelessWidget {
   Widget build(BuildContext context) {
     final wide = Sizes.of(context).isWide;
     final card = Container(
-      decoration: BoxDecoration(
-        color: AppColors.staffCard,
-        border: Border.all(color: AppColors.staffBorder),
-        borderRadius: BorderRadius.circular(D1.radius),
-      ),
+      // على التابلت الكارت زجاج: لمعة خفيفة من فوق، شفافية بسيطة على أرضية
+      // الكريم، حد أبيض ناعم وظل واطي — بدل الأبيض المسطّح بحد رفيع.
+      // على الموبايل بيفضل زي ما هو بالحرف.
+      decoration: wide
+          ? BoxDecoration(
+              gradient: LinearGradient(
+                begin: AlignmentDirectional.topStart,
+                end: AlignmentDirectional.bottomEnd,
+                colors: [
+                  Colors.white.withValues(alpha: 0.96),
+                  Colors.white.withValues(alpha: 0.80),
+                ],
+                stops: const [0.0, 1.0],
+              ),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
+              borderRadius: BorderRadius.circular(18),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.primary.withValues(alpha: 0.07),
+                  blurRadius: 26,
+                  offset: const Offset(0, 12),
+                ),
+                BoxShadow(
+                  color: Colors.white.withValues(alpha: 0.75),
+                  blurRadius: 2,
+                  offset: const Offset(0, -1),
+                ),
+              ],
+            )
+          : BoxDecoration(
+              color: AppColors.staffCard,
+              border: Border.all(color: AppColors.staffBorder),
+              borderRadius: BorderRadius.circular(D1.radius),
+            ),
       padding: wide ? const EdgeInsets.all(22) : padding,
       child: Material(
         type: MaterialType.transparency,
@@ -46,7 +75,7 @@ class D1Card extends StatelessWidget {
     if (onTap == null) return card;
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(D1.radius),
+      borderRadius: BorderRadius.circular(wide ? 18 : D1.radius),
       child: card,
     );
   }
@@ -144,7 +173,7 @@ class D1NextAction extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = StaffText.of(context);
-    return Container(
+    final bar = Container(
       decoration: const BoxDecoration(
         color: AppColors.staffCard,
         border: Border(top: BorderSide(color: AppColors.staffBorder)),
@@ -190,6 +219,28 @@ class D1NextAction extends StatelessWidget {
           ],
         ),
       ),
+    );
+    if (!Sizes.of(context).isWide) return bar;
+    // على التابلت المحتوى بيكمّل تحت الشريط، فبنعمل تلاشي بسيط فوقه بدل
+    // ما آخر صف يتقصّ بنصّه على حرف الشاشة.
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          height: 22,
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.bottomCenter,
+              end: Alignment.topCenter,
+              colors: [
+                AppColors.page,
+                AppColors.page.withValues(alpha: 0),
+              ],
+            ),
+          ),
+        ),
+        bar,
+      ],
     );
   }
 }
@@ -483,6 +534,7 @@ class D1Scaffold extends StatelessWidget {
     required this.body,
     this.bottomNavigationBar,
     this.onRefresh,
+    this.maxContent = defaultMaxContent,
   });
 
   final StaffAppBar? appBar;
@@ -493,8 +545,10 @@ class D1Scaffold extends StatelessWidget {
   /// المحتوى القديم بيفضل ظاهر لحد ما الجديد يوصل.
   final Future<void> Function()? onRefresh;
 
-  /// أقصى عرض للمحتوى على التابلت.
-  static const double maxContent = 720;
+  /// أقصى عرض للمحتوى على التابلت. الشاشات اللي بعمودين (زي الطلب) بتوسّعه.
+  static const double defaultMaxContent = 720;
+
+  final double maxContent;
 
   @override
   Widget build(BuildContext context) {
@@ -515,7 +569,7 @@ class D1Scaffold extends StatelessWidget {
           if (box.maxWidth <= 600) return content;
           return Center(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: maxContent),
+              constraints: BoxConstraints(maxWidth: maxContent),
               child: content,
             ),
           );
