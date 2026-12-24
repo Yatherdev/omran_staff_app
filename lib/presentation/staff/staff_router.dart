@@ -131,6 +131,8 @@ class StaffRoleHome extends ConsumerStatefulWidget {
 }
 
 class _StaffRoleHomeState extends ConsumerState<StaffRoleHome> {
+  /// المساحة اللي الشاشة بتبني عليها دلوقتي — بتتغيّر مع تبديل الدور.
+  String _area = '';
   int _index = 0;
 
   /// التابات اللي اتفتحت مرة على الأقل. الـIndexedStack بيفضل حاططها عايشة،
@@ -258,6 +260,16 @@ class _StaffRoleHomeState extends ConsumerState<StaffRoleHome> {
     // والجلسة والصلاحيات بتفضل جلسة المدير نفسه — فكل الأكشن مفتوح له.
     final acting = ref.watch(actingRoleProvider);
     final area = acting ?? widget.session.area;
+    // لما المساحة تتغيّر (تبديل دور)، التاب المفتوح ومجموعة التابات
+    // المزارة مش معناهم حاجة في المساحة الجديدة — التاب رقم ٣ عند المدير
+    // مش موجود عند الورشة، فبنرجع لأول تاب ونفضّي المزارة.
+    if (_area != area) {
+      _area = area;
+      _index = 0;
+      _visited
+        ..clear()
+        ..add(0);
+    }
     final session = area == widget.session.area
         ? widget.session
         : StaffSession(

@@ -31,10 +31,13 @@ class D1ContractScreen extends ConsumerWidget {
         ),
         data: (d) {
           final o = d.order;
+          // البوابة هي اللي السيرفر بيطلبه فعلًا: عرض مقبول + مقدم مدفوع.
+          // الضمان مش شرط — بيتحدد وقت الإصدار من العرض أو من الإعدادات،
+          // وكان هنا بيمنع الزرار لحد ما الزرار نفسه يكتبه.
           final missing = <String>[
             if (o.total <= 0) 'السعر لسه مش متسجل',
-            if ((d.warrantyMonths ?? 0) == 0) 'الضمان مش متحدد',
-            if (d.widthCm == null && d.depthCm == null) 'المقاسات ناقصة',
+            if (!d.quoteAccepted) 'العرض لسه مااتقبلش من العميل',
+            if (o.paid <= 0) 'المقدم ماتسجلش مدفوع — سجّله من شاشة الفلوس',
           ];
           final ready = missing.isEmpty;
           return Column(
@@ -74,9 +77,10 @@ class D1ContractScreen extends ConsumerWidget {
                           D1Row(label: 'العميل', value: o.customerName),
                           D1Row(label: 'رقم الطلب', value: o.orderNumber, ltr: true),
                           D1Row(label: 'المكان', value: o.areaText),
-                          D1Row(label: 'الضمان',
+                          D1Row(
+                              label: 'الضمان',
                               value: (d.warrantyMonths ?? 0) == 0
-                                  ? 'مش متحدد'
+                                  ? 'هيتحدد من العرض أو الإعدادات'
                                   : '${formatNumberAr(d.warrantyMonths!)} شهر'),
                           D1Row(label: 'الحالة',
                               value: d.contractSigned ? 'متوقّع' : 'لسه مااتوقّعش'),
