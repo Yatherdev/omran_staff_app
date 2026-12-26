@@ -22,6 +22,7 @@ import '../../presentation/staff/manager/manager_screens.dart';
 import '../../presentation/staff/staff_data_display.dart';
 import '../../presentation/staff/staff_labels.dart';
 import '../../presentation/staff/staff_router.dart';
+import '../../presentation/staff/auth/acting_role.dart';
 import '../../presentation/staff/staff_scaffold.dart';
 import '../d1_queue/manager_orders_screen.dart';
 import '../d1_queue/d1_production_orders_screen.dart';
@@ -45,6 +46,7 @@ import '../d1_queue/manager_reports_screen.dart';
 import '../d1_queue/manager_settings_screen.dart';
 import '../d1_queue/manager_tasks_screen.dart';
 import '../d1_queue/manager_team_screen.dart';
+import '../d1_queue/manager_role_switch_screen.dart';
 import '../d1_queue/workshop_inspections_screen.dart';
 import '../d1_queue/resources_manufacturers_screen.dart';
 import '../d1_queue/resources_materials_screen.dart';
@@ -107,11 +109,19 @@ class D2PipelineScreen extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               StaffRailV2(
-                width: wide ? 272 : 248,
+                width: wide ? 320 : 292,
                 chrome: !wide,
                 userName: session.fullName,
                 userRole: staffRoleAr(role),
                 activeId: 'home',
+                // سويتش الأدوار جوه الشريط — للمدير اللي بيدير الموظفين.
+                onSwitchRole: session.can('manage_staff')
+                    ? () => _open(context, const D1ManagerRoleSwitchScreen())
+                    : null,
+                actingRoleLabel: switch (ref.watch(actingRoleProvider)) {
+                  null => '',
+                  final a => actingAreaLabel(a),
+                },
                 groups: _groups(
                   context: context,
                   badges: {
@@ -143,7 +153,6 @@ class D2PipelineScreen extends ConsumerWidget {
     final isManager = area == 'manager';
     final isEmployee = area == 'employee';
     final isProduction = area == 'production';
-    final isResources = area == 'resources';
 
     StaffNavEntry entry(
       String id,
@@ -160,7 +169,7 @@ class D2PipelineScreen extends ConsumerWidget {
       );
     }
 
-    return [
+    final groups = <StaffNavGroup>[
       StaffNavGroup('الشغل', [
         entry(
           'home',
@@ -177,7 +186,8 @@ class D2PipelineScreen extends ConsumerWidget {
                 ? const ManagerDashboardScreen()
                 : const D1NotificationsScreen(),
           ),
-        entry('orders', 'الطلبات', Icons.receipt_long_outlined, () {
+        if (can('view_all_orders') || can('view_own_queue'))
+          entry('orders', 'الطلبات', Icons.receipt_long_outlined, () {
           if (isManager) return const D1ManagerOrdersScreen();
           if (isProduction) {
             return D1ProductionOrdersScreen(
@@ -189,42 +199,45 @@ class D2PipelineScreen extends ConsumerWidget {
             onOpenOrder: (id) => _open(context, D1OrderScreen(orderId: id)),
           );
         }),
-        if (isManager || isEmployee)
+        if (can('review_order'))
           entry(
             'verify',
             'طلبات التحقق',
             Icons.fact_check_outlined,
             () => const D1VerificationScreen(),
           ),
-        if (isManager)
+        if (isManager && can('view_all_orders'))
           entry(
             'followup',
             'المتابعة',
             Icons.follow_the_signs_outlined,
             () => const ManagerFollowUpHub(),
           ),
-        if (isManager || isEmployee)
+        if (can('confirm_booking') ||
+            can('complete_booking') ||
+            can('view_all_orders'))
           entry(
             'bookings',
             'الحجوزات',
             Icons.event_outlined,
             () => const D1ManagerBookingsScreen(),
           ),
-        entry('tasks', 'المهام', Icons.checklist_outlined, () {
+        if (can('view_own_queue') || can('view_all_orders'))
+          entry('tasks', 'المهام', Icons.checklist_outlined, () {
           if (isProduction) return const D1ProductionTasksScreen();
           if (isManager) return const D1ManagerTasksScreen();
           return const D1EmployeeTasksScreen();
         }),
       ]),
       StaffNavGroup('الورشة', [
-        if (isManager || isProduction)
+        if (can('manage_production') || can('view_all_orders'))
           entry(
             'workshop',
             'حجوزات المعاينة',
             Icons.engineering_outlined,
             () => const WorkshopInspectionsScreen(),
           ),
-        if (isManager || isProduction)
+        if (can('manage_production'))
           entry(
             'production',
             'الإنتاج',
@@ -236,14 +249,14 @@ class D2PipelineScreen extends ConsumerWidget {
                   )
                 : const D1ManagerProductionScreen(),
           ),
-        if (isManager || isResources)
+        if (can('manage_manufacturers'))
           entry(
             'manufacturers',
             'المصنّعين',
             Icons.factory_outlined,
             () => const D1ResourcesManufacturersScreen(),
           ),
-        if (isManager || isResources)
+        if (can('manage_catalog'))
           entry(
             'catalog',
             'الكتالوج',
@@ -252,7 +265,7 @@ class D2PipelineScreen extends ConsumerWidget {
           ),
       ]),
       StaffNavGroup('الفلوس', [
-        if (isManager || isEmployee)
+        if (can('view_financials') || can('record_payment'))
           entry(
             'money',
             'الفلوس',
@@ -277,7 +290,7 @@ class D2PipelineScreen extends ConsumerWidget {
             Icons.people_outline,
             () => const D1ManagerCustomersScreen(),
           ),
-        if (isManager || isEmployee)
+        if (can('view_all_orders') || can('handle_complaints'))
           entry(
             'chats',
             'المحادثات',
@@ -286,7 +299,7 @@ class D2PipelineScreen extends ConsumerWidget {
                 ? const D1ManagerConversationsScreen()
                 : const D1ConversationsScreen(),
           ),
-        if (isManager || isEmployee)
+        if (can('handle_complaints'))
           entry(
             'complaints',
             'الشكاوى',
@@ -333,6 +346,8 @@ class D2PipelineScreen extends ConsumerWidget {
         ),
       ]),
     ];
+    // الأقسام الفاضية مش بتظهر: دور مالوش صلاحية قسم، القسم نفسه مايبانش.
+    return [for (final g in groups) if (g.entries.isNotEmpty) g];
   }
 
   void _open(BuildContext context, Widget screen) {

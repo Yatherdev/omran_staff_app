@@ -50,6 +50,8 @@ class StaffRailV2 extends StatelessWidget {
     this.userName = '',
     this.userRole = '',
     this.onSignOut,
+    this.onSwitchRole,
+    this.actingRoleLabel = '',
   });
 
   final double width;
@@ -64,6 +66,12 @@ class StaffRailV2 extends StatelessWidget {
   final String userName;
   final String userRole;
   final VoidCallback? onSignOut;
+
+  /// سويتش الأدوار جوه الشريط نفسه، فوق سطر المستخدم.
+  final VoidCallback? onSwitchRole;
+
+  /// الدور اللي بشتغل بيه دلوقتي (فاضي = دوري).
+  final String actingRoleLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -90,27 +98,33 @@ class StaffRailV2 extends StatelessWidget {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(8, 6, 8, 5),
               children: [
-                for (final group in groups) ...[
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(6, 4, 6, 2),
-                    child: Text(
-                      group.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: t.s(
-                        10,
-                        FontWeight.w700,
-                        AppColors.muted,
-                        height: 1.1,
+                for (var i = 0; i < groups.length; i++) ...[
+                  // فاصل طبيعي بين المجموعات — مش لازقين في بعض.
+                  if (i > 0) const SizedBox(height: 16),
+                  Builder(builder: (context) {
+                    final group = groups[i];
+                    return Padding(
+                    padding: EdgeInsets.fromLTRB(6, i == 0 ? 4 : 0, 6, 4),
+                      child: Text(
+                        group.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: t.s(
+                          11.5,
+                          FontWeight.w700,
+                          AppColors.muted,
+                          height: 1.1,
+                        ),
                       ),
-                    ),
-                  ),
-                  for (final entry in group.entries)
+                    );
+                  }),
+                  for (final entry in groups[i].entries)
                     _button(t, entry, entry.id == activeId),
                 ],
               ],
             ),
           ),
+          if (onSwitchRole != null) _switchRole(t),
           if (chrome)
             const Divider(
               height: 1,
@@ -182,6 +196,47 @@ class StaffRailV2 extends StatelessWidget {
     );
   }
 
+  /// زر تبديل الدور: سطر واحد تحت الأزرار وفوق سطر المستخدم.
+  Widget _switchRole(StaffText t) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(8, 2, 8, 8),
+      child: Material(
+        color: AppColors.staffQuiet,
+        borderRadius: BorderRadius.circular(9),
+        child: InkWell(
+          onTap: onSwitchRole,
+          borderRadius: BorderRadius.circular(9),
+          child: Container(
+            height: 44,
+            padding: const EdgeInsetsDirectional.only(start: 10, end: 11),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(9),
+              border: Border.all(color: AppColors.staffBorder),
+            ),
+            child: Row(
+              children: [
+                const Icon(Icons.swap_horiz,
+                    size: 21, color: AppColors.accent),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    actingRoleLabel.isEmpty
+                        ? 'تبديل الدور'
+                        : 'شغّال كـ$actingRoleLabel',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: t.s(14, FontWeight.w600, AppColors.heading,
+                        height: 1.1),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _user(StaffText t) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 9),
@@ -249,7 +304,7 @@ class StaffRailV2 extends StatelessWidget {
     final fg = active ? AppColors.staffOnAccent : AppColors.heading;
     final chip = active ? Colors.white24 : AppColors.staffAccentChipFill;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 1),
+      padding: const EdgeInsets.only(bottom: 2),
       child: Material(
         color: active ? AppColors.primary : Colors.transparent,
         borderRadius: BorderRadius.circular(9),
@@ -257,14 +312,14 @@ class StaffRailV2 extends StatelessWidget {
           onTap: entry.onTap,
           borderRadius: BorderRadius.circular(9),
           child: SizedBox(
-            height: 28,
+            height: 50,
             child: Padding(
-              padding: const EdgeInsetsDirectional.only(start: 6, end: 8),
+              padding: const EdgeInsetsDirectional.only(start: 7, end: 9),
               child: Row(
                 children: [
                   Container(
-                    width: 22,
-                    height: 22,
+                    width: 34,
+                    height: 34,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       color: chip,
@@ -272,7 +327,7 @@ class StaffRailV2 extends StatelessWidget {
                     ),
                     child: Icon(
                       entry.icon,
-                      size: 14,
+                      size: 22,
                       color: active
                           ? AppColors.staffOnAccent
                           : AppColors.accent,
@@ -285,7 +340,7 @@ class StaffRailV2 extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: t.s(
-                        12,
+                        15.5,
                         active ? FontWeight.w700 : FontWeight.w500,
                         fg,
                         height: 1.1,

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/formatters.dart';
 import '../../../core/theme/theme.dart';
+import '../../presentation/staff/auth/staff_session.dart';
 import '../../presentation/staff/manager/manager_followup_repository.dart';
 import '../../presentation/staff/manager/manager_repository.dart';
 import '../../presentation/staff/staff_scaffold.dart';
@@ -41,6 +42,11 @@ class D1ManagerBookingDetailScreen extends ConsumerWidget {
           final kind = '${b['kind'] ?? ''}';
           final isInspection = kind == 'inspection';
           final done = '${b['status'] ?? ''}' == 'done';
+          // الأزرار مربوطة بالصلاحيات: اللي مش من حقه الفعل مايشوفهوش.
+          final session = staffSessionNow(ref);
+          final canConfirm = session?.can('confirm_booking') ?? false;
+          final canCancel = session?.can('cancel_booking') ?? false;
+          final canComplete = session?.can('complete_booking') ?? false;
           final address = '${b['address_ar'] ?? ''}'.trim();
           final customerNote = '${b['note'] ?? ''}'.trim();
           final staffNote = '${b['staff_note'] ?? ''}'.trim();
@@ -143,7 +149,9 @@ class D1ManagerBookingDetailScreen extends ConsumerWidget {
                     children: [
                       // اقتراح ميعاد: العميل هو اللي بيوافق أو يقترح غيره،
                       // والاقتراح بيظهر له في التطبيق.
-                      if (isInspection && !_closedStatus(b['status'])) ...[
+                      if (isInspection &&
+                          canComplete &&
+                          !_closedStatus(b['status'])) ...[
                         SizedBox(
                           width: double.infinity,
                           child: D1RunButton(
@@ -208,7 +216,9 @@ class D1ManagerBookingDetailScreen extends ConsumerWidget {
                           // أو اللي خلص مفيش فيه أزرار، والمؤكد مفيش فيه تأكيد تاني.
                           // أي حجز غير المعاينة بيتقفل من هنا — عشان مايفضلش
                           // «مؤكد» للأبد بعد ما يتنفذ.
-                          if (!isInspection && !_closedStatus(b['status'])) ...[
+                          if (!isInspection &&
+                              canComplete &&
+                              !_closedStatus(b['status'])) ...[
                             Expanded(
                               child: D1RunButton(
                                 label: 'خلص',
@@ -227,7 +237,9 @@ class D1ManagerBookingDetailScreen extends ConsumerWidget {
                             ),
                             const SizedBox(width: 8),
                           ],
-                          if (b['status'] != 'confirmed' && !_closedStatus(b['status']))
+                          if (canConfirm &&
+                              b['status'] != 'confirmed' &&
+                              !_closedStatus(b['status']))
                             Expanded(
                               child: D1RunButton(
                                 label: 'أكّد الحجز',
@@ -246,7 +258,7 @@ class D1ManagerBookingDetailScreen extends ConsumerWidget {
                               !_closedStatus(b['status']) &&
                               !_closedStatus(b['status']))
                             const SizedBox(width: 8),
-                          if (!_closedStatus(b['status']))
+                          if (canCancel && !_closedStatus(b['status']))
                             Expanded(
                               child: D1RunButton(
                                 label: 'ألغي الحجز',

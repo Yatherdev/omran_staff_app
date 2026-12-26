@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/theme/theme.dart';
 import '../../presentation/staff/auth/acting_role.dart';
@@ -42,20 +43,15 @@ class D1ManagerRoleSwitchScreen extends ConsumerWidget {
                 hint: actingAreaHint(area),
                 selected: current == area,
                 isOwn: own == area,
-                onTap: () {
-                  // الرجوع لدورك = تصفير الاختيار، مش اختيار «المدير»
-                  // يدوي — عشان لو دوره اتغير بعدين يفضل صح.
-                  ref.read(actingRoleProvider.notifier).state =
-                      area == own ? null : area;
-                  Navigator.of(context).maybePop();
-                },
+                onTap: () => _switch(context, ref, area, own),
               ),
             ),
           if (acting != null) ...[
             const SizedBox(height: 6),
             Text(
-              'انت دلوقتي شايف التطبيق كـ«${actingAreaLabel(acting)}». '
-              'حسابك وكل صلاحياتك زي ما هي — ده عرض بس.',
+              'انت دلوقتي شغّال كـ«${actingAreaLabel(acting)}» — '
+              'الأزرار اللي من حق الدور ده مفتوحة والتانية مقفولة، '
+              'والقاعدة كمان شايفاك بالدور ده لحد ما ترجع لدورك.',
               style: StaffText.of(context)
                   .s(12, FontWeight.w400, AppColors.staffQuietText),
             ),
@@ -64,6 +60,41 @@ class D1ManagerRoleSwitchScreen extends ConsumerWidget {
       ),
     );
   }
+
+  /// تبديل الدور في القاعدة كمان — عشان الصلاحيات تتطبق على الأفعال
+  /// نفسها مش على الشكل بس.
+  Future<void> _switch(
+    BuildContext context,
+    WidgetRef ref,
+    String area,
+    String own,
+  ) async {
+    final backToOwn = area == own;
+    // التبديل نفسه بيشتغل في التطبيق على طول. تسجيل الدور في القاعدة
+    // بيخلّي الصلاحيات الفعّالة تطابقه، ولو القاعدة مش جاهزة لسه
+    // (الدالة مش متطبقة) التبديل بيكمّل من غير ما يوقف الشغل.
+    try {
+      await Supabase.instance.client.rpc<dynamic>(
+        'staff_set_acting_role',
+        params: {'p_role': backToOwn ? null : _dbRole(area)},
+      ).timeout(const Duration(seconds: 10));
+      ref.invalidate(staffSessionProvider);
+      ref.invalidate(staffGateProvider);
+    } catch (_) {
+      // الشغل ممنوع يقف عشان الصلاحيات — بنكمّل بالتبديل المحلي.
+    }
+    ref.read(actingRoleProvider.notifier).state = backToOwn ? null : area;
+    if (context.mounted) Navigator.of(context).maybePop();
+  }
+
+  /// مساحة التطبيق ← الدور في القاعدة.
+  static String _dbRole(String area) => switch (area) {
+        'employee' => 'expert',
+        'production' => 'carpenter',
+        'resources' => 'resources',
+        'manager' => 'management',
+        _ => area,
+      };
 }
 
 class _RoleCard extends StatelessWidget {
