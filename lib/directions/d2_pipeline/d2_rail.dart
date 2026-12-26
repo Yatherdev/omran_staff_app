@@ -222,7 +222,7 @@ class StaffRailV2 extends StatelessWidget {
                   child: Text(
                     actingRoleLabel.isEmpty
                         ? 'تبديل الدور'
-                        : 'شغّال كـ$actingRoleLabel',
+                        : 'شغّال بدور: $actingRoleLabel',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: t.s(14, FontWeight.w600, AppColors.heading,

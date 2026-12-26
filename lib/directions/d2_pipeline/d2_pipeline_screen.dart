@@ -114,8 +114,9 @@ class D2PipelineScreen extends ConsumerWidget {
                 userName: session.fullName,
                 userRole: staffRoleAr(role),
                 activeId: 'home',
-                // سويتش الأدوار جوه الشريط — للمدير اللي بيدير الموظفين.
-                onSwitchRole: session.can('manage_staff')
+                // سويتش الأدوار جوه الشريط — للمالك بس، وبيبان له دايماً
+                // وهو واقف جوه دور. القرار بأدواره الأساسية مش بالصلاحيات.
+                onSwitchRole: session.isOwner
                     ? () => _open(context, const D1ManagerRoleSwitchScreen())
                     : null,
                 actingRoleLabel: switch (ref.watch(actingRoleProvider)) {

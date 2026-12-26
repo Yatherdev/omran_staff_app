@@ -125,7 +125,7 @@ void main() {
     await expectStaffGolden(tester, 'd1_nav_carpenter', dir: 'goldens_d1');
   });
 
-  testWidgets('الشريط عند المدير: سويتش الأدوار جواه', (tester) async {
+  testWidgets('الشريط عند الإدارة: مفيش سويتش دور', (tester) async {
     await pumpStaffScreen(
       tester,
       D2PipelineScreen(
@@ -147,9 +147,10 @@ void main() {
       overrides: _overrides(),
     );
 
-    // المدير بيشوف الكل قراءة + التوزيع والموظفين.
+    // الإدارة بتشوف الكل قراءة + التوزيع والموظفين.
     expect(find.text('العملاء'), findsOneWidget);
-    expect(find.text('تبديل الدور'), findsOneWidget);
+    // سويتش الدور للمالك بس — الإدارة مالهاش زرار تبديل.
+    expect(find.text('تبديل الدور'), findsNothing);
     // الصلاحيات تحت — بننزل ليها في الشريط (الشريط بيتسكرول).
     await tester.drag(find.byType(ListView).first, const Offset(0, -260));
     await tester.pumpAndSettle();

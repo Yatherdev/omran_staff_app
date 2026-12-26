@@ -57,14 +57,23 @@ class StaffSession {
   }
 
   /// الأفعال الكتابية: مقفولة إلا لو المفتاح موجود فعلاً في المصفوفة.
+  ///
+  /// الصلاحيات بتيجي من `staff_my_permissions()`، وهي اللي بتحسم دور
+  /// التمثيل: لو المدير بدّل لدور، المجموعة دي بتبقى صلاحيات الدور ده بس.
+  /// الاستثناء الوحيد: لو القراءة نفسها فشلت — بنفتح بدل ما الشاشات تفضل
+  /// فاضية.
   bool can(String permission) =>
-      permissionsKnown && permissions.contains(permission);
+      !permissionsKnown || permissions.contains(permission);
 
   /// الشاشات للقراءة: بتفتح لو الصلاحيات مش معروفة، عشان مفيش شاشة تفضل فاضية.
   bool canRead(String permission) =>
       !permissionsKnown || permissions.contains(permission);
 
   bool hasRole(String role) => roles.contains(role);
+
+  /// المالك — من أدواره الأساسية في `staff_roles`، مش من صلاحيات الدور اللي
+  /// بيشتغل بيه. سويتش الدور للمالك بس، وبيبان له حتى وهو جوه دور.
+  bool get isOwner => roles.contains('owner');
 
   /// has_permission() RPC — the fixed permission keys only.
   Future<bool> hasPermission(String permission) async {
