@@ -14,6 +14,7 @@ import '../../directions/d1_queue/d1_production_order_screen.dart';
 import '../../directions/d1_queue/d1_production_orders_screen.dart';
 import '../../directions/d1_queue/d1_production_tasks_screen.dart';
 import '../../directions/d1_queue/d1_queue_screen.dart';
+import '../../directions/d2_pipeline/d2_pipeline_screen.dart';
 import '../../directions/d1_queue/manager_role_switch_screen.dart';
 import '../../directions/d1_queue/d1_registrations_screen.dart';
 import '../../directions/d1_queue/employee_complaints_screen.dart';
@@ -216,7 +217,7 @@ class _StaffRoleHomeState extends ConsumerState<StaffRoleHome> {
           0 => const ManagerDashboardScreen(), // «اليوم» — قديمة بقرار أحمد
           1 => const D1ManagerOrdersScreen(), // «الطلبات»
           2 => const D1ManagerPaymentsScreen(), // «الفلوس»
-          3 => const _ManagerFollowUpHub(), // «المتابعة»
+          3 => const ManagerFollowUpHub(), // «المتابعة»
           _ => const _ManagerMoreHub(), // «المزيد»
         };
       case 'production':
@@ -484,8 +485,11 @@ final staffRouterProvider = Provider<GoRouter>((ref) {
         builder: (_, __) {
           final sessionAsync = ref.watch(staffSessionProvider);
           return sessionAsync.when(
-            data: (session) =>
-                session == null ? const _SessionGateError() : StaffRoleHome(session: session),
+            // الاتجاه المعتمد (٢): مسار الطلبات بشريط جانبي بأزرار منظّمة.
+            // الرجوع للشل القديم = سطر واحد: `StaffRoleHome(session: session)`.
+            data: (session) => session == null
+                ? const _SessionGateError()
+                : D2PipelineScreen(session: session),
             loading: () => const _SessionGateLoading(),
             error: (_, __) => const _SessionGateError(),
           );
@@ -573,8 +577,8 @@ class _EmployeeMoreHub extends StatelessWidget {
 
 /// «المتابعة» hub — production, bookings, conversations, complaints,
 /// deliveries, warranties, refunds, margins (M-31..M-48).
-class _ManagerFollowUpHub extends StatelessWidget {
-  const _ManagerFollowUpHub();
+class ManagerFollowUpHub extends StatelessWidget {
+  const ManagerFollowUpHub({super.key});
 
   @override
   Widget build(BuildContext context) {
