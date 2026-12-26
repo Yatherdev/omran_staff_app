@@ -117,17 +117,19 @@ final managerBookingsProvider =
               'id, order_number, status, needs_inspection, inspection_note, '
               'lat, lng')
           .inFilter('id', reqIds).timeout(const Duration(seconds: 10));
-  // مين أكّد الميعاد — من الأعمدة الجديدة.
-  final confIds = [
+  // مين أكّد الميعاد ومين نفّذه — من الأعمدة الجديدة.
+  final staffIds = {
     for (final b in bookings)
-      if (b['confirmed_by'] != null) b['confirmed_by'] as String
-  ];
-  final confs = confIds.isEmpty
+      if (b['confirmed_by'] != null) b['confirmed_by'] as String,
+    for (final b in bookings)
+      if (b['completed_by'] != null) b['completed_by'] as String,
+  }.toList();
+  final confs = staffIds.isEmpty
       ? <dynamic>[]
       : await client
           .from('profiles')
           .select('id, full_name')
-          .inFilter('id', confIds).timeout(const Duration(seconds: 10));
+          .inFilter('id', staffIds).timeout(const Duration(seconds: 10));
   final confOf = {for (final c in confs) (c as Map)['id']: c};
   final numOf = {for (final r in reqs) r['id']: r['order_number']};
   final reqOf = {for (final r in reqs) r['id']: r};
@@ -145,6 +147,11 @@ final managerBookingsProvider =
         'request_status': reqOf[b['request_id']]?['status'],
         // إحداثيات الطلب — بتفتح الخريطة للورشة عند المعاينة.
         'confirmed_by_name': (confOf[b['confirmed_by']])?['full_name'],
+        // مين عمل المعاينة — العمود بيوصل بعد الـmigration، ولو لسه
+        // مش موجود الكارت بيستغنى عن السطر بدل ما يطبع «—».
+        'completed_by_name': (confOf[b['completed_by']])?['full_name'],
+        'completed_at': b['completed_at'],
+        'outcome_note': b['outcome_note'],
         'rescheduled_at': b['rescheduled_at'],
         'confirmed_at': b['confirmed_at'],
         'lat': reqOf[b['request_id']]?['lat'],

@@ -4,6 +4,9 @@
 // المواعيد المؤكدة بس — واللي اتغيّر — عشان تنزل تعاين. والمواعيد اللي
 // عدّى وقتها بتبان «فات» بعلامة حمرا، لأن سكوتها أخطر من زحمتها.
 //
+// والصفحة فيها تبويبين: «الجاي» (المؤكد واللي اتغيّر والفات) و«اللي تم»
+// (سجل كل معاينة خلصت: العميل · العنوان · التاريخ · مين عملها · الملاحظة).
+//
 // كل الداتا من `bookings` + `profiles` + `requests` عن طريق
 // `managerBookingsProvider` — مفيش أي رقم مكتوب هنا.
 
@@ -16,22 +19,33 @@ import '../../core/formatters.dart';
 import '../../core/phone_call.dart';
 import '../../core/theme/theme.dart';
 import '../../presentation/staff/manager/manager_followup_repository.dart';
+import '../../presentation/staff/staff_controls.dart';
 import '../../presentation/staff/staff_scaffold.dart';
 import '../../presentation/staff/staff_toast.dart';
 import 'd1_states.dart';
 import 'd1_widgets.dart';
 import 'manager_booking_detail_screen.dart';
 
-class WorkshopInspectionsScreen extends ConsumerWidget {
+class WorkshopInspectionsScreen extends ConsumerStatefulWidget {
   const WorkshopInspectionsScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<WorkshopInspectionsScreen> createState() =>
+      _WorkshopInspectionsScreenState();
+}
+
+class _WorkshopInspectionsScreenState
+    extends ConsumerState<WorkshopInspectionsScreen> {
+  /// ٠ = الجاي · ١ = اللي تم.
+  int _tab = 0;
+
+  @override
+  Widget build(BuildContext context) {
     final data = ref.watch(managerBookingsProvider);
     return D1Scaffold(
       appBar: const StaffAppBar(
         title: 'حجوزات المعاينة',
-        subtitle: 'المؤكد واللي اتغيّر — الأقرب الأول',
+        subtitle: 'الجاي واللي تم في مكان واحد',
       ),
       body: data.when(
         loading: () => const D1Loading(),
@@ -40,28 +54,66 @@ class WorkshopInspectionsScreen extends ConsumerWidget {
           onRetry: () => ref.invalidate(managerBookingsProvider),
         ),
         data: (all) {
-          final rows = _workshopRows(all);
-          if (rows.isEmpty) {
-            return const D1Empty(
-              title: 'مفيش معاينات مؤكدة',
-              message: 'أول ما الخبير يأكد ميعاد، هيظهر هنا بالعنوان والتاريخ.',
-            );
-          }
-          final missed = rows.where((r) => r.missed).length;
+          final upcoming = _workshopRows(all);
+          final done = _doneRows(all);
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
             children: [
-              _summary(rows.length, missed),
+              StaffFilterChips(
+                options: const ['الجاي', 'اللي تم'],
+                selectedIndex: _tab,
+                onSelect: (i) => setState(() => _tab = i),
+              ),
               const SizedBox(height: 12),
-              for (final row in rows) ...[
-                _card(context, row),
-                const SizedBox(height: 8),
-              ],
+              if (_tab == 0)
+                ..._upcomingChildren(upcoming)
+              else
+                ..._doneChildren(done),
             ],
           );
         },
       ),
     );
+  }
+
+  List<Widget> _upcomingChildren(List<_WorkshopRow> rows) {
+    if (rows.isEmpty) {
+      return const [
+        D1Empty(
+          title: 'مفيش معاينات مؤكدة',
+          message: 'أول ما الخبير يأكد ميعاد، هيظهر هنا بالعنوان والتاريخ.',
+        ),
+      ];
+    }
+    final missed = rows.where((r) => r.missed).length;
+    return [
+      _summary(rows.length, missed),
+      const SizedBox(height: 12),
+      for (final row in rows) ...[
+        _card(row),
+        const SizedBox(height: 8),
+      ],
+    ];
+  }
+
+  List<Widget> _doneChildren(List<_DoneRow> rows) {
+    if (rows.isEmpty) {
+      return const [
+        D1Empty(
+          title: 'مفيش معاينات تمت',
+          message: 'أول ما معاينة تخلص، هتتسجل هنا بالتاريخ والملاحظة.',
+        ),
+      ];
+    }
+    final today = rows.where((r) => r.isToday).length;
+    return [
+      _doneSummary(rows.length, today),
+      const SizedBox(height: 12),
+      for (final row in rows) ...[
+        _doneCard(row),
+        const SizedBox(height: 8),
+      ],
+    ];
   }
 
   Widget _summary(int total, int missed) {
@@ -77,6 +129,24 @@ class WorkshopInspectionsScreen extends ConsumerWidget {
           _stat('مواعيد جاية', total - missed, AppColors.heading),
           const SizedBox(width: 20),
           _stat('فاتت', missed, missed > 0 ? AppColors.error : AppColors.muted),
+        ],
+      ),
+    );
+  }
+
+  Widget _doneSummary(int total, int today) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: BoxDecoration(
+        color: AppColors.staffCard,
+        border: Border.all(color: AppColors.staffBorder),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          _stat('معاينات تمت', total, AppColors.heading),
+          const SizedBox(width: 20),
+          _stat('النهاردة', today, AppColors.muted),
         ],
       ),
     );
@@ -109,19 +179,13 @@ class WorkshopInspectionsScreen extends ConsumerWidget {
     );
   }
 
-  Widget _card(BuildContext context, _WorkshopRow row) {
+  Widget _card(_WorkshopRow row) {
     return Material(
       color: AppColors.staffCard,
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (_) => D1ManagerBookingDetailScreen(
-              bookingId: '${row.raw['id'] ?? ''}',
-            ),
-          ),
-        ),
+        onTap: () => _openBooking('${row.raw['id'] ?? ''}'),
         child: Container(
           padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
           decoration: BoxDecoration(
@@ -179,7 +243,7 @@ class WorkshopInspectionsScreen extends ConsumerWidget {
                   ),
                   if (row.hasLocation)
                     IconButton(
-                      onPressed: () => _openMap(context, row),
+                      onPressed: () => _openMapRaw(row.lat, row.lng),
                       icon: const Icon(Icons.map_outlined,
                           size: 18, color: AppColors.accent),
                       tooltip: 'افتح الموقع',
@@ -238,6 +302,147 @@ class WorkshopInspectionsScreen extends ConsumerWidget {
     );
   }
 
+  /// سجل المعاينة اللي خلصت: العميل · العنوان · التاريخ · مين عملها · الملاحظة.
+  Widget _doneCard(_DoneRow row) {
+    return Material(
+      color: AppColors.staffCard,
+      borderRadius: BorderRadius.circular(12),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: () => _openBooking('${row.raw['id'] ?? ''}'),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+          decoration: BoxDecoration(
+            border: Border.all(color: AppColors.staffBorder),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      row.customerName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontFamily: 'IBMPlexSansArabic',
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.heading,
+                        height: 1.2,
+                      ),
+                    ),
+                  ),
+                  _chip('تمت', AppColors.staffOkFill, AppColors.staffOkText),
+                  const SizedBox(width: 8),
+                  CallButton(phone: row.phone, size: 18),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Row(
+                children: [
+                  const Icon(Icons.place_outlined,
+                      size: 15, color: AppColors.muted),
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: Text(
+                      row.address.isEmpty ? 'مفيش عنوان مسجل' : row.address,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontFamily: 'IBMPlexSansArabic',
+                        fontSize: 12,
+                        color: AppColors.muted,
+                        height: 1.2,
+                      ),
+                    ),
+                  ),
+                  if (row.hasLocation)
+                    IconButton(
+                      onPressed: () => _openMapRaw(row.lat, row.lng),
+                      icon: const Icon(Icons.map_outlined,
+                          size: 18, color: AppColors.accent),
+                      tooltip: 'افتح الموقع',
+                      visualDensity: VisualDensity.compact,
+                    ),
+                ],
+              ),
+              const SizedBox(height: 4),
+              Row(
+                children: [
+                  Text(
+                    row.orderNumber,
+                    style: const TextStyle(
+                      fontFamily: 'IBMPlexSansArabic',
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.staffTableText,
+                      height: 1.2,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      row.whenAr,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontFamily: 'IBMPlexSansArabic',
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.heading,
+                        height: 1.2,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              if (row.doneByName.isNotEmpty) ...[
+                const SizedBox(height: 4),
+                Text(
+                  'عملها: ${row.doneByName}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontFamily: 'IBMPlexSansArabic',
+                    fontSize: 11,
+                    color: AppColors.muted,
+                    height: 1.2,
+                  ),
+                ),
+              ],
+              if (row.note.isNotEmpty) ...[
+                const SizedBox(height: 6),
+                Container(
+                  width: double.infinity,
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: AppColors.staffQuiet,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    row.note,
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontFamily: 'IBMPlexSansArabic',
+                      fontSize: 12,
+                      color: AppColors.staffTableText,
+                      height: 1.35,
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _chip(String label, Color fill, Color text) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -258,12 +463,22 @@ class WorkshopInspectionsScreen extends ConsumerWidget {
     );
   }
 
-  Future<void> _openMap(BuildContext context, _WorkshopRow row) async {
+  void _openBooking(String bookingId) {
+    if (bookingId.isEmpty) return;
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => D1ManagerBookingDetailScreen(bookingId: bookingId),
+      ),
+    );
+  }
+
+  Future<void> _openMapRaw(double? lat, double? lng) async {
+    if (lat == null || lng == null) return;
     final uri = Uri.parse(
-      'https://www.google.com/maps/search/?api=1&query=${row.lat},${row.lng}',
+      'https://www.google.com/maps/search/?api=1&query=$lat,$lng',
     );
     final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
-    if (!opened && context.mounted) {
+    if (!opened && mounted) {
       staffToast(context, 'مش قادر يفتح الخريطة على الجهاز ده',
           kind: StaffToastKind.error);
     }
@@ -301,6 +516,37 @@ class WorkshopInspectionsScreen extends ConsumerWidget {
       if (a.missed != b.missed) return a.missed ? -1 : 1;
       return a.at.compareTo(b.at);
     });
+    return rows;
+  }
+
+  /// سجل المعاينات اللي خلصت — الأحدث الأول.
+  List<_DoneRow> _doneRows(List<Map<String, dynamic>> all) {
+    final rows = <_DoneRow>[];
+    for (final b in all) {
+      if ('${b['kind']}' != 'inspection') continue;
+      if ('${b['status']}' != 'done') continue;
+      // تاريخ التنفيذ هو الحقيقة؛ لو مش مسجل نرجع للميعاد.
+      final at = DateTime.tryParse(
+            '${b['completed_at'] ?? b['scheduled_at'] ?? ''}',
+          )?.toLocal() ??
+          DateTime.tryParse('${b['scheduled_at'] ?? ''}')?.toLocal();
+      if (at == null) continue;
+      rows.add(
+        _DoneRow(
+          raw: b,
+          customerName: '${b['customer_name'] ?? '—'}',
+          phone: '${b['phone'] ?? ''}',
+          address: '${b['address_ar'] ?? ''}',
+          orderNumber: '${b['order_number'] ?? '—'}',
+          at: at,
+          doneByName: '${b['completed_by_name'] ?? ''}',
+          note: '${b['outcome_note'] ?? ''}'.trim(),
+          lat: (b['lat'] as num?)?.toDouble(),
+          lng: (b['lng'] as num?)?.toDouble(),
+        ),
+      );
+    }
+    rows.sort((a, b) => b.at.compareTo(a.at));
     return rows;
   }
 }
@@ -347,5 +593,44 @@ class _WorkshopRow {
     };
     final clock = formatTimeAr(at.toIso8601String());
     return '$dayAr · $clock';
+  }
+}
+
+class _DoneRow {
+  _DoneRow({
+    required this.raw,
+    required this.customerName,
+    required this.phone,
+    required this.address,
+    required this.orderNumber,
+    required this.at,
+    required this.doneByName,
+    required this.note,
+    required this.lat,
+    required this.lng,
+  });
+
+  final Map<String, dynamic> raw;
+  final String customerName;
+  final String phone;
+  final String address;
+  final String orderNumber;
+  final DateTime at;
+  final String doneByName;
+  final String note;
+  final double? lat;
+  final double? lng;
+
+  bool get hasLocation => lat != null && lng != null;
+
+  bool get isToday {
+    final now = appNow();
+    return at.year == now.year && at.month == now.month && at.day == now.day;
+  }
+
+  String get whenAr {
+    final date = formatDateAr(at.toIso8601String());
+    final clock = formatTimeAr(at.toIso8601String());
+    return '$date · $clock';
   }
 }
