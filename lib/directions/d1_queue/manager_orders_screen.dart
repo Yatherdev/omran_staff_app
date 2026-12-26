@@ -24,6 +24,7 @@ class D1ManagerOrdersScreen extends ConsumerWidget {
         loading: () => const D1Loading(),
         error: (e, _) => D1Error(
           message: staffErrorMessage(e),
+          detail: staffErrorDetail(e),
           onRetry: () => ref.invalidate(managerOrdersProvider),
         ),
         data: (list) {

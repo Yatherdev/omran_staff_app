@@ -74,6 +74,7 @@ class _D1QuoteBuilderScreenState extends ConsumerState<D1QuoteBuilderScreen> {
         loading: () => const D1Loading(),
         error: (e, _) => D1Error(
           message: staffErrorMessage(e),
+          detail: staffErrorDetail(e),
           onRetry: () => ref.invalidate(quoteBuilderProvider(orderId)),
         ),
         data: (data) {

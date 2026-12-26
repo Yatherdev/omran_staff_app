@@ -37,6 +37,7 @@ class D1ManagerMarginDetailScreen extends ConsumerWidget {
         appBar: const StaffAppBar(title: 'هوامش البنود', subtitle: 'هامش كل بند'),
         body: D1Error(
           message: staffErrorMessage(e),
+          detail: staffErrorDetail(e),
           onRetry: () => ref.invalidate(managerQuotesProvider),
         ),
       ),
@@ -55,6 +56,7 @@ class D1ManagerMarginDetailScreen extends ConsumerWidget {
             loading: () => const D1Loading(),
             error: (e, _) => D1Error(
               message: staffErrorMessage(e),
+              detail: staffErrorDetail(e),
               onRetry: () => ref.invalidate(quoteMarginsProvider(version)),
             ),
             data: (m) {

@@ -53,6 +53,7 @@ class _D1QueueScreenState extends ConsumerState<D1QueueScreen> {
         loading: () => const D1Loading(),
         error: (e, _) => D1Error(
           message: staffErrorMessage(e),
+          detail: staffErrorDetail(e),
           onRetry: () => ref.invalidate(employeeOrdersProvider),
         ),
         data: _body,

@@ -53,16 +53,19 @@ void main() {
       expect(s.can('manage_staff'), isFalse);
     });
 
-    test('قراءة فشلت: القراءة تفتح والكتابة تتقفل', () {
+    // الصلاحيات مش معروفة (القراءة فشلت أو المصفوفة فاضية): الحراسة بتفتح
+    // عشان مفيش شاشة تفضل فاضية، والقاعدة هي اللي بتمنع الفعل في الآخر
+    // (has_permission جوه الـRPC والـRLS). التحذير للموظف بيفضل ظاهر.
+    test('قراءة فشلت: الحراسة تفتح والقاعدة هي اللي بتمنع', () {
       final s = session(const {}, loaded: false);
-      expect(s.can('manage_staff'), isFalse);
+      expect(s.can('manage_staff'), isTrue);
       expect(s.canRead('manage_staff'), isTrue);
       expect(s.permissionsWarning, contains('مش قادرين'));
     });
 
-    test('مصفوفة فاضية: القراءة تفتح والكتابة تتقفل ورسالة الدور', () {
+    test('مصفوفة فاضية: الحراسة تفتح ورسالة الدور بتظهر', () {
       final s = session(const {});
-      expect(s.can('manage_staff'), isFalse);
+      expect(s.can('manage_staff'), isTrue);
       expect(s.canRead('manage_staff'), isTrue);
       expect(s.permissionsWarning, contains('مش متظبطة'));
     });

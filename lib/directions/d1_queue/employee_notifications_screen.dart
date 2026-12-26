@@ -49,6 +49,7 @@ class _D1NotificationsScreenState extends ConsumerState<D1NotificationsScreen> {
         loading: () => const D1Loading(),
         error: (e, _) => D1Error(
           message: staffErrorMessage(e),
+          detail: staffErrorDetail(e),
           onRetry: () => ref.invalidate(employeeNotificationsProvider),
         ),
         data: (raw) {

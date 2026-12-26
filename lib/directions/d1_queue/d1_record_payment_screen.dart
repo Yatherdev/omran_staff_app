@@ -87,6 +87,7 @@ class _D1RecordPaymentScreenState extends ConsumerState<D1RecordPaymentScreen> {
         loading: () => const D1Loading(),
         error: (e, _) => D1Error(
           message: staffErrorMessage(e),
+          detail: staffErrorDetail(e),
           onRetry: () => ref.invalidate(orderFlowProvider(widget.orderId)),
         ),
         data: (f) {

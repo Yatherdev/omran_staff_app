@@ -68,13 +68,22 @@ const _stages = <({String label, Set<String> statuses})>[
   (label: 'تسليم', statuses: {'ready_for_delivery'}),
 ];
 
-class D2PipelineScreen extends ConsumerWidget {
+class D2PipelineScreen extends ConsumerStatefulWidget {
   const D2PipelineScreen({super.key, required this.session});
 
   final StaffSession session;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<D2PipelineScreen> createState() => _D2PipelineScreenState();
+}
+
+class _D2PipelineScreenState extends ConsumerState<D2PipelineScreen> {
+  final _scaffoldKey = GlobalKey<ScaffoldState>();
+
+  StaffSession get session => widget.session;
+
+  @override
+  Widget build(BuildContext context) {
     final orders =
         ref.watch(employeeOrdersProvider).valueOrNull ??
         const <EmployeeOrder>[];
@@ -99,41 +108,69 @@ class D2PipelineScreen extends ConsumerWidget {
 
     return LayoutBuilder(
       builder: (context, box) {
+        // الموبايل: الشريط دراور بيتسحب من زرار في الهيدر، والمحتوى واخد
+        // الشاشة كلها. التابلت: الشريط الثابت زي ما هو.
+        final compact = box.maxWidth < 600;
         final wide = box.maxWidth >= 905;
-        return StaffScaffold(
-          appBar: StaffAppBar(
-            title: 'الرئيسية',
-            subtitle: '${session.fullName} · ${staffRoleAr(role)}',
+        final rail = StaffRailV2(
+          width: compact ? 300 : (wide ? 320 : 292),
+          chrome: compact || !wide,
+          userName: session.fullName,
+          userRole: staffRoleAr(role),
+          activeId: 'home',
+          // سويتش الأدوار جوه الشريط — للمالك بس، وبيبان له دايماً حتى
+          // وهو واقف جوه دور. القرار بأدواره الأساسية مش بصلاحيات الدور.
+          onSwitchRole: session.isOwner
+              ? () => _open(context, const D1ManagerRoleSwitchScreen())
+              : null,
+          actingRoleLabel: switch (ref.watch(actingRoleProvider)) {
+            null => '',
+            final a => actingAreaLabel(a),
+          },
+          groups: _groups(
+            context: context,
+            badges: {
+              'orders': orders.length,
+              'verify': verify,
+              'tasks': tasks.length,
+              'bookings': pendingBookings,
+              'production': inProduction,
+            },
           ),
+        );
+        final appBar = StaffAppBar(
+          title: 'الرئيسية',
+          subtitle: '${session.fullName} · ${staffRoleAr(role)}',
+          actions: compact
+              ? [
+                  StaffIconButton(
+                    icon: Icons.menu,
+                    semanticLabel: 'الأقسام',
+                    onTap: () => _scaffoldKey.currentState?.openDrawer(),
+                  ),
+                ]
+              : const [],
+        );
+        if (compact) {
+          // المفتاح لازم يبقى على الـScaffold نفسه عشان openDrawer يشتغل.
+          return Scaffold(
+            key: _scaffoldKey,
+            backgroundColor: AppColors.page,
+            appBar: appBar,
+            drawer: Drawer(
+              width: 300,
+              backgroundColor: AppColors.staffCard,
+              child: SafeArea(child: rail),
+            ),
+            body: _body(context, orders, bookings, tasks),
+          );
+        }
+        return StaffScaffold(
+          appBar: appBar,
           body: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              StaffRailV2(
-                width: wide ? 320 : 292,
-                chrome: !wide,
-                userName: session.fullName,
-                userRole: staffRoleAr(role),
-                activeId: 'home',
-                // سويتش الأدوار جوه الشريط — للمالك بس، وبيبان له دايماً
-                // وهو واقف جوه دور. القرار بأدواره الأساسية مش بالصلاحيات.
-                onSwitchRole: session.isOwner
-                    ? () => _open(context, const D1ManagerRoleSwitchScreen())
-                    : null,
-                actingRoleLabel: switch (ref.watch(actingRoleProvider)) {
-                  null => '',
-                  final a => actingAreaLabel(a),
-                },
-                groups: _groups(
-                  context: context,
-                  badges: {
-                    'orders': orders.length,
-                    'verify': verify,
-                    'tasks': tasks.length,
-                    'bookings': pendingBookings,
-                    'production': inProduction,
-                  },
-                ),
-              ),
+              rail,
               Expanded(child: _body(context, orders, bookings, tasks)),
             ],
           ),
@@ -150,7 +187,9 @@ class D2PipelineScreen extends ConsumerWidget {
     required Map<String, int> badges,
   }) {
     final area = session.area;
-    final can = session.permissions.contains;
+    // نفس منطق StaffSession.can: المالك والإدارة والصلاحيات غير المقروءة
+    // بيفتحوا كل الأقسام، والباقي بيتفلتر بمفاتيحه.
+    final can = session.can;
     final isManager = area == 'manager';
     final isEmployee = area == 'employee';
     final isProduction = area == 'production';

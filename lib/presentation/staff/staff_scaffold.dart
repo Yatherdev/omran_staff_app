@@ -15,6 +15,8 @@ class StaffScaffold extends StatelessWidget {
     this.bottomNavigationBar,
     this.endDrawer,
     this.onEndDrawerChanged,
+    this.drawer,
+    this.onDrawerChanged,
   });
 
   final StaffAppBar? appBar;
@@ -29,6 +31,11 @@ class StaffScaffold extends StatelessWidget {
   /// الهيدر وهو مفتوح عشان مايبقاش فيه زرارين قفل ورا بعض.
   final ValueChanged<bool>? onEndDrawerChanged;
 
+  /// دراور من جنب البداية (يمين في العربي) — بيستخدمه شريط التنقل على
+  /// الموبايل بدل ما ياخد مساحة من الشاشة.
+  final Widget? drawer;
+  final ValueChanged<bool>? onDrawerChanged;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -37,6 +44,8 @@ class StaffScaffold extends StatelessWidget {
       body: body,
       endDrawer: endDrawer,
       onEndDrawerChanged: onEndDrawerChanged,
+      drawer: drawer,
+      onDrawerChanged: onDrawerChanged,
       bottomNavigationBar: bottomNavigationBar,
     );
   }

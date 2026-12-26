@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 import 'package:http/http.dart' as http;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart'
     show AuthException, FunctionException, FunctionsHttpException;
@@ -45,7 +46,30 @@ void staffToastError(BuildContext context, Object error) =>
     staffToast(context, staffErrorMessage(error), kind: StaffToastKind.error);
 
 /// Human-readable Arabic message for the exceptions this app can hit.
-String staffErrorMessage(Object error) {
+String staffErrorMessage(Object error) => _staffErrorHuman(error);
+
+/// السبب التقني الخام للخطأ — في وضع التطوير بس. فاضي في الإصدار.
+///
+/// الشاشة اللي بتفشل تجيب بيانات بتعرض ده تحت الرسالة العربية عشان السبب
+/// الحقيقي يبان بدل العنوان العام.
+String staffErrorDetail(Object error) {
+  if (!kDebugMode) return '';
+  if (error.runtimeType.toString() == 'PostgrestException') {
+    final dyn = error as dynamic;
+    final code = (dyn.code ?? '').toString();
+    final msg = (dyn.message ?? '').toString().replaceAll('\n', ' ');
+    final details = (dyn.details ?? '').toString().replaceAll('\n', ' ');
+    return [
+      if (code.isNotEmpty) 'code $code',
+      if (msg.isNotEmpty) msg,
+      if (details.isNotEmpty) details,
+    ].join(' · ');
+  }
+  final raw = error.toString().replaceAll('\n', ' ');
+  return raw.length > 300 ? '${raw.substring(0, 300)}…' : raw;
+}
+
+String _staffErrorHuman(Object error) {
   if (error is TimeoutException) {
     return 'السيرفر اتأخر. العملية ماحصلتش — جرّب تاني';
   }

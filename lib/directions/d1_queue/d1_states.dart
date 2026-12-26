@@ -111,11 +111,15 @@ class D1Error extends StatelessWidget {
   const D1Error({
     super.key,
     required this.message,
+    this.detail = '',
     this.onRetry,
     this.title = 'الشاشة ماجابتش البيانات',
   });
 
   final String message;
+
+  /// السبب التقني الخام (وضع التطوير بس) — بيظهر تحت الرسالة العربية.
+  final String detail;
   final VoidCallback? onRetry;
   final String title;
 
@@ -124,7 +128,7 @@ class D1Error extends StatelessWidget {
         icon: Icons.error_outline,
         tone: AppColors.staffBadText,
         title: title,
-        message: message,
+        message: detail.isEmpty ? message : '$message\n\n$detail',
         action: onRetry == null ? null : 'جرّب تاني',
         onAction: onRetry,
       );

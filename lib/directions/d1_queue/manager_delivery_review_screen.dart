@@ -27,6 +27,7 @@ class D1ManagerDeliveryReviewScreen extends ConsumerWidget {
         loading: () => const D1Loading(),
         error: (e, _) => D1Error(
           message: staffErrorMessage(e),
+          detail: staffErrorDetail(e),
           onRetry: () => ref.invalidate(managerDeliveriesProvider),
         ),
         data: (raw) {

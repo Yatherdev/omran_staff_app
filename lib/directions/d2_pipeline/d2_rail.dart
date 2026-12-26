@@ -54,6 +54,9 @@ class StaffRailV2 extends StatelessWidget {
     this.actingRoleLabel = '',
   });
 
+  /// شريط أيقونات بس (موبايل): من غير أسماء ولا عناوين مجموعات.
+  bool get _iconsOnly => width < 120;
+
   final double width;
   final List<StaffNavGroup> groups;
   final String activeId;
@@ -333,6 +336,7 @@ class StaffRailV2 extends StatelessWidget {
                           : AppColors.accent,
                     ),
                   ),
+                  if (!_iconsOnly) ...[
                   const SizedBox(width: 9),
                   Expanded(
                     child: Text(
@@ -347,6 +351,7 @@ class StaffRailV2 extends StatelessWidget {
                       ),
                     ),
                   ),
+                  ],
                   if (entry.badge != null && entry.badge! > 0) ...[
                     const SizedBox(width: 6),
                     Container(

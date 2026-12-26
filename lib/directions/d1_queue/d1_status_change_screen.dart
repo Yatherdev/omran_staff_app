@@ -67,6 +67,7 @@ class _D1StatusChangeScreenState extends ConsumerState<D1StatusChangeScreen> {
         loading: () => const D1Loading(),
         error: (e, _) => D1Error(
           message: staffErrorMessage(e),
+          detail: staffErrorDetail(e),
           onRetry: () =>
               ref.invalidate(employeeOrderDetailProvider(widget.orderId)),
         ),

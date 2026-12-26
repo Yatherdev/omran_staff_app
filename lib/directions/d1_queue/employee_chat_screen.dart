@@ -145,6 +145,7 @@ class _D1ChatScreenState extends ConsumerState<D1ChatScreen>
         loading: () => const D1Loading(),
         error: (e, _) => D1Error(
           message: staffErrorMessage(e),
+          detail: staffErrorDetail(e),
           onRetry: _invalidate,
         ),
         data: (m) {

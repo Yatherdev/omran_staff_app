@@ -91,6 +91,7 @@ class _D1UnitSpecsScreenState extends ConsumerState<D1UnitSpecsScreen> {
         loading: () => const D1Loading(),
         error: (e, _) => D1Error(
           message: staffErrorMessage(e),
+          detail: staffErrorDetail(e),
           onRetry: () => ref.invalidate(employeeUnitProvider(
               (orderId: widget.orderId, unitId: widget.unitId))),
         ),

@@ -60,6 +60,7 @@ class _D1ManagerPermissionsScreenState
         loading: () => const D1Loading(),
         error: (e, _) => D1Error(
           message: staffErrorMessage(e),
+          detail: staffErrorDetail(e),
           onRetry: () => ref.invalidate(staffPermissionMatrixProvider),
         ),
         data: (matrix) {

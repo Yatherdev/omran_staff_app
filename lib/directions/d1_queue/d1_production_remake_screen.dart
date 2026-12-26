@@ -68,6 +68,7 @@ class _D1ProductionRemakeScreenState
         loading: () => const D1Loading(),
         error: (e, _) => D1Error(
           message: staffErrorMessage(e),
+          detail: staffErrorDetail(e),
           onRetry: () =>
               ref.invalidate(productionOrderProvider(widget.orderId)),
         ),

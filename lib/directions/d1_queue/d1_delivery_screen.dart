@@ -209,6 +209,7 @@ class _D1DeliveryScreenState extends ConsumerState<D1DeliveryScreen> {
         loading: () => const D1Loading(),
         error: (e, _) => D1Error(
           message: staffErrorMessage(e),
+          detail: staffErrorDetail(e),
           onRetry: () => ref.invalidate(employeeOrderDetailProvider(widget.orderId)),
         ),
         data: (d) {
