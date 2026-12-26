@@ -89,13 +89,11 @@ final managerBookingsProvider =
     FutureProvider<List<Map<String, dynamic>>>((ref) async {
   ref.watch(authStateProvider);
   final client = Supabase.instance.client;
+  // `*` مش قايمة أعمدة: الأعمدة الجديدة (confirmed_by · rescheduled_at)
+  // بتنزل مع الداتا من غير ما الاستعلام يكسر لو لسه ما اتعملتش.
   final rows = await client
       .from('bookings')
-      .select('''
-        id, request_id, customer_id, kind, scheduled_at, status, note,
-        address_ar, staff_note, outcome_note, requested_by, completed_at,
-        created_at
-      ''')
+      .select('*')
       .order('scheduled_at', ascending: false)
       .limit(200).timeout(const Duration(seconds: 10));
   final bookings = [for (final r in rows as List) Map<String, dynamic>.from(r as Map)];
@@ -119,6 +117,18 @@ final managerBookingsProvider =
               'id, order_number, status, needs_inspection, inspection_note, '
               'lat, lng')
           .inFilter('id', reqIds).timeout(const Duration(seconds: 10));
+  // مين أكّد الميعاد — من الأعمدة الجديدة.
+  final confIds = [
+    for (final b in bookings)
+      if (b['confirmed_by'] != null) b['confirmed_by'] as String
+  ];
+  final confs = confIds.isEmpty
+      ? <dynamic>[]
+      : await client
+          .from('profiles')
+          .select('id, full_name')
+          .inFilter('id', confIds).timeout(const Duration(seconds: 10));
+  final confOf = {for (final c in confs) (c as Map)['id']: c};
   final numOf = {for (final r in reqs) r['id']: r['order_number']};
   final reqOf = {for (final r in reqs) r['id']: r};
   return [
@@ -134,6 +144,9 @@ final managerBookingsProvider =
         'inspection_note': reqOf[b['request_id']]?['inspection_note'],
         'request_status': reqOf[b['request_id']]?['status'],
         // إحداثيات الطلب — بتفتح الخريطة للورشة عند المعاينة.
+        'confirmed_by_name': (confOf[b['confirmed_by']])?['full_name'],
+        'rescheduled_at': b['rescheduled_at'],
+        'confirmed_at': b['confirmed_at'],
         'lat': reqOf[b['request_id']]?['lat'],
         'lng': reqOf[b['request_id']]?['lng'],
       }

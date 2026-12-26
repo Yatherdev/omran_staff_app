@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/app_clock.dart';
 import '../../../core/formatters.dart';
 import '../../presentation/staff/manager/manager_followup_repository.dart';
 import '../../presentation/staff/staff_scaffold.dart';
@@ -43,6 +44,14 @@ class D1ManagerBookingsScreen extends ConsumerWidget {
                       label: 'مستني تأكيد',
                       value: formatNumberAr(
                         list.where((r) => _waitingAr('${r['status'] ?? ''}')).length,
+                      ),
+                      tone: D1StatTone.bad,
+                    ),
+                    const SizedBox(width: 12),
+                    D1Stat(
+                      label: 'فات ميعادها',
+                      value: formatNumberAr(
+                        list.where((r) => _flagAr(r) == 'فات الميعاد').length,
                       ),
                       tone: D1StatTone.bad,
                     ),
@@ -114,6 +123,16 @@ bool _waitingAr(String status) => status == 'requested' || status == 'pending';
 /// لأن الطلب واقف عليها.
 String _flagAr(Map<String, dynamic> row) {
   final status = '${row['status'] ?? ''}';
+  // «فات» بتتحسب في القراءة: الميعاد عدّى والحجز لسه مفتوح.
+  final at = DateTime.tryParse('${row['scheduled_at'] ?? ''}')?.toLocal();
+  // «فات» = ميعاد اتأكد وعدّى من غير تنفيذ. الطلب اللي لسه «مطلوب» مش
+  // ميعاد فايت — لسه محتاج تأكيد، وعلمه مختلف.
+  if (status == 'confirmed' && at != null && at.isBefore(appNow())) {
+    return 'فات الميعاد';
+  }
+  if (status == 'requested' && row['rescheduled_at'] != null) {
+    return 'اتغيّر — مستني تأكيد';
+  }
   if (!_waitingAr(status)) return '';
   if ('${row['kind'] ?? ''}' == 'inspection' && row['needs_inspection'] == true) {
     return 'محتاج معاينة';

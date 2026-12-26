@@ -147,8 +147,13 @@ class WorkshopInspectionsScreen extends ConsumerWidget {
                       ),
                     ),
                   ),
-                  if (row.missed) _chip('فات', AppColors.staffBadFill, AppColors.staffBadText),
-                  if (!row.missed) _chip('مؤكد', AppColors.staffOkFill, AppColors.staffOkText),
+                  if (row.missed)
+                    _chip('فات', AppColors.staffBadFill, AppColors.staffBadText)
+                  else if (row.rescheduled)
+                    _chip('اتغيّر — مستني تأكيد', AppColors.staffAmberFill,
+                        AppColors.staffAmberText)
+                  else
+                    _chip('مؤكد', AppColors.staffOkFill, AppColors.staffOkText),
                   const SizedBox(width: 8),
                   CallButton(phone: row.phone, size: 18),
                 ],
@@ -182,6 +187,20 @@ class WorkshopInspectionsScreen extends ConsumerWidget {
                     ),
                 ],
               ),
+              if (row.confirmedByName.isNotEmpty) ...[
+                const SizedBox(height: 4),
+                Text(
+                  'أكّده: ${row.confirmedByName}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontFamily: 'IBMPlexSansArabic',
+                    fontSize: 11,
+                    color: AppColors.muted,
+                    height: 1.2,
+                  ),
+                ),
+              ],
               const SizedBox(height: 4),
               Row(
                 children: [
@@ -272,6 +291,7 @@ class WorkshopInspectionsScreen extends ConsumerWidget {
           at: at,
           missed: status == 'confirmed' && at.isBefore(now),
           rescheduled: b['rescheduled_at'] != null,
+          confirmedByName: '${b['confirmed_by_name'] ?? ''}',
           lat: (b['lat'] as num?)?.toDouble(),
           lng: (b['lng'] as num?)?.toDouble(),
         ),
@@ -295,6 +315,7 @@ class _WorkshopRow {
     required this.at,
     required this.missed,
     required this.rescheduled,
+    required this.confirmedByName,
     required this.lat,
     required this.lng,
   });
@@ -307,6 +328,7 @@ class _WorkshopRow {
   final DateTime at;
   final bool missed;
   final bool rescheduled;
+  final String confirmedByName;
   final double? lat;
   final double? lng;
 

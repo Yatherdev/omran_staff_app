@@ -111,6 +111,24 @@ Future<void> staffConfirmBooking({
   });
 }
 
+/// يقفل أي حجز غير المعاينة («staff_complete_booking»).
+///
+/// المعاينة ليها `staff_complete_inspection` لأنها بتصفّر `needs_inspection`
+/// وبتفتح باب التسعير. الأنواع التانية (زيارة · قياس · تسليم · تركيب)
+/// بتتقفل من هنا، عشان متفضلش «مؤكد» للأبد بعد ما تتنفذ.
+Future<void> staffCompleteBooking({
+  required String bookingId,
+  String? notes,
+}) {
+  final trimmed = (notes ?? '').trim();
+  return Supabase.instance.client
+      .rpc('staff_complete_booking', params: {
+        'p_booking_id': bookingId,
+        'p_notes': trimmed.isEmpty ? null : trimmed,
+      })
+      .timeout(const Duration(seconds: 10));
+}
+
 /// يقترح ميعاد معاينة للعميل («staff_propose_inspection_time»).
 ///
 /// الدالة في القاعدة: staff_propose_inspection_time(p_booking_id uuid,

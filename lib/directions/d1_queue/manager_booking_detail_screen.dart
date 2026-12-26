@@ -206,6 +206,27 @@ class D1ManagerBookingDetailScreen extends ConsumerWidget {
                         children: [
                           // الأساسي (تأكيد) يمين، والإلغاء شمال. والحجز الملغي
                           // أو اللي خلص مفيش فيه أزرار، والمؤكد مفيش فيه تأكيد تاني.
+                          // أي حجز غير المعاينة بيتقفل من هنا — عشان مايفضلش
+                          // «مؤكد» للأبد بعد ما يتنفذ.
+                          if (!isInspection && !_closedStatus(b['status'])) ...[
+                            Expanded(
+                              child: D1RunButton(
+                                label: 'خلص',
+                                done: 'الحجز اتقفل',
+                                filled: true,
+                                run: () async {
+                                  final notes = await _askOutcomeNotes(context);
+                                  if (notes == null) return;
+                                  await staffCompleteBooking(
+                                    bookingId: '${b['id'] ?? ''}',
+                                    notes: notes,
+                                  );
+                                  ref.invalidate(managerBookingsProvider);
+                                },
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                          ],
                           if (b['status'] != 'confirmed' && !_closedStatus(b['status']))
                             Expanded(
                               child: D1RunButton(
