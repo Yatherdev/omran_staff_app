@@ -319,7 +319,9 @@ void main() {
     expect(find.textContaining('١٩,٥٠٠'), findsWidgets);
     expect(find.text('MDF أبيض'), findsNothing);
     expect(find.text('بوليمر بيج'), findsWidgets);
-    expect(find.text('٥٠٪ مقدم / ٥٠٪ قبل التسليم'), findsOneWidget);
+    // نص الدفعات القديم مش مدخل بقى — الدفعات بتتحسب من نسبة المقدم.
+    expect(find.text('٥٠٪ مقدم / ٥٠٪ قبل التسليم'), findsNothing);
+    expect(find.textContaining('المقدم المطلوب'), findsOneWidget);
 
     // والرجوع لسه بيقفل الشاشة من أول مرة — مفيش تاريخ تنقّل اتكوّم.
     expect(tester.takeException(), isNull);

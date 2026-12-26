@@ -26,7 +26,6 @@ class _QuoteEditorState extends ConsumerState<_QuoteEditor> {
   final List<_MatDraft> _mats = [];
   final _execution = TextEditingController();
   final _warranty = TextEditingController();
-  final _payments = TextEditingController();
   final _exclusions = TextEditingController();
   final _deposit = TextEditingController();
   final _validUntil = TextEditingController();
@@ -69,7 +68,6 @@ class _QuoteEditorState extends ConsumerState<_QuoteEditor> {
     }
     _execution.dispose();
     _warranty.dispose();
-    _payments.dispose();
     _exclusions.dispose();
     _deposit.dispose();
     _leadDays.dispose();
@@ -95,7 +93,6 @@ class _QuoteEditorState extends ConsumerState<_QuoteEditor> {
         _confidence = d.pricingConfidence;
         _execution.text = d.executionPeriod;
         _warranty.text = d.warrantyTerms;
-        _payments.text = d.paymentTerms;
         _exclusions.text = d.exclusions;
         _deposit.text =
             d.depositPercent == null ? '' : formatNumberAr(d.depositPercent);
@@ -341,7 +338,6 @@ class _QuoteEditorState extends ConsumerState<_QuoteEditor> {
         _section('الشروط والتسعير', [
           _textField(_execution, 'مدة التنفيذ', 'مثال: ٤٥ يوم من تاريخ التعاقد'),
           _textField(_warranty, 'الضمان', 'مثال: ٥ سنوات هيكل'),
-          _textField(_payments, 'الدفعات', 'مثال: ٪٤٠/٪٣٠/٪٣٠'),
           _textField(_exclusions, 'غير مشمول', 'مثال: أعمال الكهرباء والسباكة'),
           _validUntilField(),
           _textField(_leadDays, 'مدة التسليم (أيام)', 'مثال: ٤٥', number: true),
@@ -556,7 +552,6 @@ class _QuoteEditorState extends ConsumerState<_QuoteEditor> {
     _confidence = null;
     _execution.clear();
     _warranty.clear();
-    _payments.clear();
     _exclusions.clear();
     _deposit.clear();
     _validUntil.clear();
@@ -765,7 +760,7 @@ class _QuoteEditorState extends ConsumerState<_QuoteEditor> {
         ],
         executionPeriod: _execution.text.trim(),
         warrantyTerms: _warranty.text.trim(),
-        paymentTerms: _payments.text.trim(),
+        paymentTerms: _paymentTermsText(parseIntAr(_deposit.text)),
         exclusions: _exclusions.text.trim(),
         pricingConfidence: _confidence,
         depositPercent: parseIntAr(_deposit.text),
@@ -815,3 +810,12 @@ class _QuoteEditorState extends ConsumerState<_QuoteEditor> {
     }
   }
 }
+
+/// نص الدفعات اللي بيتحفظ مع العرض: بيتحسب من نسبة المقدم زي القاعدة
+/// بالظبط — الموظف مش بيكتبه بإيده.
+String _paymentTermsText(int? depositPercent) {
+  final split = paymentSplitFor(depositPercent);
+  return '٪${formatNumberAr(split.first)}/٪${formatNumberAr(split.making)}'
+      '/٪${formatNumberAr(split.delivery)}';
+}
+

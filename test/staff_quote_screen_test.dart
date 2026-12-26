@@ -125,7 +125,9 @@ void main() {
       expect(find.text('مدة الاستبدال (أيام)'), findsOneWidget);
       expect(find.text('مدة التنفيذ'), findsOneWidget);
       expect(find.text('الضمان'), findsOneWidget);
-      expect(find.text('الدفعات'), findsOneWidget);
+      // «الدفعات» النصي اتشال من المحرر: مش بيطبع في ورقة العميل،
+      // والدفعات بتتحسب من نسبة المقدم.
+      expect(find.text('الدفعات'), findsNothing);
     });
 
     testWidgets('ضمان بره المدى بيمنع الحفظ ويقول السبب', (tester) async {

@@ -17,6 +17,7 @@ import '../../presentation/staff/staff_scaffold.dart';
 import '../../presentation/staff/employee/employee_quote_document_screen.dart';
 import '../../presentation/staff/employee/employee_repository.dart';
 import '../../presentation/staff/staff_journey_v2.dart';
+import '../../presentation/staff/staff_money_rules.dart';
 import '../../presentation/staff/staff_realtime.dart';
 import '../../presentation/staff/staff_photo_gallery.dart';
 import '../../presentation/staff/staff_toast.dart';
