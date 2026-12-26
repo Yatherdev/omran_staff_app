@@ -11,7 +11,6 @@ import 'package:omran_staff/directions/d1_queue/d1_production_orders_screen.dart
 import 'package:omran_staff/directions/d1_queue/d1_production_tasks_screen.dart';
 import 'package:omran_staff/directions/d1_queue/d1_queue_screen.dart';
 import 'package:omran_staff/directions/d1_queue/employee_money_screen.dart';
-import 'package:omran_staff/directions/d1_queue/employee_new_orders_screen.dart';
 import 'package:omran_staff/directions/d1_queue/employee_notifications_screen.dart';
 import 'package:omran_staff/directions/d1_queue/manager_orders_screen.dart';
 import 'package:omran_staff/directions/d1_queue/manager_payments_screen.dart';

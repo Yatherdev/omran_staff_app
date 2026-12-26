@@ -11,7 +11,6 @@ import 'd1_states.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
 import '../../core/app_clock.dart';
-import 'd1_order_screen.dart';
 
 class D1ManagerWarrantiesScreen extends ConsumerWidget {
   const D1ManagerWarrantiesScreen({super.key});

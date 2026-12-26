@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../core/theme/theme.dart';
+import '../../core/theme/theme.dart';
 
 /// خلفية الصفحة: تدرّج دافي هادي من الكريمي للبيج، مش لون سادة.
 class WarmBackdrop extends StatelessWidget {

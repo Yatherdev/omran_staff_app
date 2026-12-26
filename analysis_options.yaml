@@ -13,6 +13,13 @@ analyzer:
     - android/**
     - ios/**
     - web/**
+    # شاشات قديمة من مشروع تاني: بتستورد `widgets/surface_card.dart` و
+    # `production_data.dart` اللي مش موجودين في الريبو، ومحدش بيستوردها.
+    # متسابة زي ما هي لحد ما تتشال بقرار.
+    - lib/directions/d1_queue/design_kit.dart
+    - lib/directions/d1_queue/production_view.dart
+    - lib/directions/d1_queue/stage_detail_screen.dart
+    - lib/directions/d1_queue/payment_due_screen.dart
 include: package:flutter_lints/flutter.yaml
 
 linter:

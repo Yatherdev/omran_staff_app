@@ -11,7 +11,6 @@ import 'd1_money_totals.dart';
 import 'd1_states.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
-import 'd1_order_screen.dart';
 
 class D1ManagerPaymentsScreen extends ConsumerWidget {
   const D1ManagerPaymentsScreen({super.key});

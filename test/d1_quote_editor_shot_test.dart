@@ -3,8 +3,6 @@
 // الغرض إن أي تغيير في الشكل يبان في الصورة قبل ما حد يفتح التطبيق، والمقاس
 // هو مقاس الموبايل اللي بيستخدمه الخبير فعلاً.
 
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:omran_staff/directions/d1_queue/d1_quote_editor.dart';
 import 'package:omran_staff/presentation/staff/employee/employee_repository.dart';

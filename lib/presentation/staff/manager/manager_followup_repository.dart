@@ -117,8 +117,8 @@ final managerBookingsProvider =
           .from('requests')
           .select('id, order_number, status, needs_inspection, inspection_note')
           .inFilter('id', reqIds).timeout(const Duration(seconds: 10));
-  final numOf = {for (final r in reqs) (r as Map)['id']: r['order_number']};
-  final reqOf = {for (final r in reqs) (r as Map)['id']: r as Map};
+  final numOf = {for (final r in reqs) r['id']: r['order_number']};
+  final reqOf = {for (final r in reqs) r['id']: r};
   return [
     for (final b in bookings)
       {

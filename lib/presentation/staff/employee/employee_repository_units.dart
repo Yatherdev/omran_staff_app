@@ -196,7 +196,7 @@ final employeeOrderUnitsProvider =
     var sum = 0.0;
     for (final v in versions as List) {
       sum += numOr((v as Map)['total']);
-      transport += numOr((v as Map)['transport']);
+      transport += numOr(v['transport']);
     }
     quoteTotal = sum > 0 ? sum : null;
     final items = await client
