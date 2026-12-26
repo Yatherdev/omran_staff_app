@@ -434,11 +434,16 @@ class StaffCard extends StatelessWidget {
     required this.child,
     this.title,
     this.padding = const EdgeInsets.all(16),
+    this.dense = false,
   });
 
   final Widget child;
   final String? title;
   final EdgeInsetsGeometry padding;
+
+  /// حشو ثابت على كل المقاسات. الشاشات اللي بتخلط كروت من نوعين (زي شاشة
+  /// التسعير) بتستعمله عشان كل الكروت يبقى حشوها واحد.
+  final bool dense;
 
   @override
   Widget build(BuildContext context) {
@@ -450,7 +455,7 @@ class StaffCard extends StatelessWidget {
     // على التابلت الكارت بيتنفّس: نفس الحاجة، مساحة أكبر.
     final wide = Sizes.of(context).isWide;
     return Container(
-      padding: wide ? const EdgeInsets.all(24) : padding,
+      padding: dense ? padding : (wide ? const EdgeInsets.all(24) : padding),
       decoration: BoxDecoration(
         color: AppColors.staffCard,
         border: Border.all(color: AppColors.staffBorder),
@@ -557,9 +562,13 @@ class StaffKeyValueCard extends StatelessWidget {
     required this.rows,
     this.title,
     this.footer,
+    this.dense = false,
   });
 
   final List<StaffKeyValue> rows;
+
+  /// حشو ثابت على كل المقاسات — زي StaffCard.dense.
+  final bool dense;
   final String? title;
 
   /// Optional widget rendered under the rows (e.g. chip groups).
@@ -569,6 +578,7 @@ class StaffKeyValueCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return StaffCard(
       title: title,
+      dense: dense,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [

@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/app_clock.dart';
+import '../../data/auth_repository.dart';
 import '../../core/formatters.dart';
 import '../../core/theme/theme.dart';
 import '../../presentation/staff/auth/staff_session.dart';
@@ -13,10 +16,16 @@ import '../../presentation/staff/staff_feedback.dart';
 import '../../presentation/staff/staff_scaffold.dart';
 import '../../presentation/staff/employee/employee_quote_document_screen.dart';
 import '../../presentation/staff/employee/employee_repository.dart';
+import '../../presentation/staff/staff_journey_v2.dart';
+import '../../presentation/staff/staff_realtime.dart';
+import '../../presentation/staff/staff_photo_gallery.dart';
 import '../../presentation/staff/staff_toast.dart';
+import '../../presentation/widgets/app_image.dart';
+import 'd1_tokens.dart';
 
 part 'd1_quote_editor_body.dart';
 part 'd1_quote_editor_cards.dart';
+part 'd1_quote_rail.dart';
 
 // ---------------------------------------------------------------------------
 // E-10 عرض السعر — the employee's quote builder.
@@ -36,6 +45,41 @@ part 'd1_quote_editor_cards.dart';
 // ---------------------------------------------------------------------------
 
 // --- data ----------------------------------------------------------------
+
+// --- digits --------------------------------------------------------------
+
+/// الحقول الرقمية بتعرض الأرقام عربية-هندية زي باقي الشاشة، والموظف بيكتب من
+/// كيبورد لاتيني عادي — التحويل بيحصل وهو بيكتب.
+class ArabicDigitsFormatter extends TextInputFormatter {
+  const ArabicDigitsFormatter();
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    final text = toArabicDigits(newValue.text).replaceAll('.', '٫');
+    if (text == newValue.text) return newValue;
+    return newValue.copyWith(text: text);
+  }
+}
+
+/// رقم من حقل مكتوب عربي-هندي (أو لاتيني) — null لو مش رقم.
+double? parseArNum(String raw) {
+  var s = raw.trim().replaceAll('٫', '.').replaceAll('٬', '');
+  s = s.replaceAll(',', '');
+  if (s.isEmpty) return null;
+  final latin = String.fromCharCodes(s.codeUnits.map(
+    (c) => (c >= 0x0660 && c <= 0x0669) ? c - 0x0660 + 0x30 : c,
+  ));
+  return double.tryParse(latin);
+}
+
+/// نفس الشيء لعدد صحيح (أدوار، أيام، شهور، نسبة).
+int? parseIntAr(String raw) {
+  final v = parseArNum(raw);
+  return v == null ? null : v.round();
+}
 
 // --- the screen ----------------------------------------------------------
 
@@ -226,12 +270,12 @@ class _ItemDraft {
       : title = TextEditingController(text: from?.title ?? ''),
         method = TextEditingController(text: from?.pricingMethod ?? ''),
         qty = TextEditingController(
-            text: from == null ? '1' : _trim(from.qty)),
+            text: toArabicDigits(from == null ? '1' : _trim(from.qty))),
         unit = TextEditingController(text: from?.unit ?? ''),
         price = TextEditingController(
-            text: from == null ? '' : _trim(from.unitPrice)),
+            text: from == null ? '' : toArabicDigits(_trim(from.unitPrice))),
         storeys = TextEditingController(
-            text: from == null ? '1' : '${from.storeys}'),
+            text: toArabicDigits(from == null ? '1' : '${from.storeys}')),
         basis = TextEditingController(text: from?.basisLine ?? ''),
         basisEdited = (from?.basisLine ?? '').isNotEmpty;
 
@@ -249,10 +293,10 @@ class _ItemDraft {
   static String _trim(double v) =>
       v == v.roundToDouble() ? '${v.toInt()}' : '$v';
 
-  double get qtyValue => double.tryParse(qty.text.trim()) ?? 1;
-  double get priceValue => double.tryParse(price.text.trim()) ?? 0;
+  double get qtyValue => parseArNum(qty.text) ?? 1;
+  double get priceValue => parseArNum(price.text) ?? 0;
   int get storeysValue {
-    final v = int.tryParse(storeys.text.trim()) ?? 1;
+    final v = parseIntAr(storeys.text) ?? 1;
     return v < 1 ? 1 : v;
   }
 

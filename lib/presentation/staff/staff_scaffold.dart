@@ -13,11 +13,21 @@ class StaffScaffold extends StatelessWidget {
     this.appBar,
     required this.body,
     this.bottomNavigationBar,
+    this.endDrawer,
+    this.onEndDrawerChanged,
   });
 
   final StaffAppBar? appBar;
   final Widget body;
   final Widget? bottomNavigationBar;
+
+  /// دراور من جناب الشاشة (نهاية الاتجاه) — بيستخدمه التسعير على الموبايل
+  /// عشان العمود الجانبي يتسحب بدل ما ياخد مساحة الشغل.
+  final Widget? endDrawer;
+
+  /// بيتنادى لما الدراور يتفتح أو يتقفل — الشاشة بتخفي زرار القفل بتاع
+  /// الهيدر وهو مفتوح عشان مايبقاش فيه زرارين قفل ورا بعض.
+  final ValueChanged<bool>? onEndDrawerChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -25,6 +35,8 @@ class StaffScaffold extends StatelessWidget {
       backgroundColor: AppColors.page,
       appBar: appBar,
       body: body,
+      endDrawer: endDrawer,
+      onEndDrawerChanged: onEndDrawerChanged,
       bottomNavigationBar: bottomNavigationBar,
     );
   }
