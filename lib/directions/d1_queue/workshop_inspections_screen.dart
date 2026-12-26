@@ -19,7 +19,6 @@ import '../../core/formatters.dart';
 import '../../core/phone_call.dart';
 import '../../core/theme/theme.dart';
 import '../../presentation/staff/manager/manager_followup_repository.dart';
-import '../../presentation/staff/staff_controls.dart';
 import '../../presentation/staff/staff_scaffold.dart';
 import '../../presentation/staff/staff_toast.dart';
 import 'd1_states.dart';
@@ -59,11 +58,7 @@ class _WorkshopInspectionsScreenState
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
             children: [
-              StaffFilterChips(
-                options: const ['الجاي', 'اللي تم'],
-                selectedIndex: _tab,
-                onSelect: (i) => setState(() => _tab = i),
-              ),
+              _tabs(),
               const SizedBox(height: 12),
               if (_tab == 0)
                 ..._upcomingChildren(upcoming)
@@ -72,6 +67,52 @@ class _WorkshopInspectionsScreenState
             ],
           );
         },
+      ),
+    );
+  }
+
+
+  /// تبويبين كبار ماليين العرض — نص الشاشة لكل واحد.
+  Widget _tabs() {
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: AppColors.staffQuiet,
+        border: Border.all(color: AppColors.staffBorder),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          Expanded(child: _tabButton(0, 'الجاي')),
+          const SizedBox(width: 4),
+          Expanded(child: _tabButton(1, 'اللي تم')),
+        ],
+      ),
+    );
+  }
+
+  Widget _tabButton(int index, String label) {
+    final selected = _tab == index;
+    return Material(
+      color: selected ? AppColors.primary : Colors.transparent,
+      borderRadius: BorderRadius.circular(9),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(9),
+        onTap: () => setState(() => _tab = index),
+        child: Container(
+          height: 44,
+          alignment: Alignment.center,
+          child: Text(
+            label,
+            style: TextStyle(
+              fontFamily: 'IBMPlexSansArabic',
+              fontSize: 14,
+              fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+              color: selected ? AppColors.staffOnAccent : AppColors.staffTableText,
+              height: 1.2,
+            ),
+          ),
+        ),
       ),
     );
   }
