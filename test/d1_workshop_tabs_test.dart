@@ -1,4 +1,4 @@
-// شاشة الورشة: تبويب «الجاي» وتبويب «اللي تم» في صفحة واحدة.
+// شاشة الورشة: تبويب «القادمة» وتبويب «المنتهية» في صفحة واحدة.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -23,28 +23,28 @@ void main() {
     await loadIconFont();
   });
 
-  testWidgets('تبويب الجاي: المؤكد والفات واللي اتغيّر', (tester) async {
+  testWidgets('تبويب القادمة: المؤكد والفات واللي اتغيّر', (tester) async {
     await pumpStaffScreen(tester, const WorkshopInspectionsScreen(),
         overrides: _overrides(), size: phone390);
 
-    expect(find.text('الجاي'), findsOneWidget);
-    expect(find.text('اللي تم'), findsOneWidget);
+    expect(find.text('القادمة'), findsOneWidget);
+    expect(find.text('المنتهية'), findsOneWidget);
     // الفات والمؤكد واللي اتغيّر — كل واحد بعلمه.
     expect(find.text('فات'), findsOneWidget);
     expect(find.text('مؤكد'), findsOneWidget);
     expect(find.text('اتغيّر — مستني تأكيد'), findsOneWidget);
-    // اللي خلص مش في تبويب الجاي.
+    // اللي خلص مش في تبويب القادمة.
     expect(find.text('سامي عبد الله'), findsNothing);
 
     await expectStaffGolden(tester, 'd1_workshop_upcoming', dir: 'goldens_d1');
   });
 
-  testWidgets('تبويب اللي تم: العميل والعنوان والتاريخ ومين عملها والملاحظة',
+  testWidgets('تبويب المنتهية: العميل والعنوان والتاريخ ومين عملها والملاحظة',
       (tester) async {
     await pumpStaffScreen(tester, const WorkshopInspectionsScreen(),
         overrides: _overrides(), size: phone390);
 
-    await tester.tap(find.text('اللي تم'));
+    await tester.tap(find.text('المنتهية'));
     await tester.pumpAndSettle();
 
     expect(find.text('سامي عبد الله'), findsOneWidget);

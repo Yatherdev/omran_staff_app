@@ -4,7 +4,7 @@
 // المواعيد المؤكدة بس — واللي اتغيّر — عشان تنزل تعاين. والمواعيد اللي
 // عدّى وقتها بتبان «فات» بعلامة حمرا، لأن سكوتها أخطر من زحمتها.
 //
-// والصفحة فيها تبويبين: «الجاي» (المؤكد واللي اتغيّر والفات) و«اللي تم»
+// والصفحة فيها تبويبين: «القادمة» (المؤكد واللي اتغيّر والفات) و«المنتهية»
 // (سجل كل معاينة خلصت: العميل · العنوان · التاريخ · مين عملها · الملاحظة).
 //
 // كل الداتا من `bookings` + `profiles` + `requests` عن طريق
@@ -35,7 +35,7 @@ class WorkshopInspectionsScreen extends ConsumerStatefulWidget {
 
 class _WorkshopInspectionsScreenState
     extends ConsumerState<WorkshopInspectionsScreen> {
-  /// ٠ = الجاي · ١ = اللي تم.
+  /// ٠ = القادمة · ١ = المنتهية.
   int _tab = 0;
 
   @override
@@ -44,7 +44,7 @@ class _WorkshopInspectionsScreenState
     return D1Scaffold(
       appBar: const StaffAppBar(
         title: 'حجوزات المعاينة',
-        subtitle: 'الجاي واللي تم في مكان واحد',
+        subtitle: 'القادمة والمنتهية في مكان واحد',
       ),
       body: data.when(
         loading: () => const D1Loading(),
@@ -83,9 +83,9 @@ class _WorkshopInspectionsScreenState
       ),
       child: Row(
         children: [
-          Expanded(child: _tabButton(0, 'الجاي')),
+          Expanded(child: _tabButton(0, 'القادمة')),
           const SizedBox(width: 4),
-          Expanded(child: _tabButton(1, 'اللي تم')),
+          Expanded(child: _tabButton(1, 'المنتهية')),
         ],
       ),
     );
