@@ -154,7 +154,7 @@ class EmployeeQuoteDocumentScreen extends ConsumerWidget {
             rows: [
               if (numbers?['lead_days'] != null)
                 StaffKeyValue(
-                    label: 'مدة التسليم',
+                    label: 'مدة التنفيذ',
                     value: '${formatCountAr(numbers!['lead_days']!)} يوم'),
               if (numbers?['warranty_months'] != null)
                 StaffKeyValue(

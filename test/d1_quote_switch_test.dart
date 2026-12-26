@@ -287,7 +287,8 @@ void main() {
     expect(find.textContaining('٢ صور'), findsOneWidget);
     expect(find.textContaining('٣٣,٦٠٠'), findsWidgets);
     expect(find.text('MDF أبيض'), findsWidgets);
-    expect(find.text('٤٥ يوم من تاريخ التعاقد'), findsWidgets);
+    // مدة التنفيذ بقت حقل رقمي واحد، والنص بيتولّد منه وقت الحفظ.
+    expect(find.text('مدة التنفيذ (أيام)'), findsOneWidget);
 
     // اختيار الطلب التاني من القايمة.
     await tester.tap(find.text('OM-001179').first);

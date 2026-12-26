@@ -24,7 +24,6 @@ class _QuoteEditorState extends ConsumerState<_QuoteEditor> {
   /// الدراور (العمود الجانبي على الموبايل) مفتوح — بيقفل زرار قفل الهيدر.
   bool _railOpen = false;
   final List<_MatDraft> _mats = [];
-  final _execution = TextEditingController();
   final _warranty = TextEditingController();
   final _exclusions = TextEditingController();
   final _deposit = TextEditingController();
@@ -66,7 +65,6 @@ class _QuoteEditorState extends ConsumerState<_QuoteEditor> {
     for (final m in _mats) {
       m.dispose();
     }
-    _execution.dispose();
     _warranty.dispose();
     _exclusions.dispose();
     _deposit.dispose();
@@ -91,7 +89,6 @@ class _QuoteEditorState extends ConsumerState<_QuoteEditor> {
         _status = d.status;
         _offerNumber = d.offerNumber;
         _confidence = d.pricingConfidence;
-        _execution.text = d.executionPeriod;
         _warranty.text = d.warrantyTerms;
         _exclusions.text = d.exclusions;
         _deposit.text =
@@ -336,11 +333,10 @@ class _QuoteEditorState extends ConsumerState<_QuoteEditor> {
         ]),
         const SizedBox(height: _Grid.gap),
         _section('الشروط والتسعير', [
-          _textField(_execution, 'مدة التنفيذ', 'مثال: ٤٥ يوم من تاريخ التعاقد'),
           _textField(_warranty, 'الضمان', 'مثال: ٥ سنوات هيكل'),
           _textField(_exclusions, 'غير مشمول', 'مثال: أعمال الكهرباء والسباكة'),
           _validUntilField(),
-          _textField(_leadDays, 'مدة التسليم (أيام)', 'مثال: ٤٥', number: true),
+          _textField(_leadDays, 'مدة التنفيذ (أيام)', 'مثال: ٤٥', number: true),
           _textField(_warrantyMonths, 'الضمان (شهور)', 'من ٦ لـ٦٠ شهر',
               number: true),
           _textField(_replacementDays, 'مدة الاستبدال (أيام)', 'مثال: ١٤',
@@ -550,7 +546,6 @@ class _QuoteEditorState extends ConsumerState<_QuoteEditor> {
     _offerNumber = '';
     _error = null;
     _confidence = null;
-    _execution.clear();
     _warranty.clear();
     _exclusions.clear();
     _deposit.clear();
@@ -758,7 +753,7 @@ class _QuoteEditorState extends ConsumerState<_QuoteEditor> {
                 'kind': m.kind.text.trim(),
               },
         ],
-        executionPeriod: _execution.text.trim(),
+        executionPeriod: _executionPeriodText(parseIntAr(_leadDays.text)),
         warrantyTerms: _warranty.text.trim(),
         paymentTerms: _paymentTermsText(parseIntAr(_deposit.text)),
         exclusions: _exclusions.text.trim(),
@@ -809,6 +804,13 @@ class _QuoteEditorState extends ConsumerState<_QuoteEditor> {
       if (mounted) setState(() => _busy = false);
     }
   }
+}
+
+/// نص مدة التنفيذ اللي بيتحفظ مع العرض — بيتولّد من الرقم المكتوب في حقل
+/// «مدة التنفيذ (أيام)»، عشان الموظف يكتب الرقم مرة واحدة.
+String _executionPeriodText(int? leadDays) {
+  if (leadDays == null || leadDays <= 0) return '';
+  return '${formatNumberAr(leadDays)} يوم من تاريخ التعاقد';
 }
 
 /// نص الدفعات اللي بيتحفظ مع العرض: بيتحسب من نسبة المقدم زي القاعدة

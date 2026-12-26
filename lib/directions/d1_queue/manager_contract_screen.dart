@@ -90,21 +90,22 @@ class D1ManagerContractScreen extends ConsumerWidget {
                       D1Card(
                         child: Column(
                           children: [
+                            // نفس ترتيب عرض العميل: تنفيذ · ضمان · استبدال.
                             D1Row(
                                 label: 'مدة التنفيذ',
                                 value: c['lead_days'] == null
                                     ? '—'
                                     : '${formatNumberAr(numOr(c['lead_days']).round())} يوم'),
                             D1Row(
-                                label: 'مدة الاستبدال',
-                                value: c['replacement_days'] == null
-                                    ? '—'
-                                    : '${formatNumberAr(numOr(c['replacement_days']).round())} يوم'),
-                            D1Row(
                                 label: 'الضمان',
                                 value: c['warranty_months'] == null
                                     ? '—'
                                     : '${formatNumberAr(numOr(c['warranty_months']).round())} شهر'),
+                            D1Row(
+                                label: 'مدة الاستبدال',
+                                value: c['replacement_days'] == null
+                                    ? '—'
+                                    : '${formatNumberAr(numOr(c['replacement_days']).round())} يوم'),
                             D1Row(
                                 label: 'موعد التسليم',
                                 value: formatDateAr('${c['delivery_date'] ?? ''}'),

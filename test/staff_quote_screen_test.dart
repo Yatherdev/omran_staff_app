@@ -120,10 +120,11 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      expect(find.text('مدة التسليم (أيام)'), findsOneWidget);
+      expect(find.text('مدة التنفيذ (أيام)'), findsOneWidget);
       expect(find.text('الضمان (شهور)'), findsOneWidget);
       expect(find.text('مدة الاستبدال (أيام)'), findsOneWidget);
-      expect(find.text('مدة التنفيذ'), findsOneWidget);
+      // مدة التنفيذ بقت حقل واحد رقمي — النص بيتولّد منه.
+      expect(find.text('مدة التنفيذ'), findsNothing);
       expect(find.text('الضمان'), findsOneWidget);
       // «الدفعات» النصي اتشال من المحرر: مش بيطبع في ورقة العميل،
       // والدفعات بتتحسب من نسبة المقدم.

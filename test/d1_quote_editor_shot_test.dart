@@ -3,6 +3,7 @@
 // الغرض إن أي تغيير في الشكل يبان في الصورة قبل ما حد يفتح التطبيق، والمقاس
 // هو مقاس الموبايل اللي بيستخدمه الخبير فعلاً.
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:omran_staff/directions/d1_queue/d1_quote_editor.dart';
 import 'package:omran_staff/presentation/staff/employee/employee_repository.dart';
@@ -72,4 +73,33 @@ void main() {
     );
     await expectStaffGolden(tester, 'd1_quote_editor', dir: 'goldens_d1');
   });
+
+  // الشروط والتسعير: الحقول اللي بتغذي ورقة العرض والعقد.
+  for (final (name, size, dy) in [
+    ('d1_quote_terms_phone', phoneSize, 1500.0),
+    ('d1_quote_terms_tablet', tabletSize, 1900.0),
+  ]) {
+    testWidgets('الشروط والتسعير — $name', (tester) async {
+      await pumpStaffScreen(
+        tester,
+        const EmployeeQuoteBuilderScreen(orderId: 'r-1', quoteId: 'q1'),
+        overrides: [
+          ...sampleOverrides(),
+          quoteDraftProvider('q1').overrideWith((ref) async => draft),
+        ],
+        size: size,
+      );
+      if (size.width > 600) {
+        await tester.dragUntilVisible(
+          find.text('مدة الاستبدال (أيام)'),
+          find.byType(Scrollable).first,
+          const Offset(0, -300),
+        );
+      } else {
+        await tester.drag(find.byType(Scrollable).first, Offset(0, -dy));
+      }
+      await tester.pumpAndSettle();
+      await expectStaffGolden(tester, name, dir: 'goldens_d1');
+    });
+  }
 }
