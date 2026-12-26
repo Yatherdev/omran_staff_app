@@ -42,10 +42,14 @@ final verificationsProvider =
   final client = Supabase.instance.client;
   final rows = await client
       .from('verification_requests')
+      // العلاقة بين quote_versions وquotes ليها مسارين (quote_id، و
+      // quotes.current_version_id)، فمن غير اسم العلاقة PostgREST بيرمي
+      // PGRST201 والشاشة كلها تفشل. بنسمّي المسار الصح صراحةً.
       .select('''
         id, status, created_at,
-        quote_versions(version_no, total, quotes(request_id,
-          requests(order_number))),
+        quote_versions(version_no, total,
+          quotes!quote_versions_quote_id_fkey(request_id,
+            requests(order_number))),
         profiles!requested_by(full_name)
       ''')
       .inFilter('status', ['pending', 'in_progress'])
