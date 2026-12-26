@@ -321,7 +321,11 @@ class D1Stat extends StatelessWidget {
         children: [
           Text(label, style: t.s(11, FontWeight.w400, AppColors.staffLabel)),
           const SizedBox(height: 2),
-          Text(value, style: t.s(17, FontWeight.w700, color)),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(value, style: t.s(17, FontWeight.w700, color)),
+          ),
         ],
       ),
     );
@@ -451,7 +455,15 @@ class D1RowCard extends StatelessWidget {
           ],
           if (amount.isNotEmpty) ...[
             const SizedBox(width: 10),
-            Text(amount, style: t.s(13, FontWeight.w700, AppColors.heading)),
+            // الفلوس في كارت السطر: بتصغر بدل ما تتقطع.
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerEnd,
+                child:
+                    Text(amount, style: t.s(13, FontWeight.w700, AppColors.heading)),
+              ),
+            ),
           ],
           const SizedBox(width: 4),
           const Icon(Icons.chevron_left, size: 16, color: Color(0xFF8A7C6F)),

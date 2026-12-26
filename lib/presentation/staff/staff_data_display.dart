@@ -105,7 +105,12 @@ class _KpiCell extends StatelessWidget {
             style: StaffText.of(context).kpiLabel,
           ),
           const SizedBox(height: 3),
-          Text(item.value, style: StaffText.of(context).kpiValue),
+          // رقم الفلوس في المؤشر بيتصغّر بدل ما يتقطع.
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(item.value, style: StaffText.of(context).kpiValue),
+          ),
           if (item.detail != null) ...[
             const SizedBox(height: 3),
             Text(
@@ -405,12 +410,18 @@ Widget staffCellName(BuildContext context, String name,
     );
 
 /// Amount cell: 13.5/700, LTR, left-aligned.
+/// خانة الفلوس في الجداول: الرقم بيتصغّر لو الخانة ضاقت، وعمره ما بيتقطع
+/// بنقط — نفس حجم الخط، ومفيش قص.
 Widget staffCellAmount(BuildContext context, String amount,
         {bool wrap = false}) =>
-    StaffLtrText(amount,
-        style: StaffText.of(context).tableAmount,
-        align: TextAlign.left,
-        maxLines: wrap ? null : 1);
+    FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.centerLeft,
+      child: StaffLtrText(amount,
+          style: StaffText.of(context).tableAmount,
+          align: TextAlign.left,
+          maxLines: wrap ? null : 1),
+    );
 
 /// Plain body cell.
 Widget staffCellText(BuildContext context, String text,
