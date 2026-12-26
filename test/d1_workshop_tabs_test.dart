@@ -31,7 +31,7 @@ void main() {
     expect(find.text('المنتهية'), findsOneWidget);
     // الفات والمؤكد واللي اتغيّر — كل واحد بعلمه.
     expect(find.text('فات'), findsOneWidget);
-    expect(find.text('مؤكد'), findsOneWidget);
+    expect(find.text('مؤكد'), findsNWidgets(2));
     expect(find.text('اتغيّر — مستني تأكيد'), findsOneWidget);
     // اللي خلص مش في تبويب القادمة.
     expect(find.text('سامي عبد الله'), findsNothing);

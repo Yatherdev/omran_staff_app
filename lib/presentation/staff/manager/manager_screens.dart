@@ -12,6 +12,7 @@ import '../staff_progressive.dart';
 import '../staff_scaffold.dart';
 import '../staff_toast.dart';
 import 'manager_order_screens.dart';
+import 'manager_followup_repository.dart';
 import 'manager_repository.dart';
 import '../employee/employee_repository.dart';
 import '../../../core/app_clock.dart';
@@ -33,6 +34,10 @@ class ManagerDashboardScreen extends ConsumerWidget {
     final collected = numOrNull(d0['monthCollected']) ?? 0;
     final openCount = intOr(d0['openCount']);
     final recent = d0['recent'] as List? ?? const [];
+    // معاينات النهاردة: الحجوزات المؤكدة اللي ميعادها النهاردة بس.
+    final bookings = ref.watch(managerBookingsProvider);
+    final todayInspections =
+        _todayInspections(bookings.valueOrNull ?? const [], today ?? appNow());
     return StaffAsyncScaffold<Map<String, dynamic>>(
       value: dash,
       title: 'لوحة المدير',
@@ -93,9 +98,60 @@ class ManagerDashboardScreen extends ConsumerWidget {
                     ],
                 ],
               ),
+            const SizedBox(height: 16),
+            const StaffSectionHeader(title: 'معاينات النهاردة'),
+            if (todayInspections.isEmpty)
+              const StaffEmptyState(title: 'مفيش معاينات مؤكدة النهاردة')
+            else
+              StaffTable(
+                cardsOnCompact: true,
+                columns: const [
+                  StaffTableColumn(header: 'الوقت', flex: 2),
+                  StaffTableColumn(header: 'العميل', flex: 3),
+                  StaffTableColumn(header: 'العنوان', flex: 4),
+                ],
+                rows: [
+                  for (final b in todayInspections)
+                    [
+                      staffCellText(
+                          context,
+                          formatTimeAr(b['scheduled_at']?.toString() ?? ''),
+                          wrap: true),
+                      staffCellName(context,
+                          b['customer_name']?.toString() ?? '—',
+                          wrap: true),
+                      staffCellText(context,
+                          (b['address_ar']?.toString() ?? '').trim().isEmpty
+                              ? 'مفيش عنوان مسجل'
+                              : b['address_ar'].toString(),
+                          wrap: true),
+                    ],
+                ],
+              ),
       ],
     );
   }
+
+  /// حجوزات المعاينة المؤكدة اللي ميعادها نفس اليوم — الأقرب في الأول.
+  static List<Map<String, dynamic>> _todayInspections(
+    List<Map<String, dynamic>> all,
+    DateTime now,
+  ) {
+    final rows = [
+      for (final b in all)
+        if ('${b['kind']}' == 'inspection' &&
+            '${b['status']}' == 'confirmed' &&
+            _sameDay(
+                DateTime.tryParse('${b['scheduled_at'] ?? ''}')?.toLocal(), now))
+          b,
+    ];
+    rows.sort((a, b) =>
+        '${a['scheduled_at'] ?? ''}'.compareTo('${b['scheduled_at'] ?? ''}'));
+    return rows;
+  }
+
+  static bool _sameDay(DateTime? at, DateTime now) =>
+      at != null && at.year == now.year && at.month == now.month && at.day == now.day;
 
   static String _todayLabel(DateTime now) {
     const days = [
