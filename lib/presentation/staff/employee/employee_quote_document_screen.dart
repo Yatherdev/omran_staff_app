@@ -92,7 +92,10 @@ class EmployeeQuoteDocumentScreen extends ConsumerWidget {
                     ].join(' · '),
                     style: StaffText.of(context).tableBody,
                   ),
-                  Text('${i['quantity'] ?? ''}',
+                  Text(
+                      numOrNull(i['quantity']) == null
+                          ? '—'
+                          : formatNumberAr(numOrNull(i['quantity'])),
                       style: StaffText.of(context).tableBody),
                   Text(i['unit']?.toString() ?? '—',
                       style: StaffText.of(context).tableBody),
@@ -133,7 +136,7 @@ class EmployeeQuoteDocumentScreen extends ConsumerWidget {
                 label: 'المقدم',
                 value: numOf('deposit_egp') == null
                     ? '—'
-                    : '${formatEgpAr(numOf('deposit_egp'))}${m['deposit_percent'] != null ? ' · ٪${m['deposit_percent']}' : ''}',
+                    : '${formatEgpAr(numOf('deposit_egp'))}${m['deposit_percent'] != null ? ' · ${formatPercentAr(numOrNull(m['deposit_percent']))}' : ''}',
               ),
               StaffKeyValue(
                   label: 'الباقي', value: formatEgpAr(numOf('balance_egp'))),

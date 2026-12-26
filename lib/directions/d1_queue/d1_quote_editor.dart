@@ -64,6 +64,109 @@ class ArabicDigitsFormatter extends TextInputFormatter {
   }
 }
 
+/// حقل رقمي بيعرض الرقم زي باقي الشاشة: أرقام عربية-هندية وفواصل آلاف.
+/// الموظف بيكتب 1250 أو ١٢٥٠ أو ١,٢٥٠ — كله بيطلع ١,٢٥٠، والفواصل بتتحط
+/// وهو بيكتب، والمؤشر بيفضل مكانه.
+class ArabicNumberFormatter extends TextInputFormatter {
+  const ArabicNumberFormatter({this.decimals = 2});
+
+  /// أقصى عدد أرقام بعد العلامة العشرية. صفر = عدد صحيح.
+  final int decimals;
+
+  static bool _isDigit(String ch) {
+    final c = ch.codeUnitAt(0);
+    return (c >= 0x30 && c <= 0x39) || (c >= 0x0660 && c <= 0x0669);
+  }
+
+  static bool _isSep(String ch) => ch == '.' || ch == '٫';
+
+  /// ١٢٣٤٥٦٧ → ١,٢٣٤,٥٦٧ (الفواصل على الأرقام قبل التحويل).
+  static String _group(String digits) {
+    if (digits.length <= 3) return digits;
+    final out = StringBuffer();
+    final first = digits.length % 3;
+    var i = 0;
+    if (first > 0) {
+      out.write(digits.substring(0, first));
+      i = first;
+    }
+    while (i < digits.length) {
+      if (out.isNotEmpty) out.write(',');
+      out.write(digits.substring(i, i + 3));
+      i += 3;
+    }
+    return out.toString();
+  }
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    final src = newValue.text;
+    final caret = newValue.selection.baseOffset < 0
+        ? src.length
+        : newValue.selection.baseOffset.clamp(0, src.length);
+
+    // كام رقم قبل المؤشر، وهل المؤشر ورا العلامة العشرية على طول.
+    var digitsBefore = 0;
+    var afterSep = false;
+    for (var i = 0; i < caret; i++) {
+      final ch = src[i];
+      if (_isDigit(ch)) {
+        digitsBefore++;
+        afterSep = false;
+      } else if (_isSep(ch)) {
+        afterSep = true;
+      }
+    }
+
+    final intDigits = StringBuffer();
+    final fracDigits = StringBuffer();
+    var hasSep = false;
+    for (var i = 0; i < src.length; i++) {
+      final ch = src[i];
+      if (_isDigit(ch)) {
+        (hasSep ? fracDigits : intDigits).write(ch);
+      } else if (_isSep(ch) && !hasSep && decimals > 0) {
+        hasSep = true;
+      }
+    }
+
+    // صفر في الأول مش بيتكتب، والكسر بيتقصّ على عدد الأرقام المسموح.
+    final intPart =
+        intDigits.toString().replaceFirst(RegExp(r'^0+(?=\d)'), '');
+    var frac = fracDigits.toString();
+    if (frac.length > decimals) frac = frac.substring(0, decimals);
+
+    final text = '${toArabicDigits(_group(intPart))}'
+        '${hasSep ? '٫${toArabicDigits(frac)}' : ''}';
+
+    var pos = 0;
+    if (afterSep) {
+      final at = text.indexOf('٫');
+      pos = at < 0 ? text.length : at + 1;
+    } else if (digitsBefore > 0) {
+      var seen = 0;
+      pos = text.length;
+      for (var i = 0; i < text.length; i++) {
+        if (_isDigit(text[i])) {
+          seen++;
+          if (seen == digitsBefore) {
+            pos = i + 1;
+            break;
+          }
+        }
+      }
+    }
+
+    return TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: pos),
+    );
+  }
+}
+
 /// رقم من حقل مكتوب عربي-هندي (أو لاتيني) — null لو مش رقم.
 double? parseArNum(String raw) {
   var s = raw.trim().replaceAll('٫', '.').replaceAll('٬', '');
@@ -270,12 +373,12 @@ class _ItemDraft {
       : title = TextEditingController(text: from?.title ?? ''),
         method = TextEditingController(text: from?.pricingMethod ?? ''),
         qty = TextEditingController(
-            text: toArabicDigits(from == null ? '1' : _trim(from.qty))),
+            text: _numText(from == null ? 1 : from.qty)),
         unit = TextEditingController(text: from?.unit ?? ''),
         price = TextEditingController(
-            text: from == null ? '' : toArabicDigits(_trim(from.unitPrice))),
+            text: from == null ? '' : _numText(from.unitPrice)),
         storeys = TextEditingController(
-            text: toArabicDigits(from == null ? '1' : '${from.storeys}')),
+            text: _numText(from == null ? 1 : from.storeys)),
         basis = TextEditingController(text: from?.basisLine ?? ''),
         basisEdited = (from?.basisLine ?? '').isNotEmpty;
 
@@ -292,6 +395,13 @@ class _ItemDraft {
 
   static String _trim(double v) =>
       v == v.roundToDouble() ? '${v.toInt()}' : '$v';
+
+  /// نفس تنسيق الشاشة: أرقام عربية-هندية وفواصل آلاف، والكسر بس لو موجود.
+  static String _numText(num v) {
+    final s = _trim(v.toDouble());
+    final dot = s.indexOf('.');
+    return formatNumberAr(v, decimals: dot < 0 ? 0 : s.length - dot - 1);
+  }
 
   double get qtyValue => parseArNum(qty.text) ?? 1;
   double get priceValue => parseArNum(price.text) ?? 0;

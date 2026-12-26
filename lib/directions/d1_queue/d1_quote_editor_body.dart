@@ -13,6 +13,14 @@ class _QuoteEditor extends ConsumerStatefulWidget {
 class _QuoteEditorState extends ConsumerState<_QuoteEditor> {
   final List<_ItemDraft> _items = [];
 
+  /// الطلب والعرض اللي الشاشة واقفة عليهم دلوقتي. المبدّل بيغيّرهم في نفس
+  /// الشاشة، فمش بنعتمد على اللي جاي من برّه بعد أول تحميل.
+  late String _orderId = widget.orderId;
+  late String _quoteId = widget.quoteId;
+
+  /// الطلب المختار لسه مفيش له عرض سعر — بنعرض بطاقة البدء بدل المحرر.
+  bool _hasQuote = true;
+
   /// الدراور (العمود الجانبي على الموبايل) مفتوح — بيقفل زرار قفل الهيدر.
   bool _railOpen = false;
   final List<_MatDraft> _mats = [];
@@ -72,8 +80,12 @@ class _QuoteEditorState extends ConsumerState<_QuoteEditor> {
   }
 
   Future<void> _load() async {
+    if (!_hasQuote || _quoteId.isEmpty) {
+      if (mounted) setState(() => _loaded = true);
+      return;
+    }
     try {
-      final d = await ref.read(quoteDraftProvider(widget.quoteId).future);
+      final d = await ref.read(quoteDraftProvider(_quoteId).future);
       if (!mounted) return;
       setState(() {
         _roomName = d.roomName;
@@ -86,17 +98,15 @@ class _QuoteEditorState extends ConsumerState<_QuoteEditor> {
         _payments.text = d.paymentTerms;
         _exclusions.text = d.exclusions;
         _deposit.text =
-            d.depositPercent == null ? '' : toArabicDigits('${d.depositPercent}');
+            d.depositPercent == null ? '' : formatNumberAr(d.depositPercent);
         _defaultDeposit = d.depositPercent ?? 40;
         _validUntil.text = d.validUntil;
         _leadDays.text =
-            d.leadDays == null ? '' : toArabicDigits('${d.leadDays}');
-        _warrantyMonths.text = d.warrantyMonths == null
-            ? ''
-            : toArabicDigits('${d.warrantyMonths}');
-        _replacementDays.text = d.replacementDays == null
-            ? ''
-            : toArabicDigits('${d.replacementDays}');
+            d.leadDays == null ? '' : formatNumberAr(d.leadDays);
+        _warrantyMonths.text =
+            d.warrantyMonths == null ? '' : formatNumberAr(d.warrantyMonths);
+        _replacementDays.text =
+            d.replacementDays == null ? '' : formatNumberAr(d.replacementDays);
         for (final i in _items) {
           i.dispose();
         }
@@ -141,7 +151,7 @@ class _QuoteEditorState extends ConsumerState<_QuoteEditor> {
     final canIssueQuote = staffSessionNow(ref)?.can('issue_quote') ?? false;
     // العمود الجانبي بيقرا بيانات العميل من نفس الطلب — مش من الشاشة.
     final rail = ref.watch(
-      quoteRailProvider((orderId: widget.orderId, roomName: _roomName)),
+      quoteRailProvider((orderId: _orderId, roomName: _roomName)),
     );
     final size = MediaQuery.sizeOf(context);
     final wide = size.width >= _Rail.breakpoint;
@@ -149,7 +159,8 @@ class _QuoteEditorState extends ConsumerState<_QuoteEditor> {
     final depositPercent = _depositPercent;
     final depositAmount = _total * depositPercent / 100;
     final balance = _total - depositAmount;
-    final canSend = canIssueQuote && _editable && _linesWithoutPrice.isEmpty;
+    final canSend =
+        _hasQuote && canIssueQuote && _editable && _linesWithoutPrice.isEmpty;
     final sendLabel =
         _linesWithoutPrice.isEmpty ? 'ابعت العرض للعميل' : 'سعر ناقص';
     final barNote = !_editable
@@ -161,8 +172,8 @@ class _QuoteEditorState extends ConsumerState<_QuoteEditor> {
                 : 'سعر ناقص في: ${_linesWithoutPrice.join(' · ')}'));
 
     final railPanel = QuoteRailPanel(
-      orderId: widget.orderId,
-      quoteId: widget.quoteId,
+      orderId: _orderId,
+      quoteId: _quoteId,
       data: rail,
       onOpenOrder: _openOrder,
       onClose: wide ? null : () => Navigator.of(context).maybePop(),
@@ -243,7 +254,7 @@ class _QuoteEditorState extends ConsumerState<_QuoteEditor> {
                 ),
               ],
             ),
-      bottomNavigationBar: !_loaded
+      bottomNavigationBar: (!_loaded || !_hasQuote)
           ? null
           : QuoteMoneyBar(
               total: _total,
@@ -274,6 +285,12 @@ class _QuoteEditorState extends ConsumerState<_QuoteEditor> {
     required double balance,
     required double padding,
   }) {
+    if (!_hasQuote) {
+      return SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(horizontal, 12, horizontal, _Grid.bottom),
+        child: _startQuote(),
+      );
+    }
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(horizontal, 12, horizontal, _Grid.bottom),
       child: Column(
@@ -393,7 +410,7 @@ class _QuoteEditorState extends ConsumerState<_QuoteEditor> {
                 ? null
                 : () => Navigator.of(context).push(MaterialPageRoute<void>(
                       builder: (_) => EmployeeQuoteDocumentScreen(
-                        orderId: widget.orderId,
+                        orderId: _orderId,
                         versionId: _versionId!,
                       ),
                     )),
@@ -414,36 +431,138 @@ class _QuoteEditorState extends ConsumerState<_QuoteEditor> {
   ///
   /// الطلب مش بيفتح في شاشة تانية فوق الحالية — بنستبدلها، عشان «رجوع»
   /// ترجّع لشاشة الطلب مش لسلسلة طلبات.
-  Future<void> _openOrder(QuoteOrderRef order) async {
-    if (order.id == widget.orderId) {
-      if (mounted) Navigator.of(context).maybePop();
-      return;
+  /// الطلب المختار مفيهوش عرض سعر لسه: بنبدأ واحد من نفس الشاشة،
+  /// من غير أي تنقّل — الوحدات اللي العميل طلبها جاهزة للاختيار.
+  Widget _startQuote() {
+    final t = StaffText.of(context);
+    final data = ref.watch(quoteBuilderProvider(_orderId)).valueOrNull;
+    final rooms = data?.rooms ?? const <QuoteRoomOption>[];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        StaffSectionHeader(
+          title: 'مفيش عرض سعر للطلب ده',
+          qualifier: data?.orderNumber ?? '',
+        ),
+        const SizedBox(height: 8),
+        StaffCard(
+          dense: true,
+          padding: const EdgeInsets.all(_Grid.pad),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'العرض بيتعمل لوحدة واحدة. اختار الوحدة اللي هتتسعّر:',
+                style: _Type.value(t),
+              ),
+              const SizedBox(height: 12),
+              for (final r in rooms) ...[
+                StaffButton(
+                  label: r.name,
+                  kind: StaffButtonKind.secondary,
+                  onPressed: () => _createQuote(room: r),
+                ),
+                const SizedBox(height: 8),
+              ],
+              StaffButton(
+                label: '+ وحدة جديدة',
+                kind: StaffButtonKind.tertiary,
+                onPressed: () => _createQuote(),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// بيعمل عرض جديد للطلب المختار ويفتحه في نفس الشاشة.
+  Future<void> _createQuote({QuoteRoomOption? room}) async {
+    var name = room?.name ?? '';
+    if (room == null) {
+      final typed = await _askText(
+        context,
+        title: 'اسم الوحدة',
+        hint: 'مثال: المطبخ',
+      );
+      if (typed == null || typed.trim().isEmpty) return;
+      name = typed.trim();
     }
-    String? target;
+    setState(() => _busy = true);
     try {
-      final d = await ref.read(quoteBuilderProvider(order.id).future);
-      target = quoteToOpen(d.quotes);
+      final id = await staffCreateQuote(
+        requestId: _orderId,
+        roomName: name,
+        requestRoomId: room?.requestRoomId,
+      );
+      ref.invalidate(quoteBuilderProvider(_orderId));
+      if (!mounted) return;
+      setState(() {
+        _quoteId = id;
+        _hasQuote = true;
+        _loaded = false;
+        _resetDraft();
+      });
+      await _load();
     } catch (e) {
+      if (mounted) {
+        staffToast(context, staffErrorMessage(e), kind: StaffToastKind.error);
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _openOrder(QuoteOrderRef order) async {
+    if (order.id == _orderId) return;
+    QuoteBuilderData target;
+    try {
+      target = await ref.read(quoteBuilderProvider(order.id).future);
+    } catch (e) {
+      // فشل القراءة مش معناه إن الطلب مفيهوش عرض — بنقول للموظف ونقف.
       if (mounted) {
         staffToast(context, staffErrorMessage(e), kind: StaffToastKind.error);
       }
       return;
     }
     if (!mounted) return;
-    if (target == null) {
-      // مفيش عرض على الطلب ده لسه: شاشة اختيار الوحدة بتاعته.
-      await Navigator.of(context).push(MaterialPageRoute<void>(
-        builder: (_) => EmployeeQuoteBuilderScreen(orderId: order.id),
-      ));
-      ref.invalidate(quoteBuilderProvider(order.id));
-      return;
+    final quoteId = quoteToOpen(target.quotes);
+    setState(() {
+      _orderId = order.id;
+      _quoteId = quoteId ?? '';
+      _hasQuote = quoteId != null;
+      _resetDraft();
+      _loaded = quoteId == null;
+    });
+    if (quoteId != null) await _load();
+  }
+
+  /// بيفرّغ المحرر قبل تحميل طلب تاني: مفيش بند ولا رقم من الطلب القديم
+  /// بيفضل على الشاشة.
+  void _resetDraft() {
+    for (final i in _items) {
+      i.dispose();
     }
-    await Navigator.of(context).pushReplacement(MaterialPageRoute<void>(
-      builder: (_) => EmployeeQuoteBuilderScreen(
-        orderId: order.id,
-        quoteId: target,
-      ),
-    ));
+    _items.clear();
+    for (final m in _mats) {
+      m.dispose();
+    }
+    _mats.clear();
+    _roomName = '';
+    _versionId = null;
+    _status = 'draft';
+    _offerNumber = '';
+    _error = null;
+    _confidence = null;
+    _execution.clear();
+    _warranty.clear();
+    _payments.clear();
+    _exclusions.clear();
+    _deposit.clear();
+    _validUntil.clear();
+    _leadDays.clear();
+    _warrantyMonths.clear();
+    _replacementDays.clear();
   }
 
   /// قسم واحد: عنوان + عناصره، بمسافة ٨ بين العناصر.
@@ -483,7 +602,7 @@ class _QuoteEditorState extends ConsumerState<_QuoteEditor> {
         enabled: _editable,
         keyboardType: number ? TextInputType.number : TextInputType.text,
         inputFormatters:
-            number ? const [ArabicDigitsFormatter()] : null,
+            number ? const [ArabicNumberFormatter(decimals: 0)] : null,
         onChanged: (_) => setState(() {}),
         style: _Type.value(StaffText.of(context)),
         decoration: _fieldDeco(hint),
@@ -631,8 +750,8 @@ class _QuoteEditorState extends ConsumerState<_QuoteEditor> {
     });
     try {
       final versionId = await staffSaveQuote(
-        requestId: widget.orderId,
-        quoteId: widget.quoteId,
+        requestId: _orderId,
+        quoteId: _quoteId,
         roomName: _roomName.isEmpty ? null : _roomName,
         items: _itemsPayload(),
         materials: [
@@ -661,8 +780,8 @@ class _QuoteEditorState extends ConsumerState<_QuoteEditor> {
         await staffSendQuote(versionId);
       }
 
-      ref.invalidate(quoteDraftProvider(widget.quoteId));
-      ref.invalidate(quoteBuilderProvider(widget.orderId));
+      ref.invalidate(quoteDraftProvider(_quoteId));
+      ref.invalidate(quoteBuilderProvider(_orderId));
       if (!mounted) return;
       staffToast(
         context,
@@ -683,9 +802,9 @@ class _QuoteEditorState extends ConsumerState<_QuoteEditor> {
   Future<void> _newVersion() async {
     setState(() => _busy = true);
     try {
-      await staffNewQuoteVersion(widget.quoteId);
-      ref.invalidate(quoteDraftProvider(widget.quoteId));
-      ref.invalidate(quoteBuilderProvider(widget.orderId));
+      await staffNewQuoteVersion(_quoteId);
+      ref.invalidate(quoteDraftProvider(_quoteId));
+      ref.invalidate(quoteBuilderProvider(_orderId));
       await _load();
     } catch (e) {
       if (mounted) {

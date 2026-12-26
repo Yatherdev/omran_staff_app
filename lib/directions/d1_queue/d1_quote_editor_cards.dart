@@ -49,7 +49,7 @@ class _ItemCard extends StatelessWidget {
     final storeys = _labelled(
       context,
       'عدد الأدوار',
-      _numField(context, item.storeys, onChanged),
+      _numField(context, item.storeys, onChanged, decimals: 0),
     );
     final methodField = _labelled(
       context,
@@ -264,13 +264,14 @@ class _ItemCard extends StatelessWidget {
   Widget _numField(
     BuildContext context,
     TextEditingController c,
-    VoidCallback onChanged,
-  ) {
+    VoidCallback onChanged, {
+    int decimals = 2,
+  }) {
     return TextField(
       controller: c,
       enabled: enabled,
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
-      inputFormatters: const [ArabicDigitsFormatter()],
+      inputFormatters: [ArabicNumberFormatter(decimals: decimals)],
       onChanged: (_) {
         if (!item.basisEdited) item.basis.text = item.composeBasis();
         onChanged();
