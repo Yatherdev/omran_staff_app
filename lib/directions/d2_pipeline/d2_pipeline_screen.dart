@@ -45,6 +45,7 @@ import '../d1_queue/manager_reports_screen.dart';
 import '../d1_queue/manager_settings_screen.dart';
 import '../d1_queue/manager_tasks_screen.dart';
 import '../d1_queue/manager_team_screen.dart';
+import '../d1_queue/workshop_inspections_screen.dart';
 import '../d1_queue/resources_manufacturers_screen.dart';
 import '../d1_queue/resources_materials_screen.dart';
 import '../d1_queue/auth_account_screen.dart';
@@ -202,6 +203,13 @@ class D2PipelineScreen extends ConsumerWidget {
             Icons.follow_the_signs_outlined,
             () => const ManagerFollowUpHub(),
           ),
+        if (isManager || isEmployee)
+          entry(
+            'bookings',
+            'الحجوزات',
+            Icons.event_outlined,
+            () => const D1ManagerBookingsScreen(),
+          ),
         entry('tasks', 'المهام', Icons.checklist_outlined, () {
           if (isProduction) return const D1ProductionTasksScreen();
           if (isManager) return const D1ManagerTasksScreen();
@@ -209,12 +217,12 @@ class D2PipelineScreen extends ConsumerWidget {
         }),
       ]),
       StaffNavGroup('الورشة', [
-        if (isManager || isEmployee)
+        if (isManager || isProduction)
           entry(
-            'bookings',
-            'الحجوزات',
-            Icons.event_outlined,
-            () => const D1ManagerBookingsScreen(),
+            'workshop',
+            'حجوزات المعاينة',
+            Icons.engineering_outlined,
+            () => const WorkshopInspectionsScreen(),
           ),
         if (isManager || isProduction)
           entry(

@@ -115,7 +115,9 @@ final managerBookingsProvider =
       ? <dynamic>[]
       : await client
           .from('requests')
-          .select('id, order_number, status, needs_inspection, inspection_note')
+          .select(
+              'id, order_number, status, needs_inspection, inspection_note, '
+              'lat, lng')
           .inFilter('id', reqIds).timeout(const Duration(seconds: 10));
   final numOf = {for (final r in reqs) r['id']: r['order_number']};
   final reqOf = {for (final r in reqs) r['id']: r};
@@ -131,6 +133,9 @@ final managerBookingsProvider =
         'needs_inspection': reqOf[b['request_id']]?['needs_inspection'],
         'inspection_note': reqOf[b['request_id']]?['inspection_note'],
         'request_status': reqOf[b['request_id']]?['status'],
+        // إحداثيات الطلب — بتفتح الخريطة للورشة عند المعاينة.
+        'lat': reqOf[b['request_id']]?['lat'],
+        'lng': reqOf[b['request_id']]?['lng'],
       }
   ];
 });
