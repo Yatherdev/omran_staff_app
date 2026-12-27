@@ -760,9 +760,12 @@ begin
       select coalesce(jsonb_agg(jsonb_build_object(
         'id', c.id,
         'number', c.contract_number,
+        'room_name', coalesce(nullif(btrim(qq.room_name), ''),
+                              nullif(btrim(c.product_line_ar), '')),
         'total_egp', c.total_egp,
         'signed_at', c.signed_at) order by c.issued_at nulls last, c.id), '[]'::jsonb)
       from public.order_contracts c
+      left join public.quotes qq on qq.id = c.quote_id
       where c.request_id = p_request_id
     ),
       'order_number', v.order_number,
@@ -789,9 +792,12 @@ begin
       select coalesce(jsonb_agg(jsonb_build_object(
         'id', c.id,
         'number', c.contract_number,
+        'room_name', coalesce(nullif(btrim(qq.room_name), ''),
+                              nullif(btrim(c.product_line_ar), '')),
         'total_egp', c.total_egp,
         'signed_at', c.signed_at) order by c.issued_at nulls last, c.id), '[]'::jsonb)
       from public.order_contracts c
+      left join public.quotes qq on qq.id = c.quote_id
       where c.request_id = p_request_id
     ),
         'order_number', v.order_number,
@@ -941,9 +947,12 @@ begin
       select coalesce(jsonb_agg(jsonb_build_object(
         'id', c.id,
         'number', c.contract_number,
+        'room_name', coalesce(nullif(btrim(qq.room_name), ''),
+                              nullif(btrim(c.product_line_ar), '')),
         'total_egp', c.total_egp,
         'signed_at', c.signed_at) order by c.issued_at nulls last, c.id), '[]'::jsonb)
       from public.order_contracts c
+      left join public.quotes qq on qq.id = c.quote_id
       where c.request_id = p_request_id
     ),
     'order_number', v.order_number,
