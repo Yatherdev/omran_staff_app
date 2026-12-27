@@ -7,8 +7,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/formatters.dart';
 import '../../presentation/staff/employee/employee_repository.dart';
+import '../../presentation/staff/manager/manager_repository.dart';
 import '../../presentation/staff/staff_scaffold.dart';
 import '../../presentation/staff/staff_toast.dart';
+import 'd1_board.dart';
 import 'd1_production_order_screen.dart';
 import 'd1_states.dart';
 import 'd1_tokens.dart';
@@ -26,8 +28,8 @@ class D1ProductionTasksScreen extends ConsumerWidget {
         subtitle: tasks.valueOrNull == null
             ? 'مهام الورشة المفتوحة'
             : tasks.valueOrNull!.isEmpty
-                ? 'مفيش مهام مفتوحة'
-                : '${formatCountAr(tasks.valueOrNull!.length)} مهمة مفتوحة',
+            ? 'مفيش مهام مفتوحة'
+            : '${formatCountAr(tasks.valueOrNull!.length)} مهمة مفتوحة',
       ),
       body: tasks.when(
         loading: () => const D1Loading(),
@@ -80,11 +82,12 @@ class D1ProductionTasksScreen extends ConsumerWidget {
                   onTap: t['request_id'] == null
                       ? null
                       : () => Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) => D1ProductionOrderScreen(
-                                  orderId: t['request_id'].toString()),
+                          MaterialPageRoute(
+                            builder: (_) => D1ProductionOrderScreen(
+                              orderId: t['request_id'].toString(),
                             ),
                           ),
+                        ),
                 ),
                 // إغلاق المهمة من هنا: قبل كده مكنش فيه أي طريق للنجار
                 // يقفل به مهمة، والمهمة كانت تفضل مفتوحة للأبد.
@@ -114,7 +117,10 @@ class D1ProductionTasksScreen extends ConsumerWidget {
     if (id.isEmpty) return;
     try {
       await staffCloseTask(id);
+      // المهمة اتقفلت: تتشال من قايمة الورشة وقايمة المدير واللوحة كلها.
       ref.invalidate(employeeTasksProvider);
+      ref.invalidate(managerTasksProvider);
+      ref.invalidate(d1BoardProvider);
       if (context.mounted) {
         staffToast(context, 'المهمة اتقفلت', kind: StaffToastKind.ok);
       }

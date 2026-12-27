@@ -62,6 +62,9 @@ final staffOrdersTickProvider = _channelTick('staff-orders-tick', const [
   'bookings',
   'complaints',
   'notifications',
+  // المهام: إغلاق مهمة لازم يطردها من شاشة المهام عند أي حد فاتحها،
+  // وده اللي بيحرّك staffOrdersTickProvider على كل الأجهزة.
+  'tasks',
 ]);
 
 /// الفلوس: الدفعات وإثباتاتها والاسترداد والعقود.
