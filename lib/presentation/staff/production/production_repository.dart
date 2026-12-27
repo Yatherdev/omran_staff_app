@@ -234,7 +234,7 @@ final productionOrderProvider = FutureProvider.family<Map<String, dynamic>, Stri
         .select(
           'id, delivered_at, outstanding_amount_egp, review_requested_at, '
           'unpaid_authoriser, unpaid_reason, reviewed_by, review_notes, '
-          'decided_by, decision',
+          'decided_by, decision, recorded_by',
         )
         .eq('request_id', id)
         .maybeSingle(),
@@ -342,6 +342,24 @@ final productionOrderProvider = FutureProvider.family<Map<String, dynamic>, Stri
   final meList = results[8] as List? ?? const [];
   final me = meList.isEmpty ? null : meList.first;
 
+  // مين سجّل التسليم — الاسم من البروفايل، مش تخمين.
+  String? deliveredBy;
+  final deliveryRow = results[7] as Map?;
+  final recordedBy = deliveryRow?['recorded_by'];
+  if (recordedBy != null) {
+    try {
+      final who = await client
+          .from('profiles')
+          .select('full_name')
+          .eq('id', recordedBy)
+          .maybeSingle()
+          .timeout(const Duration(seconds: 10));
+      deliveredBy = who?['full_name']?.toString();
+    } catch (_) {
+      deliveredBy = null;
+    }
+  }
+
   final profile = req['profiles'] as Map<String, dynamic>?;
   return {
     'order': req,
@@ -362,6 +380,7 @@ final productionOrderProvider = FutureProvider.family<Map<String, dynamic>, Stri
     'paid': paid,
     'delivery': results[7],
     'material_choices': materialChoices,
+    'delivered_by_name': deliveredBy,
     'me': me?['full_name'],
   };
 });

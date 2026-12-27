@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/formatters.dart';
 import '../../../core/num_parse.dart';
 import '../../../core/theme/theme.dart';
+import '../../presentation/staff/auth/staff_session.dart';
 import '../../presentation/staff/employee/employee_repository.dart';
 import '../../presentation/staff/manager/manager_more_repository.dart';
 import '../../presentation/staff/production/production_repository.dart';
@@ -17,6 +18,7 @@ import '../../presentation/staff/staff_controls.dart';
 import '../../presentation/staff/staff_photo_upload.dart';
 import '../../presentation/staff/staff_scaffold.dart';
 import '../../presentation/staff/staff_toast.dart';
+import 'd1_permissions.dart';
 import 'd1_retry.dart';
 import 'd1_states.dart';
 import 'd1_tokens.dart';
@@ -238,7 +240,14 @@ class _D1DeliveryScreenState extends ConsumerState<D1DeliveryScreen> {
               ref.invalidate(employeeOrderDetailProvider(widget.orderId)),
         ),
         data: (d) {
-          if (delivery != null) return _afterDelivery(context, d, delivery);
+          if (delivery != null) {
+            return _afterDelivery(
+              context,
+              d,
+              delivery,
+              deliveredBy: (production?['delivered_by_name'] ?? '').toString(),
+            );
+          }
           final o = d.order;
           final remaining = o.total - o.paid;
           final unitCount = units.valueOrNull?.units.length ?? 0;
@@ -264,8 +273,11 @@ class _D1DeliveryScreenState extends ConsumerState<D1DeliveryScreen> {
           // شروط الداتابيز الحقيقية للتسليم: صورة على مرحلة التسليم + ضمان
           // في المدى. الرصيد الناقص **مش** بيمنع التسليم في التطبيق الأصلي:
           // التسليم بيتسجل، وبعده بيطلب مراجعة المدير — فمش بنقفل الزرار بيه.
-          final canRecord = !noPhotos && warrantyOk && !_busy;
-          final canCapture = noPhotos && warrantyOk && !_busy;
+          // تسجيل التسليم للنجار (manage_production) والمالك بس. الخبير
+          // بيشوف البيانات كاملة ومسارُه بيكمل لقفل الطلب، من غير زرار تسجيل.
+          final mayRecord = canRecordDelivery(ref);
+          final canRecord = mayRecord && !noPhotos && warrantyOk && !_busy;
+          final canCapture = mayRecord && noPhotos && warrantyOk && !_busy;
 
           return Column(
             children: [
@@ -376,26 +388,35 @@ class _D1DeliveryScreenState extends ConsumerState<D1DeliveryScreen> {
               ),
               D1NextAction(
                 // نص الزرار بيقول اللي هيحصل فعلًا، ومش بيدّعي إنه جاهز.
-                cta: _busy
+                // التسليم بيسجّله النجار والمالك بس — غير كده الزرار بيرجّع.
+                cta: !mayRecord
+                    ? 'رجوع'
+                    : _busy
                     ? 'بيتسجل…'
                     : canCapture
                     ? 'صوّر وسجّل'
                     : canRecord
                     ? 'سجّل التسليم'
                     : 'مش جاهز',
-                action: canCapture
+                action: !mayRecord
+                    ? 'التسليم بيسجّله النجار'
+                    : canCapture
                     ? 'صوّر التسليم الأول'
                     : canRecord
                     ? 'سجّل التسليم'
                     : 'كمّل الشروط الناقصة',
-                reason: !warrantyOk
+                reason: !mayRecord
+                    ? 'انت بتشوف البيانات بس — التسجيل من أمر الإنتاج'
+                    : !warrantyOk
                     ? 'اختار مدة الضمان الأول — إجبارية على كل طلب'
                     : canCapture
                     ? 'التسليم بيتسجل بصورة على مرحلة التسليم'
                     : remaining > 0
                     ? 'الرصيد الناقص بيتطلب مراجعته بعد التسجيل'
                     : 'كل الشروط تمام — سجّل التسليم',
-                onPressed: canRecord
+                onPressed: !mayRecord
+                    ? () => Navigator.of(context).maybePop()
+                    : canRecord
                     ? () => _record(warranty, remaining: remaining)
                     : canCapture
                     ? () => _captureAndRecord(warranty, remaining: remaining)
@@ -415,8 +436,9 @@ class _D1DeliveryScreenState extends ConsumerState<D1DeliveryScreen> {
   Widget _afterDelivery(
     BuildContext context,
     EmployeeOrderDetail d,
-    Map<String, dynamic> delivery,
-  ) {
+    Map<String, dynamic> delivery, {
+    String deliveredBy = '',
+  }) {
     final deliveryId = delivery['id']?.toString() ?? '';
     final decision = delivery['decision']?.toString();
     final reviewed = delivery['reviewed_by'] != null;
@@ -425,6 +447,10 @@ class _D1DeliveryScreenState extends ConsumerState<D1DeliveryScreen> {
     final notes = (delivery['review_notes'] ?? '').toString().trim();
     final reason = (delivery['unpaid_reason'] ?? '').toString().trim();
     final t = StaffText.of(context);
+    final remainingNow = d.order.total - d.order.paid;
+    final mayClose =
+        (staffSessionNow(ref)?.can('close_order') ?? false) &&
+        remainingNow <= 0;
 
     final String action;
     final String why;
@@ -479,6 +505,8 @@ class _D1DeliveryScreenState extends ConsumerState<D1DeliveryScreen> {
                         delivery['delivered_at']?.toString(),
                       ),
                     ),
+                    if (deliveredBy.isNotEmpty)
+                      D1Row(label: 'سلّمها', value: deliveredBy),
                     if (outstanding > 0)
                       D1Row(
                         label: 'الرصيد وقت التسليم',
@@ -539,11 +567,29 @@ class _D1DeliveryScreenState extends ConsumerState<D1DeliveryScreen> {
           ),
         ),
         D1NextAction(
-          cta: cta,
-          action: action,
-          reason: why,
+          // الخبير مساره بيكمل بعد التسليم: يقفل الطلب لما الرصيد يخلص.
+          cta: mayClose ? 'اقفل الطلب' : cta,
+          action: mayClose ? 'الطلب جاهز للقفل' : action,
+          reason: mayClose ? 'اتسلّم والرصيد مكمّل — اقفله' : why,
           // القرار مكانه الشريط: اعتماد في الزرار، ورفض جنبه بسبب مكتوب.
-          onPressed: reviewed && decision == null
+          onPressed: mayClose
+              ? () async {
+                  try {
+                    await staffCloseOrder(widget.orderId);
+                    ref.invalidate(employeeOrderDetailProvider(widget.orderId));
+                    ref.invalidate(productionOrderProvider(widget.orderId));
+                    if (!context.mounted) return;
+                    staffToastOk(context, 'الطلب اتقفل');
+                  } catch (e) {
+                    if (!context.mounted) return;
+                    staffToast(
+                      context,
+                      staffErrorMessage(e),
+                      kind: StaffToastKind.error,
+                    );
+                  }
+                }
+              : reviewed && decision == null
               ? () async {
                   await staffDecideUnpaidDelivery(
                     deliveryId: deliveryId,

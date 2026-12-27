@@ -13,6 +13,7 @@ import '../staff_realtime.dart';
 import '../staff_toast.dart';
 import 'employee_comm_screens.dart';
 import '../../../core/num_parse.dart';
+import '../../../directions/d1_queue/d1_permissions.dart';
 
 /// ردود العميل على المراجعة الفنية.
 ///
@@ -282,7 +283,9 @@ class StaffReviewRepliesScreen extends ConsumerWidget {
                           StaffButton(
                             label: 'علّم إنه اطّلع',
                             kind: StaffButtonKind.secondary,
-                            onPressed: () => _ack(context, ref, n.id),
+                            onPressed: canAckReviewReply(ref)
+                                ? () => _ack(context, ref, n.id)
+                                : null,
                           ),
                         ],
                       ] else

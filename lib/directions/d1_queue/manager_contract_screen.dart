@@ -11,6 +11,7 @@ import '../../presentation/staff/manager/manager_more_repository.dart';
 import '../../presentation/staff/manager/manager_repository.dart';
 import '../../presentation/staff/staff_scaffold.dart';
 import '../../presentation/staff/staff_toast.dart';
+import 'd1_permissions.dart';
 import 'd1_states.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
@@ -24,6 +25,16 @@ class D1ManagerContractScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // العقود للخبير والإدارة والمالك بس — غير كده الشاشة مقفولة.
+    if (!canViewContracts(ref)) {
+      return const D1Scaffold(
+        appBar: StaffAppBar(title: 'العقد', subtitle: 'حالة توقيع العقد'),
+        body: D1Empty(
+          title: 'العقد مش متاح لدورك',
+          message: 'العقد بيتفتح للخبير والإدارة والمالك بس.',
+        ),
+      );
+    }
     final data = ref.watch(managerOrderProvider(orderId));
     return D1Scaffold(
       appBar: const StaffAppBar(title: 'العقد', subtitle: 'حالة توقيع العقد'),

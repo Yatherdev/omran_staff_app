@@ -11,6 +11,7 @@ import '../../presentation/staff/manager/manager_repository.dart';
 import '../../presentation/staff/staff_scaffold.dart';
 import '../../presentation/staff/staff_toast.dart';
 import 'd1_board.dart';
+import 'd1_permissions.dart';
 import 'd1_production_order_screen.dart';
 import 'd1_states.dart';
 import 'd1_tokens.dart';
@@ -91,14 +92,16 @@ class D1ProductionTasksScreen extends ConsumerWidget {
                 ),
                 // إغلاق المهمة من هنا: قبل كده مكنش فيه أي طريق للنجار
                 // يقفل به مهمة، والمهمة كانت تفضل مفتوحة للأبد.
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: TextButton.icon(
-                    onPressed: () => _close(context, ref, t),
-                    icon: const Icon(Icons.check_circle_outline, size: 18),
-                    label: const Text('خلّصت'),
+                // «خلّصت» للنجار (manage_production) والمالك بس.
+                if (canCloseTask(ref))
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: TextButton.icon(
+                      onPressed: () => _close(context, ref, t),
+                      icon: const Icon(Icons.check_circle_outline, size: 18),
+                      label: const Text('خلّصت'),
+                    ),
                   ),
-                ),
                 const SizedBox(height: 8),
               ],
             ],
