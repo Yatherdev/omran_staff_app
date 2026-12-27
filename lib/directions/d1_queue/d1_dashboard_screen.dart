@@ -10,11 +10,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/app_clock.dart';
 import '../../../core/formatters.dart';
 import '../../../core/theme/theme.dart';
+import '../../presentation/staff/auth/staff_session.dart';
 import '../../presentation/staff/employee/employee_repository.dart';
+import '../../presentation/staff/production/production_repository.dart';
 import '../../presentation/staff/manager/manager_followup_repository.dart';
 import '../../presentation/staff/manager/manager_repository.dart';
 import '../../presentation/staff/staff_scaffold.dart';
 import 'd1_board.dart';
+import 'd1_production_orders_screen.dart';
 import 'd1_queue_screen.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
@@ -35,6 +38,15 @@ class D1DashboardScreen extends ConsumerWidget {
     final bookings = ref.watch(managerBookingsProvider).valueOrNull;
     final proofs = ref.watch(managerProofsProvider).valueOrNull;
     final orders = ref.watch(employeeOrdersProvider).valueOrNull;
+    final production = ref.watch(productionOrdersProvider).valueOrNull;
+    final missingPhotos = ref.watch(productionStagesWithoutPhotosProvider).valueOrNull;
+    final session = ref.watch(staffSessionProvider).valueOrNull;
+    final roles = session?.roles ?? const <String>[];
+
+    // المالك والإدارة: أرقام بس، من غير طوابير ومفيش شاشة تفتح.
+    final oversight = roles.contains('owner') || roles.contains('management');
+    final carpenter = !oversight && roles.contains('carpenter');
+    final expert = !oversight && !carpenter && roles.contains('expert');
 
     int inspections = 0;
     for (final b in bookings ?? const <Map<String, dynamic>>[]) {
@@ -49,41 +61,426 @@ class D1DashboardScreen extends ConsumerWidget {
     for (final p in proofs ?? const <Map<String, dynamic>>[]) {
       if ('${p['state'] ?? ''}' == 'under_review') proofsWaiting++;
     }
-    final fresh = <EmployeeOrder>[
-      for (final o in orders ?? const <EmployeeOrder>[])
-        if (o.status == 'submitted') o,
-    ];
 
-    // الفلوس: من الطلبات نفسها — المحصّل ولسه عند العميل.
+    final rows = board?.rows ?? const <D1BoardRow>[];
+    final all = orders ?? const <EmployeeOrder>[];
+
+    final cards = oversight
+        ? _oversightCards(context, all, rows)
+        : carpenter
+            ? _carpenterCards(context, production ?? const <ProductionOrder>[],
+                missingPhotos ?? 0, all)
+            : expert
+                ? _expertCards(context, all, rows, inspections, proofsWaiting)
+                : _employeeCards(context, all, rows, inspections, proofsWaiting);
+
+    return D1Scaffold(
+      appBar: StaffAppBar(
+        title: 'الرئيسية',
+        subtitle:
+            'شغلك النهاردة في مكان واحد · ${formatDateAr(appNow().toIso8601String())}',
+      ),
+      maxContent: 1180,
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final w = constraints.maxWidth;
+          final columns = w >= 1000 ? 3 : (w >= 700 ? 2 : 1);
+          const gap = 14.0;
+          final inner = w - D1.gutter * 2;
+          final tileWidth = (inner - gap * (columns - 1)) / columns;
+          return ListView(
+            padding: const EdgeInsets.fromLTRB(D1.gutter, 14, D1.gutter, 24),
+            children: [
+              D1SectionTitle(
+                title: oversight ? 'نظرة على الورشة' : 'شغلك',
+                hint: oversight
+                    ? 'أرقام بس — من غير طوابير شغل'
+                    : 'اضغط على النوع تفتحه',
+              ),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: gap,
+                runSpacing: gap,
+                children: [
+                  for (final c in cards)
+                    SizedBox(
+                      width: tileWidth,
+                      height: 300,
+                      child: _WorkCardTile(card: c, wide: columns > 1),
+                    ),
+                ],
+              ),
+              if (!oversight && rows.isNotEmpty) ...[
+                const SizedBox(height: 22),
+                const D1SectionTitle(
+                    title: 'محتاج تصرّف منك',
+                    hint: 'الأهم الأول — اضغط تفتح الطلب'),
+                const SizedBox(height: 10),
+                for (final r in rows.take(5))
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: _FocusRow(
+                      row: r,
+                      onTap: () => onOpenOrder(r.order.id),
+                    ),
+                  ),
+              ],
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  /// المالك والإدارة: صورة الورشة كلها. مفيش طوابير، مفيش سهم، مفيش زر.
+  List<_WorkCard> _oversightCards(
+      BuildContext context, List<EmployeeOrder> orders, List<D1BoardRow> rows) {
     double paid = 0;
     double due = 0;
-    for (final o in orders ?? const <EmployeeOrder>[]) {
+    double underReview = 0;
+    for (final o in orders) {
+      paid += o.paid;
+      underReview += o.underReviewEgp;
+      if (o.remaining > 0) due += o.remaining;
+    }
+    int countOf(Set<String> states) =>
+        orders.where((o) => states.contains(o.status)).length;
+    final submitted = countOf(const {'new', 'submitted'});
+    final contracted = countOf(const {'contracted', 'in_production'});
+    final quoted =
+        countOf(const {'quoted', 'negotiating', 'verification_requested'});
+    final awaitingContract = countOf(const {'awaiting_contract'});
+    final inReview = countOf(const {'in_review'});
+    final waitingCustomer = countOf(const {
+      'quoted',
+      'negotiating',
+      'verification_requested',
+      'awaiting_contract',
+      'awaiting_customer',
+    });
+    final late = [
+      for (final o in orders)
+        if (o.isLate && o.status != 'delivered' && o.status != 'cancelled') o
+    ]..sort((a, b) => b.daysLate.compareTo(a.daysLate));
+    EmployeeOrder? last;
+    for (final o in orders) {
+      if (o.lastMessageAt == null) continue;
+      if (last == null || o.lastMessageAt!.isAfter(last.lastMessageAt!)) {
+        last = o;
+      }
+    }
+    return <_WorkCard>[
+      _WorkCard(
+        opens: false,
+        title: 'الفلوس',
+        hint: 'محصّل من العملاء',
+        big: formatEgpAr(paid),
+        icon: Icons.payments_outlined,
+        lines: [
+          if (due > 0) 'لسه ${formatEgpAr(due)} عند العملاء',
+          if (underReview > 0) '${formatEgpAr(underReview)} مستنية تأكيد',
+          if (due <= 0 && underReview <= 0) 'مفيش فلوس مستنية',
+        ],
+      ),
+      _WorkCard(
+        opens: false,
+        title: 'الطلبات',
+        hint: 'في الورشة دلوقتي',
+        count: orders.length,
+        unit: _ordersWord(orders.length),
+        icon: Icons.view_list_outlined,
+        lines: [
+          '${formatBigCountAr(submitted)} مستنية مراجعة · ${formatBigCountAr(contracted)} متعاقدة',
+          '${formatBigCountAr(quoted)} عرض · ${formatBigCountAr(awaitingContract)} مستنية توقيع · ${formatBigCountAr(inReview)} قيد المراجعة',
+        ],
+      ),
+      _WorkCard(
+        opens: false,
+        title: 'متأخر',
+        hint: 'عدّى ميعاد التسليم',
+        count: late.length,
+        unit: _ordersWord(late.length),
+        icon: Icons.warning_amber_outlined,
+        lines: [
+          if (late.isNotEmpty)
+            '${late.first.orderNumber} · كان متأخر ${formatNumberAr(late.first.daysLate)} يوم',
+          if (late.isEmpty) 'مفيش طلب عدّى ميعاده',
+        ],
+      ),
+      _WorkCard(
+        opens: false,
+        title: 'مستني العميل',
+        hint: 'عروض ومستندات عند العميل',
+        count: waitingCustomer,
+        unit: _ordersWord(waitingCustomer),
+        icon: Icons.hourglass_bottom,
+        lines: [
+          '${formatBigCountAr(quoted)} عرض · ${formatBigCountAr(awaitingContract)} عقد مستني توقيع',
+          '${formatBigCountAr(countOf(const {'awaiting_customer'}))} مستني رد العميل',
+        ],
+      ),
+      _WorkCard(
+        opens: false,
+        title: 'آخر حركة',
+        hint: 'آخر اللي حصل النهاردة',
+        big: last?.customerName ?? 'مفيش',
+        icon: Icons.notifications_none,
+        lines: [
+          if (last != null) '${last.orderNumber} · ${last.lastMessage}',
+          if (last == null) 'مفيش رسالة جديدة من العملاء',
+        ],
+      ),
+    ];
+  }
+
+  /// الخبير: طابوره هو، والطلبات الجديدة المشتركة لوحدهما كارت.
+  List<_WorkCard> _expertCards(BuildContext context, List<EmployeeOrder> orders,
+      List<D1BoardRow> rows, int inspections, int proofsWaiting) {
+    final mine = [for (final o in orders) if (!o.isPool) o];
+    final pool = [for (final o in orders) if (o.isPool) o];
+    final deposit = [
+      for (final o in mine)
+        if (o.paid <= 0 &&
+            o.remaining > 0 &&
+            const {'contracted', 'in_production'}.contains(o.status))
+          o
+    ];
+    final waiting = [
+      for (final o in mine)
+        if (const {
+          'quoted',
+          'negotiating',
+          'verification_requested',
+          'awaiting_contract',
+          'awaiting_customer'
+        }.contains(o.status))
+          o
+    ];
+    EmployeeOrder? last;
+    for (final o in mine) {
+      if (o.lastMessageAt == null) continue;
+      if (last == null || o.lastMessageAt!.isAfter(last.lastMessageAt!)) {
+        last = o;
+      }
+    }
+    return <_WorkCard>[
+      _WorkCard(
+        title: 'طابوري',
+        hint: 'الطلبات اللي بقيت ليّا',
+        count: mine.length,
+        unit: _ordersWord(mine.length),
+        icon: Icons.person_outline,
+        lines: [
+          for (final o in mine.take(2)) '${o.orderNumber} · ${o.customerName}',
+          if (mine.isEmpty) 'مفيش طلب مسند ليك دلوقتي',
+        ],
+        onTap: () => _push(
+            context,
+            D1QueueScreen(
+              scope: D1QueueScope.mine,
+              onOpenOrder: onOpenOrder,
+            )),
+      ),
+      _WorkCard(
+        title: 'طلبات جديدة مشتركة',
+        hint: 'مفيش خبير عليها — أول عرض بياخدها',
+        count: pool.length,
+        unit: _ordersWord(pool.length),
+        icon: Icons.inbox_outlined,
+        lines: [
+          if (pool.isNotEmpty) 'بتظهر لكل الخبراء لحد ما حد يشتغل عليها',
+          if (pool.isEmpty) 'كل الطلبات الجديدة بقى لها خبير',
+        ],
+        onTap: () => _push(
+            context,
+            D1QueueScreen(
+              scope: D1QueueScope.pool,
+              onOpenOrder: onOpenOrder,
+            )),
+      ),
+      _WorkCard(
+        title: 'مستنية دفعة مقدمة',
+        hint: 'من طلباتي — العقد متعاقد والمقدمة لسه',
+        count: deposit.length,
+        unit: _ordersWord(deposit.length),
+        icon: Icons.account_balance_wallet_outlined,
+        lines: [
+          for (final o in deposit.take(2))
+            '${o.orderNumber} · لسه ${formatEgpAr(o.remaining)}',
+          if (deposit.isEmpty) 'مفيش طلب مستني مقدمة',
+        ],
+        onTap: () => _push(
+            context,
+            D1QueueScreen(
+              scope: D1QueueScope.depositDue,
+              onOpenOrder: onOpenOrder,
+            )),
+      ),
+      _WorkCard(
+        title: 'مستنية رد العميل',
+        hint: 'من طلباتي',
+        count: waiting.length,
+        unit: _ordersWord(waiting.length),
+        icon: Icons.hourglass_bottom,
+        lines: [
+          for (final o in waiting.take(2)) '${o.orderNumber} · ${o.customerName}',
+          if (waiting.isEmpty) 'مفيش عرض مستني رد',
+        ],
+        onTap: () => _push(
+            context,
+            D1QueueScreen(
+              scope: D1QueueScope.waitingCustomer,
+              onOpenOrder: onOpenOrder,
+            )),
+      ),
+      _WorkCard(
+        title: 'إثباتات دفع',
+        hint: 'من طلباتي — مستنية تأكيدك',
+        count: proofsWaiting,
+        unit: _proofWord(proofsWaiting),
+        icon: Icons.receipt_long_outlined,
+        lines: [
+          if (proofsWaiting > 0) 'العميل رفع الإثبات ومستني رد',
+          if (proofsWaiting == 0) 'مفيش إثبات مستني تأكيدك',
+        ],
+        onTap: () => _push(context, const D1ManagerProofsScreen()),
+      ),
+      _WorkCard(
+        title: 'معاينات',
+        hint: 'من طلباتي',
+        count: inspections,
+        unit: _visitWord(inspections),
+        icon: Icons.event_available_outlined,
+        lines: [
+          if (inspections > 0) 'محجوزة في القاعدة ومستنية تتأكد',
+          if (inspections == 0) 'مفيش معاينة محجوزة',
+        ],
+        onTap: () => _push(context, const D1ManagerBookingsScreen()),
+      ),
+      _WorkCard(
+        title: 'آخر حركة',
+        hint: 'آخر اللي حصل على طلباتي',
+        big: last?.customerName ?? 'مفيش',
+        icon: Icons.notifications_none,
+        lines: [
+          if (last != null) '${last.orderNumber} · ${last.lastMessage}',
+          if (last == null) 'مفيش رسالة جديدة من العملاء',
+        ],
+        onTap: () => _push(context, const D1NotificationsScreen()),
+      ),
+    ];
+  }
+
+  /// النجّار: أوامر التصنيع بتاعته هو بس.
+  List<_WorkCard> _carpenterCards(BuildContext context,
+      List<ProductionOrder> production, int missingPhotos, List<EmployeeOrder> orders) {
+    final running = [
+      for (final o in production)
+        if (o.status == 'in_production') o
+    ];
+    final done = [
+      for (final o in production)
+        if (o.status == 'ready_for_delivery' || o.status == 'delivered') o
+    ];
+    final late = [
+      for (final o in production)
+        if (o.isLate && o.status != 'delivered') o
+    ];
+    return <_WorkCard>[
+      _WorkCard(
+        title: 'شغلي',
+        hint: 'طلبات التصنيع بتاعتك',
+        count: production.length,
+        unit: _ordersWord(production.length),
+        icon: Icons.view_list_outlined,
+        lines: [
+          for (final o in production.take(2)) '${o.orderNumber} · ${o.stageName}',
+          if (production.isEmpty) 'مفيش أمر تصنيع باسمك',
+        ],
+        onTap: () => _push(
+            context, D1ProductionOrdersScreen(onOpen: onOpenOrder)),
+      ),
+      _WorkCard(
+        title: 'في التصنيع',
+        hint: 'مرحلة شغالة دلوقتي',
+        count: running.length,
+        unit: _ordersWord(running.length),
+        icon: Icons.handyman_outlined,
+        lines: [
+          for (final o in running.take(2)) '${o.orderNumber} · ${o.stageName}',
+          if (running.isEmpty) 'مفيش مرحلة مفتوحة',
+          if (late.isNotEmpty) '${formatBigCountAr(late.length)} متأخر',
+        ],
+        onTap: () => _push(context,
+            D1ProductionOrdersScreen(onOpen: onOpenOrder, only: D1ProductionOnly.running)),
+      ),
+      _WorkCard(
+        title: 'مستنية صور',
+        hint: 'مرحلة محتاجة صور',
+        count: missingPhotos,
+        unit: missingPhotos == 1 ? 'مرحلة' : 'مراحل',
+        icon: Icons.photo_camera_outlined,
+        lines: [
+          if (missingPhotos > 0) 'مراحل اتسجلت من غير صور',
+          if (missingPhotos == 0) 'مفيش مرحلة مستنية صور',
+        ],
+        onTap: () => _push(context,
+            D1ProductionOrdersScreen(onOpen: onOpenOrder, only: D1ProductionOnly.needsPhotos)),
+      ),
+      _WorkCard(
+        title: 'خلصت',
+        hint: 'جاهز للتسليم أو اتسلّم',
+        count: done.length,
+        unit: _ordersWord(done.length),
+        icon: Icons.check_circle_outline,
+        lines: [
+          for (final o in done.take(2)) '${o.orderNumber} · ${o.stageName}',
+          if (done.isEmpty) 'مفيش أمر خلص',
+        ],
+        onTap: () => _push(context,
+            D1ProductionOrdersScreen(onOpen: onOpenOrder, only: D1ProductionOnly.done)),
+      ),
+    ];
+  }
+
+  /// باقي أدوار الموظفين: الكروت الستة اللي كانت موجودة زي ما هي.
+  List<_WorkCard> _employeeCards(BuildContext context, List<EmployeeOrder> all,
+      List<D1BoardRow> rows, int inspections, int proofsWaiting) {
+    final fresh = [
+      for (final o in all)
+        if (o.status == 'submitted') o
+    ];
+    double paid = 0;
+    double due = 0;
+    for (final o in all) {
       paid += o.paid;
       if (o.remaining > 0) due += o.remaining;
     }
     EmployeeOrder? lastTouched;
-    for (final o in orders ?? const <EmployeeOrder>[]) {
+    for (final o in all) {
       if (o.lastMessageAt == null) continue;
       if (lastTouched == null ||
           o.lastMessageAt!.isAfter(lastTouched.lastMessageAt!)) {
         lastTouched = o;
       }
     }
-
-    final rows = board?.rows ?? const <D1BoardRow>[];
-
-    final cards = <_WorkCard>[
+    return <_WorkCard>[
       _WorkCard(
         title: 'الطابور',
         hint: 'طلبات محتاجة إجراء منك',
-        count: board?.rows.length,
-        unit: _ordersWord(board?.rows.length),
+        count: rows.length,
+        unit: _ordersWord(rows.length),
         icon: Icons.view_list_outlined,
         lines: [
           for (final r in rows.take(2))
             '${r.order.customerName} · ${r.order.orderNumber}',
         ],
-        onTap: () => _push(context, D1QueueScreen(onOpenOrder: onOpenOrder)),
+        onTap: () => _push(
+            context,
+            D1QueueScreen(
+              scope: D1QueueScope.all,
+              onOpenOrder: onOpenOrder,
+            )),
       ),
       _WorkCard(
         title: 'طلبات جديدة',
@@ -143,60 +540,6 @@ class D1DashboardScreen extends ConsumerWidget {
         onTap: () => _push(context, const D1NotificationsScreen()),
       ),
     ];
-
-    return D1Scaffold(
-      appBar: StaffAppBar(
-        title: 'الرئيسية',
-        subtitle:
-            'شغلك النهاردة في مكان واحد · ${formatDateAr(appNow().toIso8601String())}',
-      ),
-      maxContent: 1180,
-      body: LayoutBuilder(
-        builder: (context, constraints) {
-          final w = constraints.maxWidth;
-          final columns = w >= 1000 ? 3 : (w >= 700 ? 2 : 1);
-          const gap = 14.0;
-          final inner = w - D1.gutter * 2;
-          final tileWidth = (inner - gap * (columns - 1)) / columns;
-          return ListView(
-            padding: const EdgeInsets.fromLTRB(D1.gutter, 14, D1.gutter, 24),
-            children: [
-              const D1SectionTitle(title: 'شغلك', hint: 'اضغط على النوع تفتحه'),
-              const SizedBox(height: 10),
-              Wrap(
-                spacing: gap,
-                runSpacing: gap,
-                children: [
-                  for (final c in cards)
-                    SizedBox(
-                      width: tileWidth,
-                      // ارتفاع ثابت لكل كروت الشبكة عشان الصف يطلع مستوي،
-                      // والسطور بتفضل ملزوقة في القاع.
-                      height: 300,
-                      child: _WorkCardTile(card: c, wide: columns > 1),
-                    ),
-                ],
-              ),
-              if (rows.isNotEmpty) ...[
-                const SizedBox(height: 22),
-                const D1SectionTitle(
-                    title: 'محتاج تصرّف منك',
-                    hint: 'الأهم الأول — اضغط تفتح الطلب'),
-                const SizedBox(height: 10),
-                for (final r in rows.take(5))
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: _FocusRow(
-                      row: r,
-                      onTap: () => onOpenOrder(r.order.id),
-                    ),
-                  ),
-              ],
-            ],
-          );
-        },
-      ),
-    );
   }
 
   void _push(BuildContext context, Widget screen) {
@@ -236,7 +579,8 @@ class _WorkCard {
     required this.title,
     required this.hint,
     required this.icon,
-    required this.onTap,
+    this.onTap,
+    this.opens = true,
     this.count,
     this.unit = '',
     this.big = '',
@@ -246,7 +590,10 @@ class _WorkCard {
   final String title;
   final String hint;
   final IconData icon;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
+
+  /// كروت الأرقام بس مالهاش وجهة، فمفيش سهم بيوعد بحاجة مش موجودة.
+  final bool opens;
   final int? count;
 
   /// كلمة العدد جنب الرقم — عشان «٠» لوحدها تبان نقطة.
@@ -297,8 +644,9 @@ class _WorkCardTile extends StatelessWidget {
                       style: t.s(wide ? 17 : 15, FontWeight.w700, AppColors.heading),
                     ),
                   ),
-                  const Icon(Icons.chevron_left,
-                      size: 20, color: AppColors.staffQuietText),
+                  if (card.opens)
+                    const Icon(Icons.chevron_left,
+                        size: 20, color: AppColors.staffQuietText),
                 ],
               ),
               SizedBox(height: wide ? 14 : 10),
