@@ -92,10 +92,13 @@ class _D1ProductionDelayScreenState
                   D1Card(
                     child: Column(
                       children: [
+                        // 'order' هو صف الطلب نفسه؛ اسم العميل في الجذر
+                        // وموعد التسليم جوه 'contract' — قبل كده كانوا
+                        // بيتقروا من 'order' فبيطلعوا فاضيين.
                         D1Row(label: 'الطلب', value: (((m['order'] as Map?) ?? const {})['order_number'] ?? '').toString(), ltr: true),
-                        D1Row(label: 'العميل', value: (((m['order'] as Map?) ?? const {})['customer_name'] ?? '').toString()),
+                        D1Row(label: 'العميل', value: (m['customer_name'] ?? '—').toString()),
                         D1Row(label: 'التسليم الحالي',
-                            value: (((m['order'] as Map?) ?? const {})['delivery_date'] ?? 'مش محدد').toString(), strong: true),
+                            value: (((m['contract'] as Map?) ?? const {})['delivery_date'] ?? 'مش محدد').toString(), strong: true),
                       ],
                     ),
                   ),
