@@ -468,3 +468,27 @@ Future<bool> updateStageSchedule({
       .timeout(const Duration(seconds: 10));
   return ok == true;
 }
+
+
+/// مراحل التصنيع اللي اتسجلت من غير صور — للنجار بس، من نفس الطلبات اللي
+/// شايفها (الباك-إند هو اللي بيحدد الطلبات دي).
+final productionStagesWithoutPhotosProvider = FutureProvider<int>((ref) async {
+  ref.watch(authStateProvider);
+  ref.watch(staffOrdersTickProvider);
+  final client = Supabase.instance.client;
+  final stages = await client
+      .from('production_stages')
+      .select('id')
+      .timeout(const Duration(seconds: 15));
+  final ids = [for (final s in stages as List) (s as Map)['id'] as String];
+  if (ids.isEmpty) return 0;
+  final photos = await client
+      .from('order_stage_photos')
+      .select('stage_id')
+      .inFilter('stage_id', ids)
+      .timeout(const Duration(seconds: 15));
+  final withPhotos = {
+    for (final p in photos as List) (p as Map)['stage_id'] as String
+  };
+  return ids.where((id) => !withPhotos.contains(id)).length;
+});

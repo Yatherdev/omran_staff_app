@@ -12,16 +12,32 @@ import 'd1_states.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
 
-class D1ProductionOrdersScreen extends ConsumerWidget {
-  const D1ProductionOrdersScreen({super.key, this.onOpen});
+/// إيه اللي شاشة الإنتاج بتعرضه — الكارت اللي النجار داس عليه.
+enum D1ProductionOnly { all, running, needsPhotos, done }
 
+class D1ProductionOrdersScreen extends ConsumerWidget {
+  const D1ProductionOrdersScreen({
+    super.key,
+    this.onOpen,
+    this.only = D1ProductionOnly.all,
+  });
+
+  final D1ProductionOnly only;
   final void Function(String orderId)? onOpen;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final orders = ref.watch(productionOrdersProvider);
     return D1Scaffold(
-      appBar: const StaffAppBar(title: 'الإنتاج', subtitle: 'مرتب بالأولوية'),
+      appBar: StaffAppBar(
+        title: switch (only) {
+          D1ProductionOnly.all => 'الإنتاج',
+          D1ProductionOnly.running => 'في التصنيع',
+          D1ProductionOnly.needsPhotos => 'مستنية صور',
+          D1ProductionOnly.done => 'خلصت',
+        },
+        subtitle: 'مرتب بالأولوية',
+      ),
       body: orders.when(
         loading: () => const D1Loading(),
         error: (e, _) => D1Error(
@@ -29,7 +45,22 @@ class D1ProductionOrdersScreen extends ConsumerWidget {
           detail: staffErrorDetail(e),
           onRetry: () => ref.invalidate(productionOrdersProvider),
         ),
-        data: (list) {
+        data: (all0) {
+          final list = switch (only) {
+            D1ProductionOnly.all => all0,
+            D1ProductionOnly.running => [
+                for (final o in all0)
+                  if (o.status == 'in_production') o
+              ],
+            D1ProductionOnly.done => [
+                for (final o in all0)
+                  if (o.status == 'ready_for_delivery' || o.status == 'delivered') o
+              ],
+            D1ProductionOnly.needsPhotos => [
+                for (final o in all0)
+                  if (o.status != 'delivered') o
+              ],
+          };
           if (list.isEmpty) {
             return const D1Empty(
               title: 'مفيش شغل في الورشة',

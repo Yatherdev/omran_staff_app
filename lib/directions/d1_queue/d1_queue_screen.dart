@@ -17,8 +17,18 @@ import 'd1_states.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
 
+/// إيه اللي القايمة بتعرضه. الكارت اللي المستخدم داس عليه هو اللي بيحددها،
+/// فكل كارت بيفتح قايمة واحدة بس.
+enum D1QueueScope { all, mine, pool, depositDue, waitingCustomer }
+
 class D1QueueScreen extends ConsumerStatefulWidget {
-  const D1QueueScreen({super.key, this.onOpenOrder});
+  const D1QueueScreen({
+    super.key,
+    this.onOpenOrder,
+    this.scope = D1QueueScope.all,
+  });
+
+  final D1QueueScope scope;
 
   /// لما المستخدم يدوس على طلب — الشاشة اللي بعدها (شاشة الطلب).
   final void Function(String orderId)? onOpenOrder;
@@ -41,7 +51,16 @@ class _D1QueueScreenState extends ConsumerState<D1QueueScreen> {
   Widget build(BuildContext context) {
     final board = ref.watch(d1BoardProvider);
     return D1Scaffold(
-      appBar: StaffAppBar(title: 'الشغل', subtitle: _sort.hint),
+      appBar: StaffAppBar(
+        title: switch (widget.scope) {
+          D1QueueScope.all => 'الشغل',
+          D1QueueScope.mine => 'طلباتي',
+          D1QueueScope.pool => 'الطلبات الجديدة',
+          D1QueueScope.depositDue => 'مستنية دفعة مقدمة',
+          D1QueueScope.waitingCustomer => 'مستنية رد العميل',
+        },
+        subtitle: _sort.hint,
+      ),
       // السحب لتحت بيجيب الطابور من الأول.
       onRefresh: () async {
         ref.invalidate(employeeOrdersProvider);
@@ -64,7 +83,60 @@ class _D1QueueScreenState extends ConsumerState<D1QueueScreen> {
     );
   }
 
+  /// صفوف الطابور بعد التقصير على الكارت اللي اتفتح.
+  List<D1BoardRow> _scopedRows(D1Board board) {
+    switch (widget.scope) {
+      case D1QueueScope.all:
+        return board.rows;
+      case D1QueueScope.mine:
+        return [
+          for (final r in board.rows)
+            if (!r.order.isPool) r
+        ];
+      case D1QueueScope.pool:
+        return [
+          for (final r in board.rows)
+            if (r.order.isPool) r
+        ];
+      case D1QueueScope.depositDue:
+        return [
+          for (final r in board.rows)
+            if (!r.order.isPool &&
+                r.order.paid <= 0 &&
+                r.order.remaining > 0 &&
+                const {'contracted', 'in_production'}.contains(r.order.status))
+              r
+        ];
+      case D1QueueScope.waitingCustomer:
+        return [
+          for (final r in board.rows)
+            if (!r.order.isPool &&
+                const {
+                  'quoted',
+                  'negotiating',
+                  'verification_requested',
+                  'awaiting_contract',
+                  'awaiting_customer'
+                }.contains(r.order.status))
+              r
+        ];
+    }
+  }
+
   Widget _body(D1Board board) {
+    final scoped = _scopedRows(board);
+    if (scoped.isEmpty) {
+      return D1Empty(
+        title: switch (widget.scope) {
+          D1QueueScope.all => 'مفيش شغل دلوقتي',
+          D1QueueScope.mine => 'مفيش طلب في طابورك',
+          D1QueueScope.pool => 'مفيش طلبات جديدة مشتركة',
+          D1QueueScope.depositDue => 'مفيش طلب مستني مقدمة',
+          D1QueueScope.waitingCustomer => 'مفيش طلب مستني رد العميل',
+        },
+        message: 'أول ما يوصل حاجة هنا هتظهر على طول.',
+      );
+    }
     if (board.all == 0) {
       return const D1Empty(
         title: 'مفيش شغل دلوقتي',
@@ -73,8 +145,14 @@ class _D1QueueScreenState extends ConsumerState<D1QueueScreen> {
     }
 
     final q = _query.trim().toLowerCase();
+    final chip = d1Filters.firstWhere((f) => f.key == _filter,
+        orElse: () => d1Filters.first);
+    final chipRows = [
+      for (final r in scoped)
+        if (chip.match(r, board.visits.contains(r.order.id))) r
+    ];
     final rows = [
-      for (final r in d1SortedRows(board.filtered(_filter), _sort))
+      for (final r in d1SortedRows(chipRows, _sort))
         if (q.isEmpty ||
             r.order.orderNumber.toLowerCase().contains(q) ||
             r.order.customerName.toLowerCase().contains(q))
