@@ -63,14 +63,54 @@ class StaffSession {
     return null;
   }
 
+  /// مفاتيح الأفعال: الكتابة والتحصيل والتسليم والإغلاق. دي اللي بتتقفل
+  /// لما الصلاحيات تبقى غير معروفة. مفاتيح القراءة (`view_*`) مالهاش
+  /// وجود هنا، عشان الشاشات ماتفضلش فاضية.
+  static const actionKeys = <String>{
+    'issue_quote',
+    'edit_quote',
+    'send_quote',
+    'approve_discount',
+    'issue_contract',
+    'manage_contracts',
+    'record_payment',
+    'approve_payment_proof',
+    'manage_warranty',
+    'close_order',
+    'review_order',
+    'request_inspection',
+    'confirm_booking',
+    'reschedule_booking',
+    'cancel_booking',
+    'complete_booking',
+    'manage_production',
+    'transition_order_stage',
+    'publish_stage_photos',
+    'handle_complaints',
+    'manage_catalog',
+    'manage_manufacturers',
+    'manage_staff',
+    'manage_permissions',
+    'assign_expert',
+    'manage_pricing_policies',
+    'manage_feature_flags',
+    'approve_catalog',
+  };
+
   /// الأفعال الكتابية: مقفولة إلا لو المفتاح موجود فعلاً في المصفوفة.
   ///
   /// الصلاحيات بتيجي من `staff_my_permissions()`، وهي اللي بتحسم دور
   /// التمثيل: لو المدير بدّل لدور، المجموعة دي بتبقى صلاحيات الدور ده بس.
-  /// الاستثناء الوحيد: لو القراءة نفسها فشلت — بنفتح بدل ما الشاشات تفضل
-  /// فاضية.
-  bool can(String permission) =>
-      !permissionsKnown || permissions.contains(permission);
+  ///
+  /// لو القراءة نفسها فشلت: **الأفعال بتتقفل** (مش بتفتح)، والقراءة بتفضل
+  /// مفتوحة عشان الشاشات ماتفضلش فاضية. السبب بيتقال للمستخدم من
+  /// `permissionsWarning`، والعلاج إعادة تحميل الصفحة.
+  bool can(String permission) {
+    if (!permissionsKnown) {
+      return !actionKeys.contains(permission);
+    }
+    return permissions.contains(permission);
+  }
 
   /// الشاشات للقراءة: بتفتح لو الصلاحيات مش معروفة، عشان مفيش شاشة تفضل فاضية.
   bool canRead(String permission) =>
