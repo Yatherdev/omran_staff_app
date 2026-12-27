@@ -45,6 +45,8 @@ class EmployeeOrder {
     required this.daysLate,
     required this.staffFirstActionAt,
     required this.createdAt,
+    this.isPool = false,
+    this.underReviewEgp = 0,
   });
 
   final String id;
@@ -63,6 +65,13 @@ class EmployeeOrder {
   final int daysLate;
   final DateTime? staffFirstActionAt;
   final DateTime createdAt;
+
+  /// الطلب ده من «الطلبات الجديدة المشتركة»: مفيش خبير عليه، ولسه شغال،
+  /// ومحدش من الخبراء عمل عليه عرض. الباك-إند هو اللي بيقول كده (`is_pool`).
+  final bool isPool;
+
+  /// فلوس العميل رفعها ومستنية تأكيد — مش محصّلة ولسه.
+  final double underReviewEgp;
 
   double get remaining => total - paid;
   bool get untouched => staffFirstActionAt == null;
@@ -118,12 +127,16 @@ final employeeOrdersProvider = FutureProvider<List<EmployeeOrder>>((ref) async {
       e.key: sumCurrentVersionTotals(e.value, versions),
   };
   final paidByReq = <String, double>{};
+  final underReviewByReq = <String, double>{};
   for (final p in head[3] as List) {
     final m = p as Map;
+    final amount = numOrNull(m['amount_egp']) ?? 0;
     if (m['state'] == 'paid') {
       paidByReq[m['request_id'] as String] =
-          (paidByReq[m['request_id']] ?? 0) +
-              (numOrNull(m['amount_egp']) ?? 0);
+          (paidByReq[m['request_id']] ?? 0) + amount;
+    } else if (m['state'] == 'under_review') {
+      underReviewByReq[m['request_id'] as String] =
+          (underReviewByReq[m['request_id']] ?? 0) + amount;
     }
   }
   final deliveryByReq = {
@@ -197,6 +210,8 @@ final employeeOrdersProvider = FutureProvider<List<EmployeeOrder>>((ref) async {
           DateTime.tryParse('${m['staff_first_action_at']}'),
       createdAt:
           DateTime.tryParse('${m['submitted_at'] ?? m['created_at']}') ?? now,
+      isPool: m['is_pool'] == true,
+      underReviewEgp: underReviewByReq[id] ?? 0,
     ));
   }
   return out;
