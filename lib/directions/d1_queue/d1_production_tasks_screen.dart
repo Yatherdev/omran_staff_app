@@ -86,6 +86,16 @@ class D1ProductionTasksScreen extends ConsumerWidget {
                             ),
                           ),
                 ),
+                // إغلاق المهمة من هنا: قبل كده مكنش فيه أي طريق للنجار
+                // يقفل به مهمة، والمهمة كانت تفضل مفتوحة للأبد.
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton.icon(
+                    onPressed: () => _close(context, ref, t),
+                    icon: const Icon(Icons.check_circle_outline, size: 18),
+                    label: const Text('خلّصت'),
+                  ),
+                ),
                 const SizedBox(height: 8),
               ],
             ],
@@ -93,5 +103,25 @@ class D1ProductionTasksScreen extends ConsumerWidget {
         },
       ),
     );
+  }
+
+  Future<void> _close(
+    BuildContext context,
+    WidgetRef ref,
+    Map<String, dynamic> task,
+  ) async {
+    final id = task['id']?.toString() ?? '';
+    if (id.isEmpty) return;
+    try {
+      await staffCloseTask(id);
+      ref.invalidate(employeeTasksProvider);
+      if (context.mounted) {
+        staffToast(context, 'المهمة اتقفلت', kind: StaffToastKind.ok);
+      }
+    } catch (e) {
+      if (context.mounted) {
+        staffToast(context, staffErrorMessage(e), kind: StaffToastKind.error);
+      }
+    }
   }
 }
