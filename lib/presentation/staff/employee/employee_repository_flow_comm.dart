@@ -425,6 +425,20 @@ Future<void> staffDecideUnpaidDelivery({
   }).timeout(const Duration(seconds: 10));
 }
 
+/// ملاحظة مراجعة التسليم برصيد ناقص. المراجعة دي بقت للخبير: هو اللي
+/// بيشوف الإثبات والفلوس، والإدارة بقت قراءة بس.
+Future<void> staffReviewUnpaidDeliveryNote({
+  required String deliveryId,
+  required String notes,
+}) {
+  return Supabase.instance.client
+      .rpc<void>('staff_review_unpaid_delivery', params: {
+        'p_delivery_id': deliveryId,
+        'p_notes': notes,
+      })
+      .timeout(const Duration(seconds: 10));
+}
+
 /// عدد صور مرحلة التسليم (`handover`) بس — دي اللي بتترفع من الموقع وقت
 /// التسليم. صور التصنيع القديمة مش دليل تسليم.
 final orderPhotoCountProvider =

@@ -131,7 +131,18 @@ class AuthRepository {
         token: token,
       );
 
-  Future<void> signOut() => _client.auth.signOut();
+  /// الخروج بيقفل الدور اللي المالك بيمثّله كمان: الدور ده حالة شغل مش
+  /// هوية، ومايصحّش يفضل مفتوح لحد الدخول اللي بعده.
+  Future<void> signOut() async {
+    try {
+      await _client
+          .rpc<dynamic>('staff_set_acting_role', params: {'p_role': null})
+          .timeout(const Duration(seconds: 5));
+    } catch (_) {
+      // مش موظف أو الشبكة واقعة: الخروج بيكمّل برضه.
+    }
+    await _client.auth.signOut();
+  }
 
   /// Returns the caller's profile row, or null when it does not exist yet.
   Future<Map<String, dynamic>?> fetchProfile() async {

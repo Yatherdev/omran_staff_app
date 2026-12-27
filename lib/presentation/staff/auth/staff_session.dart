@@ -27,6 +27,7 @@ class StaffSession {
     this.phone = '',
     this.permissions = const <String>{},
     this.permissionsLoaded = true,
+    this.actingRole,
   });
 
   final String userId;
@@ -44,6 +45,12 @@ class StaffSession {
   /// وساعتها الحراسة بترجع لمنطقة الموظف بس (مفيش شاشة بتفضل فاضية).
   final Set<String> permissions;
   final bool permissionsLoaded;
+
+  /// الدور اللي المالك شغّال بيه دلوقتي (من `staff_acting_role` في القاعدة).
+  /// فاضي = دوره هو. بيتقرا مع الجلسة عشان التطبيق يفتح على الدور الصح
+  /// حتى لو اتقفل واتفتح تاني — قبل كده القاعدة كانت فاكرة الدور
+  /// والواجهة لأ.
+  final String? actingRole;
 
   /// الحرس التفصيلي: منطقة الموظف بوابة أولى، وده المفتاح اللي بيحدد الفعل.
   /// الصلاحيات معروفة فعلاً: القراءة نجحت ورجعت مفاتيح.
@@ -180,6 +187,15 @@ final staffGateProvider = FutureProvider<StaffGateResult>((ref) async {
   final permissionsRead = _attempt<dynamic>(
     () => client.rpc<dynamic>('staff_my_permissions').timeout(_gateTimeout),
   );
+  // الدور اللي بيمثّله: صف واحد في القاعدة، بيتقفل مع الخروج.
+  final actingRead = _attempt<Map<String, dynamic>?>(
+    () => client
+        .from('staff_acting_role')
+        .select('role')
+        .eq('profile_id', userId)
+        .maybeSingle()
+        .timeout(_gateTimeout),
+  );
 
   // Gate 1: the app-kind RPC must say staff.
   final kind = await kindRead;
@@ -262,8 +278,12 @@ final staffGateProvider = FutureProvider<StaffGateResult>((ref) async {
         '${roles.join(",")} — permission gate disabled');
   }
 
+  final actingRole = ((await actingRead).$1?['role'] as String?);
+  final area = actingRole == null ? _areaFor(roles) : _areaFor([actingRole]);
+
   return StaffGateResult.ok(StaffSession(
     userId: userId,
+    actingRole: actingRole,
     permissions: permissions,
     permissionsLoaded: permissionsLoaded,
     fullName: (profile?['full_name'] as String?) ?? '',
@@ -272,7 +292,7 @@ final staffGateProvider = FutureProvider<StaffGateResult>((ref) async {
         '',
     employeeCode: (member.$1!['employee_code'] as String?) ?? '',
     roles: roles,
-    area: _areaFor(roles),
+    area: area,
     phone: (profile?['phone'] as String?) ?? '',
   ));
 });

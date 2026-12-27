@@ -1,10 +1,15 @@
 // اتجاه ١ — الطلبات: القايمة واللي محتاج تصرف عليه.
+//
+// الطلبات كانت بتضيع في بعضها: قايمة واحدة طويلة من غير بحث ولا تجميع.
+// دلوقتي فيه بحث برقم الطلب أو اسم العميل، وتجميع بالحالة بعدّاد كل حالة،
+// وترتيب واضح — فتلاقي الطلب اللي بتدور عليه في ثانية.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/formatters.dart';
 import '../../presentation/staff/manager/manager_repository.dart';
+import '../../presentation/staff/staff_controls.dart';
 import '../../presentation/staff/staff_scaffold.dart';
 import '../../presentation/staff/staff_toast.dart';
 import 'd1_states.dart';
@@ -12,11 +17,20 @@ import 'd1_tokens.dart';
 import 'd1_widgets.dart';
 import 'manager_order_detail_screen.dart';
 
-class D1ManagerOrdersScreen extends ConsumerWidget {
+class D1ManagerOrdersScreen extends ConsumerStatefulWidget {
   const D1ManagerOrdersScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<D1ManagerOrdersScreen> createState() =>
+      _D1ManagerOrdersScreenState();
+}
+
+class _D1ManagerOrdersScreenState extends ConsumerState<D1ManagerOrdersScreen> {
+  String _query = '';
+  String _status = 'all';
+
+  @override
+  Widget build(BuildContext context) {
     final data = ref.watch(managerOrdersProvider);
     return D1Scaffold(
       appBar: const StaffAppBar(title: 'الطلبات', subtitle: 'كل الطلبات المفتوحة'),
@@ -34,6 +48,24 @@ class D1ManagerOrdersScreen extends ConsumerWidget {
               message: 'الطلبات الأقدم بتظهر الأول.',
             );
           }
+          final q = _query.trim().toLowerCase();
+          final byStatus = [
+            for (final o in list)
+              if (_status == 'all' || o.status == _status) o,
+          ];
+          final shown = [
+            for (final o in byStatus)
+              if (q.isEmpty ||
+                  o.orderNumber.toLowerCase().contains(q) ||
+                  o.customerName.toLowerCase().contains(q))
+                o,
+          ];
+          // الحالات اللي موجودة فعلًا في الطلبات، بعدّاد كل واحدة.
+          final statuses = <String, int>{};
+          for (final o in list) {
+            statuses[o.status] = (statuses[o.status] ?? 0) + 1;
+          }
+          final statusKeys = statuses.keys.toList()..sort();
           return ListView(
             padding: const EdgeInsets.fromLTRB(D1.gutter, 12, D1.gutter, 12),
             children: [
@@ -55,8 +87,42 @@ class D1ManagerOrdersScreen extends ConsumerWidget {
                   ],
                 ),
               ),
+              const SizedBox(height: 10),
+              TextField(
+                onChanged: (v) => setState(() => _query = v),
+                decoration: const InputDecoration(
+                  hintText: 'دوّر برقم الطلب أو اسم العميل',
+                  prefixIcon: Icon(Icons.search),
+                  isDense: true,
+                ),
+              ),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  StaffChip(
+                    label: 'الكل',
+                    count: list.length,
+                    selected: _status == 'all',
+                    onTap: () => setState(() => _status = 'all'),
+                  ),
+                  for (final s in statusKeys)
+                    StaffChip(
+                      label: d1StatusAr(s),
+                      count: statuses[s] ?? 0,
+                      selected: _status == s,
+                      onTap: () => setState(() => _status = s),
+                    ),
+                ],
+              ),
               const SizedBox(height: D1.gap),
-              for (final row in list.take(30)) ...[
+              if (shown.isEmpty)
+                const D1Empty(
+                  title: 'مفيش طلب بالوصف ده',
+                  message: 'جرّب رقم طلب تاني أو اختار «الكل».',
+                ),
+              for (final row in shown.take(60)) ...[
                 D1RowCard(
                   title: row.orderNumber,
                   subtitle: [
@@ -81,5 +147,4 @@ class D1ManagerOrdersScreen extends ConsumerWidget {
       ),
     );
   }
-
 }

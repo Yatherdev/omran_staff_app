@@ -43,6 +43,8 @@ import '../d1_queue/manager_customers_screen.dart';
 import '../d1_queue/manager_payments_screen.dart';
 import '../d1_queue/manager_permissions_screen.dart';
 import '../d1_queue/manager_production_screen.dart';
+import '../d1_queue/manager_proofs_screen.dart';
+import '../d1_queue/d1_quotes_list_screen.dart';
 import '../d1_queue/manager_reports_screen.dart';
 import '../d1_queue/manager_settings_screen.dart';
 import '../d1_queue/manager_tasks_screen.dart';
@@ -95,6 +97,10 @@ class _D2PipelineScreenState extends ConsumerState<D2PipelineScreen> {
         ref.watch(managerTasksProvider).valueOrNull ??
         const <Map<String, dynamic>>[];
 
+    final proofs = ref.watch(managerProofsProvider).valueOrNull ??
+        const <Map<String, dynamic>>[];
+    final pendingProofs =
+        proofs.where((p) => '${p['state']}' == 'under_review').length;
     final verify = orders
         .where((o) => o.status == 'verification_requested')
         .length;
@@ -124,7 +130,10 @@ class _D2PipelineScreenState extends ConsumerState<D2PipelineScreen> {
           onSwitchRole: session.isOwner
               ? () => _open(context, const D1ManagerRoleSwitchScreen())
               : null,
-          actingRoleLabel: switch (ref.watch(actingRoleProvider)) {
+          // الدور اللي شغّال بيه: من الواجهة لو اتبدّل دلوقتي، وإلا من
+          // الجلسة (الدور محفوظ في القاعدة وبيرجع مع الدخول).
+          actingRoleLabel: switch (ref.watch(actingRoleProvider) ??
+              session.actingRole) {
             null => '',
             final a => actingAreaLabel(a),
           },
@@ -136,6 +145,7 @@ class _D2PipelineScreenState extends ConsumerState<D2PipelineScreen> {
               if (verify > 0) 'verify': verify,
               if (tasks.isNotEmpty) 'tasks': tasks.length,
               if (pendingBookings > 0) 'bookings': pendingBookings,
+              if (pendingProofs > 0) 'proofs': pendingProofs,
               if (inProduction > 0) 'production': inProduction,
             },
           ),
@@ -188,9 +198,11 @@ class _D2PipelineScreenState extends ConsumerState<D2PipelineScreen> {
     required BuildContext context,
     required Map<String, int> badges,
   }) {
-    final area = session.area;
-    // نفس منطق StaffSession.can: المالك والإدارة والصلاحيات غير المقروءة
-    // بيفتحوا كل الأقسام، والباقي بيتفلتر بمفاتيحه.
+    // الشريط بيتبني من الدور اللي إنت شغّال بيه فعلًا: لو المالك بدّل لدور
+    // النجار، لازم يشوف شريط النجار مش شريط المدير. (قبل كده كان بياخد
+    // session.area، فالصلاحيات بتتبدّل والشريط بيفضل زي ما هو.)
+    final area = ref.watch(actingRoleProvider) ?? session.area;
+    // الصلاحيات هي المصدر الوحيد: القاعدة بترجّع مفاتيح الدور اللي بتمثّله.
     final can = session.can;
     final isManager = area == 'manager';
     final isEmployee = area == 'employee';
@@ -241,6 +253,14 @@ class _D2PipelineScreenState extends ConsumerState<D2PipelineScreen> {
             onOpenOrder: (id) => _open(context, D1OrderScreen(orderId: id)),
           );
         }),
+        // كل العروض في مكان واحد: العرض كان بيتحفظ ومفيش طريق يرجّع له.
+        if (can('issue_quote'))
+          entry(
+            'quotes',
+            'عروض السعر',
+            Icons.request_quote_outlined,
+            () => const D1QuotesListScreen(),
+          ),
         if (can('review_order'))
           entry(
             'verify',
@@ -279,7 +299,9 @@ class _D2PipelineScreenState extends ConsumerState<D2PipelineScreen> {
             Icons.engineering_outlined,
             () => const WorkshopInspectionsScreen(),
           ),
-        if (can('manage_production'))
+        // الإنتاج بيتشاف بالقراءة كمان: المالك والإدارة والخبير بيدخلوا
+        // يشوفوا المراحل، والنقل والتسجيل للنجار.
+        if (can('manage_production') || can('view_all_orders'))
           entry(
             'production',
             'الإنتاج',
@@ -315,6 +337,14 @@ class _D2PipelineScreenState extends ConsumerState<D2PipelineScreen> {
             () => isManager
                 ? const D1ManagerPaymentsScreen()
                 : const D1EmployeeMoneyScreen(),
+          ),
+        // إثباتات الدفع في مكان واحد: كانت متفرقة جوه الطلبات وبتضيع.
+        if (can('record_payment'))
+          entry(
+            'proofs',
+            'إثباتات الدفع',
+            Icons.receipt_long_outlined,
+            () => const D1ManagerProofsScreen(),
           ),
         if (isManager && can('view_financials'))
           entry(

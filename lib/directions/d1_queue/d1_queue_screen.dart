@@ -34,6 +34,9 @@ class _D1QueueScreenState extends ConsumerState<D1QueueScreen> {
   /// ترتيب القايمة. «الأهم» هو اللي كان الشاشة بتعمله قبل كده.
   D1Sort _sort = D1Sort.priority;
 
+  /// بحث برقم الطلب أو اسم العميل — الطلبات بتضيع في القايمة من غيره.
+  String _query = '';
+
   @override
   Widget build(BuildContext context) {
     final board = ref.watch(d1BoardProvider);
@@ -69,7 +72,14 @@ class _D1QueueScreenState extends ConsumerState<D1QueueScreen> {
       );
     }
 
-    final rows = d1SortedRows(board.filtered(_filter), _sort);
+    final q = _query.trim().toLowerCase();
+    final rows = [
+      for (final r in d1SortedRows(board.filtered(_filter), _sort))
+        if (q.isEmpty ||
+            r.order.orderNumber.toLowerCase().contains(q) ||
+            r.order.customerName.toLowerCase().contains(q))
+          r,
+    ];
     // نفس الشكل بالحرف: شريط الفلاتر أول عنصر جوه القايمة، وتحته الكروت.
     // الفرق إن كل صف بيتبني وقت ما يظهر على الشاشة بدل ما الـ٣٠٠ كلهم
     // يتبنوا مع كل إعادة رسم.
@@ -83,6 +93,15 @@ class _D1QueueScreenState extends ConsumerState<D1QueueScreen> {
           // بيلف على سطور بدل ما يتزحلق، فمفيش تصنيف بيتقص على أي مقاس.
           return Column(
             children: [
+              TextField(
+                onChanged: (v) => setState(() => _query = v),
+                decoration: const InputDecoration(
+                  hintText: 'دوّر برقم الطلب أو اسم العميل',
+                  prefixIcon: Icon(Icons.search),
+                  isDense: true,
+                ),
+              ),
+              const SizedBox(height: 8),
               Wrap(
                 spacing: 6,
                 runSpacing: 6,

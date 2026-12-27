@@ -451,11 +451,19 @@ class _D1DeliveryScreenState extends ConsumerState<D1DeliveryScreen> {
     final mayClose =
         (staffSessionNow(ref)?.can('close_order') ?? false) &&
         remainingNow <= 0;
+    // مراجعة التسليم بالباقي بقت للخبير (record_payment). النجار بيطلب
+    // المراجعة، والخبير بيراجع ويقرر، والإدارة بتشوف بس.
+    final mayReview =
+        (staffSessionNow(ref)?.can('record_payment') ?? false) && !reviewed;
 
     final String action;
     final String why;
     final String cta;
-    if (decision != null) {
+    if (requested && mayReview) {
+      action = 'راجع التسليم';
+      why = 'النجار طلب مراجعة الباقي — اكتب ملاحظتك وبعدها القرار';
+      cta = 'راجع التسليم';
+    } else if (decision != null) {
       action = decision == 'approved' ? 'التسليم اتقبل' : 'التسليم اترفض';
       why = 'القرار مسجل باسمك — مفيش حاجة تانية';
       cta = 'رجوع';
@@ -589,6 +597,22 @@ class _D1DeliveryScreenState extends ConsumerState<D1DeliveryScreen> {
                     );
                   }
                 }
+              : requested && mayReview
+              ? () async {
+                  final notes = await _askReviewNotes();
+                  if (notes == null) return;
+                  try {
+                    await staffReviewUnpaidDeliveryNote(
+                      deliveryId: deliveryId,
+                      notes: notes,
+                    );
+                    refresh();
+                  } catch (e) {
+                    if (!context.mounted) return;
+                    staffToast(context, staffErrorMessage(e),
+                        kind: StaffToastKind.error);
+                  }
+                }
               : reviewed && decision == null
               ? () async {
                   await staffDecideUnpaidDelivery(
@@ -621,6 +645,38 @@ class _D1DeliveryScreenState extends ConsumerState<D1DeliveryScreen> {
         ),
       ],
     );
+  }
+
+  /// ملاحظة المراجعة — الخبير بيكتبها قبل ما يقرر.
+  Future<String?> _askReviewNotes() async {
+    final controller = TextEditingController();
+    final notes = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('ملاحظة المراجعة'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          minLines: 2,
+          maxLines: 3,
+          decoration: const InputDecoration(
+            hintText: 'مثال: الباقي متفق عليه مع العميل وبيتحصّل عند التركيب',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('إلغاء'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(controller.text.trim()),
+            child: const Text('سجّل المراجعة'),
+          ),
+        ],
+      ),
+    );
+    if (notes == null || notes.isEmpty) return null;
+    return notes;
   }
 
   /// سبب الرفض — مطلوب، لأن القاعدة بتسجله مع القرار.

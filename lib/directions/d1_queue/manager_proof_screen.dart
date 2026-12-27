@@ -7,6 +7,7 @@ import '../../../core/formatters.dart';
 import '../../../core/theme/theme.dart';
 import '../../presentation/staff/employee/employee_repository.dart';
 import '../../presentation/staff/manager/manager_repository.dart';
+import '../../presentation/staff/auth/staff_session.dart';
 import '../../presentation/staff/staff_scaffold.dart';
 import '../../presentation/staff/staff_toast.dart';
 import 'd1_states.dart';
@@ -91,6 +92,20 @@ class D1ManagerProofScreen extends ConsumerWidget {
                   ],
                 ),
               ),
+              // القرار (قبول/رفض الإثبات) للخبير: مفتاح record_payment.
+              // الإدارة والمالك بيشوفوا الصورة والبيانات بس.
+              if (!(staffSessionNow(ref)?.can('record_payment') ?? false))
+                Container(
+                  width: double.infinity,
+                  color: AppColors.staffQuiet,
+                  padding: const EdgeInsets.fromLTRB(D1.gutter, 10, D1.gutter, 12),
+                  child: Text(
+                    'مراجعة الإثبات من صلاحيات الخبير — إنت بتشوف البيانات بس.',
+                    style: StaffText.of(context).s(
+                        12.5, FontWeight.w400, AppColors.staffQuietText),
+                  ),
+                )
+              else
               Container(
                 decoration: const BoxDecoration(
                   color: AppColors.staffCard,

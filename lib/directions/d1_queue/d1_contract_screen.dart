@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/formatters.dart';
 import '../../../core/theme/theme.dart';
+import '../../presentation/staff/employee/employee_flow_screens.dart';
 import '../../presentation/staff/employee/employee_repository.dart';
 import '../../presentation/staff/staff_scaffold.dart';
 import '../../presentation/staff/staff_toast.dart';
@@ -32,6 +33,14 @@ class D1ContractScreen extends ConsumerWidget {
       );
     }
     final detail = ref.watch(employeeOrderDetailProvider(orderId));
+    // إثبات الدفع اللي على المقدم: قبل كده كان بيتوه — الشاشة دي هي شاشة
+    // الطلب في الحالة «مستني عقد»، ومفيش منها طريق لشاشة الفلوس، فالإثبات
+    // كان بيفضل «مستني مراجعة» ومحدش بيشوفه، والعقد مايتصدرش.
+    final flow = ref.watch(orderFlowProvider(orderId)).valueOrNull;
+    final pendingProofs = [
+      for (final p in flow?.proofs ?? const <Map<String, dynamic>>[])
+        if ('${p['state']}' == 'under_review') p,
+    ];
     return D1Scaffold(
       appBar: const StaffAppBar(title: 'العقد'),
       body: detail.when(
@@ -43,13 +52,13 @@ class D1ContractScreen extends ConsumerWidget {
         ),
         data: (d) {
           final o = d.order;
-          // البوابة هي اللي السيرفر بيطلبه فعلًا: عرض مقبول + مقدم مدفوع.
-          // الضمان مش شرط — بيتحدد وقت الإصدار من العرض أو من الإعدادات،
-          // وكان هنا بيمنع الزرار لحد ما الزرار نفسه يكتبه.
+          // البوابة هي اللي السيرفر بيطلبه فعلًا: عرض مقبول بس. العقد
+          // بقى بيصدر قبل دفع المقدم (قرار المالك ٢٧ ديسمبر ٢٠٢٦)، والمقدم
+          // بيتسجل في العقد من خطة العرض. بوابتين الفلوس اتنقلوا مكانهم
+          // الحقيقي: التصنيع بعد المقدم، والتسليم بعد دفعة التصنيع.
           final missing = <String>[
             if (o.total <= 0) 'السعر لسه مش متسجل',
             if (!d.quoteAccepted) 'العرض لسه مااتقبلش من العميل',
-            if (o.paid <= 0) 'المقدم ماتسجلش مدفوع — سجّله من شاشة الفلوس',
           ];
           final ready = missing.isEmpty;
           return Column(
@@ -82,6 +91,61 @@ class D1ContractScreen extends ConsumerWidget {
                         ],
                       ),
                     ),
+                    if (pendingProofs.isNotEmpty) ...[
+                      const D1SectionTitle(
+                          title: 'إثبات الدفع المستني',
+                          hint: 'بيتحسم هنا — مش محتاج تسيب الطلب'),
+                      for (final pr in pendingProofs)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: D1Card(
+                            onTap: () async {
+                              await Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => EmployeeProofReviewScreen(
+                                    orderId: orderId,
+                                    proof: pr,
+                                  ),
+                                ),
+                              );
+                              ref.invalidate(orderFlowProvider(orderId));
+                              ref.invalidate(
+                                  employeeOrderDetailProvider(orderId));
+                            },
+                            child: Row(
+                              children: [
+                                const Icon(Icons.receipt_long_outlined,
+                                    size: 18, color: AppColors.accent),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text('راجع إثبات الدفع',
+                                          style: StaffText.of(context).s(
+                                              13.5,
+                                              FontWeight.w700,
+                                              AppColors.heading)),
+                                      Text(
+                                        '${pr['reference'] ?? ''}'.trim().isEmpty
+                                            ? 'من غير رقم عملية'
+                                            : 'رقم العملية: ${pr['reference']}',
+                                        style: StaffText.of(context).s(11.5,
+                                            FontWeight.w400,
+                                            AppColors.staffQuietText),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const Icon(Icons.chevron_left,
+                                    size: 18,
+                                    color: AppColors.staffQuietText),
+                              ],
+                            ),
+                          ),
+                        ),
+                    ],
                     const D1SectionTitle(title: 'اللي هيوقع عليه العميل'),
                     D1Card(
                       child: Column(
