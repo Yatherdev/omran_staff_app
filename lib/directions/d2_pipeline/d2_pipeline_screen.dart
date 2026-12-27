@@ -18,6 +18,7 @@ import '../../presentation/staff/auth/staff_session.dart';
 import '../../presentation/staff/employee/employee_repository.dart';
 import '../../presentation/staff/manager/manager_followup_repository.dart';
 import '../../presentation/staff/manager/manager_repository.dart';
+import '../../presentation/staff/resources/resources_repository.dart';
 import '../../presentation/staff/manager/manager_screens.dart';
 import '../../presentation/staff/staff_data_display.dart';
 import '../../presentation/staff/staff_labels.dart';
@@ -129,12 +130,13 @@ class _D2PipelineScreenState extends ConsumerState<D2PipelineScreen> {
           },
           groups: _groups(
             context: context,
+            // مفيش عدّاد بيعرض صفر: القسم اللي مافيهوش شغل بيبان من غير رقم.
             badges: {
-              'orders': orders.length,
-              'verify': verify,
-              'tasks': tasks.length,
-              'bookings': pendingBookings,
-              'production': inProduction,
+              if (orders.isNotEmpty) 'orders': orders.length,
+              if (verify > 0) 'verify': verify,
+              if (tasks.isNotEmpty) 'tasks': tasks.length,
+              if (pendingBookings > 0) 'bookings': pendingBookings,
+              if (inProduction > 0) 'production': inProduction,
             },
           ),
         );
@@ -405,6 +407,14 @@ class _D2PipelineScreenState extends ConsumerState<D2PipelineScreen> {
   ) {
     final t = StaffText.of(context);
     final now = appNow();
+
+    // الدور اللي الشاشة بتعرض له دلوقتي: دور التمثيل لو موجود، وإلا دورك.
+    final area = ref.watch(actingRoleProvider) ?? session.area;
+    final isManager = area == 'manager';
+    final isExpert = area == 'employee';
+    final isProduction = area == 'production';
+    final isResources = area == 'resources';
+
     final late = [
       for (final o in orders)
         if (o.isLate) o,
@@ -422,6 +432,40 @@ class _D2PipelineScreenState extends ConsumerState<D2PipelineScreen> {
         if ('${task['status']}' != 'done' && '${task['status']}' != 'cancelled')
           task,
     ];
+    // طابور الخبير: اللي لسه محتاج مراجعة أو تسعير.
+    final review = [
+      for (final o in orders)
+        if (o.status == 'submitted' ||
+            o.status == 'new' ||
+            o.status == 'in_review')
+          o,
+    ];
+    final verify = [
+      for (final o in orders)
+        if (o.status == 'verification_requested') o,
+    ];
+    final inProduction = [
+      for (final o in orders)
+        if (o.status == 'in_production') o,
+    ];
+    final catalog = isResources
+        ? ref.watch(resourcesCatalogProvider).valueOrNull
+        : null;
+    final manufacturers = (catalog?['manufacturers'] as List?)?.length ?? 0;
+    final materials = (catalog?['colors'] as List?)?.length ?? 0;
+
+    final title = switch (area) {
+      'employee' => 'شغلي النهاردة',
+      'production' => 'الورشة النهاردة',
+      'resources' => 'الكتالوج',
+      _ => 'مسار الطلبات',
+    };
+    final subtitle = switch (area) {
+      'employee' => '${formatNumberAr(review.length)} طلب مستني مراجعتك',
+      'production' => '${formatNumberAr(inProduction.length)} أمر في التنفيذ',
+      'resources' => _catalogLine(materials, manufacturers),
+      _ => '${formatNumberAr(orders.length)} طلب مفتوح',
+    };
 
     return LayoutBuilder(
       builder: (context, box) {
@@ -438,58 +482,230 @@ class _D2PipelineScreenState extends ConsumerState<D2PipelineScreen> {
                   children: [
                     Expanded(
                       child: StaffSectionHeader(
-                        title: 'مسار الطلبات',
-                        qualifier: '${formatNumberAr(orders.length)} طلب مفتوح',
+                        title: title,
+                        qualifier: subtitle,
                       ),
                     ),
                     Text('آخر تحديث ${_clockAr(now)}', style: _cap(t)),
                   ],
                 ),
                 const SizedBox(height: 8),
-                LayoutBuilder(
-                  builder: (context, grid) {
-                    // ٤ في الصف لو المساحة سامحة، وإلا ٢ في الصف — الكارت
-                    // ما بيتضيّقش ولا بيسيب فراغ في آخر صف.
-                    final cols = grid.maxWidth >= 620 ? 4 : 2;
-                    const gap = 8.0;
-                    final w = (grid.maxWidth - gap * (cols - 1)) / cols;
-                    return Wrap(
-                      spacing: gap,
-                      runSpacing: gap,
+                // مسار الطلبات كامل للمدير بس — ده اللي بيدير بيه الشغل كله.
+                if (isManager) ...[
+                  LayoutBuilder(
+                    builder: (context, grid) {
+                      final cols = grid.maxWidth >= 620 ? 4 : 2;
+                      const gap = 8.0;
+                      final w = (grid.maxWidth - gap * (cols - 1)) / cols;
+                      return Wrap(
+                        spacing: gap,
+                        runSpacing: gap,
+                        children: [
+                          for (final stage in _stages)
+                            SizedBox(
+                              width: w,
+                              child: _stageCard(t, stage, orders),
+                            ),
+                        ],
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 14),
+                ],
+                // الخبير: اللي مستني مراجعة، والعروض، والحجوزات، والتحقق.
+                if (isExpert) ...[
+                  if (review.isNotEmpty)
+                    _queueCard(
+                      t,
+                      title: 'مستني مراجعتك',
+                      count: review.length,
+                      rows: [
+                        for (final o in review.take(4))
+                          (o.orderNumber, o.customerName, _ageOrder(o, now)),
+                      ],
+                    ),
+                  if (review.isNotEmpty) const SizedBox(height: 8),
+                  if (verify.isNotEmpty)
+                    _queueCard(
+                      t,
+                      title: 'مستني تحقق',
+                      count: verify.length,
+                      rows: [
+                        for (final o in verify.take(4))
+                          (o.orderNumber, o.customerName, _ageOrder(o, now)),
+                      ],
+                    ),
+                  if (verify.isNotEmpty) const SizedBox(height: 8),
+                ],
+                // النجار: أوامر التنفيذ وحجوزات المعاينة.
+                if (isProduction) ...[
+                  if (inProduction.isNotEmpty)
+                    _queueCard(
+                      t,
+                      title: 'أوامر في التنفيذ',
+                      count: inProduction.length,
+                      rows: [
+                        for (final o in inProduction.take(4))
+                          (o.orderNumber, o.customerName, _ageOrder(o, now)),
+                      ],
+                    ),
+                  if (inProduction.isNotEmpty) const SizedBox(height: 8),
+                  if (pending.isNotEmpty)
+                    _bookingsQueue(t, pending),
+                  if (pending.isNotEmpty) const SizedBox(height: 8),
+                ],
+                // الموارد: الكتالوج والمصنّعين.
+                if (isResources) ...[
+                  // الكارت بيظهر لو عنده رقم بس — مفيش صفر بلا معنى.
+                  if (manufacturers > 0 || materials > 0)
+                    Row(
                       children: [
-                        for (final stage in _stages)
-                          SizedBox(
-                            width: w,
-                            child: _stageCard(t, stage, orders),
+                        if (materials > 0)
+                          Expanded(
+                            child: _statCard(
+                              t,
+                              label: 'الخامات',
+                              value: materials,
+                              hint: 'في الكتالوج',
+                            ),
+                          ),
+                        if (materials > 0 && manufacturers > 0)
+                          const SizedBox(width: 8),
+                        if (manufacturers > 0)
+                          Expanded(
+                            child: _statCard(
+                              t,
+                              label: 'المصنّعين',
+                              value: manufacturers,
+                              hint: 'اللي بتشتري منهم',
+                            ),
                           ),
                       ],
-                    );
-                  },
-                ),
-                const SizedBox(height: 14),
-                _lateCard(t, late),
-                const SizedBox(height: 14),
-                if (wide)
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(child: _quotesCard(t, quotes)),
-                      const SizedBox(width: 8),
-                      Expanded(child: _bookingsCard(t, pending)),
-                    ],
-                  )
-                else ...[
-                  _quotesCard(t, quotes),
-                  const SizedBox(height: 8),
-                  _bookingsCard(t, pending),
+                    ),
+                  if (manufacturers > 0 || materials > 0)
+                    const SizedBox(height: 14),
                 ],
-                const SizedBox(height: 14),
-                _tasksCard(t, openTasks),
+                // المتأخر شغل طلبات — مش من شغل الموارد.
+                if (!isResources && late.isNotEmpty) ...[
+                  _lateCard(t, late),
+                  const SizedBox(height: 14),
+                ],
+                if (isManager || isExpert) ...[
+                  if (quotes.isNotEmpty) ...[
+                    if (wide)
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(child: _quotesCard(t, quotes)),
+                          if (pending.isNotEmpty) ...[
+                            const SizedBox(width: 8),
+                            Expanded(child: _bookingsCard(t, pending)),
+                          ],
+                        ],
+                      )
+                    else ...[
+                      _quotesCard(t, quotes),
+                      if (pending.isNotEmpty) ...[
+                        const SizedBox(height: 8),
+                        _bookingsCard(t, pending),
+                      ],
+                    ],
+                    const SizedBox(height: 14),
+                  ] else if (pending.isNotEmpty) ...[
+                    _bookingsCard(t, pending),
+                    const SizedBox(height: 14),
+                  ],
+                ],
+                if (!isResources && openTasks.isNotEmpty) _tasksCard(t, openTasks),
+                if (isResources && manufacturers == 0 && materials == 0)
+                  Text('الكتالوج فاضي — ابدأ بإضافة الخامات والمصنّعين.',
+                      style: _cap(t)),
               ],
             ),
           ),
         );
       },
+    );
+  }
+
+  /// سطر الكتالوج بالعربي الصح: خامة واحدة · خمتين · ٣ خامات · ١١ خامة.
+String _catalogLine(int materials, int manufacturers) {
+  String mat() {
+    if (materials == 0) return 'مفيش خامات';
+    if (materials == 1) return 'خامة واحدة';
+    if (materials == 2) return 'خمتين';
+    if (materials <= 10) return '${formatNumberAr(materials)} خامات';
+    return '${formatNumberAr(materials)} خامة';
+  }
+
+  String mfr() {
+    if (manufacturers == 0) return 'مفيش مصنّعين';
+    if (manufacturers == 1) return 'مصنّع واحد';
+    if (manufacturers == 2) return 'مصنّعين';
+    if (manufacturers <= 10) return '${formatNumberAr(manufacturers)} مصنّعين';
+    return '${formatNumberAr(manufacturers)} مصنّع';
+  }
+
+  return '${mat()} · ${mfr()}';
+}
+
+/// «أقدمه من كام يوم» لصف في الطابور.
+  String _ageOrder(EmployeeOrder o, DateTime now) {
+    final days = now.difference(o.createdAt).inDays;
+    return _ageAr(days);
+  }
+
+  /// كارت طابور بسيط: عنوان وعدد وآخر ٤ صفوف.
+  Widget _queueCard(
+    StaffText t, {
+    required String title,
+    required int count,
+    required List<(String, String, String)> rows,
+  }) {
+    return _listCard(
+      t,
+      title: title,
+      count: count,
+      empty: 'مفيش حاجة مستنية',
+      rows: rows,
+    );
+  }
+
+  Widget _bookingsQueue(StaffText t, List<Map<String, dynamic>> pending) =>
+      _bookingsCard(t, pending);
+
+  /// كارت رقم واحد — للموارد.
+  Widget _statCard(
+    StaffText t, {
+    required String label,
+    required int value,
+    required String hint,
+  }) {
+    return Container(
+      height: 132,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.staffCard,
+        border: Border.all(color: AppColors.staffBorder),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: t.s(13.5, FontWeight.w600, AppColors.muted, height: 1.2)),
+          const SizedBox(height: 8),
+          Text(formatNumberAr(value),
+              style: t.s(30, FontWeight.w700, AppColors.heading, height: 1.05)),
+          const Spacer(),
+          Text(hint,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: _cap(t)),
+        ],
+      ),
     );
   }
 
