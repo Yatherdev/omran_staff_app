@@ -274,8 +274,11 @@ final productionOrderProvider = FutureProvider.family<Map<String, dynamic>, Stri
     final makers = makerIds.isEmpty
         ? const <dynamic>[]
         : await client
+                  // العمود في القاعدة اسمه `name` مش `name_ar` — الاستعلام
+                  // القديم كان بيفشل وبيتبلع في الـcatch، فاسم المصنّع كان
+                  // بيغيب عن النجار في أمر الإنتاج.
                   .from('manufacturers')
-                  .select('id, name_ar')
+                  .select('id, name')
                   .inFilter('id', makerIds)
                   .timeout(const Duration(seconds: 10))
               as List;
@@ -288,7 +291,7 @@ final productionOrderProvider = FutureProvider.family<Map<String, dynamic>, Stri
       materialChoices.add({
         'color_name': color?['name_ar'],
         'color_code': color?['code'],
-        'manufacturer_name': maker?['name_ar'],
+        'manufacturer_name': maker?['name'],
         'note': row['note'],
         'sample_requested': row['sample_requested'] == true,
       });

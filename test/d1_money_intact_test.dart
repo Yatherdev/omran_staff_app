@@ -11,6 +11,7 @@ import 'package:omran_staff/core/formatters.dart';
 import 'package:omran_staff/core/theme/app_colors.dart';
 import 'package:omran_staff/directions/d1_queue/d1_queue_screen.dart';
 import 'package:omran_staff/directions/d1_queue/d1_tokens.dart';
+import 'package:omran_staff/directions/d1_queue/d1_widgets.dart';
 import 'package:omran_staff/directions/d1_queue/employee_money_screen.dart';
 import 'package:omran_staff/directions/d1_queue/manager_orders_screen.dart';
 import 'package:omran_staff/directions/d1_queue/manager_payments_screen.dart';
@@ -82,7 +83,11 @@ void main() {
     await pumpStaffScreen(tester, const D1QueueScreen(),
         overrides: sampleOverrides(), size: phone390);
     final quiet = <TextStyle>[];
-    for (final el in find.byType(Text).evaluate()) {
+    // الكروت بس: خانة البحث فوق القايمة مش كارت، ومقاس خطها مش مقاس
+    // السطر الوصفي جوه الكارت.
+    for (final el in find
+        .descendant(of: find.byType(D1Card), matching: find.byType(Text))
+        .evaluate()) {
       final t = el.widget as Text;
       final st = t.style;
       if (st == null) continue;
