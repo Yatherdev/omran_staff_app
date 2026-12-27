@@ -123,21 +123,23 @@ Future<void> saveMaterialColor({
   String? colorId,
   required Map<String, dynamic> data,
 }) {
-  final q = colorId == null
-      ? Supabase.instance.client.from('material_colors').insert(data)
-      : Supabase.instance.client
-          .from('material_colors')
-          .update(data)
-          .eq('id', colorId);
-  return q.timeout(const Duration(seconds: 10));
+  // الإنشاء والتعديل من دالة القاعدة (staff_catalog_save_color): بتتحقق من
+  // الصلاحية، وسجل التغييرات بيتكتب على الجدول نفسه.
+  return Supabase.instance.client
+      .rpc<dynamic>(
+        'staff_catalog_save_color',
+        params: {'p_color_id': colorId, 'p_patch': data},
+      )
+      .timeout(const Duration(seconds: 10));
 }
 
 /// يوقف خامة أو يرجّعها — مفيش حذف، عشان العروض القديمة تفضل مفهومة.
 Future<void> setMaterialActive(String colorId, bool active) {
   return Supabase.instance.client
-      .from('material_colors')
-      .update({'is_active': active})
-      .eq('id', colorId)
+      .rpc<dynamic>(
+        'staff_catalog_set_color_active',
+        params: {'p_color_id': colorId, 'p_active': active},
+      )
       .timeout(const Duration(seconds: 10));
 }
 
@@ -148,13 +150,18 @@ Future<void> createManufacturer({
   required int priceTier,
   required int catalogYear,
 }) {
-  return Supabase.instance.client.from('manufacturers').insert({
-        'name': name,
-        'kind': kind,
-        'price_tier': priceTier,
-        'catalog_year': catalogYear,
-        'status': 'approved',
-      }).timeout(const Duration(seconds: 10));
+  return Supabase.instance.client
+      .rpc<dynamic>('staff_catalog_save_manufacturer', params: {
+        'p_id': null,
+        'p_patch': {
+          'name': name,
+          'kind': kind,
+          'price_tier': priceTier,
+          'catalog_year': catalogYear,
+          'status': 'approved',
+        },
+      })
+      .timeout(const Duration(seconds: 10));
 }
 
 /// يعدّل بيانات مصنع («manufacturers»).
@@ -165,25 +172,26 @@ Future<void> updateManufacturer({
   required int priceTier,
   required int catalogYear,
 }) {
-  return Supabase.instance.client.from('manufacturers').update({
-        'name': name,
-        'kind': kind,
-        'price_tier': priceTier,
-        'catalog_year': catalogYear,
-      }).eq('id', id).timeout(const Duration(seconds: 10));
+  return Supabase.instance.client
+      .rpc<dynamic>('staff_catalog_save_manufacturer', params: {
+        'p_id': id,
+        'p_patch': {
+          'name': name,
+          'kind': kind,
+          'price_tier': priceTier,
+          'catalog_year': catalogYear,
+        },
+      })
+      .timeout(const Duration(seconds: 10));
 }
 
 /// يوقف مصنع أو يرجّعه، ومعاه خاماته.
 Future<void> setManufacturerActive(String manufacturerId, bool active) async {
-  final client = Supabase.instance.client;
-  await client
-      .from('manufacturers')
-      .update({'is_active': active})
-      .eq('id', manufacturerId)
-      .timeout(const Duration(seconds: 10));
-  await client
-      .from('material_colors')
-      .update({'is_active': active})
-      .eq('manufacturer_id', manufacturerId)
+  // دالة واحدة بتوقف المصنع وخاماته مع بعض.
+  await Supabase.instance.client
+      .rpc<dynamic>(
+        'staff_catalog_set_manufacturer_active',
+        params: {'p_id': manufacturerId, 'p_active': active},
+      )
       .timeout(const Duration(seconds: 10));
 }
