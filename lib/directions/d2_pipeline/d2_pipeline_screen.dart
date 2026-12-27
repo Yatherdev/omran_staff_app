@@ -396,6 +396,39 @@ class _D2PipelineScreenState extends ConsumerState<D2PipelineScreen> {
     Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen));
   }
 
+  /// الكارت بيودّي على شاشته: نفس الكارت في كل دور، والوجهة حسب الدور.
+  void _openTarget(BuildContext context, String target) {
+    final area = ref.read(actingRoleProvider) ?? session.area;
+    final Widget? screen = switch (target) {
+      'orders' => area == 'manager'
+          ? const D1ManagerOrdersScreen()
+          : area == 'production'
+              ? D1ProductionOrdersScreen(
+                  onOpen: (id) =>
+                      _open(context, D1ProductionOrderScreen(orderId: id)),
+                )
+              : D1QueueScreen(
+                  onOpenOrder: (id) =>
+                      _open(context, D1OrderScreen(orderId: id)),
+                ),
+      'quotes' => area == 'manager'
+          ? const D1ManagerOrdersScreen()
+          : D1QueueScreen(
+              onOpenOrder: (id) => _open(context, D1OrderScreen(orderId: id)),
+            ),
+      'bookings' => const D1ManagerBookingsScreen(),
+      'tasks' => area == 'production'
+          ? const D1ProductionTasksScreen()
+          : area == 'manager'
+              ? const D1ManagerTasksScreen()
+              : const D1EmployeeTasksScreen(),
+      'catalog' => const D1ResourcesMaterialsScreen(),
+      'manufacturers' => const D1ResourcesManufacturersScreen(),
+      _ => null,
+    };
+    if (screen != null) _open(context, screen);
+  }
+
   // -------------------------------------------------------------------------
   // المحتوى
   // -------------------------------------------------------------------------
@@ -410,9 +443,6 @@ class _D2PipelineScreenState extends ConsumerState<D2PipelineScreen> {
 
     // الدور اللي الشاشة بتعرض له دلوقتي: دور التمثيل لو موجود، وإلا دورك.
     final area = ref.watch(actingRoleProvider) ?? session.area;
-    final isManager = area == 'manager';
-    final isExpert = area == 'employee';
-    final isProduction = area == 'production';
     final isResources = area == 'resources';
 
     final late = [
@@ -432,18 +462,6 @@ class _D2PipelineScreenState extends ConsumerState<D2PipelineScreen> {
         if ('${task['status']}' != 'done' && '${task['status']}' != 'cancelled')
           task,
     ];
-    // طابور الخبير: اللي لسه محتاج مراجعة أو تسعير.
-    final review = [
-      for (final o in orders)
-        if (o.status == 'submitted' ||
-            o.status == 'new' ||
-            o.status == 'in_review')
-          o,
-    ];
-    final verify = [
-      for (final o in orders)
-        if (o.status == 'verification_requested') o,
-    ];
     final inProduction = [
       for (final o in orders)
         if (o.status == 'in_production') o,
@@ -454,14 +472,10 @@ class _D2PipelineScreenState extends ConsumerState<D2PipelineScreen> {
     final manufacturers = (catalog?['manufacturers'] as List?)?.length ?? 0;
     final materials = (catalog?['colors'] as List?)?.length ?? 0;
 
-    final title = switch (area) {
-      'employee' => 'شغلي النهاردة',
-      'production' => 'الورشة النهاردة',
-      'resources' => 'الكتالوج',
-      _ => 'مسار الطلبات',
-    };
+    // نفس عنوان الإدارة لكل الأدوار — الشكل واحد، والمحتوى هو اللي بيتغيّر.
+    const title = 'مسار الطلبات';
     final subtitle = switch (area) {
-      'employee' => '${formatNumberAr(review.length)} طلب مستني مراجعتك',
+      'employee' => '${formatNumberAr(orders.length)} طلب في شغلك',
       'production' => '${formatNumberAr(inProduction.length)} أمر في التنفيذ',
       'resources' => _catalogLine(materials, manufacturers),
       _ => '${formatNumberAr(orders.length)} طلب مفتوح',
@@ -490,8 +504,9 @@ class _D2PipelineScreenState extends ConsumerState<D2PipelineScreen> {
                   ],
                 ),
                 const SizedBox(height: 8),
-                // مسار الطلبات كامل للمدير بس — ده اللي بيدير بيه الشغل كله.
-                if (isManager) ...[
+                // نفس تصميم الإدارة لكل الأدوار: نفس الكاردات ونفس الترتيب،
+                // اللي بيتغيّر هو محتوى الكارد ووين بيودّي.
+                if (!isResources) ...[
                   LayoutBuilder(
                     builder: (context, grid) {
                       final cols = grid.maxWidth >= 620 ? 4 : 2;
@@ -504,119 +519,76 @@ class _D2PipelineScreenState extends ConsumerState<D2PipelineScreen> {
                           for (final stage in _stages)
                             SizedBox(
                               width: w,
-                              child: _stageCard(t, stage, orders),
+                              child: _stageCard(
+                                t,
+                                stage,
+                                orders,
+                                onTap: () => _openTarget(context, 'orders'),
+                              ),
                             ),
                         ],
                       );
                     },
                   ),
                   const SizedBox(height: 14),
-                ],
-                // الخبير: اللي مستني مراجعة، والعروض، والحجوزات، والتحقق.
-                if (isExpert) ...[
-                  if (review.isNotEmpty)
-                    _queueCard(
-                      t,
-                      title: 'مستني مراجعتك',
-                      count: review.length,
-                      rows: [
-                        for (final o in review.take(4))
-                          (o.orderNumber, o.customerName, _ageOrder(o, now)),
-                      ],
-                    ),
-                  if (review.isNotEmpty) const SizedBox(height: 8),
-                  if (verify.isNotEmpty)
-                    _queueCard(
-                      t,
-                      title: 'مستني تحقق',
-                      count: verify.length,
-                      rows: [
-                        for (final o in verify.take(4))
-                          (o.orderNumber, o.customerName, _ageOrder(o, now)),
-                      ],
-                    ),
-                  if (verify.isNotEmpty) const SizedBox(height: 8),
-                ],
-                // النجار: أوامر التنفيذ وحجوزات المعاينة.
-                if (isProduction) ...[
-                  if (inProduction.isNotEmpty)
-                    _queueCard(
-                      t,
-                      title: 'أوامر في التنفيذ',
-                      count: inProduction.length,
-                      rows: [
-                        for (final o in inProduction.take(4))
-                          (o.orderNumber, o.customerName, _ageOrder(o, now)),
-                      ],
-                    ),
-                  if (inProduction.isNotEmpty) const SizedBox(height: 8),
-                  if (pending.isNotEmpty)
-                    _bookingsQueue(t, pending),
-                  if (pending.isNotEmpty) const SizedBox(height: 8),
-                ],
-                // الموارد: الكتالوج والمصنّعين.
-                if (isResources) ...[
-                  // الكارت بيظهر لو عنده رقم بس — مفيش صفر بلا معنى.
-                  if (manufacturers > 0 || materials > 0)
-                    Row(
-                      children: [
-                        if (materials > 0)
-                          Expanded(
-                            child: _statCard(
-                              t,
-                              label: 'الخامات',
-                              value: materials,
-                              hint: 'في الكتالوج',
-                            ),
-                          ),
-                        if (materials > 0 && manufacturers > 0)
-                          const SizedBox(width: 8),
-                        if (manufacturers > 0)
-                          Expanded(
-                            child: _statCard(
-                              t,
-                              label: 'المصنّعين',
-                              value: manufacturers,
-                              hint: 'اللي بتشتري منهم',
-                            ),
-                          ),
-                      ],
-                    ),
-                  if (manufacturers > 0 || materials > 0)
-                    const SizedBox(height: 14),
-                ],
-                // المتأخر شغل طلبات — مش من شغل الموارد.
-                if (!isResources && late.isNotEmpty) ...[
-                  _lateCard(t, late),
-                  const SizedBox(height: 14),
-                ],
-                if (isManager || isExpert) ...[
-                  if (quotes.isNotEmpty) ...[
-                    if (wide)
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(child: _quotesCard(t, quotes)),
-                          if (pending.isNotEmpty) ...[
-                            const SizedBox(width: 8),
-                            Expanded(child: _bookingsCard(t, pending)),
-                          ],
-                        ],
-                      )
-                    else ...[
-                      _quotesCard(t, quotes),
-                      if (pending.isNotEmpty) ...[
-                        const SizedBox(height: 8),
-                        _bookingsCard(t, pending),
-                      ],
-                    ],
-                    const SizedBox(height: 14),
-                  ] else if (pending.isNotEmpty) ...[
-                    _bookingsCard(t, pending),
+                  if (late.isNotEmpty) ...[
+                    _lateCard(t, late,
+                        onTap: () => _openTarget(context, 'orders')),
                     const SizedBox(height: 14),
                   ],
+                  if (wide)
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: _quotesCard(t, quotes,
+                              onTap: () => _openTarget(context, 'quotes')),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: _bookingsCard(t, pending,
+                              onTap: () => _openTarget(context, 'bookings')),
+                        ),
+                      ],
+                    )
+                  else ...[
+                    _quotesCard(t, quotes,
+                        onTap: () => _openTarget(context, 'quotes')),
+                    const SizedBox(height: 8),
+                    _bookingsCard(t, pending,
+                        onTap: () => _openTarget(context, 'bookings')),
+                  ],
+                  const SizedBox(height: 14),
                 ],
-                if (!isResources && openTasks.isNotEmpty) _tasksCard(t, openTasks),
+                if (isResources) ...[
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _statCard(
+                          t,
+                          label: 'المصنّعين',
+                          value: manufacturers,
+                          hint: 'اللي بتشتري منهم',
+                          onTap: () => _openTarget(context, 'manufacturers'),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: _statCard(
+                          t,
+                          label: 'الخامات',
+                          value: materials,
+                          hint: 'في الكتالوج',
+                          onTap: () => _openTarget(context, 'catalog'),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                ],
+                if (openTasks.isNotEmpty)
+                  _tasksCard(t, openTasks,
+                      onTap: () => _openTarget(context, 'tasks')),
                 if (isResources && manufacturers == 0 && materials == 0)
                   Text('الكتالوج فاضي — ابدأ بإضافة الخامات والمصنّعين.',
                       style: _cap(t)),
@@ -628,60 +600,17 @@ class _D2PipelineScreenState extends ConsumerState<D2PipelineScreen> {
     );
   }
 
-  /// سطر الكتالوج بالعربي الصح: خامة واحدة · خمتين · ٣ خامات · ١١ خامة.
-String _catalogLine(int materials, int manufacturers) {
-  String mat() {
-    if (materials == 0) return 'مفيش خامات';
-    if (materials == 1) return 'خامة واحدة';
-    if (materials == 2) return 'خمتين';
-    if (materials <= 10) return '${formatNumberAr(materials)} خامات';
-    return '${formatNumberAr(materials)} خامة';
-  }
-
-  String mfr() {
-    if (manufacturers == 0) return 'مفيش مصنّعين';
-    if (manufacturers == 1) return 'مصنّع واحد';
-    if (manufacturers == 2) return 'مصنّعين';
-    if (manufacturers <= 10) return '${formatNumberAr(manufacturers)} مصنّعين';
-    return '${formatNumberAr(manufacturers)} مصنّع';
-  }
-
-  return '${mat()} · ${mfr()}';
-}
-
-/// «أقدمه من كام يوم» لصف في الطابور.
-  String _ageOrder(EmployeeOrder o, DateTime now) {
-    final days = now.difference(o.createdAt).inDays;
-    return _ageAr(days);
-  }
-
-  /// كارت طابور بسيط: عنوان وعدد وآخر ٤ صفوف.
-  Widget _queueCard(
-    StaffText t, {
-    required String title,
-    required int count,
-    required List<(String, String, String)> rows,
-  }) {
-    return _listCard(
-      t,
-      title: title,
-      count: count,
-      empty: 'مفيش حاجة مستنية',
-      rows: rows,
-    );
-  }
-
-  Widget _bookingsQueue(StaffText t, List<Map<String, dynamic>> pending) =>
-      _bookingsCard(t, pending);
-
   /// كارت رقم واحد — للموارد.
   Widget _statCard(
     StaffText t, {
     required String label,
     required int value,
     required String hint,
+    VoidCallback? onTap,
   }) {
-    return Container(
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
       height: 132,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -706,14 +635,16 @@ String _catalogLine(int materials, int manufacturers) {
               style: _cap(t)),
         ],
       ),
+      ),
     );
   }
 
   Widget _stageCard(
     StaffText t,
     ({String label, Set<String> statuses}) stage,
-    List<EmployeeOrder> orders,
-  ) {
+    List<EmployeeOrder> orders, {
+    VoidCallback? onTap,
+  }) {
     final matching = [
       for (final o in orders)
         if (stage.statuses.contains(o.status)) o,
@@ -724,7 +655,9 @@ String _catalogLine(int materials, int manufacturers) {
       final days = now.difference(o.createdAt).inDays;
       if (days > oldest) oldest = days;
     }
-    return Container(
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
       height: 172,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -760,11 +693,15 @@ String _catalogLine(int materials, int manufacturers) {
           ),
         ],
       ),
+      ),
     );
   }
 
-  Widget _lateCard(StaffText t, List<EmployeeOrder> late) {
-    return StaffCard(
+  Widget _lateCard(StaffText t, List<EmployeeOrder> late,
+      {VoidCallback? onTap}) {
+    return GestureDetector(
+      onTap: onTap,
+      child: StaffCard(
       dense: true,
       padding: const EdgeInsets.all(14),
       child: Column(
@@ -821,12 +758,15 @@ String _catalogLine(int materials, int manufacturers) {
             ),
         ],
       ),
+      ),
     );
   }
 
-  Widget _quotesCard(StaffText t, List<EmployeeOrder> quotes) {
+  Widget _quotesCard(StaffText t, List<EmployeeOrder> quotes,
+      {VoidCallback? onTap}) {
     return _listCard(
       t,
+      onTap: onTap,
       title: 'عروض مستنية رد العميل',
       count: quotes.length,
       empty: 'مفيش عروض مستنية رد',
@@ -837,9 +777,11 @@ String _catalogLine(int materials, int manufacturers) {
     );
   }
 
-  Widget _bookingsCard(StaffText t, List<Map<String, dynamic>> pending) {
+  Widget _bookingsCard(StaffText t, List<Map<String, dynamic>> pending,
+      {VoidCallback? onTap}) {
     return _listCard(
       t,
+      onTap: onTap,
       title: 'حجوزات مستنية تأكيد',
       count: pending.length,
       empty: 'مفيش حجوزات مستنية',
@@ -854,8 +796,11 @@ String _catalogLine(int materials, int manufacturers) {
     );
   }
 
-  Widget _tasksCard(StaffText t, List<Map<String, dynamic>> tasks) {
-    return StaffCard(
+  Widget _tasksCard(StaffText t, List<Map<String, dynamic>> tasks,
+      {VoidCallback? onTap}) {
+    return GestureDetector(
+      onTap: onTap,
+      child: StaffCard(
       dense: true,
       padding: const EdgeInsets.all(14),
       child: Column(
@@ -928,17 +873,21 @@ String _catalogLine(int materials, int manufacturers) {
               ),
         ],
       ),
+      ),
     );
   }
 
   Widget _listCard(
     StaffText t, {
+    VoidCallback? onTap,
     required String title,
     required int count,
     required String empty,
     required List<(String, String, Object)> rows,
   }) {
-    return StaffCard(
+    return GestureDetector(
+      onTap: onTap,
+      child: StaffCard(
       dense: true,
       padding: const EdgeInsets.all(14),
       child: Column(
@@ -1002,6 +951,7 @@ String _catalogLine(int materials, int manufacturers) {
             const SizedBox(height: 9),
           ],
         ],
+      ),
       ),
     );
   }
@@ -1071,4 +1021,25 @@ String _dateAr(String raw) {
   if (diff == 1) return 'بكرة ${formatNumberAr(hour)} $suffix';
   if (diff == -1) return 'أمس ${formatNumberAr(hour)} $suffix';
   return '${formatNumberAr(at.day)}/${formatNumberAr(at.month)}';
+}
+
+/// سطر الكتالوج بالعربي الصح: خامة واحدة · خمتين · ٣ خامات · ١١ خامة.
+String _catalogLine(int materials, int manufacturers) {
+  String mat() {
+    if (materials == 0) return 'مفيش خامات';
+    if (materials == 1) return 'خامة واحدة';
+    if (materials == 2) return 'خمتين';
+    if (materials <= 10) return '${formatNumberAr(materials)} خامات';
+    return '${formatNumberAr(materials)} خامة';
+  }
+
+  String mfr() {
+    if (manufacturers == 0) return 'مفيش مصنّعين';
+    if (manufacturers == 1) return 'مصنّع واحد';
+    if (manufacturers == 2) return 'مصنّعين';
+    if (manufacturers <= 10) return '${formatNumberAr(manufacturers)} مصنّعين';
+    return '${formatNumberAr(manufacturers)} مصنّع';
+  }
+
+  return '${mat()} · ${mfr()}';
 }

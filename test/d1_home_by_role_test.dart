@@ -88,11 +88,12 @@ void main() {
       tester,
       _session(roles: const ['expert'], area: 'employee', permissions: _expertPerms),
     );
-    expect(find.textContaining('شغلي النهاردة', findRichText: true), findsOneWidget);
-    // مالوش علاقة بمسار الطلبات الكامل ولا أرقام الإدارة.
-    expect(find.textContaining('مسار الطلبات', findRichText: true), findsNothing);
+    // نفس تصميم الإدارة بالحرف: نفس العنوان ونفس الكاردات.
+    expect(find.textContaining('مسار الطلبات', findRichText: true), findsOneWidget);
+    expect(find.text('عروض مستنية رد العميل'), findsOneWidget);
+    expect(find.text('حجوزات مستنية تأكيد'), findsOneWidget);
+    // ومفيش كارته تخص دور تاني.
     expect(find.text('المصنّعين'), findsNothing);
-    expect(find.text('مستني مراجعتك'), findsOneWidget);
     await expectStaffGolden(tester, 'd1_home_expert', dir: 'goldens_d1');
   });
 
@@ -104,9 +105,9 @@ void main() {
           area: 'production',
           permissions: _carpenterPerms),
     );
-    expect(find.textContaining('الورشة النهاردة', findRichText: true), findsOneWidget);
-    expect(find.textContaining('مسار الطلبات', findRichText: true), findsNothing);
-    expect(find.text('أوامر في التنفيذ'), findsOneWidget);
+    expect(find.textContaining('مسار الطلبات', findRichText: true), findsOneWidget);
+    expect(find.text('حجوزات مستنية تأكيد'), findsOneWidget);
+    expect(find.text('عروض مستنية رد العميل'), findsOneWidget);
     await expectStaffGolden(tester, 'd1_home_carpenter', dir: 'goldens_d1');
   });
 
@@ -118,10 +119,11 @@ void main() {
           area: 'resources',
           permissions: _resourcesPerms),
     );
-    expect(find.textContaining('الكتالوج', findRichText: true), findsWidgets);
     expect(find.text('المصنّعين'), findsWidgets);
-    expect(find.textContaining('مسار الطلبات', findRichText: true), findsNothing);
-    expect(find.text('مستني مراجعتك'), findsNothing);
+    expect(find.text('الخامات'), findsWidgets);
+    // الموارد مالهاش كاردات طلبات.
+    expect(find.text('عروض مستنية رد العميل'), findsNothing);
+    expect(find.text('حجوزات مستنية تأكيد'), findsNothing);
     await expectStaffGolden(tester, 'd1_home_resources', dir: 'goldens_d1');
   });
 
@@ -134,7 +136,7 @@ void main() {
           permissions: _managementPerms),
     );
     expect(find.textContaining('مسار الطلبات', findRichText: true), findsOneWidget);
-    expect(find.textContaining('شغلي النهاردة', findRichText: true), findsNothing);
+    expect(find.text('عروض مستنية رد العميل'), findsOneWidget);
     await expectStaffGolden(tester, 'd1_home_manager', dir: 'goldens_d1');
   });
 
@@ -147,8 +149,9 @@ void main() {
           permissions: const {'view_all_orders'}),
       acting: 'production',
     );
-    expect(find.textContaining('الورشة النهاردة', findRichText: true), findsOneWidget);
-    expect(find.textContaining('مسار الطلبات', findRichText: true), findsNothing);
+    // المالك في دور النجار: نفس تصميم الإدارة.
+    expect(find.textContaining('مسار الطلبات', findRichText: true), findsOneWidget);
+    expect(find.text('حجوزات مستنية تأكيد'), findsOneWidget);
   });
 
   testWidgets('الرئيسية عند الخبير على الموبايل', (tester) async {
