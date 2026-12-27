@@ -228,7 +228,9 @@ final productionOrderProvider = FutureProvider.family<Map<String, dynamic>, Stri
     client
         .from('deliveries')
         .select(
-          'id, delivered_at, outstanding_amount_egp, review_requested_at, review_notes, decided_by, decision',
+          'id, delivered_at, outstanding_amount_egp, review_requested_at, '
+          'unpaid_authoriser, unpaid_reason, reviewed_by, review_notes, '
+          'decided_by, decision',
         )
         .eq('request_id', id)
         .maybeSingle(),
