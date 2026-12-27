@@ -10,7 +10,9 @@ import 'd1_order_screen.dart';
 import 'd1_split.dart';
 import 'd1_tokens.dart';
 import 'd1_states.dart';
+import 'd1_delivery_screen.dart';
 import 'd1_production_delay_screen.dart';
+import 'd1_production_remake_screen.dart';
 import 'd1_production_record_stage_screen.dart';
 import 'd1_widgets.dart';
 
@@ -51,6 +53,7 @@ class D1ProductionOrderScreen extends ConsumerWidget {
           final stage = d1CurrentStageAr(m);
           final customer = (m['customer_name'] ?? '').toString();
           final number = (o['order_number'] ?? '').toString();
+          final status = (o['status'] ?? '').toString();
           final steps = D1OrderScreen.stepsOf((o['status'] ?? '').toString());
           // مفيش صف مرحلة مسجّل؟ نعرض المرحلة اللي الشريط بيعلم عليها،
           // عشان العنوان والشريط ما يتناقضوش.
@@ -94,6 +97,23 @@ class D1ProductionOrderScreen extends ConsumerWidget {
                           () => Navigator.of(context).push(
                                 MaterialPageRoute<void>(
                                   builder: (_) => D1ProductionRecordStageScreen(
+                                      orderId: orderId),
+                                ),
+                              )),
+                      // التسليم بيتم من هنا كمان، مش من شاشة الطلب بس.
+                      if (status == 'ready_for_delivery')
+                        ('التسليم', Icons.local_shipping_outlined,
+                            () => Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) =>
+                                        D1DeliveryScreen(orderId: orderId),
+                                  ),
+                                )),
+                      // إعادة التصنيع: الوحدة رجعت للورشة.
+                      ('إعادة تصنيع', Icons.restart_alt,
+                          () => Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => D1ProductionRemakeScreen(
                                       orderId: orderId),
                                 ),
                               )),
