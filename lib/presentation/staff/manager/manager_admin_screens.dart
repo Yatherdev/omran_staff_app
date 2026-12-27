@@ -127,35 +127,32 @@ class ManagerReportsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final pays = ref.watch(managerReportPaymentsProvider);
-    return StaffAsyncScaffold<List<Map<String, dynamic>>>(
-      value: pays,
+    final report = ref.watch(managerReportSummaryProvider);
+    return StaffAsyncScaffold<Map<String, dynamic>>(
+      value: report,
       title: 'التقارير',
       subtitle: 'الإيراد والتحصيل',
       loadingRows: 4,
-      onRetry: () => ref.invalidate(managerReportPaymentsProvider),
-      children: (list) {
-        final paid = list
-            .where((p) => p['state'] == 'paid')
-            .fold<double>(0, (s, p) => s + (numOrNull(p['amount_egp']) ?? 0));
-        final due = list
-            .where((p) => p['state'] == 'due')
-            .fold<double>(0, (s, p) => s + (numOrNull(p['amount_egp']) ?? 0));
+      onRetry: () => ref.invalidate(managerReportSummaryProvider),
+      children: (summary) {
+        // الأرقام جاية محسوبة من القاعدة على كل الصفوف (مش أول ٥٠٠ صف).
+        final paid = (summary['paid_total'] as num?)?.toDouble() ?? 0;
+        final due = (summary['due_total'] as num?)?.toDouble() ?? 0;
         final byMethod = <String, double>{};
-        for (final p in list.where((p) => p['state'] == 'paid')) {
-          final m = p['method']?.toString() ?? '—';
-          byMethod[m] = (byMethod[m] ?? 0) +
-              (numOrNull(p['amount_egp']) ?? 0);
+        final rawByMethod = summary['by_method'];
+        if (rawByMethod is Map) {
+          for (final e in rawByMethod.entries) {
+            byMethod['${e.key}'] =
+                (byMethod['${e.key}'] ?? 0) + (numOrNull(e.value) ?? 0);
+          }
         }
         // Revenue by month (paid payments only).
         final byMonth = <String, double>{};
-        for (final p in list.where((p) => p['state'] == 'paid')) {
-          final at = DateTime.tryParse(p['paid_at']?.toString() ??
-              p['created_at']?.toString() ?? '');
-          if (at == null) continue;
-          final key = '${at.year}-${at.month.toString().padLeft(2, '0')}';
-          byMonth[key] = (byMonth[key] ?? 0) +
-              (numOrNull(p['amount_egp']) ?? 0);
+        final rawByMonth = summary['by_month'];
+        if (rawByMonth is Map) {
+          for (final e in rawByMonth.entries) {
+            byMonth['${e.key}'] = numOrNull(e.value) ?? 0;
+          }
         }
         final months = byMonth.keys.toList()..sort();
         // Orders by status.

@@ -1415,9 +1415,46 @@ List<Override> sampleOverrides({StaffSession? session, bool empty = false}) => [
   managerProductionProvider.overrideWith(
     (ref) async => empty ? const [] : sampleProduction(),
   ),
-  managerReportPaymentsProvider.overrideWith(
-    (ref) async => empty ? const [] : samplePayments(),
-  ),
+  managerReportSummaryProvider.overrideWith((ref) async {
+    final rows = empty ? const <Map<String, dynamic>>[] : samplePayments();
+    final paidRows = [
+      for (final r in rows)
+        if ('${r['state'] ?? ''}' == 'paid') r
+    ];
+    final byMethod = <String, double>{};
+    for (final r in paidRows) {
+      final m = '${r['method'] ?? '—'}';
+      byMethod[m] = (byMethod[m] ?? 0) + (double.tryParse('${r['amount_egp'] ?? ''}') ?? 0);
+    }
+    final byMonth = <String, double>{};
+    for (final r in paidRows) {
+      final at = DateTime.tryParse(
+          '${r['paid_at'] ?? r['created_at'] ?? ''}');
+      if (at == null) continue;
+      final key = '${at.year}-${at.month.toString().padLeft(2, '0')}';
+      byMonth[key] = (byMonth[key] ?? 0) + (double.tryParse('${r['amount_egp'] ?? ''}') ?? 0);
+    }
+    return <String, dynamic>{
+      'rows_total': rows.length,
+      'paid_total': paidRows.fold<double>(
+          0, (s, r) => s + (double.tryParse('${r['amount_egp'] ?? ''}') ?? 0)),
+      'due_total': rows
+          .where((r) => '${r['state'] ?? ''}' == 'due')
+          .fold<double>(0, (s, r) => s + (double.tryParse('${r['amount_egp'] ?? ''}') ?? 0)),
+      'by_method': byMethod,
+      'by_month': byMonth,
+      'recent': [
+        for (final r in rows.take(20))
+          {
+            'amount_egp': r['amount_egp'],
+            'state': r['state'],
+            'method': r['method'],
+            'paid_at': r['paid_at'],
+            'created_at': r['created_at'],
+          }
+      ],
+    };
+  }),
   managerWorkingHoursProvider.overrideWith((ref) async => const []),
   auditLogProvider.overrideWith(
     (ref) async => empty ? const [] : sampleAudit(),

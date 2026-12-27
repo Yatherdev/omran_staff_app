@@ -371,17 +371,20 @@ final managerSlotsProvider =
   ];
 });
 
-/// Payments aggregate for the reports screen (M-57).
-final managerReportPaymentsProvider =
-    FutureProvider<List<Map<String, dynamic>>>((ref) async {
+/// تقرير الدفعات (M-57): التجميع في القاعدة على كل الصفوف.
+///
+/// قبل كده الشاشة كانت بتقرا أول ٥٠٠ دفعة بس وتجمعها في التطبيق — أول ما
+/// الدفعات تعدّي ٥٠٠ الرقم يبقى ناقص. staff_report_payments بترجّع نفس
+/// الأرقام محسوبة على الجدول كله، ومعاها آخر ٢٠ دفعة للعرض.
+final managerReportSummaryProvider =
+    FutureProvider<Map<String, dynamic>>((ref) async {
   ref.watch(authStateProvider);
   ref.watch(staffMoneyTickProvider);
-  final rows = await Supabase.instance.client
-      .from('order_payments')
-      .select('amount_egp, state, method, paid_at, created_at')
-      .order('created_at', ascending: false)
-      .limit(500).timeout(const Duration(seconds: 10));
-  return [for (final r in rows as List) Map<String, dynamic>.from(r as Map)];
+  final res = await Supabase.instance.client
+      .rpc<dynamic>('staff_report_payments')
+      .timeout(const Duration(seconds: 10));
+  if (res is Map) return Map<String, dynamic>.from(res);
+  return <String, dynamic>{};
 });
 
 /// Workshop working hours for slot settings (M-40).
