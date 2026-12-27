@@ -6,6 +6,9 @@
 //   تسجيل التسليم → manage_production (نجار) + المالك
 //   إغلاق مهمة    → manage_production (نجار) + المالك
 //   تأكيد الرد    → review_order (نجار + خبير) + المالك
+//   تسجيل مرحلة   → publish_stage_photos (نجار) + المالك
+//   تعديل التأخير → manage_production أو view_all_orders + المالك
+//                    (نفس شرط staff_set_stage_schedule في القاعدة)
 // مفيش مفتاح جديد ومفيش تعديل قاعدة.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -35,3 +38,15 @@ bool canCloseTask(WidgetRef ref) => _ownerOr(ref, 'manage_production');
 
 /// تأكيد الرد على العميل: النجار + الخبير + المالك.
 bool canAckReviewReply(WidgetRef ref) => _ownerOr(ref, 'review_order');
+
+/// تسجيل مرحلة في الورشة: النجار + المالك.
+bool canRecordStage(WidgetRef ref) => _ownerOr(ref, 'publish_stage_photos');
+
+/// تعديل موعد/سبب تأخير المرحلة: نفس شرط دالة القاعدة بالظبط.
+bool canEditStageSchedule(WidgetRef ref) {
+  final session = staffSessionNow(ref);
+  if (session == null) return false;
+  return session.isOwner ||
+      session.can('manage_production') ||
+      session.can('view_all_orders');
+}

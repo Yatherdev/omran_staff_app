@@ -14,6 +14,7 @@ import '../../presentation/staff/staff_labels.dart';
 import '../../presentation/staff/staff_scaffold.dart';
 import '../../presentation/staff/staff_toast.dart';
 import 'd1_retry.dart';
+import 'd1_permissions.dart';
 import 'd1_states.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
@@ -279,14 +280,24 @@ class _D1ProductionRecordStageScreenState
                 ),
               ),
               D1NextAction(
-                cta: _saving ? 'بيحفظ…' : 'احفظ',
-                action: _note.text.trim().isEmpty
+                // تسجيل المرحلة محتاج publish_stage_photos (نجار) أو المالك.
+                cta: !canRecordStage(ref)
+                    ? 'مش متاح لدورك'
+                    : _saving
+                    ? 'بيحفظ…'
+                    : 'احفظ',
+                action: !canRecordStage(ref)
+                    ? 'تسجيل المرحلة للنجار'
+                    : _note.text.trim().isEmpty
                     ? 'اكتب ملاحظة المرحلة'
                     : 'احفظ المرحلة',
-                reason: _note.text.trim().isEmpty
+                reason: !canRecordStage(ref)
+                    ? 'انت بتشوف المراحل بس — التسجيل من الورشة'
+                    : _note.text.trim().isEmpty
                     ? 'الداتابيز بترفض مرحلة من غير ملاحظة'
                     : 'هتتسجل في تاريخ الطلب والعميل يشوفها',
-                onPressed: _stageKey.isEmpty ||
+                onPressed: !canRecordStage(ref) ||
+                        _stageKey.isEmpty ||
                         _note.text.trim().isEmpty ||
                         _saving
                     ? null

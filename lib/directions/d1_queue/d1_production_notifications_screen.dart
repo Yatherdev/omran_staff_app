@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/formatters.dart';
+import '../../../core/num_parse.dart';
 import '../../../core/theme/theme.dart';
 import '../../presentation/staff/production/production_repository.dart';
 import '../../presentation/staff/staff_scaffold.dart';
@@ -42,22 +43,54 @@ class D1ProductionNotificationsScreen extends ConsumerWidget {
               const SizedBox(height: D1.gap),
               for (final n in list) ...[
                 D1Card(
-                  // الإشعار بيروح لأمر الشغل بتاعه من payload.request_id.
-                  onTap: () {
+                  // الإشعار بيروح لأمر الشغل بتاعه من payload.request_id،
+                  // وبيتعلم مقروء أول ما يتفتح.
+                  onTap: () async {
                     final orderId = (_payload(n)['request_id'] ??
                             n['request_id'] ??
                             '')
                         .toString();
+                    if (n['read_at'] == null) {
+                      final id = intOrNull(n['id']);
+                      if (id != null) {
+                        try {
+                          await markNotificationsRead([id]);
+                        } catch (_) {
+                          // القراءة مش هتمنع الفتح — الإشعار بيفضل زي ما هو.
+                        }
+                        ref.invalidate(productionNotificationsProvider);
+                      }
+                    }
                     if (orderId.isEmpty) return;
+                    if (!context.mounted) return;
                     Navigator.of(context).push(
                       MaterialPageRoute(
                         builder: (_) => D1ProductionOrderScreen(orderId: orderId),
                       ),
                     );
                   },
-                  child: Text(
-                    (_payload(n)['title_ar'] ?? d1StatusAr('${n['type'] ?? ''}')).toString(),
-                    style: StaffText.of(context).cardBody,
+                  child: Row(
+                    children: [
+                      if (n['read_at'] == null) ...[
+                        Container(
+                          width: 7,
+                          height: 7,
+                          decoration: const BoxDecoration(
+                            color: AppColors.accent,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                      ],
+                      Expanded(
+                        child: Text(
+                          (_payload(n)['title_ar'] ??
+                                  d1StatusAr('${n['type'] ?? ''}'))
+                              .toString(),
+                          style: StaffText.of(context).cardBody,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 const SizedBox(height: 8),

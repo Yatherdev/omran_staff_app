@@ -404,6 +404,14 @@ final productionNotificationsProvider =
       ];
     });
 
+/// يعلّم الإشعارات كمقروءة (mark_notifications_read).
+Future<void> markNotificationsRead(List<int> ids) async {
+  if (ids.isEmpty) return;
+  await Supabase.instance.client
+      .rpc<dynamic>('mark_notifications_read', params: {'p_ids': ids})
+      .timeout(const Duration(seconds: 10));
+}
+
 /// حذف صورة مرحلة. الخادم بيتحقق إن اللي بيحذف موظف، وبيشيل الملف من التخزين.
 Future<void> deleteStagePhoto(String photoId) async {
   await Supabase.instance.client

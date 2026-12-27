@@ -8,6 +8,7 @@ import '../../presentation/staff/production/production_repository.dart';
 import '../../presentation/staff/staff_scaffold.dart';
 import '../../presentation/staff/staff_toast.dart';
 import 'd1_production_record_stage_screen.dart';
+import 'd1_permissions.dart';
 import 'd1_states.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
@@ -212,7 +213,9 @@ class _D1ProductionDelayScreenState
                 ),
               ),
               D1NextAction(
-                cta: !hasStage
+                cta: !canEditStageSchedule(ref)
+                    ? 'مش متاح لدورك'
+                    : !hasStage
                     ? 'سجّل مرحلة الأول'
                     : (_date == null ? 'اختار التاريخ' : 'احفظ التأخير'),
                 action: !hasStage
@@ -225,7 +228,8 @@ class _D1ProductionDelayScreenState
                     : (_reason.text.trim().isEmpty
                           ? 'السبب مطلوب — العميل بيقراه'
                           : 'عشان العميل يعرف قبل الموعد مش بعده'),
-                onPressed: _busy
+                // تعديل الموعد بنفس شرط الدالة في القاعدة.
+                onPressed: _busy || !canEditStageSchedule(ref)
                     ? null
                     : () {
                         if (!hasStage) {
