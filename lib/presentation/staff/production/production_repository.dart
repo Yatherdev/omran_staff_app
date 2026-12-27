@@ -443,11 +443,17 @@ Future<bool> updateStageSchedule({
   required String expectedOn,
   required String delayReason,
 }) async {
-  final rows = await Supabase.instance.client
-      .from('order_stages')
-      .update({'expected_on': expectedOn, 'delay_reason': delayReason})
-      .eq('id', stageId)
-      .select('id')
+  // الكتابة بقت من دالة القاعدة (staff_set_stage_schedule): بتتحقق من
+  // الصلاحية ومن وجود المرحلة، وبترجّع false لو مفيش صف اتحدّث.
+  final ok = await Supabase.instance.client
+      .rpc<bool>(
+        'staff_set_stage_schedule',
+        params: {
+          'p_stage_id': stageId,
+          'p_expected_on': expectedOn,
+          'p_delay_reason': delayReason,
+        },
+      )
       .timeout(const Duration(seconds: 10));
-  return (rows as List).isNotEmpty;
+  return ok == true;
 }
