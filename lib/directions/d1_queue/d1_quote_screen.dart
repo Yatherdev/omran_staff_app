@@ -9,7 +9,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/formatters.dart';
 import '../../../core/theme/theme.dart';
+import '../../presentation/staff/auth/staff_session.dart';
 import '../../presentation/staff/employee/employee_repository.dart';
+import '../../presentation/staff/manager/manager_repository.dart';
 import '../../presentation/staff/staff_scaffold.dart';
 import '../../presentation/staff/staff_toast.dart';
 import 'd1_quote_editor.dart';
@@ -29,13 +31,27 @@ class D1QuoteScreen extends ConsumerWidget {
     // الفلوس بتتقرا من مستند العرض نفسه مش بتتحسب في الواجهة: الرقم اللي
     // الموظف شايفه هو نفسه اللي العميل هيقراه في الورقة.
     final builder = ref.watch(quoteBuilderProvider(orderId));
-    final quoteId =
-        quoteToOpen(builder.valueOrNull?.quotes ?? const <QuoteSummary>[]);
-    final draft =
-        quoteId == null ? null : ref.watch(quoteDraftProvider(quoteId)).valueOrNull;
+    final quoteId = quoteToOpen(
+      builder.valueOrNull?.quotes ?? const <QuoteSummary>[],
+    );
+    final draft = quoteId == null
+        ? null
+        : ref.watch(quoteDraftProvider(quoteId)).valueOrNull;
+    // الهامش بيتفتح بمفتاح view_margin بس — نفس بوابة شاشة المدير.
+    // النسخة اللي الهامش بيتحسب عليها هي نسخة العرض المفتوح، وبنقراها من
+    // ملخص العرض لو المسودة لسه ماجابتش versionId.
+    final canViewMargin = staffSessionNow(ref)?.can('view_margin') ?? false;
+    QuoteSummary? openSummary;
+    for (final q in builder.valueOrNull?.quotes ?? const <QuoteSummary>[]) {
+      if (q.quoteId == quoteId) openSummary = q;
+    }
+    final marginVersionId = draft?.versionId ?? openSummary?.versionId;
 
     return D1Scaffold(
-      appBar: const StaffAppBar(title: 'عرض السعر', subtitle: 'كل حاجة في شاشة واحدة'),
+      appBar: const StaffAppBar(
+        title: 'عرض السعر',
+        subtitle: 'كل حاجة في شاشة واحدة',
+      ),
       onRefresh: () async {
         ref.invalidate(employeeOrderUnitsProvider(orderId));
         ref.invalidate(employeeOrderDetailProvider(orderId));
@@ -67,20 +83,31 @@ class D1QuoteScreen extends ConsumerWidget {
               Expanded(
                 child: ListView(
                   physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.fromLTRB(D1.gutter, 12, D1.gutter, 12),
+                  padding: const EdgeInsets.fromLTRB(
+                    D1.gutter,
+                    12,
+                    D1.gutter,
+                    12,
+                  ),
                   children: [
                     D1Card(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            data.customerName.isEmpty ? 'عميل' : data.customerName,
-                            style: StaffText.of(context).s(15, FontWeight.w700, AppColors.heading),
+                            data.customerName.isEmpty
+                                ? 'عميل'
+                                : data.customerName,
+                            style: StaffText.of(
+                              context,
+                            ).s(15, FontWeight.w700, AppColors.heading),
                           ),
                           const SizedBox(height: 2),
                           Text(
                             '${data.categoryName} · ${data.areaText}',
-                            style: StaffText.of(context).s(12, FontWeight.w400, AppColors.staffQuietText),
+                            style: StaffText.of(
+                              context,
+                            ).s(12, FontWeight.w400, AppColors.staffQuietText),
                           ),
                         ],
                       ),
@@ -97,16 +124,19 @@ class D1QuoteScreen extends ConsumerWidget {
                     const SizedBox(height: D1.gap),
                     _MoneyBlock(units: data.units, draft: draft),
                     const SizedBox(height: D1.gap),
-                    const D1SectionTitle(title: 'الشروط', hint: 'اللي بتظهر للعميل'),
+                    const D1SectionTitle(
+                      title: 'الشروط',
+                      hint: 'اللي بتظهر للعميل',
+                    ),
                     D1Card(
                       child: Column(
                         children: [
-                          D1Row(label: 'الضمان', value: _warrantyText(d?.warrantyMonths)),
-                          const D1Row(label: 'مدة التنفيذ', value: ''),
                           D1Row(
-                            label: 'الدفعات',
-                            value: _paymentsText(draft),
+                            label: 'الضمان',
+                            value: _warrantyText(d?.warrantyMonths),
                           ),
+                          const D1Row(label: 'مدة التنفيذ', value: ''),
+                          D1Row(label: 'الدفعات', value: _paymentsText(draft)),
                           D1Row(
                             label: 'صلاحية العرض',
                             value: _validityText(draft),
@@ -115,13 +145,19 @@ class D1QuoteScreen extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(height: D1.gap),
-                    const D1SectionTitle(title: 'الهامش', hint: 'للمدير بس'),
-                    const D1Card(
-                      child: D1Row(
-                        label: 'هامش البنود',
-                        value: 'مش ظاهر للموظف — يحتاج صلاحية عرض سعر الشراء',
-                      ),
+                    D1SectionTitle(
+                      title: 'الهامش',
+                      hint: canViewMargin ? 'من تكلفة البنود' : 'للمدير بس',
                     ),
+                    if (!canViewMargin)
+                      const D1Card(
+                        child: D1Row(
+                          label: 'هامش البنود',
+                          value: 'مش ظاهر للموظف — يحتاج صلاحية عرض سعر الشراء',
+                        ),
+                      )
+                    else if (marginVersionId != null)
+                      _QuoteMarginCard(versionId: marginVersionId),
                   ],
                 ),
               ),
@@ -130,9 +166,12 @@ class D1QuoteScreen extends ConsumerWidget {
                 action: 'سعّر العرض وابعته للعميل',
                 reason: 'البناء والسعر والإرسال في شاشة التسعير',
                 onPressed: () async {
-                  await Navigator.of(context).push(MaterialPageRoute<void>(
-                    builder: (_) => EmployeeQuoteBuilderScreen(orderId: orderId),
-                  ));
+                  await Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) =>
+                          EmployeeQuoteBuilderScreen(orderId: orderId),
+                    ),
+                  );
                   ref.invalidate(employeeOrderUnitsProvider(orderId));
                   ref.invalidate(employeeOrderDetailProvider(orderId));
                 },
@@ -183,9 +222,17 @@ class _UnitCard extends StatelessWidget {
             spacing: 6,
             runSpacing: 6,
             children: [
-              _Tag(text: unit.sizeText.isEmpty ? 'مقاس مش متحدد' : unit.sizeText),
-              _Tag(text: unit.materialText.isEmpty ? 'خامة مش متحددة' : unit.materialText),
-              _Tag(text: unit.colorText.isEmpty ? 'لون مش متحدد' : unit.colorText),
+              _Tag(
+                text: unit.sizeText.isEmpty ? 'مقاس مش متحدد' : unit.sizeText,
+              ),
+              _Tag(
+                text: unit.materialText.isEmpty
+                    ? 'خامة مش متحددة'
+                    : unit.materialText,
+              ),
+              _Tag(
+                text: unit.colorText.isEmpty ? 'لون مش متحدد' : unit.colorText,
+              ),
             ],
           ),
           if (unit.notes.isNotEmpty) ...[
@@ -216,7 +263,9 @@ class _Tag extends StatelessWidget {
       ),
       child: Text(
         text,
-        style: StaffText.of(context).s(11.5, FontWeight.w400, AppColors.staffLabel),
+        style: StaffText.of(
+          context,
+        ).s(11.5, FontWeight.w400, AppColors.staffLabel),
       ),
     );
   }
@@ -233,15 +282,19 @@ class _MoneyBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final total = draft?.total ??
-        units.fold<double>(0, (sum, u) => sum + (u.price ?? 0));
+    final total =
+        draft?.total ?? units.fold<double>(0, (sum, u) => sum + (u.price ?? 0));
     final percent = draft?.depositPercent ?? 40;
     final deposit = total * percent / 100;
     final rest = total - deposit;
     return D1Card(
       child: Column(
         children: [
-          D1Row(label: 'إجمالي الوحدة', value: formatEgpAr(total), strong: true),
+          D1Row(
+            label: 'إجمالي الوحدة',
+            value: formatEgpAr(total),
+            strong: true,
+          ),
           D1Row(
             label: 'المقدم المطلوب (٪${formatNumberAr(percent)})',
             value: formatEgpAr(deposit),
@@ -267,4 +320,89 @@ String _validityText(QuoteDraftData? draft) {
     if (date != null) return 'لحد ${formatDateAr(until)}';
   }
   return '${formatNumberAr(15)} يوم من تاريخ الإرسال';
+}
+
+/// الهامش لصاحب view_margin — نفس صفوف شاشة المدير بالحرف،
+/// من quoteMarginsProvider اللي بيتحسب من تكلفة البنود على السيرفر.
+class _QuoteMarginCard extends ConsumerWidget {
+  const _QuoteMarginCard({required this.versionId});
+
+  final String versionId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final data = ref.watch(quoteMarginsProvider(versionId));
+    return data.when(
+      loading: () => const D1Card(
+        child: D1Row(label: 'الهامش', value: '…'),
+      ),
+      error: (e, _) => D1Card(
+        child: D1Row(label: 'الهامش', value: staffErrorMessage(e)),
+      ),
+      data: (m) {
+        if (m == null || !m.canViewCost) {
+          return const D1Card(
+            child: D1Row(
+              label: 'هامش البنود',
+              value: 'مش ظاهر — تكلفة البنود مش متاحة ليك',
+            ),
+          );
+        }
+        return Column(
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: D1Stat(
+                    label: 'هامش العرض',
+                    value: m.marginPercent == null
+                        ? '—'
+                        : '${formatNumberAr(m.marginPercent!.round())}٪',
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: D1Stat(
+                    label: 'الهامش',
+                    value: m.marginEgp == null
+                        ? '—'
+                        : formatEgpAr(m.marginEgp!),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            D1Card(
+              child: Column(
+                children: [
+                  D1Row(
+                    label: 'هوامش البنود',
+                    value: formatEgpAr(m.itemsMarginEgp),
+                  ),
+                  if (m.transport + m.installation > 0)
+                    D1Row(
+                      label: 'النقل والتركيب',
+                      value: formatEgpAr(m.transport + m.installation),
+                    ),
+                  D1Row(
+                    label: 'إجمالي الهامش',
+                    value: m.marginEgp == null
+                        ? '—'
+                        : formatEgpAr(m.marginEgp!),
+                    strong: true,
+                  ),
+                  if (m.itemsWithoutCost > 0)
+                    D1Row(
+                      label: 'بنود من غير تكلفة',
+                      value:
+                          '${formatNumberAr(m.itemsWithoutCost)} — هامشها محسوب كامل',
+                    ),
+                ],
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
 }
