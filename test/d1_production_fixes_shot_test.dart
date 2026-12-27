@@ -105,16 +105,15 @@ void main() {
         ],
       );
 
-      // الزرارين لازم يكونوا في الشجرة (حتى لو محتاجين تمرير للظهور).
-      expect(find.text('التسليم'), findsWidgets);
-      expect(find.text('إعادة تصنيع'), findsWidgets);
-
+      // الزرارين تحت بلوك المقاسات والخامات والرسومات — بنمرّر لحد ما يبانوا.
       await tester.dragUntilVisible(
         find.text('إعادة تصنيع'),
         find.byType(Scrollable).first,
         const Offset(0, -200),
       );
       await tester.pumpAndSettle();
+      expect(find.text('التسليم'), findsWidgets);
+      expect(find.text('إعادة تصنيع'), findsWidgets);
       await expectStaffGolden(
         tester,
         'd1_prod_delivery_$name',

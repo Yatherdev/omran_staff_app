@@ -202,7 +202,11 @@ final productionOrderProvider = FutureProvider.family<Map<String, dynamic>, Stri
               .from('quote_items')
               .select('id, title, qty, unit, unit_price')
               .inFilter('version_id', versionIds),
-    client.from('request_photos').select('id').eq('request_id', id),
+    client
+        .from('request_photos')
+        .select('id, storage_path, kind, slot_key, note')
+        .eq('request_id', id)
+        .order('sort'),
     client
         .from('order_stages')
         .select(
@@ -239,6 +243,59 @@ final productionOrderProvider = FutureProvider.family<Map<String, dynamic>, Stri
         .select('id, full_name')
         .eq('id', client.auth.currentUser?.id ?? ''),
   ]);
+
+  // خامات الطلب زي ما العميل اختارها: اللون والمصنّع لكل اختيار.
+  final materialChoices = <Map<String, dynamic>>[];
+  try {
+    final choiceRows =
+        await client
+                .from('request_material_choices')
+                .select('id, color_id, manufacturer_id, note, sample_requested')
+                .eq('request_id', id)
+                .timeout(const Duration(seconds: 10))
+            as List;
+    final colorIds = [
+      for (final c in choiceRows)
+        if ((c as Map)['color_id'] != null) c['color_id'] as String,
+    ];
+    final makerIds = [
+      for (final c in choiceRows)
+        if ((c as Map)['manufacturer_id'] != null)
+          c['manufacturer_id'] as String,
+    ];
+    final colors = colorIds.isEmpty
+        ? const <dynamic>[]
+        : await client
+                  .from('material_colors')
+                  .select('id, code, name_ar')
+                  .inFilter('id', colorIds)
+                  .timeout(const Duration(seconds: 10))
+              as List;
+    final makers = makerIds.isEmpty
+        ? const <dynamic>[]
+        : await client
+                  .from('manufacturers')
+                  .select('id, name_ar')
+                  .inFilter('id', makerIds)
+                  .timeout(const Duration(seconds: 10))
+              as List;
+    final colorById = {for (final c in colors) (c as Map)['id']: c};
+    final makerById = {for (final m in makers) (m as Map)['id']: m};
+    for (final c in choiceRows) {
+      final row = Map<String, dynamic>.from(c as Map);
+      final color = colorById[row['color_id']];
+      final maker = makerById[row['manufacturer_id']];
+      materialChoices.add({
+        'color_name': color?['name_ar'],
+        'color_code': color?['code'],
+        'manufacturer_name': maker?['name_ar'],
+        'note': row['note'],
+        'sample_requested': row['sample_requested'] == true,
+      });
+    }
+  } catch (_) {
+    // قراءة الخامات زيادة — فشلها مايوقفش أمر الإنتاج نفسه.
+  }
 
   final catList = results[0] as List? ?? const [];
   final cat = catList.isEmpty ? null : catList.first;
@@ -304,6 +361,7 @@ final productionOrderProvider = FutureProvider.family<Map<String, dynamic>, Stri
     'payments': results[6],
     'paid': paid,
     'delivery': results[7],
+    'material_choices': materialChoices,
     'me': me?['full_name'],
   };
 });

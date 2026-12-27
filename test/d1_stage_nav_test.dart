@@ -110,6 +110,13 @@ void main() {
       size: phoneSize,
     );
 
+    // الإجراءات السريعة بقت تحت بلوك المقاسات والخامات والرسومات.
+    await tester.dragUntilVisible(
+      find.text('سجّل تأخير'),
+      find.byType(Scrollable).first,
+      const Offset(0, -200),
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.text('سجّل تأخير'));
     await tester.pumpAndSettle();
 
