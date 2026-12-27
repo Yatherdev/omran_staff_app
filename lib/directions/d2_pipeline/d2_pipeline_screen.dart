@@ -26,6 +26,8 @@ import '../../presentation/staff/staff_router.dart';
 import '../../presentation/staff/auth/acting_role.dart';
 import '../../presentation/staff/staff_scaffold.dart';
 import '../d1_queue/manager_orders_screen.dart';
+import '../d1_queue/d1_dashboard_screen.dart';
+import '../d1_queue/d1_order_screen.dart';
 import '../d1_queue/d1_production_orders_screen.dart';
 import '../d1_queue/d1_production_tasks_screen.dart';
 import '../d1_queue/d1_queue_screen.dart';
@@ -112,6 +114,23 @@ class _D2PipelineScreenState extends ConsumerState<D2PipelineScreen> {
         .length;
 
     final role = session.roles.isEmpty ? null : session.roles.first;
+    // الدور اللي بيتفرّج دلوقتي: المالك لو بدّل دور بيشوف شاشة الدور التاني.
+    final area = ref.watch(actingRoleProvider) ?? session.area;
+    // المالك والإدارة والخبير والنجار: الرئيسية لوحة كروت حسب الدور،
+    // مش مسار الطلبات. الموارد لسه على المسار لأن مفيش لها تصميم لوحة.
+    final dashboardHome =
+        area == 'manager' || area == 'production' || area == 'employee';
+    final home = dashboardHome
+        ? D1DashboardScreen(
+            embedded: true,
+            onOpenOrder: (id) => _open(
+              context,
+              area == 'production'
+                  ? D1ProductionOrderScreen(orderId: id)
+                  : D1OrderScreen(orderId: id),
+            ),
+          )
+        : _body(context, orders, bookings, tasks);
 
     return LayoutBuilder(
       builder: (context, box) {
@@ -174,7 +193,7 @@ class _D2PipelineScreenState extends ConsumerState<D2PipelineScreen> {
               backgroundColor: AppColors.staffCard,
               child: SafeArea(child: rail),
             ),
-            body: _body(context, orders, bookings, tasks),
+            body: home,
           );
         }
         return StaffScaffold(
@@ -183,7 +202,7 @@ class _D2PipelineScreenState extends ConsumerState<D2PipelineScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               rail,
-              Expanded(child: _body(context, orders, bookings, tasks)),
+              Expanded(child: home),
             ],
           ),
         );

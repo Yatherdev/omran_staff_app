@@ -28,9 +28,16 @@ import 'manager_bookings_screen.dart';
 import 'manager_proofs_screen.dart';
 
 class D1DashboardScreen extends ConsumerWidget {
-  const D1DashboardScreen({super.key, required this.onOpenOrder});
+  const D1DashboardScreen({
+    super.key,
+    required this.onOpenOrder,
+    this.embedded = false,
+  });
 
   final void Function(String orderId) onOpenOrder;
+
+  /// جوه شاشة تانية ليها هيدر (زي مسار الطلبات): من غير هيدر تاني.
+  final bool embedded;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -75,11 +82,13 @@ class D1DashboardScreen extends ConsumerWidget {
                 : _employeeCards(context, all, rows, inspections, proofsWaiting);
 
     return D1Scaffold(
-      appBar: StaffAppBar(
-        title: 'الرئيسية',
-        subtitle:
-            'شغلك النهاردة في مكان واحد · ${formatDateAr(appNow().toIso8601String())}',
-      ),
+      appBar: embedded
+          ? null
+          : StaffAppBar(
+              title: 'الرئيسية',
+              subtitle:
+                  'شغلك النهاردة في مكان واحد · ${formatDateAr(appNow().toIso8601String())}',
+            ),
       maxContent: 1180,
       body: LayoutBuilder(
         builder: (context, constraints) {

@@ -8,6 +8,7 @@ import '../../data/auth_repository.dart';
 import '../../directions/d1_queue/auth_account_screen.dart';
 import '../../directions/d1_queue/d1_dashboard_screen.dart';
 import '../../directions/d1_queue/d1_order_screen.dart';
+import '../../directions/d1_queue/d1_production_orders_screen.dart';
 import '../../directions/d1_queue/d1_production_notifications_screen.dart';
 import '../../directions/d1_queue/d1_production_offline_screen.dart';
 import '../../directions/d1_queue/d1_production_order_screen.dart';
@@ -213,14 +214,7 @@ class _StaffRoleHomeState extends ConsumerState<StaffRoleHome> {
         };
       case 'manager':
         return switch (index) {
-          // المالك والإدارة: لوحة أرقام بس — من غير طوابير شغل.
-          0 => D1DashboardScreen(onOpenOrder: (id) => _push(
-              context,
-              D1OrderScreen(
-                orderId: id,
-                onOpenQuote: (orderId) =>
-                    _push(context, D1QuoteBuilderScreen(orderId: orderId)),
-              ))),
+          0 => const ManagerDashboardScreen(), // «اليوم» — قديمة بقرار أحمد
           1 => const D1ManagerOrdersScreen(), // «الطلبات»
           2 => const D1ManagerPaymentsScreen(), // «الفلوس»
           3 => const ManagerFollowUpHub(), // «المتابعة»
@@ -228,9 +222,9 @@ class _StaffRoleHomeState extends ConsumerState<StaffRoleHome> {
         };
       case 'production':
         return switch (index) {
-          // النجار: كروته هو، وكل كارت بيفتح أمر التصنيع المفلتر بتاعه.
-          0 => D1DashboardScreen(onOpenOrder: (id) => _push(
-              context, D1ProductionOrderScreen(orderId: id))),
+          0 => D1ProductionOrdersScreen(
+              onOpen: (id) =>
+                  _push(context, D1ProductionOrderScreen(orderId: id))),
           1 => const D1ProductionTasksScreen(), // «المهام»
           _ => const _ProductionMoreHub(), // «المزيد»
         };
