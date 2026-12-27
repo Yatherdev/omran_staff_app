@@ -8,6 +8,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/theme/theme.dart';
 import '../../presentation/staff/auth/acting_role.dart';
 import '../../presentation/staff/staff_controls.dart';
+import '../../presentation/staff/staff_toast.dart';
 import 'd1_states.dart';
 import '../../presentation/staff/auth/staff_session.dart';
 import '../../presentation/staff/staff_scaffold.dart';
@@ -113,11 +114,18 @@ class D1ManagerRoleSwitchScreen extends ConsumerWidget {
         'staff_set_acting_role',
         params: {'p_role': null},
       ).timeout(const Duration(seconds: 10));
-      ref.invalidate(staffSessionProvider);
-      ref.invalidate(staffGateProvider);
-    } catch (_) {
-      // القاعدة مش جاهزة؟ الخروج من الدور في التطبيق بيكمّل برضه.
+    } catch (e) {
+      if (context.mounted) {
+        staffToast(
+          context,
+          'الرجوع ماحصلش — ${staffErrorMessage(e)}',
+          kind: StaffToastKind.error,
+        );
+      }
+      return;
     }
+    ref.invalidate(staffSessionProvider);
+    ref.invalidate(staffGateProvider);
     ref.read(actingRoleProvider.notifier).state = null;
     if (context.mounted) Navigator.of(context).maybePop();
   }
@@ -131,19 +139,25 @@ class D1ManagerRoleSwitchScreen extends ConsumerWidget {
     String own,
   ) async {
     final backToOwn = area == own;
-    // التبديل نفسه بيشتغل في التطبيق على طول. تسجيل الدور في القاعدة
-    // بيخلّي الصلاحيات الفعّالة تطابقه، ولو القاعدة مش جاهزة لسه
-    // (الدالة مش متطبقة) التبديل بيكمّل من غير ما يوقف الشغل.
+    // التبديل بيتم في القاعدة الأول. لو فشل، مفيش تبديل خالص: الشكل مايسبقش
+    // الصلاحيات — وإلا الموظف يشوف دور والصلاحيات تفضل دور تاني.
     try {
       await Supabase.instance.client.rpc<dynamic>(
         'staff_set_acting_role',
         params: {'p_role': backToOwn ? null : _dbRole(area)},
       ).timeout(const Duration(seconds: 10));
-      ref.invalidate(staffSessionProvider);
-      ref.invalidate(staffGateProvider);
-    } catch (_) {
-      // الشغل ممنوع يقف عشان الصلاحيات — بنكمّل بالتبديل المحلي.
+    } catch (e) {
+      if (context.mounted) {
+        staffToast(
+          context,
+          'التبديل ماحصلش — ${staffErrorMessage(e)}',
+          kind: StaffToastKind.error,
+        );
+      }
+      return;
     }
+    ref.invalidate(staffSessionProvider);
+    ref.invalidate(staffGateProvider);
     ref.read(actingRoleProvider.notifier).state = backToOwn ? null : area;
     if (context.mounted) Navigator.of(context).maybePop();
   }
