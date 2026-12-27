@@ -36,6 +36,9 @@ final resourcesCatalogProvider =
   }
   final mfrName = {for (final m in mfrs) m['id']: m['name']};
   final mfrKind = {for (final m in mfrs) m['id']: m['kind']};
+  // حالة المصنّع — عشان المعاينة تعرف تعرض اللي العميل شايفه بالظبط.
+  final mfrActive = {for (final m in mfrs) m['id']: m['is_active'] != false};
+  final mfrStatus = {for (final m in mfrs) m['id']: m['status']};
 
   final materials = [
     for (final c in colors)
@@ -46,6 +49,8 @@ final resourcesCatalogProvider =
         'orders': usage[c['id']] ?? 0,
         'cost': costByColor[c['id']],
         'has_price': c['board_price'] != null && c['price_unit'] != null,
+        'manufacturer_active': mfrActive[c['manufacturer_id']],
+        'manufacturer_status': mfrStatus[c['manufacturer_id']],
         // العمود ممكن يكون لسه مش متضاف في القاعدة، فغيابه معناه «شغّالة».
         'is_active': c['is_active'] != false,
       }

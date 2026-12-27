@@ -31,10 +31,16 @@ class D1ResourcesCustomerViewScreen extends ConsumerWidget {
         data: (catalog) {
           final all = ((catalog['materials'] as List?) ?? const [])
               .cast<Map<String, dynamic>>();
+          // نفس شرط RLS اللي العميل بيتحكم بيه بالحرف:
+          // الخامة شغّالة + معتمدة + ليها سعر + المصنّع شغّال ومعتمد.
           final visible = all
               .where((m) =>
                   (m['is_active'] as bool? ?? true) &&
-                  (m['has_price'] as bool? ?? false))
+                  (m['has_price'] as bool? ?? false) &&
+                  '${m['approval_status'] ?? 'draft'}' == 'approved' &&
+                  m['manufacturer_id'] != null &&
+                  (m['manufacturer_active'] as bool? ?? false) &&
+                  '${m['manufacturer_status'] ?? ''}' == 'approved')
               .toList();
           final hidden = all.length - visible.length;
           if (visible.isEmpty) {
