@@ -23,7 +23,7 @@ class ManagerProofScreen extends ConsumerWidget {
     final proofs = ref.watch(managerProofsProvider);
     final list0 = proofs.valueOrNull ?? const <Map<String, dynamic>>[];
     final p0 = list0.firstWhere((x) => x['id'] == proofId,
-        orElse: () => const {});
+        orElse: () => <String, dynamic>{});
     final pay0 = p0['payment'] as Map? ?? const {};
     final amount0 = numOrNull(pay0['amount_egp']);
     return StaffAsyncScaffold<List<Map<String, dynamic>>>(
@@ -34,7 +34,7 @@ class ManagerProofScreen extends ConsumerWidget {
       loadingRows: 3,
       children: (list) {
         final p = list.firstWhere((x) => x['id'] == proofId,
-            orElse: () => const {});
+            orElse: () => <String, dynamic>{});
         if (p.isEmpty) {
           return const [StaffEmptyState(title: 'الإثبات مش موجود')];
         }

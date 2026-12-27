@@ -115,7 +115,7 @@ final managerOrdersProvider = FutureProvider<List<EmployeeOrder>>((ref) async {
     final m = q as Map;
     final cur = versions.firstWhere(
       (v) => (v as Map)['id'] == m['current_version_id'],
-      orElse: () => const {},
+      orElse: () => <String, dynamic>{},
     );
     if (cur.isNotEmpty) quoteByRequest[m['request_id'] as String] = cur;
   }
@@ -274,7 +274,7 @@ final managerOrderProvider =
   final versions = results[2] as List;
   final curVer = versions.firstWhere(
       (v) => (v as Map)['id'] == quote?['current_version_id'],
-      orElse: () => const {});
+      orElse: () => <String, dynamic>{});
   // إجمالي الطلب = مجموع نسخ العروض الحالية لكل الأوض.
   final quoteTotal = sumCurrentVersionTotals(quoteList, versions);
   final paid = (results[3] as List)

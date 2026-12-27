@@ -61,7 +61,7 @@ class D1ManagerWarrantiesScreen extends ConsumerWidget {
                   status: _leftAr('${row['ends_on'] ?? row['warranty_end'] ?? ''}'),
                   amount: '',
                   flag: _endsSoon('${row['ends_on'] ?? row['warranty_end'] ?? ''}') ? 'قرب يخلص' : '',
-                  onTap: () => d1OpenOrder(context, 'row[\'request_id\'] ?? \'\''),
+                  onTap: () => d1OpenOrder(context, '${row['request_id'] ?? ''}'),
                 ),
                 const SizedBox(height: 8),
               ],

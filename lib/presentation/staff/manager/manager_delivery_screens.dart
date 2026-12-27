@@ -107,7 +107,7 @@ class _ManagerDeliveryReviewScreenState
     final dels = ref.watch(managerDeliveriesProvider);
     final list0 = dels.valueOrNull ?? const <Map<String, dynamic>>[];
     final d0 = list0.firstWhere((x) => x['id'] == widget.deliveryId,
-        orElse: () => const {});
+        orElse: () => <String, dynamic>{});
     return StaffAsyncScaffold<List<Map<String, dynamic>>>(
       value: dels,
       title: 'مراجعة تسليم فيه باقي',
@@ -115,7 +115,7 @@ class _ManagerDeliveryReviewScreenState
       loadingRows: 3,
       children: (list) {
         final d = list.firstWhere((x) => x['id'] == widget.deliveryId,
-            orElse: () => const {});
+            orElse: () => <String, dynamic>{});
         if (d.isEmpty) {
           return const [StaffEmptyState(title: 'التسليم مش موجود')];
         }

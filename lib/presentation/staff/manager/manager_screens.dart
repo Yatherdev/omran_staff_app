@@ -313,7 +313,7 @@ class ManagerTaskDetailScreen extends ConsumerWidget {
     final tasks = ref.watch(managerTasksProvider);
     final list = tasks.valueOrNull ?? const <Map<String, dynamic>>[];
     final t = list.firstWhere((x) => x['id'] == taskId,
-        orElse: () => const {});
+        orElse: () => <String, dynamic>{});
     return StaffAsyncScaffold<List<Map<String, dynamic>>>(
       value: tasks,
       title: 'تفاصيل المهمة',

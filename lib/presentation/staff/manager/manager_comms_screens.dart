@@ -144,7 +144,7 @@ class ManagerComplaintScreen extends ConsumerWidget {
       onRetry: () => ref.invalidate(employeeComplaintsProvider),
       children: (list) {
         final c = list.firstWhere((x) => x['id'] == complaintId,
-            orElse: () => const {});
+            orElse: () => <String, dynamic>{});
         if (c.isEmpty) {
           return const [StaffEmptyState(title: 'الشكوى مش موجودة')];
         }

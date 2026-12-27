@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:io';
 import 'package:http/http.dart' as http;
-import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart'
     show AuthException, FunctionException, FunctionsHttpException;
@@ -53,20 +52,9 @@ String staffErrorMessage(Object error) => _staffErrorHuman(error);
 /// الشاشة اللي بتفشل تجيب بيانات بتعرض ده تحت الرسالة العربية عشان السبب
 /// الحقيقي يبان بدل العنوان العام.
 String staffErrorDetail(Object error) {
-  if (!kDebugMode) return '';
-  if (error.runtimeType.toString() == 'PostgrestException') {
-    final dyn = error as dynamic;
-    final code = (dyn.code ?? '').toString();
-    final msg = (dyn.message ?? '').toString().replaceAll('\n', ' ');
-    final details = (dyn.details ?? '').toString().replaceAll('\n', ' ');
-    return [
-      if (code.isNotEmpty) 'code $code',
-      if (msg.isNotEmpty) msg,
-      if (details.isNotEmpty) details,
-    ].join(' · ');
-  }
-  final raw = error.toString().replaceAll('\n', ' ');
-  return raw.length > 300 ? '${raw.substring(0, 300)}…' : raw;
+  // نص الخطأ الخام مالوش مكان على شاشة الموظف — بيتسجل في اللوج، والموظف
+  // بيشوف staffErrorMessage العربي بس.
+  return '';
 }
 
 String _staffErrorHuman(Object error) {

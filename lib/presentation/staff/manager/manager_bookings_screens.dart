@@ -262,7 +262,7 @@ class ManagerBookingDetailScreen extends ConsumerWidget {
     final bookings = ref.watch(managerBookingsProvider);
     final list0 = bookings.valueOrNull ?? const <Map<String, dynamic>>[];
     final b0 = list0.firstWhere((x) => x['id'] == bookingId,
-        orElse: () => const {});
+        orElse: () => <String, dynamic>{});
     return StaffAsyncScaffold<List<Map<String, dynamic>>>(
       value: bookings,
       title: 'حجز · التفاصيل',
@@ -270,7 +270,7 @@ class ManagerBookingDetailScreen extends ConsumerWidget {
       loadingRows: 3,
       children: (list) {
         final b = list.firstWhere((x) => x['id'] == bookingId,
-            orElse: () => const {});
+            orElse: () => <String, dynamic>{});
         if (b.isEmpty) {
           return const [StaffEmptyState(title: 'الحجز مش موجود')];
         }

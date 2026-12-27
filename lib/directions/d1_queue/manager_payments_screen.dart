@@ -58,7 +58,7 @@ class D1ManagerPaymentsScreen extends ConsumerWidget {
                     status: d1StatusAr('${row['state'] ?? ''}'),
                     amount: _money(row),
                     flag: '${row['state'] ?? ''}' == 'rejected' ? 'مرفوض' : '',
-                    onTap: () => d1OpenOrder(context, 'row[\'request_id\'] ?? \'\''),
+                    onTap: () => d1OpenOrder(context, '${row['request_id'] ?? ''}'),
                   ),
                   const SizedBox(height: 8),
                 ],
