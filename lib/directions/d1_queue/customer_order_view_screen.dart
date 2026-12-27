@@ -12,6 +12,11 @@ import 'd1_states.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
 
+/// نسبة المقدم زي ما بتتكتب: ٤٠ من غير كسر عشري، و٣٣٫٣ لو فيها كسر.
+String _pct(double v) => v == v.roundToDouble()
+    ? '${v.round()}'
+    : v.toStringAsFixed(1).replaceAll('.', '٫');
+
 class D1CustomerOrderViewScreen extends ConsumerWidget {
   const D1CustomerOrderViewScreen({super.key, this.orderId = 'r-1'});
 
@@ -22,7 +27,10 @@ class D1CustomerOrderViewScreen extends ConsumerWidget {
     final units = ref.watch(employeeOrderUnitsProvider(orderId));
     final detail = ref.watch(employeeOrderDetailProvider(orderId));
     return D1Scaffold(
-      appBar: const StaffAppBar(title: 'الطلب للعميل', subtitle: 'اللي العميل شايفه'),
+      appBar: const StaffAppBar(
+        title: 'الطلب للعميل',
+        subtitle: 'اللي العميل شايفه',
+      ),
       body: units.when(
         loading: () => const D1Loading(),
         error: (e, _) => D1Error(
@@ -38,28 +46,53 @@ class D1CustomerOrderViewScreen extends ConsumerWidget {
             );
           }
           final d = detail.valueOrNull;
-          final total = data.units.fold<double>(0, (s, u) => s + (u.price ?? 0));
-          final deposit = total * 0.4;
+          final total = data.units.fold<double>(
+            0,
+            (s, u) => s + (u.price ?? 0),
+          );
+          // المقدم من عرض السعر نفسه (نسبته ومبلغه)، مش ٤٠٪ ثابتة:
+          // العرض ممكن يكون مقسوم بأي نسبة، والعميل بيشوف اللي في العرض.
+          final firstSplit = (d != null && d.paySplit.isNotEmpty)
+              ? d.paySplit.first
+              : null;
+          final depositPct = firstSplit?.$2;
+          final deposit =
+              firstSplit?.$3 ??
+              (depositPct != null && total > 0
+                  ? total * depositPct / 100
+                  : null);
+          final depositLabel = depositPct == null
+              ? 'المقدم'
+              : 'المقدم ${toArabicDigits(_pct(depositPct))}٪';
           return Column(
             children: [
               Expanded(
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(D1.gutter, 12, D1.gutter, 12),
+                  padding: const EdgeInsets.fromLTRB(
+                    D1.gutter,
+                    12,
+                    D1.gutter,
+                    12,
+                  ),
                   children: [
                     D1Card(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            data.customerName.isEmpty ? 'عميل' : data.customerName,
-                            style: StaffText.of(context)
-                                .s(16, FontWeight.w700, AppColors.heading),
+                            data.customerName.isEmpty
+                                ? 'عميل'
+                                : data.customerName,
+                            style: StaffText.of(
+                              context,
+                            ).s(16, FontWeight.w700, AppColors.heading),
                           ),
                           const SizedBox(height: 2),
                           Text(
                             'طلب ${data.orderNumber.isEmpty ? '—' : data.orderNumber}',
-                            style: StaffText.of(context)
-                                .s(12, FontWeight.w400, AppColors.staffQuietText),
+                            style: StaffText.of(
+                              context,
+                            ).s(12, FontWeight.w400, AppColors.staffQuietText),
                           ),
                           const SizedBox(height: 10),
                           Row(
@@ -70,8 +103,10 @@ class D1CustomerOrderViewScreen extends ConsumerWidget {
                               ),
                               const SizedBox(width: 12),
                               D1Stat(
-                                label: 'المقدم ٤٠٪',
-                                value: total > 0 ? formatEgpAr(deposit) : '—',
+                                label: depositLabel,
+                                value: deposit == null
+                                    ? '—'
+                                    : formatEgpAr(deposit),
                               ),
                             ],
                           ),
@@ -87,8 +122,9 @@ class D1CustomerOrderViewScreen extends ConsumerWidget {
                           children: [
                             Text(
                               u.name.isEmpty ? 'وحدة' : u.name,
-                              style: StaffText.of(context)
-                                  .s(14, FontWeight.w700, AppColors.heading),
+                              style: StaffText.of(
+                                context,
+                              ).s(14, FontWeight.w700, AppColors.heading),
                             ),
                             const SizedBox(height: 4),
                             D1Row(label: 'المقاس', value: u.sizeText),
@@ -96,7 +132,9 @@ class D1CustomerOrderViewScreen extends ConsumerWidget {
                             D1Row(label: 'اللون', value: u.colorText),
                             D1Row(
                               label: 'السعر',
-                              value: (u.price ?? 0) > 0 ? formatEgpAr(u.price) : '—',
+                              value: (u.price ?? 0) > 0
+                                  ? formatEgpAr(u.price)
+                                  : '—',
                               strong: true,
                             ),
                           ],
