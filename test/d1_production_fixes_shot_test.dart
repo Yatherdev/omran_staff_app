@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:omran_staff/directions/d1_queue/d1_production_delay_screen.dart';
 import 'package:omran_staff/directions/d1_queue/d1_production_order_screen.dart';
 import 'package:omran_staff/directions/d1_queue/d1_production_tasks_screen.dart';
+import 'package:omran_staff/presentation/staff/production/production_repository.dart';
 
 import 'support/staff_harness.dart';
 
@@ -50,6 +51,66 @@ void main() {
         overrides: sampleOverrides(),
       );
       await expectStaffGolden(tester, 'd1_prod_delay_$name',
+          dir: 'goldens_d1');
+    });
+  }
+
+  // طلب جاهز للتسليم: لازم يبان فيه زرار «التسليم» و«إعادة تصنيع».
+  for (final (name, size) in [
+    ('phone', const Size(390, 844)),
+    ('tablet', const Size(1024, 768)),
+  ]) {
+    testWidgets('أمر إنتاج جاهز للتسليم — $name', (tester) async {
+      await pumpStaffScreen(
+        tester,
+        const D1ProductionOrderScreen(orderId: 'r-1'),
+        size: size,
+        overrides: [
+          ...sampleOverrides(),
+          productionOrderProvider.overrideWith((ref, id) async => {
+                'order': {
+                  'order_number': 'OM-001150',
+                  'status': 'ready_for_delivery',
+                },
+                'customer_name': 'كريم سيد',
+                'contract': {'delivery_date': '2026-12-24'},
+                'stage_defs': [
+                  {'key': 'manufacturing', 'name_ar': 'قيد التصنيع', 'position': 1},
+                  {'key': 'finishing', 'name_ar': 'التشطيب', 'position': 2},
+                  {'key': 'handover', 'name_ar': 'التسليم', 'position': 3},
+                ],
+                'stage_by_key': {
+                  'manufacturing': {
+                    'stage_key': 'manufacturing',
+                    'happened_on': '2026-12-18',
+                  },
+                },
+                'stage_names': {
+                  'manufacturing': 'قيد التصنيع',
+                  'finishing': 'التشطيب',
+                  'handover': 'التسليم',
+                },
+                'photo_count_by_stage': {'manufacturing': 4},
+                'stage_photos': {'manufacturing': ['a.jpg']},
+                'items': [
+                  {'title': 'دولاب ٣ ضلفة', 'qty': 1, 'unit': 'قطعة'},
+                ],
+                'drawings': [],
+              }),
+        ],
+      );
+
+      // الزرارين لازم يكونوا في الشجرة (حتى لو محتاجين تمرير للظهور).
+      expect(find.text('التسليم'), findsWidgets);
+      expect(find.text('إعادة تصنيع'), findsWidgets);
+
+      await tester.dragUntilVisible(
+        find.text('إعادة تصنيع'),
+        find.byType(Scrollable).first,
+        const Offset(0, -200),
+      );
+      await tester.pumpAndSettle();
+      await expectStaffGolden(tester, 'd1_prod_delivery_$name',
           dir: 'goldens_d1');
     });
   }
