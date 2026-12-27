@@ -43,8 +43,9 @@ class ProductionOrder {
   final DateTime createdAt;
 }
 
-final productionOrdersProvider =
-    FutureProvider<List<ProductionOrder>>((ref) async {
+final productionOrdersProvider = FutureProvider<List<ProductionOrder>>((
+  ref,
+) async {
   ref.watch(authStateProvider);
   ref.watch(staffOrdersTickProvider);
   final client = Supabase.instance.client;
@@ -55,8 +56,12 @@ final productionOrdersProvider =
       // قرار أحمد: الإنتاج بيشوف من «متعاقد عليه» لحد «اتسلّم».
       // contracted لازم تبقى هنا: أول مرحلة هي اللي بتنقل الطلب لـin_production،
       // فلو مخفية الورشة مش هتقدر تسجّل المرحلة الأولى (حلقة مقفولة).
-      .inFilter('status',
-          ['contracted', 'in_production', 'ready_for_delivery', 'delivered'])
+      .inFilter('status', [
+        'contracted',
+        'in_production',
+        'ready_for_delivery',
+        'delivered',
+      ])
       .eq('draft', false);
   if ((reqs as List).isEmpty) return const [];
   final ids = [for (final r in reqs) (r as Map)['id'] as String];
@@ -65,34 +70,37 @@ final productionOrdersProvider =
     client.from('profiles').select('id, full_name').inFilter('id', [
       for (final r in reqs)
         if ((r as Map)['customer_id'] != null)
-          (r as Map)['customer_id'] as String
+          (r as Map)['customer_id'] as String,
     ]),
     client.from('categories').select('id, name_ar'),
-    client.from('order_stages')
+    client
+        .from('order_stages')
         .select('request_id, stage_key, happened_on, created_at')
         .inFilter('request_id', ids)
         .order('created_at', ascending: false),
     client.from('production_stage_defs').select('key, name_ar, position'),
-    client.from('order_contracts')
+    client
+        .from('order_contracts')
         .select('request_id, delivery_date')
         .inFilter('request_id', ids),
   ]);
 
   final nameOf = {
-    for (final p in results[0] as List) (p as Map)['id']: p['full_name']
+    for (final p in results[0] as List) (p as Map)['id']: p['full_name'],
   };
   final catOfReq = {
-    for (final r in reqs) (r as Map)['id']: (r as Map)['category_id']
+    for (final r in reqs) (r as Map)['id']: (r as Map)['category_id'],
   };
   final cats = catOfReq.values.whereType<String>().isEmpty
       ? <dynamic>[]
       : await client
-          .from('categories')
-          .select('id, name_ar')
-          .inFilter('id', catOfReq.values.whereType<String>().toList()).timeout(const Duration(seconds: 10));
+            .from('categories')
+            .select('id, name_ar')
+            .inFilter('id', catOfReq.values.whereType<String>().toList())
+            .timeout(const Duration(seconds: 10));
   final catName = {for (final c in cats) (c as Map)['id']: c['name_ar']};
   final stageNames = {
-    for (final d in results[3] as List) (d as Map)['key']: d['name_ar']
+    for (final d in results[3] as List) (d as Map)['key']: d['name_ar'],
   };
   final latestStage = <String, Map>{};
   final stageDone = <String, int>{};
@@ -105,7 +113,7 @@ final productionOrdersProvider =
   final stageTotal = (results[3] as List).length;
   final delOf = {
     for (final c in results[4] as List)
-      (c as Map)['request_id']: (c)['delivery_date']?.toString()
+      (c as Map)['request_id']: (c)['delivery_date']?.toString(),
   };
 
   final out = <ProductionOrder>[];
@@ -114,29 +122,33 @@ final productionOrdersProvider =
     final id = m['id'] as String;
     final st = latestStage[id];
     final del = DateTime.tryParse(delOf[id] ?? '');
-    final late = del != null &&
+    final late =
+        del != null &&
         del.isBefore(DateTime.now()) &&
         m['status'] != 'delivered';
-    out.add(ProductionOrder(
-      id: id,
-      orderNumber: m['order_number'] as String? ?? '',
-      customerName: nameOf[m['customer_id']]?.toString() ?? '',
-      categoryName: catName[catOfReq[id]]?.toString() ?? '',
-      status: m['status'] as String? ?? '',
-      stageKey: st?['stage_key']?.toString() ?? '',
-      // طلب متعاقد عليه ولسه ما بدأش: مينفعش يتقال «في الورشة».
-      stageName: st == null
-          ? 'مستني البدء'
-          : (stageNames[st['stage_key']]?.toString() ??
-              stageNameAr(st['stage_key']?.toString())),
-      stageDone: stageDone[id] ?? 0,
-      stageTotal: stageTotal,
-      deliveryDate: delOf[id] ?? '—',
-      isLate: late,
-      daysLate: late ? DateTime.now().difference(del).inDays : 0,
-      createdAt: DateTime.tryParse(m['created_at']?.toString() ?? '') ??
-          DateTime.now(),
-    ));
+    out.add(
+      ProductionOrder(
+        id: id,
+        orderNumber: m['order_number'] as String? ?? '',
+        customerName: nameOf[m['customer_id']]?.toString() ?? '',
+        categoryName: catName[catOfReq[id]]?.toString() ?? '',
+        status: m['status'] as String? ?? '',
+        stageKey: st?['stage_key']?.toString() ?? '',
+        // طلب متعاقد عليه ولسه ما بدأش: مينفعش يتقال «في الورشة».
+        stageName: st == null
+            ? 'مستني البدء'
+            : (stageNames[st['stage_key']]?.toString() ??
+                  stageNameAr(st['stage_key']?.toString())),
+        stageDone: stageDone[id] ?? 0,
+        stageTotal: stageTotal,
+        deliveryDate: delOf[id] ?? '—',
+        isLate: late,
+        daysLate: late ? DateTime.now().difference(del).inDays : 0,
+        createdAt:
+            DateTime.tryParse(m['created_at']?.toString() ?? '') ??
+            DateTime.now(),
+      ),
+    );
   }
   // late first, then newest
   out.sort((a, b) {
@@ -147,8 +159,10 @@ final productionOrdersProvider =
 });
 
 /// P-02..P-10: one work order with stages, photos count, contract, payments.
-final productionOrderProvider =
-    FutureProvider.family<Map<String, dynamic>, String>((ref, id) async {
+final productionOrderProvider = FutureProvider.family<Map<String, dynamic>, String>((
+  ref,
+  id,
+) async {
   ref.watch(authStateProvider);
   ref.watch(staffOrdersTickProvider);
   final client = Supabase.instance.client;
@@ -162,7 +176,8 @@ final productionOrderProvider =
         profiles!requests_customer_id_fkey(full_name, phone, area)
       ''')
       .eq('id', id)
-      .single().timeout(const Duration(seconds: 10));
+      .single()
+      .timeout(const Duration(seconds: 10));
 
   // بنود كل عروض الطلب (عرض لكل أوضة)، مش عرض واحد.
   final quoteRows = await client
@@ -177,33 +192,50 @@ final productionOrderProvider =
   ];
 
   final results = await Future.wait<dynamic>([
-    client.from('categories').select('id, name_ar').eq('id',
-        req['category_id'] ?? ''),
+    client
+        .from('categories')
+        .select('id, name_ar')
+        .eq('id', req['category_id'] ?? ''),
     versionIds.isEmpty
         ? Future.value(const <dynamic>[])
         : client
-            .from('quote_items')
-            .select('id, title, qty, unit, unit_price')
-            .inFilter('version_id', versionIds),
+              .from('quote_items')
+              .select('id, title, qty, unit, unit_price')
+              .inFilter('version_id', versionIds),
     client.from('request_photos').select('id').eq('request_id', id),
-    client.from('order_stages')
-        .select('id, stage_key, happened_on, note_ar, created_by, created_at, expected_on, delay_reason')
+    client
+        .from('order_stages')
+        .select(
+          'id, stage_key, happened_on, note_ar, created_by, created_at, expected_on, delay_reason',
+        )
         .eq('request_id', id)
         .order('created_at'),
-    client.from('production_stage_defs').select('key, name_ar, position').order('position'),
-    client.from('order_contracts')
-        .select('contract_number, delivery_date, total_egp, deposit_egp, balance_egp, signed_at')
+    client
+        .from('production_stage_defs')
+        .select('key, name_ar, position')
+        .order('position'),
+    client
+        .from('order_contracts')
+        .select(
+          'contract_number, delivery_date, total_egp, deposit_egp, balance_egp, signed_at',
+        )
         .eq('request_id', id)
         .maybeSingle(),
-    client.from('order_payments')
+    client
+        .from('order_payments')
         .select('kind, amount_egp, state')
         .eq('request_id', id),
-    client.from('deliveries')
-        .select('id, delivered_at, outstanding_amount_egp, review_requested_at, review_notes, decided_by, decision')
+    client
+        .from('deliveries')
+        .select(
+          'id, delivered_at, outstanding_amount_egp, review_requested_at, review_notes, decided_by, decision',
+        )
         .eq('request_id', id)
         .maybeSingle(),
-    client.from('profiles').select('id, full_name').eq('id',
-        client.auth.currentUser?.id ?? ''),
+    client
+        .from('profiles')
+        .select('id, full_name')
+        .eq('id', client.auth.currentUser?.id ?? ''),
   ]);
 
   final catList = results[0] as List? ?? const [];
@@ -216,20 +248,23 @@ final productionOrderProvider =
   final photos = stageIds.isEmpty
       ? const <Map<String, dynamic>>[]
       : [
-          for (final p in await client
-              .from('order_stage_photos')
-              .select('id, stage_id, storage_path')
-              .inFilter('stage_id', stageIds)
-              .timeout(const Duration(seconds: 10)) as List)
+          for (final p
+              in await client
+                      .from('order_stage_photos')
+                      .select('id, stage_id, storage_path')
+                      .inFilter('stage_id', stageIds)
+                      .timeout(const Duration(seconds: 10))
+                  as List)
             Map<String, dynamic>.from(p as Map),
         ];
   // الترتيب من المفاتيح مش من `position` — الـposition اتلاقى معكوس.
   final defs = [...(results[4] as List)]
-    ..sort((a, b) => stageRankAr((a as Map)['key']?.toString())
-        .compareTo(stageRankAr((b as Map)['key']?.toString())));
-  final stageNames = {
-    for (final d in defs) (d as Map)['key']: d['name_ar']
-  };
+    ..sort(
+      (a, b) => stageRankAr(
+        (a as Map)['key']?.toString(),
+      ).compareTo(stageRankAr((b as Map)['key']?.toString())),
+    );
+  final stageNames = {for (final d in defs) (d as Map)['key']: d['name_ar']};
   final photoCountByStage = <String, int>{};
   final stagePhotos = <String, List<Map<String, dynamic>>>{};
   for (final p in photos) {
@@ -274,25 +309,27 @@ final productionOrderProvider =
 /// P-11: notifications for the signed-in production user.
 final productionNotificationsProvider =
     FutureProvider<List<Map<String, dynamic>>>((ref) async {
-  ref.watch(authStateProvider);
-  ref.watch(staffOrdersTickProvider);
-  final uid = Supabase.instance.client.auth.currentUser?.id;
-  if (uid == null) return const [];
-  final rows = await Supabase.instance.client
-      .from('notifications')
-      .select('id, type, payload, read_at, created_at')
-      .eq('user_id', uid)
-      .order('created_at', ascending: false)
-      .limit(50).timeout(const Duration(seconds: 10));
-  return [for (final r in rows as List) Map<String, dynamic>.from(r as Map)];
-});
+      ref.watch(authStateProvider);
+      ref.watch(staffOrdersTickProvider);
+      final uid = Supabase.instance.client.auth.currentUser?.id;
+      if (uid == null) return const [];
+      final rows = await Supabase.instance.client
+          .from('notifications')
+          .select('id, type, payload, read_at, created_at')
+          .eq('user_id', uid)
+          .order('created_at', ascending: false)
+          .limit(50)
+          .timeout(const Duration(seconds: 10));
+      return [
+        for (final r in rows as List) Map<String, dynamic>.from(r as Map),
+      ];
+    });
 
 /// حذف صورة مرحلة. الخادم بيتحقق إن اللي بيحذف موظف، وبيشيل الملف من التخزين.
 Future<void> deleteStagePhoto(String photoId) async {
-  await Supabase.instance.client.rpc<dynamic>(
-    'delete_order_stage_photo',
-    params: {'p_photo_id': photoId},
-  ).timeout(const Duration(seconds: 10));
+  await Supabase.instance.client
+      .rpc<dynamic>('delete_order_stage_photo', params: {'p_photo_id': photoId})
+      .timeout(const Duration(seconds: 10));
 }
 
 /// يسجّل مرحلة تنفيذ جديدة («create_order_stage») — مع صور اختيارية.
@@ -303,23 +340,35 @@ Future<void> createOrderStage({
   required String noteAr,
   required List<String> storagePaths,
 }) {
-  return Supabase.instance.client.rpc('create_order_stage', params: {
-    'p_request_id': requestId,
-    'p_stage_key': stageKey,
-    'p_happened_on': happenedOn,
-    'p_note_ar': noteAr,
-    'p_storage_paths': storagePaths,
-  }).timeout(const Duration(seconds: 10));
+  return Supabase.instance.client
+      .rpc(
+        'create_order_stage',
+        params: {
+          'p_request_id': requestId,
+          'p_stage_key': stageKey,
+          'p_happened_on': happenedOn,
+          'p_note_ar': noteAr,
+          'p_storage_paths': storagePaths,
+        },
+      )
+      .timeout(const Duration(seconds: 10));
 }
 
 /// يحدّث موعد/سبب تأخير أحدث مرحلة للطلب.
-Future<void> updateStageSchedule({
+///
+/// بيرجّع false لو مفيش صف اتحدّث خالص (المرحلة مش موجودة أو مفيش صلاحية
+/// عليها). قبل كده النداء كان بيرجع ساكت والشاشة كانت بتقول «اتسجل» على
+/// حاجة القاعدة رفضتها.
+Future<bool> updateStageSchedule({
   required String stageId,
   required String expectedOn,
   required String delayReason,
-}) {
-  return Supabase.instance.client.from('order_stages').update({
-        'expected_on': expectedOn,
-        'delay_reason': delayReason,
-      }).eq('id', stageId).timeout(const Duration(seconds: 10));
+}) async {
+  final rows = await Supabase.instance.client
+      .from('order_stages')
+      .update({'expected_on': expectedOn, 'delay_reason': delayReason})
+      .eq('id', stageId)
+      .select('id')
+      .timeout(const Duration(seconds: 10));
+  return (rows as List).isNotEmpty;
 }

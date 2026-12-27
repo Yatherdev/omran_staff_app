@@ -66,7 +66,11 @@ class _ProductionRecordStageScreenState
       if (path != null && mounted) setState(() => _photos.add(path));
     } catch (e) {
       if (mounted) {
-        staffToast(context, 'فشل رفع الصورة: ${staffErrorMessage(e)}', kind: StaffToastKind.error);
+        staffToast(
+          context,
+          'فشل رفع الصورة: ${staffErrorMessage(e)}',
+          kind: StaffToastKind.error,
+        );
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -104,13 +108,21 @@ class _ProductionRecordStageScreenState
           label: 'مرحلة ${widget.stageName} · طلب ${widget.orderId}',
         );
         if (mounted) {
-          staffToast(context, 'مفيش نت — اتحفظ في الطابور وهيتبعت لوحده', kind: StaffToastKind.ok);
+          staffToast(
+            context,
+            'مفيش نت — اتحفظ في الطابور وهيتبعت لوحده',
+            kind: StaffToastKind.ok,
+          );
           Navigator.of(context).pop();
         }
         return;
       }
       if (mounted) {
-        staffToast(context, 'فشل: ${staffErrorMessage(e)}', kind: StaffToastKind.error);
+        staffToast(
+          context,
+          'فشل: ${staffErrorMessage(e)}',
+          kind: StaffToastKind.error,
+        );
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -128,78 +140,86 @@ class _ProductionRecordStageScreenState
         subtitle: '${widget.stageName} · ${widget.orderId}',
         onClose: () => Navigator.of(context).maybePop(),
       ),
-      body: StaffBody(children: [
-        StaffCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('المرحلة', style: StaffText.of(context).cardTitle),
-              const SizedBox(height: 4),
-              Text(widget.stageName, style: StaffText.of(context).cardBody),
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
-        StaffCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('صور المرحلة', style: StaffText.of(context).cardTitle),
-              const SizedBox(height: 8),
-              StaffPhotoGrid(
-                itemCount: _photos.length,
-                crossAxisCount: 3,
-                onAddTap: _busy ? null : _pickPhoto,
-              ),
-              const SizedBox(height: 4),
-              Text('${_photos.length} من ٦ صور', style: StaffText.of(context).cardKey),
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
-        StaffCard(
-          child: TextField(
-            controller: _note,
-            maxLines: 3,
-            // من غير setState ده الزرار بيفضل مقفول وانت بتكتب الملاحظة،
-            // فالنجار ما يقدرش يبعت أول مرحلة أبدًا.
-            onChanged: (_) => setState(() {}),
-            decoration: const InputDecoration(
-              hintText: 'ملاحظة المرحلة (إلزامية)',
+      body: StaffBody(
+        children: [
+          StaffCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('المرحلة', style: StaffText.of(context).cardTitle),
+                const SizedBox(height: 4),
+                Text(widget.stageName, style: StaffText.of(context).cardBody),
+              ],
             ),
           ),
-        ),
-        const SizedBox(height: 8),
-        const StaffNote(
-          text:
-              'راجع الصور قبل الإرسال · المرحلة والصور هيوصلوا للعميل، والمدير بيوصله إشعار.',
-        ),
-        const SizedBox(height: 16),
-        if (!canPublish) ...[
-          const StaffNote(
-            text: 'نشر المراحل والصور مش من صلاحياتك — كلّم المدير لو ده شغلك.',
+          const SizedBox(height: 12),
+          StaffCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('صور المرحلة', style: StaffText.of(context).cardTitle),
+                const SizedBox(height: 8),
+                StaffPhotoGrid(
+                  itemCount: _photos.length,
+                  crossAxisCount: 3,
+                  onAddTap: _busy ? null : _pickPhoto,
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  '${_photos.length} من ٦ صور',
+                  style: StaffText.of(context).cardKey,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          StaffCard(
+            child: TextField(
+              controller: _note,
+              maxLines: 3,
+              // من غير setState ده الزرار بيفضل مقفول وانت بتكتب الملاحظة،
+              // فالنجار ما يقدرش يبعت أول مرحلة أبدًا.
+              onChanged: (_) => setState(() {}),
+              decoration: const InputDecoration(
+                hintText: 'ملاحظة المرحلة (إلزامية)',
+              ),
+            ),
           ),
           const SizedBox(height: 8),
+          const StaffNote(
+            text:
+                'راجع الصور قبل الإرسال · المرحلة والصور هيوصلوا للعميل، والمدير بيوصله إشعار.',
+          ),
+          const SizedBox(height: 16),
+          if (!canPublish) ...[
+            const StaffNote(
+              text:
+                  'نشر المراحل والصور مش من صلاحياتك — كلّم المدير لو ده شغلك.',
+            ),
+            const SizedBox(height: 8),
+          ],
+          StaffButtonRow(
+            children: [
+              Expanded(
+                child: StaffButton(
+                  label: 'ابعت المرحلة',
+                  onPressed: !canPublish || _busy || _note.text.trim().isEmpty
+                      ? null
+                      : _submit,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: StaffButton(
+                  label: 'صورة كمان',
+                  kind: StaffButtonKind.secondary,
+                  onPressed: _busy ? null : _pickPhoto,
+                ),
+              ),
+            ],
+          ),
         ],
-        StaffButtonRow(children: [
-          Expanded(
-            child: StaffButton(
-              label: 'ابعت المرحلة',
-              onPressed: !canPublish || _busy || _note.text.trim().isEmpty
-                  ? null
-                  : _submit,
-            ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: StaffButton(
-              label: 'صورة كمان',
-              kind: StaffButtonKind.secondary,
-              onPressed: _busy ? null : _pickPhoto,
-            ),
-          ),
-        ]),
-      ]),
+      ),
     );
   }
 }
@@ -217,8 +237,7 @@ class ProductionDelayScreen extends ConsumerStatefulWidget {
       _ProductionDelayScreenState();
 }
 
-class _ProductionDelayScreenState
-    extends ConsumerState<ProductionDelayScreen> {
+class _ProductionDelayScreenState extends ConsumerState<ProductionDelayScreen> {
   String _reason = 'خامة مش موجودة';
   DateTime _newDate = DateTime.now().add(const Duration(days: 7));
   bool _busy = false;
@@ -250,104 +269,122 @@ class _ProductionDelayScreenState
         }
         return [
           StaffKeyValueCard(
-              title: 'الأمر',
-              rows: [
-                StaffKeyValue(
-                    label: 'التسليم في العقد',
-                    value: formatDateArOr(c?['delivery_date']?.toString())),
+            title: 'الأمر',
+            rows: [
+              StaffKeyValue(
+                label: 'التسليم في العقد',
+                value: formatDateArOr(c?['delivery_date']?.toString()),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          StaffCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'سبب التأخير · اختار سبب واحد',
+                  style: StaffText.of(context).cardTitle,
+                ),
+                const SizedBox(height: 8),
+                for (final r in _reasons)
+                  RadioListTile<String>(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(r, style: StaffText.of(context).cardBody),
+                    value: r,
+                    groupValue: _reason,
+                    onChanged: (v) => setState(() => _reason = v ?? _reason),
+                  ),
               ],
             ),
-            const SizedBox(height: 12),
-            StaffCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('سبب التأخير · اختار سبب واحد',
-                      style: StaffText.of(context).cardTitle),
-                  const SizedBox(height: 8),
-                  for (final r in _reasons)
-                    RadioListTile<String>(
-                      dense: true,
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(r, style: StaffText.of(context).cardBody),
-                      value: r,
-                      groupValue: _reason,
-                      onChanged: (v) =>
-                          setState(() => _reason = v ?? _reason),
-                    ),
-                ],
-              ),
+          ),
+          const SizedBox(height: 12),
+          StaffCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('الميعاد الجديد', style: StaffText.of(context).cardTitle),
+                const SizedBox(height: 8),
+                Text(
+                  '${_newDate.day}/${_newDate.month}/${_newDate.year}',
+                  style: StaffText.of(context).cardBody,
+                ),
+                TextButton(
+                  onPressed: () async {
+                    final picked = await showDatePicker(
+                      context: context,
+                      initialDate: _newDate,
+                      firstDate: DateTime.now(),
+                      lastDate: DateTime.now().add(const Duration(days: 365)),
+                    );
+                    if (picked != null) {
+                      setState(() => _newDate = picked);
+                    }
+                  },
+                  child: const Text('اختار ميعاد'),
+                ),
+              ],
             ),
-            const SizedBox(height: 12),
-            StaffCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('الميعاد الجديد', style: StaffText.of(context).cardTitle),
-                  const SizedBox(height: 8),
-                  Text(
-                    '${_newDate.day}/${_newDate.month}/${_newDate.year}',
-                    style: StaffText.of(context).cardBody,
-                  ),
-                  TextButton(
-                    onPressed: () async {
-                      final picked = await showDatePicker(
-                        context: context,
-                        initialDate: _newDate,
-                        firstDate: DateTime.now(),
-                        lastDate: DateTime.now()
-                            .add(const Duration(days: 365)),
-                      );
-                      if (picked != null) {
-                        setState(() => _newDate = picked);
-                      }
-                    },
-                    child: const Text('اختار ميعاد'),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 8),
-            const StaffNote(
-              text:
-                  'ميعاد العقد مش بيتغير · التأخير بيظهر للعميل وبيوصل للمدير.',
-            ),
-            const SizedBox(height: 16),
-            StaffButton(
-              label: 'سجّل التأخير',
-              onPressed: _busy
-                  ? null
-                  : () async {
-                      setState(() => _busy = true);
-                      try {
-                        // update the latest stage's expected_on/delay_reason
-                        final stageId = current?['id']?.toString();
-                        if (stageId != null) {
-                          await updateStageSchedule(
-                            stageId: stageId,
-                            expectedOn: _newDate
-                                .toIso8601String()
-                                .substring(0, 10),
-                            delayReason: _reason,
+          ),
+          const SizedBox(height: 8),
+          const StaffNote(
+            text: 'ميعاد العقد مش بيتغير · التأخير بيظهر للعميل وبيوصل للمدير.',
+          ),
+          const SizedBox(height: 16),
+          StaffButton(
+            label: 'سجّل التأخير',
+            onPressed: _busy
+                ? null
+                : () async {
+                    setState(() => _busy = true);
+                    try {
+                      // update the latest stage's expected_on/delay_reason
+                      final stageId = current?['id']?.toString();
+                      if (stageId == null) {
+                        if (context.mounted) {
+                          staffToast(
+                            context,
+                            'مفيش مرحلة مسجّلة على الطلب — سجّل المرحلة الأول',
+                            kind: StaffToastKind.error,
                           );
                         }
-                        ref.invalidate(
-                            productionOrderProvider(widget.orderId));
-                        if (context.mounted) Navigator.of(context).pop();
-                      } catch (e) {
-                        if (context.mounted) {
-                          staffToast(context, 'فشل: ${staffErrorMessage(e)}', kind: StaffToastKind.error);
-                        }
-                      } finally {
-                        if (mounted) setState(() => _busy = false);
+                        return;
                       }
-                    },
-            ),
+                      final saved = await updateStageSchedule(
+                        stageId: stageId,
+                        expectedOn: _newDate.toIso8601String().substring(0, 10),
+                        delayReason: _reason,
+                      );
+                      if (!saved) {
+                        if (context.mounted) {
+                          staffToast(
+                            context,
+                            'التأخير ماتسجلش — المرحلة اتغيرت أو ملكش صلاحية',
+                            kind: StaffToastKind.error,
+                          );
+                        }
+                        return;
+                      }
+                      ref.invalidate(productionOrderProvider(widget.orderId));
+                      if (context.mounted) Navigator.of(context).pop();
+                    } catch (e) {
+                      if (context.mounted) {
+                        staffToast(
+                          context,
+                          'فشل: ${staffErrorMessage(e)}',
+                          kind: StaffToastKind.error,
+                        );
+                      }
+                    } finally {
+                      if (mounted) setState(() => _busy = false);
+                    }
+                  },
+          ),
         ];
       },
     );
   }
-
 }
 
 // ---------------------------------------------------------------------------
@@ -392,50 +429,54 @@ class _ProductionRemakeScreenState
         final recorded = [
           for (final def in defs)
             if (stageByKey.containsKey((def as Map)['key']))
-              (def)['key'] as String
+              (def)['key'] as String,
         ];
         return [
           const StaffNote(
-              text:
-                  'إعادة التصنيع بترجّع الأمر لمرحلة سابقة، وبتبلّغ المدير والعميل. مينفعش تتراجع.',
-            ),
-            const SizedBox(height: 12),
-            StaffCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('رجّع لمرحلة', style: StaffText.of(context).cardTitle),
-                  const SizedBox(height: 8),
-                  for (final key in recorded)
-                    RadioListTile<String>(
-                      dense: true,
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(names[key]?.toString() ?? key,
-                          style: StaffText.of(context).cardBody),
-                      value: key,
-                      groupValue: _backTo,
-                      onChanged: (v) => setState(() => _backTo = v),
+            text:
+                'إعادة التصنيع بترجّع الأمر لمرحلة سابقة، وبتبلّغ المدير والعميل. مينفعش تتراجع.',
+          ),
+          const SizedBox(height: 12),
+          StaffCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('رجّع لمرحلة', style: StaffText.of(context).cardTitle),
+                const SizedBox(height: 8),
+                for (final key in recorded)
+                  RadioListTile<String>(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(
+                      names[key]?.toString() ?? key,
+                      style: StaffText.of(context).cardBody,
                     ),
-                ],
+                    value: key,
+                    groupValue: _backTo,
+                    onChanged: (v) => setState(() => _backTo = v),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          StaffCard(
+            child: TextField(
+              controller: _reason,
+              maxLines: 3,
+              decoration: const InputDecoration(
+                hintText: 'السبب (إلزامي · بيوصل للعميل كتعديل على الأمر)',
               ),
             ),
-            const SizedBox(height: 12),
-            StaffCard(
-              child: TextField(
-                controller: _reason,
-                maxLines: 3,
-                decoration: const InputDecoration(
-                  hintText: 'السبب (إلزامي · بيوصل للعميل كتعديل على الأمر)',
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            StaffButtonRow(children: [
+          ),
+          const SizedBox(height: 16),
+          StaffButtonRow(
+            children: [
               Expanded(
                 child: StaffButton(
                   label: 'رجّع للتصنيع',
                   kind: StaffButtonKind.destructive,
-                  onPressed: _busy || _backTo == null || _reason.text.trim().isEmpty
+                  onPressed:
+                      _busy || _backTo == null || _reason.text.trim().isEmpty
                       ? null
                       : () async {
                           setState(() => _busy = true);
@@ -449,17 +490,21 @@ class _ProductionRemakeScreenState
                               happenedOn: DateTime.now()
                                   .toIso8601String()
                                   .substring(0, 10),
-                              noteAr:
-                                  'إعادة تصنيع: ${_reason.text.trim()}',
+                              noteAr: 'إعادة تصنيع: ${_reason.text.trim()}',
                               storagePaths: const <String>[],
                             );
                             ref.invalidate(
-                                productionOrderProvider(widget.orderId));
+                              productionOrderProvider(widget.orderId),
+                            );
                             ref.invalidate(productionOrdersProvider);
                             if (context.mounted) Navigator.of(context).pop();
                           } catch (e) {
                             if (context.mounted) {
-                              staffToast(context, 'فشل: ${staffErrorMessage(e)}', kind: StaffToastKind.error);
+                              staffToast(
+                                context,
+                                'فشل: ${staffErrorMessage(e)}',
+                                kind: StaffToastKind.error,
+                              );
                             }
                           } finally {
                             if (mounted) setState(() => _busy = false);
@@ -475,11 +520,10 @@ class _ProductionRemakeScreenState
                   onPressed: () => Navigator.of(context).maybePop(),
                 ),
               ),
-            ]),
+            ],
+          ),
         ];
       },
     );
   }
-
 }
-

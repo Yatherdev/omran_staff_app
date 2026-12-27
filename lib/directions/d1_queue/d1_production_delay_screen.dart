@@ -7,6 +7,7 @@ import '../../../core/formatters.dart';
 import '../../presentation/staff/production/production_repository.dart';
 import '../../presentation/staff/staff_scaffold.dart';
 import '../../presentation/staff/staff_toast.dart';
+import 'd1_production_record_stage_screen.dart';
 import 'd1_states.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
@@ -46,25 +47,49 @@ class _D1ProductionDelayScreenState
   }
 
   /// الحفظ: بيحدّث المرحلة الأخيرة — نفس اللي الشاشة القديمة بتعمله.
+  ///
+  /// التأخير بيتسجل على المرحلة، فلو مفيش مرحلة مسجّلة على الطلب مفيش حاجة
+  /// يتحفظ عليها — بنقولها للموظف بدل ما الزرار يفضل ساكت من غير أي نتيجة.
   Future<void> _save(String? stageId) async {
     final date = _date;
     final reason = _reason.text.trim();
-    if (date == null || reason.isEmpty || stageId == null || _busy) return;
+    if (_busy) return;
+    if (stageId == null) {
+      staffToast(
+        context,
+        'مفيش مرحلة مسجّلة على الطلب — سجّل المرحلة الأول',
+        kind: StaffToastKind.error,
+      );
+      return;
+    }
+    if (date == null || reason.isEmpty) return;
     setState(() => _busy = true);
     try {
-      await updateStageSchedule(
+      final saved = await updateStageSchedule(
         stageId: stageId,
         expectedOn: date.toIso8601String().substring(0, 10),
         delayReason: reason,
       );
+      if (!saved) {
+        if (!mounted) return;
+        staffToast(
+          context,
+          'التأخير ماتسجلش — المرحلة اتغيرت أو ملكش صلاحية',
+          kind: StaffToastKind.error,
+        );
+        return;
+      }
       ref.invalidate(productionOrderProvider(widget.orderId));
       if (!mounted) return;
       staffToastOk(context, 'التأخير اتسجل — العميل بيشوف الموعد الجديد');
       Navigator.of(context).pop();
     } catch (e) {
       if (!mounted) return;
-      staffToast(context, 'فشل: ${staffErrorMessage(e)}',
-          kind: StaffToastKind.error);
+      staffToast(
+        context,
+        'فشل: ${staffErrorMessage(e)}',
+        kind: StaffToastKind.error,
+      );
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -83,90 +108,147 @@ class _D1ProductionDelayScreenState
           onRetry: () =>
               ref.invalidate(productionOrderProvider(widget.orderId)),
         ),
-        data: (m) => Column(
-          children: [
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(D1.gutter, 12, D1.gutter, 12),
-                children: [
-                  D1Card(
-                    child: Column(
-                      children: [
-                        // 'order' هو صف الطلب نفسه؛ اسم العميل في الجذر
-                        // وموعد التسليم جوه 'contract' — قبل كده كانوا
-                        // بيتقروا من 'order' فبيطلعوا فاضيين.
-                        D1Row(label: 'الطلب', value: (((m['order'] as Map?) ?? const {})['order_number'] ?? '').toString(), ltr: true),
-                        D1Row(label: 'العميل', value: (m['customer_name'] ?? '—').toString()),
-                        D1Row(label: 'التسليم الحالي',
-                            value: (((m['contract'] as Map?) ?? const {})['delivery_date'] ?? 'مش محدد').toString(), strong: true),
-                      ],
-                    ),
+        data: (m) {
+          // التأخير بيتسجل على آخر مرحلة مسجّلة على الطلب.
+          final stages = (m['stages'] as List?) ?? const [];
+          final lastStage = stages.isEmpty ? null : (stages.last as Map);
+          final lastKey = lastStage?['stage_key']?.toString();
+          final lastStageName = lastKey == null
+              ? null
+              : ((m['stage_names'] as Map?)?[lastKey]?.toString() ?? lastKey);
+          final hasStage = lastStage?['id'] != null;
+          return Column(
+            children: [
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(
+                    D1.gutter,
+                    12,
+                    D1.gutter,
+                    12,
                   ),
-                  const SizedBox(height: D1.gap),
-                  const SizedBox(height: D1.gap),
-                  const D1SectionTitle(title: 'سبب التأخير'),
-                  D1Card(
-                    child: TextField(
-                      controller: _reason,
-                      minLines: 1,
-                      maxLines: 3,
-                      onChanged: (_) => setState(() {}),
-                      decoration: const InputDecoration(
-                        hintText: 'مثال: الخامة اتأخرت من المورد',
+                  children: [
+                    D1Card(
+                      child: Column(
+                        children: [
+                          // 'order' هو صف الطلب نفسه؛ اسم العميل في الجذر
+                          // وموعد التسليم جوه 'contract' — قبل كده كانوا
+                          // بيتقروا من 'order' فبيطلعوا فاضيين.
+                          D1Row(
+                            label: 'الطلب',
+                            value:
+                                (((m['order'] as Map?) ??
+                                            const {})['order_number'] ??
+                                        '')
+                                    .toString(),
+                            ltr: true,
+                          ),
+                          D1Row(
+                            label: 'العميل',
+                            value: (m['customer_name'] ?? '—').toString(),
+                          ),
+                          D1Row(
+                            label: 'التسليم الحالي',
+                            // التاريخ بيتقري عربي («٢٤ ديسمبر ٢٠٢٦»)، مش ISO.
+                            value: formatDateArOr(
+                              ((m['contract'] as Map?)?['delivery_date'])
+                                  ?.toString(),
+                              'مش محدد',
+                            ),
+                            strong: true,
+                          ),
+                          // التأخير بيتسجل على آخر مرحلة مسجّلة على الطلب.
+                          D1Row(
+                            label: 'المرحلة',
+                            value: hasStage
+                                ? (lastStageName ?? 'المرحلة الأخيرة')
+                                : 'مفيش مرحلة مسجّلة',
+                            strong: hasStage,
+                          ),
+                        ],
                       ),
                     ),
-                  ),
-                  const D1SectionTitle(title: 'اللي هيحصل'),
-                  D1Card(
-                    child: Column(
-                      children: [
-                        D1Row(
-                          label: 'تاريخ جديد',
-                          value: _date == null
-                              ? 'بتختاره إنت'
-                              : formatDateAr(
-                                  _date!.toIso8601String().substring(0, 10)),
-                          strong: _date != null,
+                    const SizedBox(height: D1.gap),
+                    const D1SectionTitle(title: 'سبب التأخير'),
+                    D1Card(
+                      child: TextField(
+                        controller: _reason,
+                        minLines: 1,
+                        maxLines: 3,
+                        onChanged: (_) => setState(() {}),
+                        decoration: const InputDecoration(
+                          hintText: 'مثال: الخامة اتأخرت من المورد',
                         ),
-                        D1Row(
-                          label: 'سبب التأخير',
-                          value: _reason.text.trim().isEmpty
-                              ? 'لازم تكتبه'
-                              : _reason.text.trim(),
-                        ),
-                        D1Row(label: 'العقد', value: 'مايتغيرش — التاريخ على المرحلة بس'),
-                        D1Row(label: 'العميل', value: 'بيشوف الموعد الجديد'),
-                      ],
+                      ),
                     ),
-                  ),
-                ],
+                    const D1SectionTitle(title: 'اللي هيحصل'),
+                    D1Card(
+                      child: Column(
+                        children: [
+                          D1Row(
+                            label: 'تاريخ جديد',
+                            value: _date == null
+                                ? 'بتختاره إنت'
+                                : formatDateAr(
+                                    _date!.toIso8601String().substring(0, 10),
+                                  ),
+                            strong: _date != null,
+                          ),
+                          D1Row(
+                            label: 'سبب التأخير',
+                            value: _reason.text.trim().isEmpty
+                                ? 'لازم تكتبه'
+                                : _reason.text.trim(),
+                          ),
+                          D1Row(
+                            label: 'العقد',
+                            value: 'مايتغيرش — التاريخ على المرحلة بس',
+                          ),
+                          D1Row(label: 'العميل', value: 'بيشوف الموعد الجديد'),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            D1NextAction(
-              cta: _date == null ? 'اختار التاريخ' : 'احفظ التأخير',
-              action: _date == null
-                  ? 'حدّد التاريخ الجديد'
-                  : 'سجّل التأخير لحد ${formatDateAr(_date!.toIso8601String().substring(0, 10))}',
-              reason: _reason.text.trim().isEmpty
-                  ? 'السبب مطلوب — العميل بيقراه'
-                  : 'عشان العميل يعرف قبل الموعد مش بعده',
-              onPressed: _busy
-                  ? null
-                  : () {
-                      if (_date == null) {
-                        _pickDate();
-                        return;
-                      }
-                      if (_reason.text.trim().isEmpty) return;
-                      final stages = (m['stages'] as List?) ?? const [];
-                      final last = stages.isEmpty
-                          ? null
-                          : (stages.last as Map)['id']?.toString();
-                      _save(last);
-                    },
-            ),
-          ],
-        ),
+              D1NextAction(
+                cta: !hasStage
+                    ? 'سجّل مرحلة الأول'
+                    : (_date == null ? 'اختار التاريخ' : 'احفظ التأخير'),
+                action: !hasStage
+                    ? 'التأخير بيتسجل على المرحلة'
+                    : (_date == null
+                          ? 'حدّد التاريخ الجديد'
+                          : 'سجّل التأخير لحد ${formatDateAr(_date!.toIso8601String().substring(0, 10))}'),
+                reason: !hasStage
+                    ? 'مفيش مرحلة على الطلب — مفيش حاجة يتسجل عليها'
+                    : (_reason.text.trim().isEmpty
+                          ? 'السبب مطلوب — العميل بيقراه'
+                          : 'عشان العميل يعرف قبل الموعد مش بعده'),
+                onPressed: _busy
+                    ? null
+                    : () {
+                        if (!hasStage) {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => D1ProductionRecordStageScreen(
+                                orderId: widget.orderId,
+                              ),
+                            ),
+                          );
+                          return;
+                        }
+                        if (_date == null) {
+                          _pickDate();
+                          return;
+                        }
+                        if (_reason.text.trim().isEmpty) return;
+                        _save(lastStage?['id']?.toString());
+                      },
+              ),
+            ],
+          );
+        },
       ),
     );
   }

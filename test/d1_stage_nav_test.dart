@@ -25,6 +25,7 @@ import 'package:omran_staff/directions/d1_queue/d1_stages_screen.dart';
 import 'package:omran_staff/directions/d1_queue/d1_widgets.dart';
 
 import 'support/staff_harness.dart';
+import 'package:omran_staff/presentation/staff/production/production_repository.dart';
 
 void main() {
   setUpAll(() async {
@@ -33,8 +34,12 @@ void main() {
   });
 
   testWidgets('مراحل الإنتاج: ضغطة المرحلة بتفتح التسجيل', (tester) async {
-    await pumpStaffScreen(tester, const D1ProductionStagesScreen(orderId: 'r-1'),
-        overrides: sampleOverrides(), size: phoneSize);
+    await pumpStaffScreen(
+      tester,
+      const D1ProductionStagesScreen(orderId: 'r-1'),
+      overrides: sampleOverrides(),
+      size: phoneSize,
+    );
 
     final cards = find.byType(D1Card);
     expect(cards, findsWidgets);
@@ -46,8 +51,12 @@ void main() {
   });
 
   testWidgets('شاشة المراحل: «سجّل المرحلة» بتفتح التسجيل', (tester) async {
-    await pumpStaffScreen(tester, const D1StagesScreen(orderId: 'r-1'),
-        overrides: sampleOverrides(), size: phoneSize);
+    await pumpStaffScreen(
+      tester,
+      const D1StagesScreen(orderId: 'r-1'),
+      overrides: sampleOverrides(),
+      size: phoneSize,
+    );
 
     final cta = find.text('سجّل المرحلة');
     expect(cta, findsWidgets);
@@ -60,8 +69,12 @@ void main() {
   });
 
   testWidgets('إشعار الإنتاج بيفتح أمر الشغل', (tester) async {
-    await pumpStaffScreen(tester, const D1ProductionNotificationsScreen(),
-        overrides: sampleOverrides(), size: phoneSize);
+    await pumpStaffScreen(
+      tester,
+      const D1ProductionNotificationsScreen(),
+      overrides: sampleOverrides(),
+      size: phoneSize,
+    );
 
     final cards = find.byType(D1Card);
     expect(cards, findsWidgets);
@@ -73,8 +86,12 @@ void main() {
   });
 
   testWidgets('أمر الشغل: «سجّل المرحلة» بتفتح التسجيل', (tester) async {
-    await pumpStaffScreen(tester, const D1ProductionOrderScreen(orderId: 'r-1'),
-        overrides: sampleOverrides(), size: phoneSize);
+    await pumpStaffScreen(
+      tester,
+      const D1ProductionOrderScreen(orderId: 'r-1'),
+      overrides: sampleOverrides(),
+      size: phoneSize,
+    );
 
     final cta = find.text('سجّل المرحلة');
     expect(cta, findsWidgets);
@@ -86,8 +103,12 @@ void main() {
   });
 
   testWidgets('أمر الشغل: «سجّل تأخير» بتفتح شاشة التأخير', (tester) async {
-    await pumpStaffScreen(tester, const D1ProductionOrderScreen(orderId: 'r-1'),
-        overrides: sampleOverrides(), size: phoneSize);
+    await pumpStaffScreen(
+      tester,
+      const D1ProductionOrderScreen(orderId: 'r-1'),
+      overrides: sampleOverrides(),
+      size: phoneSize,
+    );
 
     await tester.tap(find.text('سجّل تأخير'));
     await tester.pumpAndSettle();
@@ -96,10 +117,15 @@ void main() {
   });
 
   testWidgets('تغيير الحالة: الزرار مقفول لحد ما تختار', (tester) async {
-    await pumpStaffScreen(tester, const D1StatusChangeScreen(orderId: 'r-1'),
-        overrides: sampleOverrides(), size: phoneSize);
+    await pumpStaffScreen(
+      tester,
+      const D1StatusChangeScreen(orderId: 'r-1'),
+      overrides: sampleOverrides(),
+      size: phoneSize,
+    );
 
-    D1NextAction cta() => tester.widget<D1NextAction>(find.byType(D1NextAction));
+    D1NextAction cta() =>
+        tester.widget<D1NextAction>(find.byType(D1NextAction));
 
     expect(cta().onPressed, isNull, reason: 'من غير اختيار مفيش تنفيذ');
 
@@ -110,8 +136,12 @@ void main() {
   });
 
   testWidgets('شاشة العقد بتفتح الطلب', (tester) async {
-    await pumpStaffScreen(tester, const D1ManagerContractScreen(),
-        overrides: sampleOverrides(), size: phoneSize);
+    await pumpStaffScreen(
+      tester,
+      const D1ManagerContractScreen(),
+      overrides: sampleOverrides(),
+      size: phoneSize,
+    );
 
     final cta = find.text('افتح الطلب');
     expect(cta, findsWidgets);
@@ -123,8 +153,12 @@ void main() {
   });
 
   testWidgets('صف التسليم بيفتح تفاصيل الطلب', (tester) async {
-    await pumpStaffScreen(tester, const D1ManagerDeliveredScreen(),
-        overrides: sampleOverrides(), size: phoneSize);
+    await pumpStaffScreen(
+      tester,
+      const D1ManagerDeliveredScreen(),
+      overrides: sampleOverrides(),
+      size: phoneSize,
+    );
 
     final rows = find.byType(D1RowCard);
     expect(rows, findsWidgets);
@@ -136,8 +170,12 @@ void main() {
   });
 
   testWidgets('صف المصنّع بيفتح شاشة المصنّع', (tester) async {
-    await pumpStaffScreen(tester, const D1ResourcesManufacturersScreen(),
-        overrides: sampleOverrides(), size: phoneSize);
+    await pumpStaffScreen(
+      tester,
+      const D1ResourcesManufacturersScreen(),
+      overrides: sampleOverrides(),
+      size: phoneSize,
+    );
 
     final rows = find.byType(D1RowCard);
     expect(rows, findsWidgets);
@@ -149,8 +187,12 @@ void main() {
   });
 
   testWidgets('صف الخامة بيفتح شاشة الخامة', (tester) async {
-    await pumpStaffScreen(tester, const D1ResourcesMaterialsScreen(),
-        overrides: sampleOverrides(), size: phoneSize);
+    await pumpStaffScreen(
+      tester,
+      const D1ResourcesMaterialsScreen(),
+      overrides: sampleOverrides(),
+      size: phoneSize,
+    );
 
     final rows = find.byType(D1RowCard);
     expect(rows, findsWidgets);
@@ -162,32 +204,64 @@ void main() {
   });
 
   testWidgets('صف الشكوى (موظف) بيفتح الشكوى', (tester) async {
-    await pumpStaffScreen(tester, const D1ComplaintsScreen(),
-        overrides: sampleOverrides(), size: phoneSize);
+    await pumpStaffScreen(
+      tester,
+      const D1ComplaintsScreen(),
+      overrides: sampleOverrides(),
+      size: phoneSize,
+    );
     await tester.tap(find.byType(D1RowCard).first);
     await tester.pumpAndSettle();
     expect(find.byType(D1ManagerComplaintScreen), findsOneWidget);
   });
 
   testWidgets('صف الشكوى (مدير) بيفتح الشكوى', (tester) async {
-    await pumpStaffScreen(tester, const D1ManagerComplaintsScreen(),
-        overrides: sampleOverrides(), size: phoneSize);
+    await pumpStaffScreen(
+      tester,
+      const D1ManagerComplaintsScreen(),
+      overrides: sampleOverrides(),
+      size: phoneSize,
+    );
     await tester.tap(find.byType(D1RowCard).first);
     await tester.pumpAndSettle();
     expect(find.byType(D1ManagerComplaintScreen), findsOneWidget);
   });
 
   testWidgets('صف الإعداد بيفتح شاشة التعديل', (tester) async {
-    await pumpStaffScreen(tester, const D1ManagerSettingsScreen(),
-        overrides: sampleOverrides(), size: phoneSize);
+    await pumpStaffScreen(
+      tester,
+      const D1ManagerSettingsScreen(),
+      overrides: sampleOverrides(),
+      size: phoneSize,
+    );
     await tester.tap(find.byType(D1RowCard).first);
     await tester.pumpAndSettle();
     expect(find.byType(D1ManagerSettingsEditScreen), findsOneWidget);
   });
 
   testWidgets('التأخير: زرار الحفظ مقفول من غير سبب', (tester) async {
-    await pumpStaffScreen(tester, const D1ProductionDelayScreen(orderId: 'r-1'),
-        overrides: sampleOverrides(), size: phoneSize);
+    // الطلب لازم يكون عليه مرحلة مسجّلة — التأخير بيتسجل عليها.
+    await pumpStaffScreen(
+      tester,
+      const D1ProductionDelayScreen(orderId: 'r-1'),
+      overrides: [
+        ...sampleOverrides(),
+        productionOrderProvider.overrideWith(
+          (ref, id) async => {
+            'order': {'order_number': 'OM-001150', 'status': 'in_production'},
+            'customer_name': 'كريم سيد',
+            'contract': {'delivery_date': '2026-12-24'},
+            'stages': [
+              {'id': 's-1', 'stage_key': 'manufacturing'},
+            ],
+            'stage_names': {'manufacturing': 'قيد التصنيع'},
+            'items': const [],
+            'drawings': const [],
+          },
+        ),
+      ],
+      size: phoneSize,
+    );
 
     // مفيش تاريخ ومفيش سبب → الحفظ مش بيحصل، والزرار بيقول اختار التاريخ
     expect(find.text('اختار التاريخ'), findsWidgets);
