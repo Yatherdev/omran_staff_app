@@ -15,18 +15,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../presentation/staff/auth/staff_session.dart';
 
+/// المفتاح هو الحكم الوحيد. المالك مالوش استثناء هنا: هو بيشوف بس،
+/// ولو عايز يعمل حاجة بيدخل الدور من «تبديل الدور» وساعتها بتيجي
+/// صلاحيات الدور ده من القاعدة.
 bool _ownerOr(WidgetRef ref, String permission) {
   final session = staffSessionNow(ref);
   if (session == null) return false;
-  return session.isOwner || session.can(permission);
+  return session.can(permission);
 }
 
 /// العقود: خبير + إدارة + مالك.
 bool canViewContracts(WidgetRef ref) {
   final session = staffSessionNow(ref);
   if (session == null) return false;
-  return session.isOwner ||
-      session.can('manage_contracts') ||
+  return session.can('manage_contracts') ||
       session.can('view_financials');
 }
 
@@ -46,7 +48,7 @@ bool canRecordStage(WidgetRef ref) => _ownerOr(ref, 'publish_stage_photos');
 bool canEditStageSchedule(WidgetRef ref) {
   final session = staffSessionNow(ref);
   if (session == null) return false;
-  return session.isOwner ||
-      session.can('manage_production') ||
-      session.can('view_all_orders');
+  // تعديل موعد المرحلة شغل ورشة: النجار بس (أو اللي بيمثّل النجار).
+  return session.can('manage_production') ||
+      session.can('transition_order_stage');
 }
