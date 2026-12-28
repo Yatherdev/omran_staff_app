@@ -114,7 +114,10 @@ class D1DashboardScreen extends ConsumerWidget {
                   for (final c in cards)
                     SizedBox(
                       width: tileWidth,
-                      height: 300,
+                      // على الموبايل الكارت بياخد طول محتواه بدل ٣٠٠ الثابتة،
+                      // فمفيش فراغ ميّت تحت الكروت القصيرة. على التابلت
+                      // الكروت جنب بعض، فبيفضل الطول واحد عشان الصف يستوي.
+                      height: columns > 1 ? 300 : null,
                       child: _WorkCardTile(card: c, wide: columns > 1),
                     ),
                 ],

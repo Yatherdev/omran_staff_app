@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:omran_staff/directions/d1_queue/d1_board.dart';
 import 'package:omran_staff/directions/d1_queue/d1_tokens.dart';
+import 'package:omran_staff/directions/d1_queue/d1_widgets.dart';
 import 'package:omran_staff/directions/d2_pipeline/d2_pipeline_screen.dart';
 import 'package:omran_staff/presentation/staff/auth/staff_session.dart';
 import 'package:omran_staff/presentation/staff/employee/employee_repository.dart';
@@ -172,6 +173,31 @@ void main() {
     expect(find.text('مستنية صور'), findsOneWidget);
     expect(find.text('خلصت'), findsOneWidget);
     expect(find.text('مسار الطلبات'), findsNothing);
+  });
+
+  testWidgets('الموبايل: الكارت بياخد طول محتواه مش ٣٠٠', (t) async {
+    final s = staffSessionOf(area: 'production', roles: const ['carpenter']);
+    await pumpStaffScreen(
+      t,
+      D2PipelineScreen(session: s),
+      overrides: _overrides(s, const []),
+      size: const Size(390, 844),
+    );
+    final card = t.getSize(find.byType(D1Card).first);
+    expect(card.height, lessThan(300));
+    expect(card.height, greaterThan(100));
+  });
+
+  testWidgets('التابلت: الكروت لسه بارتفاع واحد عشان الصف يستوي', (t) async {
+    final s = staffSessionOf(area: 'production', roles: const ['carpenter']);
+    await pumpStaffScreen(
+      t,
+      D2PipelineScreen(session: s),
+      overrides: _overrides(s, const []),
+      size: land,
+    );
+    final cards = find.byType(D1Card);
+    expect(t.getSize(cards.at(0)).height, t.getSize(cards.at(1)).height);
   });
 
   testWidgets('الموارد: لسه على مسار الطلبات مش على لوحة الكروت', (t) async {
