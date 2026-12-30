@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -35,6 +37,35 @@ class AuthRepository {
   Future<String?> staffLoginEmailFor(String identifier) async {
     final email = staffEmailFor(identifier);
     return email.isEmpty ? null : email;
+  }
+
+  /// حد المحاولات قبل الدخول (staff_login_guard).
+  ///
+  /// بيسجّل المحاولة في القاعدة وبيرمي لو الموظف عدّى الحد. لو الدالة مش
+  /// موجودة (التطبيق اتحدّث قبل ما الميجريشن تتطبق) أو الشبكة وقعت، بنكمّل:
+  /// الحراسة مش سبب يمنع موظف من الدخول. اللي بيوقف فعلًا هو الحد نفسه.
+  Future<void> staffLoginGuard(String identifier) async {
+    final username = identifier.trim().toLowerCase();
+    if (username.isEmpty) return;
+    try {
+      await _client
+          .rpc<dynamic>('staff_login_guard', params: {'p_username': username})
+          .timeout(const Duration(seconds: 5));
+    } catch (e) {
+      if (staffLoginRateLimited(e)) rethrow;
+    }
+  }
+
+  /// بعد دخول ناجح: بيمسح محاولات صاحب الجلسة عشان العدّاد ميتراكمش عليه.
+  /// فشلها مش مشكلة — الدخول تم خلاص.
+  Future<void> staffLoginReset() async {
+    try {
+      await _client
+          .rpc<dynamic>('staff_login_reset')
+          .timeout(const Duration(seconds: 5));
+    } catch (_) {
+      // مش موظف، أو الشبكة وقعت: مفيش حاجة نعملها.
+    }
   }
 
   /// Deep link the email confirmation redirects back into the app.
@@ -280,4 +311,45 @@ String staffEmailFor(String identifier) {
   if (v.isEmpty) return '';
   if (v.contains('@')) return v;
   return '$v@$staffEmailDomain';
+}
+
+/// محاولة دخول عدّت الحد (`staff_login_guard`).
+bool staffLoginRateLimited(Object error) =>
+    error is PostgrestException &&
+    error.message.contains('too_many_attempts');
+
+/// نص فشل الدخول اللي الموظف بيشوفه.
+///
+/// الاسم المش موجود، وكلمة السر الغلط، والحساب الموقوف كلهم بيرجعوا نفس
+/// النص: أي فرق بينهم بيقول للمهاجم مين له حساب. الشبكة والسيرفر ليهم
+/// نصهم لأنهم مش رد على بيانات الدخول أصلًا.
+String staffLoginFailureText(Object error) {
+  final text = error.toString();
+  final network = text.contains('SocketException') ||
+      text.contains('ClientException') ||
+      text.contains('Failed host lookup') ||
+      text.contains('Network is unreachable') ||
+      text.contains('Retryable') ||
+      error.runtimeType.toString().contains('Retryable') ||
+      error is TimeoutException;
+  if (network) {
+    return error is TimeoutException
+        ? 'السيرفر مش بيرد — جرّب بعد شوية'
+        : 'مفيش اتصال بالإنترنت — اتأكد من الشبكة وجرّب تاني';
+  }
+  if (staffLoginRateLimited(error)) {
+    return 'محاولات دخول كتير — استنى ربع ساعة وجرّب تاني';
+  }
+  if (error is AuthException) {
+    // خطأ سيرفر مش رد على بيانات الدخول: نصه العام زي الأول.
+    final code = int.tryParse(error.statusCode ?? '');
+    final raw = error.message.toLowerCase();
+    if ((code != null && code >= 500) ||
+        raw.contains('unexpected') ||
+        raw.contains('database')) {
+      return 'حصل خطأ في الدخول — جرّب تاني';
+    }
+    return 'اسم المستخدم أو كلمة السر غلط';
+  }
+  return 'حصل خطأ غير متوقع — جرّب تاني';
 }

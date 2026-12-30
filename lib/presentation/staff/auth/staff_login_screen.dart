@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../data/auth_repository.dart';
 import '../../../core/theme/theme.dart';
@@ -53,17 +52,6 @@ class _StaffLoginScreenState extends ConsumerState<StaffLoginScreen> {
     }
   }
 
-  static bool _isTimeout(Object e) =>
-      e is TimeoutException || e.toString().contains('TimeoutException');
-
-  static bool _isNetworkError(Object e) {
-    final s = e.toString();
-    return s.contains('SocketException') ||
-        s.contains('ClientException') ||
-        s.contains('Failed host lookup') ||
-        s.contains('Network is unreachable');
-  }
-
   /// «نسيت الرقم السري؟» — RPC بتسجّل الطلب من غير جلسة وبترجّع
   /// نفس الرد دايماً عشان محدش يعرف مين موظف ومين لأ.
   Future<void> _requestReset() async {
@@ -106,8 +94,11 @@ class _StaffLoginScreenState extends ConsumerState<StaffLoginScreen> {
     });
     try {
       final auth = ref.read(authRepositoryProvider);
+      final identifier = _identifier.text.trim();
+      // حد المحاولات: بيتسجل في القاعدة قبل أي محاولة دخول.
+      await auth.staffLoginGuard(identifier);
       final email = await auth
-          .staffLoginEmailFor(_identifier.text)
+          .staffLoginEmailFor(identifier)
           .timeout(const Duration(seconds: 10));
       if (email == null) {
         // نفس الرسالة للاسم المش موجود وللحساب الموقوف: مفيش تفريق.
@@ -154,37 +145,14 @@ class _StaffLoginScreenState extends ConsumerState<StaffLoginScreen> {
         );
         await ref.read(authRepositoryProvider).signOut();
       } else {
+        // دخول ناجح: بنمسح عدّاد محاولات صاحب الجلسة (مش بنستنى الرد).
+        unawaited(auth.staffLoginReset());
         // Explicit navigation — don't rely on redirect timing.
         context.go('/home');
       }
-    } on TimeoutException {
-      if (mounted) {
-        const msg = 'السيرفر مش بيرد — جرّب بعد شوية';
-        setState(() => _error = msg);
-        staffToast(context, msg, kind: StaffToastKind.error);
-      }
-    } on AuthException catch (e) {
-      // AuthRetryableFetchException = مشكلة شبكة/سيرفر مش رد — مش بيانات غلط.
-      final network = _isNetworkError(e) ||
-          e.runtimeType.toString().contains('Retryable');
-      final raw = e.message.toLowerCase();
-      final msg = network
-          ? (_isTimeout(e)
-              ? 'السيرفر مش بيرد — جرّب بعد شوية'
-              : 'مفيش اتصال بالإنترنت — اتأكد من الشبكة وجرّب تاني')
-          : raw.contains('invalid login') || raw.contains('invalid_credentials')
-              ? 'اسم المستخدم أو كلمة السر غلط'
-              : raw.contains('email not confirmed')
-                  ? 'الإيميل مش متأكد — كلّم المدير'
-                  : 'حصل خطأ في الدخول — جرّب تاني';
-      if (mounted) {
-        setState(() => _error = msg);
-        staffToast(context, msg, kind: StaffToastKind.error);
-      }
     } catch (e) {
-      final msg = _isNetworkError(e)
-          ? 'مفيش اتصال بالإنترنت — اتأكد من الشبكة وجرّب تاني'
-          : 'حصل خطأ غير متوقع — جرّب تاني';
+      // نص واحد لكل رفض دخول: اسم مش موجود، كلمة سر غلط، حساب موقوف.
+      final msg = staffLoginFailureText(e);
       if (mounted) {
         setState(() => _error = msg);
         staffToast(context, msg, kind: StaffToastKind.error);
