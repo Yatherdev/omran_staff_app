@@ -189,13 +189,16 @@ Future<String?> staffRecordDelivery(String requestId, {int? warrantyMonths}) asy
   return res?.toString();
 }
 
-/// يسجّل دفعة مدفوعة كاش في الشركة («staff_mark_payment_paid»).
+/// يسجّل المقبوض على دفعة («staff_mark_payment_paid»). [amount] هو اللي
+/// اتقبض فعلًا؛ من غيرها بتتسجل الدفعة كلها.
 Future<void> staffMarkPaymentPaid({
   required String paymentId,
   required String method,
+  num? amount,
 }) {
   return Supabase.instance.client.rpc('staff_mark_payment_paid', params: {
     'p_payment_id': paymentId,
     'p_method': method,
+    if (amount != null) 'p_amount': amount,
   }).timeout(const Duration(seconds: 10));
 }

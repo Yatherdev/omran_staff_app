@@ -47,6 +47,17 @@ class _D1RecordPaymentScreenState extends ConsumerState<D1RecordPaymentScreen> {
   String? _paymentId;
   String? _method;
   bool _busy = false;
+  final TextEditingController _amount = TextEditingController();
+
+  @override
+  void dispose() {
+    _amount.dispose();
+    super.dispose();
+  }
+
+  /// الباقي على الدفعة: المبلغ ناقص اللي اتقبض منها.
+  double _remainingOf(Map<String, dynamic> p) =>
+      (numOrNull(p['amount_egp']) ?? 0) - (numOrNull(p['paid_egp']) ?? 0);
 
   Future<void> _save(List<Map<String, dynamic>> payments) async {
     final id = _paymentId;
@@ -61,9 +72,22 @@ class _D1RecordPaymentScreenState extends ConsumerState<D1RecordPaymentScreen> {
           kind: StaffToastKind.error);
       return;
     }
+    final chosen = payments.where((p) => '${p['id']}' == id).firstOrNull;
+    final left = chosen == null ? 0.0 : _remainingOf(chosen);
+    final amount = numOrNull(_amount.text.trim());
+    if (amount == null || amount <= 0) {
+      staffToast(context, 'اكتب المبلغ اللي اتقبض فعلًا',
+          kind: StaffToastKind.error);
+      return;
+    }
+    if (amount > left) {
+      staffToast(context, 'المبلغ أكبر من الباقي على الدفعة (${formatEgpAr(left)})',
+          kind: StaffToastKind.error);
+      return;
+    }
     setState(() => _busy = true);
     try {
-      await staffMarkPaymentPaid(paymentId: id, method: method);
+      await staffMarkPaymentPaid(paymentId: id, method: method, amount: amount);
       ref.invalidate(orderFlowProvider(widget.orderId));
       ref.invalidate(employeeOrderDetailProvider(widget.orderId));
       if (!mounted) return;
@@ -103,7 +127,8 @@ class _D1RecordPaymentScreenState extends ConsumerState<D1RecordPaymentScreen> {
           final paidNow = paid.fold<double>(
               0, (a, p) => a + (numOrNull(p['amount_egp']) ?? 0));
           final chosen = open.where((p) => '${p['id']}' == _paymentId).firstOrNull;
-          final chosenAmount = numOrNull(chosen?['amount_egp']) ?? 0;
+          final chosenAmount = numOrNull(_amount.text.trim()) ??
+              (chosen == null ? 0 : _remainingOf(chosen));
           final afterPaid = paidNow + chosenAmount;
           final afterLeft = total - afterPaid;
 
@@ -147,13 +172,23 @@ class _D1RecordPaymentScreenState extends ConsumerState<D1RecordPaymentScreen> {
                               label: d1PaymentKindAr('${p['kind']}'),
                               amount: formatEgpAr(
                                   numOrNull(p['amount_egp']) ?? 0),
+                              methodAr: d1MethodAr('${p['method'] ?? ''}'),
+                              remaining: (numOrNull(p['paid_egp']) ?? 0) > 0
+                                  ? 'الباقي ${formatEgpAr(_remainingOf(p))}'
+                                  : '',
                               stateAr: switch ('${p['state']}') {
                                 'under_review' => 'مستني مراجعة',
                                 'rejected' => 'مرفوضة',
                                 _ => 'مستحقة',
                               },
                               selected: '${p['id']}' == _paymentId,
-                              onTap: () => setState(() => _paymentId = '${p['id']}'),
+                              onTap: () => setState(() {
+                                _paymentId = '${p['id']}';
+                                final m = '${p['method'] ?? ''}';
+                                _method = m.isEmpty ? null : m;
+                                _amount.text =
+                                    _remainingOf(p).toStringAsFixed(0);
+                              }),
                             ),
                         ],
                       ),
@@ -173,6 +208,21 @@ class _D1RecordPaymentScreenState extends ConsumerState<D1RecordPaymentScreen> {
                               onTap: () => setState(() => _method = m.$1),
                             ),
                         ],
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    const D1SectionTitle(
+                        title: 'المبلغ المقبوض', hint: 'اللي اتقبض فعلًا'),
+                    D1Card(
+                      child: TextField(
+                        controller: _amount,
+                        keyboardType:
+                            const TextInputType.numberWithOptions(decimal: true),
+                        textDirection: TextDirection.ltr,
+                        decoration: const InputDecoration(
+                          labelText: 'المبلغ',
+                          hintText: 'مثال: 5000',
+                        ),
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -257,6 +307,8 @@ class _PaymentChoice extends StatelessWidget {
   const _PaymentChoice({
     required this.label,
     required this.amount,
+    required this.methodAr,
+    required this.remaining,
     required this.stateAr,
     required this.selected,
     required this.onTap,
@@ -264,6 +316,8 @@ class _PaymentChoice extends StatelessWidget {
 
   final String label;
   final String amount;
+  final String methodAr;
+  final String remaining;
   final String stateAr;
   final bool selected;
   final VoidCallback onTap;
@@ -295,7 +349,10 @@ class _PaymentChoice extends StatelessWidget {
                   Text(label,
                       style: StaffText.of(context)
                           .s(13, FontWeight.w700, AppColors.heading)),
-                  Text(stateAr,
+                  Text(
+                      remaining.isEmpty
+                          ? '$methodAr · $stateAr'
+                          : '$methodAr · $stateAr · $remaining',
                       style: StaffText.of(context)
                           .s(11.5, FontWeight.w400, AppColors.staffQuietText)),
                 ],
