@@ -213,6 +213,7 @@ String d1MethodAr(String raw) => switch (raw.trim().toLowerCase()) {
       'cash' => 'كاش',
       'transfer' || 'bank_transfer' || 'bank' => 'تحويل بنكي',
       'wallet' || 'vodafone_cash' => 'محفظة',
+      'cash_at_workshop' => 'كاش في الورشة',
       'card' => 'بطاقة',
       _ => d1StatusAr(raw),
     };

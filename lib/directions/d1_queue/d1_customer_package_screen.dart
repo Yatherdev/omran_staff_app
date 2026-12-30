@@ -13,6 +13,7 @@ import '../../../core/theme/theme.dart';
 import '../../presentation/staff/employee/employee_repository.dart';
 import '../../presentation/staff/staff_scaffold.dart';
 import '../../presentation/staff/staff_toast.dart';
+import 'd1_customer_payments_screen.dart';
 import 'd1_states.dart';
 import 'd1_tokens.dart';
 import 'd1_widgets.dart';
@@ -103,6 +104,44 @@ class D1CustomerPackageScreen extends ConsumerWidget {
                             .s(13, FontWeight.w700, AppColors.primary),
                       ),
                     ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: D1.gap),
+
+              // ── ٠ب) مدفوعات العميل كاملة في صفحة واحدة ───────────────
+              D1Card(
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => D1CustomerPaymentsScreen(
+                      customerId: d.customerId,
+                      customerName: o.customerName,
+                    ),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'مدفوعات العميل',
+                            style: StaffText.of(context)
+                                .s(14, FontWeight.w700, AppColors.heading),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'كل الأقساط على طلباته: المطلوب، المقبوض، والباقي',
+                            style: StaffText.of(context).s(
+                                12, FontWeight.w400, AppColors.staffQuietText),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    const Icon(Icons.chevron_left,
+                        size: 20, color: AppColors.staffLabel),
                   ],
                 ),
               ),

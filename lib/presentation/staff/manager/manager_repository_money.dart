@@ -12,7 +12,7 @@ final managerPaymentsProvider =
   final client = Supabase.instance.client;
   final rows = await client
       .from('order_payments')
-      .select('id, request_id, kind, amount_egp, method, deposit_percent, state, reject_reason, paid_at, created_at')
+      .select('id, request_id, kind, amount_egp, paid_egp, method, deposit_percent, state, reject_reason, paid_at, created_at, verified_by')
       .order('created_at', ascending: false)
       .limit(500).timeout(const Duration(seconds: 10));
   final pays = [for (final r in rows as List) Map<String, dynamic>.from(r as Map)];
@@ -27,24 +27,32 @@ final managerPaymentsProvider =
             Map<String, dynamic>.from(r as Map),
         ];
   final reqOf = {for (final r in reqs) r['id']: r};
+  // أسماء العملاء + أسماء اللي أكّدوا الدفعة: نفس النداء، مش استعلام تاني.
   final custIds = [for (final r in reqs) r['customer_id'] as String];
-  final custs = custIds.isEmpty
+  final verifierIds = [
+    for (final p in pays)
+      if ('${p['verified_by'] ?? ''}'.isNotEmpty) '${p['verified_by']}',
+  ];
+  final profileIds = <String>{...custIds, ...verifierIds}.toList();
+  final profs = profileIds.isEmpty
       ? <Map<String, dynamic>>[]
       : [
           for (final p in await client
               .from('profiles')
               .select('id, full_name')
-              .inFilter('id', custIds) as List)
+              .inFilter('id', profileIds) as List)
             Map<String, dynamic>.from(p as Map),
         ];
-  final nameOf = {for (final c in custs) c['id']: c['full_name']};
+  final nameOf = {for (final c in profs) c['id']: c['full_name']};
   return [
     for (final p in pays)
       {
         ...p,
         'order_number': reqOf[p['request_id']]?['order_number'],
+        'customer_id': reqOf[p['request_id']]?['customer_id'],
         'customer_name':
             nameOf[reqOf[p['request_id']]?['customer_id']],
+        'verified_by_name': nameOf[p['verified_by']],
       }
   ];
 });
