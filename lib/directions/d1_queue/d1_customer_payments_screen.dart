@@ -106,15 +106,19 @@ class D1CustomerPaymentsScreen extends ConsumerWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text('الباقي عليه',
+                              Text(left > 0 ? 'الباقي عليه' : 'خلص الحساب',
                                   style: StaffText.of(context).s(
                                       12, FontWeight.w600, AppColors.staffLabel)),
                               const SizedBox(height: 2),
                               Text(
-                                formatEgpAr(left < 0 ? 0 : left),
-                                style: StaffText.of(context)
-                                    .s(26, FontWeight.w800, AppColors.primary),
+                                formatEgpAr(left > 0 ? left : paid),
+                                style: StaffText.of(context).s(26, FontWeight.w800,
+                                    left > 0 ? AppColors.primary : AppColors.success),
                               ),
+                              if (left <= 0)
+                                Text('مفيش باقي على العميل',
+                                    style: StaffText.of(context).s(
+                                        11.5, FontWeight.w400, AppColors.staffQuietText)),
                             ],
                           ),
                         ),
@@ -219,11 +223,11 @@ class _PaymentCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(left > 0 ? 'الباقي من القسط' : 'خلص',
+                    Text(left > 0 ? 'الباقي من القسط' : 'اتقبض',
                         style: t.s(11.5, FontWeight.w500, AppColors.staffLabel)),
                     const SizedBox(height: 2),
                     Text(
-                      formatEgpAr(left > 0 ? left : 0),
+                      formatEgpAr(left > 0 ? left : paid),
                       style: t.s(20, FontWeight.w800,
                           left > 0 ? AppColors.primary : AppColors.success),
                     ),
@@ -236,8 +240,9 @@ class _PaymentCard extends StatelessWidget {
                   Text('المطلوب ${formatEgpAr(amount)}',
                       style: t.s(11.5, FontWeight.w500, AppColors.staffQuietText)),
                   const SizedBox(height: 2),
-                  Text('اتقبض ${formatEgpAr(paid)}',
-                      style: t.s(11.5, FontWeight.w600, AppColors.heading)),
+                  Text(left > 0 ? 'اتقبض ${formatEgpAr(paid)}' : 'خلص',
+                      style: t.s(11.5, FontWeight.w600,
+                          left > 0 ? AppColors.heading : AppColors.success)),
                 ],
               ),
             ],
@@ -245,24 +250,58 @@ class _PaymentCard extends StatelessWidget {
           const SizedBox(height: 10),
           const Divider(height: 1, color: AppColors.staffBorder),
           const SizedBox(height: 8),
-          D1Row(
-              label: 'الطريقة',
-              value: method.isEmpty ? '—' : d1MethodAr(method),
-              dense: true),
-          D1Row(
-              label: 'الإثبات',
-              value: p == null
-                  ? 'مفيش'
-                  : '${_proofAr('${p['state']}')} · ${_dateAr('${p['created_at'] ?? ''}')}',
-              dense: true),
-          D1Row(
-              label: 'اتسجلت',
-              value: paidAt.isEmpty ? '—' : _dateAr(paidAt),
-              dense: true),
-          if (confirmer.isNotEmpty)
-            D1Row(label: 'أكّدها', value: confirmer, dense: true),
-          if (paidAt.isEmpty && created.isNotEmpty)
-            D1Row(label: 'اتفتحت', value: _dateAr(created), dense: true),
+          LayoutBuilder(
+            builder: (context, c) {
+              final rows = <Widget>[
+                D1Row(
+                    label: 'الطريقة',
+                    value: method.isEmpty ? '—' : d1MethodAr(method),
+                    dense: true),
+                D1Row(
+                    label: 'الإثبات',
+                    value: p == null
+                        ? 'مفيش'
+                        : '${_proofAr('${p['state']}')} · '
+                            '${_dateAr('${p['created_at'] ?? ''}')}',
+                    dense: true),
+                D1Row(
+                    label: 'اتسجلت',
+                    value: paidAt.isEmpty ? '—' : _dateAr(paidAt),
+                    dense: true),
+                if (confirmer.isNotEmpty)
+                  D1Row(label: 'أكّدها', value: confirmer, dense: true),
+                if (paidAt.isEmpty && created.isNotEmpty)
+                  D1Row(label: 'اتفتحت', value: _dateAr(created), dense: true),
+              ];
+              // على التابلت الصفوف بتتباعد والفراغ في النص بيبقى هو المسيطر،
+              // فبنتحول لعمودين قصيرين.
+              if (c.maxWidth < 560) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: rows,
+                );
+              }
+              final half = (rows.length + 1) ~/ 2;
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: rows.take(half).toList(),
+                    ),
+                  ),
+                  const SizedBox(width: 24),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: rows.skip(half).toList(),
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
         ],
       ),
     );
