@@ -56,6 +56,30 @@ class AuthRepository {
     }
   }
 
+  /// فحص الدخول على السيرفر قبل أي جلسة.
+  ///
+  /// بيرجّع: ok (كلمة السر صح والحساب شغّال) / suspended (كلمة السر صح
+  /// والحساب موقوف) / invalid (الاسم مش موجود أو كلمة السر غلط) /
+  /// unverified (الدالة مش موجودة أو الهاش مش مقروء: القرار لسيرفر المصادقة).
+  ///
+  /// الاسم المش موجود وكلمة السر الغلط بيرجعوا invalid بنفس الشكل، والحساب
+  /// الموقوف مبيتقاله إنه موقوف غير لما يثبت إنه صاحبه.
+  Future<String> staffLoginCheck(String identifier, String password) async {
+    final username = identifier.trim().toLowerCase();
+    if (username.isEmpty) return 'invalid';
+    try {
+      final res = await _client.rpc<dynamic>('staff_login_check', params: {
+        'p_username': username,
+        'p_password': password,
+      }).timeout(const Duration(seconds: 8));
+      final state = (res ?? '').toString().trim();
+      return state.isEmpty ? 'unverified' : state;
+    } catch (e) {
+      if (staffLoginRateLimited(e)) rethrow;
+      return 'unverified';
+    }
+  }
+
   /// بعد دخول ناجح: بيمسح محاولات صاحب الجلسة عشان العدّاد ميتراكمش عليه.
   /// فشلها مش مشكلة — الدخول تم خلاص.
   Future<void> staffLoginReset() async {

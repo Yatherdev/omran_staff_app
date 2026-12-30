@@ -95,8 +95,23 @@ class _StaffLoginScreenState extends ConsumerState<StaffLoginScreen> {
     try {
       final auth = ref.read(authRepositoryProvider);
       final identifier = _identifier.text.trim();
-      // حد المحاولات: بيتسجل في القاعدة قبل أي محاولة دخول.
-      await auth.staffLoginGuard(identifier);
+      // فحص السيرفر: كلمة السر بتتقارن قبل أي جلسة، والموقوف بيتقاله إنه
+      // موقوف بعد ما يثبت إنه صاحبه. الاسم المش موجود وكلمة السر الغلط
+      // بيرجعوا نفس الحالة.
+      final state = await auth.staffLoginCheck(identifier, _password.text);
+      if (state == 'suspended' || state == 'invalid') {
+        final msg = state == 'suspended'
+            ? 'حسابك متوقف — كلّم المدير يفعّله'
+            : 'اسم المستخدم أو كلمة السر غلط';
+        if (mounted) {
+          setState(() {
+            _error = msg;
+            _busy = false;
+          });
+          staffToast(context, msg, kind: StaffToastKind.error);
+        }
+        return;
+      }
       final email = await auth
           .staffLoginEmailFor(identifier)
           .timeout(const Duration(seconds: 10));
